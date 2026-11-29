@@ -44,9 +44,11 @@ wondering why land does not grow.
   replacement on desktop and touch. Review occlusion and accidental taps on
   portrait/landscape devices; include accessibility, readable contrast and
   non-color-only signals.
-- [ ] Investigate multi-tile properties, building fronts, gardens and courtyards
-  after two-row access works. Lot ownership, combining/splitting, editing,
-  orientation and save migration need an explicit design before implementation.
+- [ ] Implement multi-tile zoned and placed buildings: 1 × 1, 1 × 2,
+  2 × 1 and 2 × 2 to start, with larger special buildings when appropriate.
+  See `multi-tile-buildings.md` for ownership, growth, player control,
+  placement, editing, migration and acceptance tests. Deliver this as a core
+  building feature; do not just stretch the existing one-cell models.
 
 ## 2. Make the simulation legible
 
