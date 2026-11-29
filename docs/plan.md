@@ -82,7 +82,7 @@ Larger properties are a single building; inspect or clear any cell to select
 the whole property. Clear previews and charges for all occupied cells. Undo
 restores the property. For now these buildings are fully grown at their first
 stage; further visual upgrades are future work. The City hospital is placed on
-four empty land tiles next to a road and costs $300.
+four land or zoned tiles next to a road and costs $300.
 
 ### Controls
 
@@ -100,6 +100,11 @@ four empty land tiles next to a road and costs $300.
 | Speed: normal, fast, paused | the speed chip | the speed chip, F (fast), P (pause) |
 | Borough report | tap happiness | click it, or R |
 | Maximum zoned lot size | Lot size in Zones | Lot size in Zones, or B |
+
+Zoning can replace another zone but skips occupied non-zone tiles. Roads and
+other buildings can replace zones, including developed zones. Replacing part
+of a larger zoned property removes its whole building; untouched tiles remain
+zoned and Undo restores the property.
 
 Nothing is built until Build is pressed, so a stray thumb costs nothing; a
 second finger moves the camera without losing the plan. The ideas of

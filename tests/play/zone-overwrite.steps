@@ -1,0 +1,28 @@
+# Buildings can replace zones. Zoning cannot replace an existing building.
+wait:0.2
+key:P
+key:Digit3
+key:Enter
+expect:lots=1
+expect:money=595
+key:Digit4
+key:Enter
+expect:plants=1
+expect:lots=0
+expect:money=495
+key:Digit3
+key:Enter
+expect:plants=1
+expect:lots=0
+expect:money=495
+# A road is also protected from zoning.
+key:Digit2
+key:ArrowRight
+key:Enter
+expect:roads=1
+expect:money=485
+key:Digit3
+key:Enter
+expect:roads=1
+expect:lots=0
+expect:money=485

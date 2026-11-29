@@ -22,9 +22,19 @@ wait:2
 expect:multi_buildings=1
 expect:buildings=1
 expect:lots=2
+# A park replaces one member and removes the whole developed property.
+key:Digit6
+key:ArrowLeft
+key:ArrowLeft
+key:Enter
+expect:parks=1
+expect:multi_buildings=0
+expect:lots=1
+key:U
+expect:parks=0
+expect:multi_buildings=1
+expect:lots=2
 key:Digit7
-key:ArrowLeft
-key:ArrowLeft
 key:Enter
 expect:multi_buildings=0
 expect:lots=0
