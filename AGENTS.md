@@ -1,0 +1,161 @@
+# AGENTS.md
+
+Guidance for coding agents working on Borough. Read it before changing
+anything. The repository's files and the pinned engine are authoritative over
+anything remembered from earlier sessions.
+
+## What this is
+
+Borough is a small city builder for the Sindri engine, made to be played on a
+phone as much as at a desk: tap to build, drag to pan, pinch to zoom. You lay
+roads, zone land for homes, shops and works, and the borough grows where its
+zones are wanted. Every winter the council votes, and approval under half puts
+you out. `docs/plan.md` is the design and the order of work; read it before
+changing how the game plays.
+
+It is an **external project**: nothing in the engine depends on it. CI builds
+the engine's tools at the commit in `.sindri-engine` and checks, plays and
+exports the game against them. A gap in the engine is fixed in
+`vardirhq/sindri-engine`, as a general capability, and then the pin is bumped
+here in its own pull request.
+
+## Layout
+
+- `assets/` is the asset root. Asset paths in scenes, prefabs and scripts are
+  relative to it (`models/buildings/homes-1-1.glb`).
+- `assets/scripts/*.decay`: `city.decay` is the borough (grid, tools, growth,
+  money, approval, the vote); `camera.decay` the camera; `hud.decay` lays the
+  HUD out for any screen shape.
+- `assets/borough.scene` is the game; `review.scene` shows every model;
+  `stress.scene` is the land built up at its densest.
+- `tools/buildings.py` generates every model and its prefab;
+  `tools/scene.py` generates the scenes. **Never edit generated files by
+  hand**: models, prefabs, `catalogue.json` and the three scenes.
+- `tests/test_buildings.py` holds the generator's contract;
+  `tests/play/*.steps` are headless play runs with `expect:` checks, run by
+  `tests/play.sh`.
+
+## Making buildings
+
+Buildings are code, not modelling. A zone (homes, shops, works), a density
+(1 to 3) and a variant name a model; its builder in `tools/buildings.py` makes
+it from boxes, wedges and cylinders, seeded by its name so it never changes by
+accident.
+
+- Colours come from `MATERIALS`; add a colour there, never inline.
+- Stay inside the 0.86 footprint, stand on y = 0, face -Z. The tests enforce
+  the first two, and that density grows taller.
+- After changing the generator: `python3 tools/buildings.py && python3
+  tools/scene.py`, then `python3 -m unittest discover -s tests`. Commit the
+  regenerated files; CI fails when they are stale.
+- A new model the game spawns needs an `@export let` field in
+  `scripts/city.decay` named like the model (`homes-1-1` → `homes_1_1`);
+  `tools/scene.py` fills it from the catalogue.
+- Keep the catalogue small. The engine does not instance 3D draws yet, so a
+  few repeated models are what will get cheap, and unique ones never will.
+- Look at the result: `sindri render capture --scene review.scene --size
+  1600x1000 --steps "wait:0.1" --out review.png`. CI uploads the same picture.
+
+## Gameplay scripts
+
+- Shared state is the `state Game` block in `city.decay`; every value in it
+  is on the board `sindri play run` reports, which is what tests read.
+- Check scripts from the project root: `decay-lsp --check .` (from a Sindri
+  checkout, `cargo run -q -p decay-lsp -- --check ../borough`). Listing files
+  one by one can report a sibling's `state` as missing; that is a checker bug,
+  not yours.
+- Prove behaviour with a play run, not the checker alone. Add a
+  `tests/play/<name>.steps` file for anything a player can do. `click:` takes
+  an entity **ID** (`tool-homes`), not its name.
+- Run them all: `tests/play.sh path/to/sindri`.
+
+## Engine pin
+
+`.sindri-engine` holds one commit of `vardirhq/sindri-engine`. Bump it in a
+pull request of its own, after the engine change it needs has merged, and fix
+what the new engine breaks in the same pull request.
+
+## Learn the shapes from the engine, never from memory
+
+Sindri is not in your training data the way older engines are, and a guess
+is usually a field the engine silently ignores. Ask the binary, which answers
+for the engine you are building against:
+
+```bash
+sindri capabilities                 # what can be asked
+sindri capabilities components      # every component: fields, defaults, meanings
+sindri capabilities scene           # JSON Schema for a .scene (prefab: .prefab)
+sindri capabilities decay           # the script API, with types
+sindri capabilities decay-language  # the language itself
+sindri capabilities weave           # every style property
+sindri capabilities decay-guide     # how to write Decay, with examples: read before the first script
+sindri capabilities weave-guide     # how to write Weave: selectors, cascade, layout, animation
+```
+
+`.sindri/scene.schema.json` and `.sindri/prefab.schema.json` are the same
+schemas, so an editor validates scenes as you write them. After upgrading
+Sindri, write them again with `sindri capabilities scene >
+.sindri/scene.schema.json` (and `prefab`).
+
+## Find your way without reading everything
+
+Scenes are long files. Ask about them instead of reading them whole:
+
+```bash
+sindri project overview                       # scenes, prefabs, scripts, components in use
+sindri scene outline --scene main             # a scene as a tree, one line an entity
+sindri entity find --component sindri.sprite  # or --name, --script, --prefab, --scene
+sindri entity show --id player                # one entity exactly as written
+sindri asset uses --asset textures/hero.png   # everything naming a file, before moving it
+```
+
+## Write Decay and Weave against the engine
+
+```bash
+sindri script api Physics                     # one name in the API, with its members
+sindri script check --file draft.decay        # compile a draft against this project
+sindri style match --selector ".hud .button"  # what a selector reaches
+sindri style show --id score                  # why an element looks as it does
+```
+
+## Check, then look
+
+After every change:
+
+```bash
+sindri project check --format json
+```
+
+reads every scene, prefab, script and stylesheet as a run does and reports
+each problem with a stable `code`, its file, and its line or entity. Fix all
+errors before going on; `ok` is false while any remain.
+
+A clean check is not a working game. Play it and look:
+
+```bash
+sindri play run --steps "wait:1 hold:D wait:0.5 release:D shot:moved" --track player --format json
+sindri render capture --out shot.png --steps "wait:1"
+```
+
+`play run` plays headless at a fixed 60 steps a second with scripted input
+(`sindri help` lists the steps) and reports the shared board, where each
+`--track`ed entity ended up, and what scripts printed and failed, by frame.
+`shot` steps and `render capture` write pictures: open them and check that
+what you meant is on the screen.
+
+## Keep
+
+- Entity ids stable: scripts, parents and prefab overrides name entities by
+  them.
+- `editor` blocks as they are; they are the editor's, and runtimes ignore
+  them.
+- Scenes in their canonical form: the editor writes them back byte for byte,
+  so your diffs and its saves do not fight.
+
+## Without a shell
+
+`sindri mcp install` registers it with your agent (`--client claude`,
+`claude-desktop`, `cursor`, `vscode` or `codex`). `sindri mcp` serves the
+same commands as read-only MCP tools
+(`project_check`, `play_run`, `capture`, `capabilities`), answering with the
+same JSON and with pictures inline.

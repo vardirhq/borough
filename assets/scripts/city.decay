@@ -1,0 +1,612 @@
+// Borough: the borough itself.
+//
+// The land is a SIZE x SIZE grid. A cell is empty, road, or zoned for homes,
+// shops or works. A zoned cell beside a road grows a building when its zone is
+// wanted, and keeps growing while it is: homes want jobs, shops want
+// residents, works want workers. Money comes in every month and roads cost
+// upkeep. Every winter the council votes; approval under half and you are out.
+//
+// Everything a test or a HUD needs to read is on the shared board (`Game`).
+
+const SIZE: number = 24.0;
+const MONTH_SECONDS: number = 3.0;
+const GROW_SECONDS: number = 0.5;
+
+const EMPTY: number = 0.0;
+const ROAD: number = 1.0;
+const HOMES: number = 2.0;
+const SHOPS: number = 3.0;
+const WORKS: number = 4.0;
+
+// Tools, in toolbar order. Also the keys 1 to 5.
+const TOOL_ROAD: number = 0.0;
+const TOOL_HOMES: number = 1.0;
+const TOOL_SHOPS: number = 2.0;
+const TOOL_WORKS: number = 3.0;
+const TOOL_CLEAR: number = 4.0;
+
+const ROAD_COST: number = 10.0;
+const ZONE_COST: number = 5.0;
+const CLEAR_COST: number = 2.0;
+const START_MONEY: number = 600.0;
+
+state Game {
+    var money: number = 600.0;
+    var population: number = 0.0;
+    var jobs: number = 0.0;
+    var approval: number = 65.0;
+    var month: number = 1.0;
+    var year: number = 1.0;
+    var roads: number = 0.0;
+    var lots: number = 0.0;
+    var buildings: number = 0.0;
+    var tallest: number = 0.0;
+    var tool: number = 0.0;
+    var cursor_x: number = 12.0;
+    var cursor_z: number = 12.0;
+    var want_homes: number = 0.0;
+    var want_shops: number = 0.0;
+    var want_works: number = 0.0;
+    var polluted: number = 0.0;
+    var terms: number = 0.0;
+    var voted_out: number = 0.0;
+    var speed: number = 1.0;
+}
+
+script City {
+    @export let homes_1_1: Prefab;
+    @export let homes_1_2: Prefab;
+    @export let homes_2_1: Prefab;
+    @export let homes_2_2: Prefab;
+    @export let homes_3_1: Prefab;
+    @export let homes_3_2: Prefab;
+    @export let shops_1_1: Prefab;
+    @export let shops_1_2: Prefab;
+    @export let shops_2_1: Prefab;
+    @export let shops_2_2: Prefab;
+    @export let shops_3_1: Prefab;
+    @export let shops_3_2: Prefab;
+    @export let works_1_1: Prefab;
+    @export let works_1_2: Prefab;
+    @export let works_2_1: Prefab;
+    @export let works_2_2: Prefab;
+    @export let works_3_1: Prefab;
+    @export let works_3_2: Prefab;
+    @export let road_0: Prefab;
+    @export let road_1: Prefab;
+    @export let road_2: Prefab;
+    @export let road_3: Prefab;
+    @export let road_4: Prefab;
+    @export let road_5: Prefab;
+    @export let road_6: Prefab;
+    @export let road_7: Prefab;
+    @export let road_8: Prefab;
+    @export let road_9: Prefab;
+    @export let road_10: Prefab;
+    @export let road_11: Prefab;
+    @export let road_12: Prefab;
+    @export let road_13: Prefab;
+    @export let road_14: Prefab;
+    @export let road_15: Prefab;
+    @export let lot_homes: Prefab;
+    @export let lot_shops: Prefab;
+    @export let lot_works: Prefab;
+    @export let cursor: Prefab;
+
+    var kind: List<number> = [];
+    var level: List<number> = [];
+    var variant: List<number> = [];
+    var models: Map<number, Entity> = [:];
+    var marker: Entity = null;
+    var month_clock: number = 0.0;
+    var grow_clock: number = 0.0;
+    var message_left: number = 0.0;
+    var over: bool = false;
+
+    var stats: Entity = null;
+    var date: Entity = null;
+    var wants: Entity = null;
+    var message: Entity = null;
+    var restart: Entity = null;
+    var tool_buttons: List<Entity> = [];
+    var speed_button: Entity = null;
+
+    fn start() {
+        for c in 0..(SIZE * SIZE) {
+            kind.push(EMPTY);
+            level.push(0.0);
+            variant.push(1.0);
+        }
+        marker = World.spawn(this.cursor);
+        stats = World.find("Stats");
+        date = World.find("Date");
+        wants = World.find("Wants");
+        message = World.find("Message");
+        restart = World.find("Restart");
+        speed_button = World.find("Speed");
+        for name in ["Road", "Homes", "Shops", "Works", "Clear"] {
+            let button = World.find(name);
+            if button != null { tool_buttons.push(button); }
+        }
+        if restart != null { World.set_active(restart, false); }
+        // Write every board value once, so a run reports it from the start.
+        Game.money = START_MONEY;
+        Game.approval = 65.0;
+        Game.terms = 0.0;
+        Game.voted_out = 0.0;
+        Game.speed = 1.0;
+        Game.tool = TOOL_ROAD;
+        count();
+        say("Lay a road, then zone beside it. The council votes every winter.");
+        print("Borough opened");
+    }
+
+    fn update(dt: number) {
+        handle_buttons();
+        handle_keys();
+        handle_pointer();
+        if !over {
+            simulate(dt * Game.speed);
+        }
+        show_cursor();
+        show_hud(dt);
+    }
+
+    // --- Input ---------------------------------------------------------------
+
+    fn handle_buttons() {
+        var index = 0.0;
+        for button in tool_buttons {
+            if Ui.is_pressed(button) { choose(index); }
+            index += 1.0;
+        }
+        if speed_button != null && Ui.is_pressed(speed_button) { toggle_speed(); }
+        if restart != null && Ui.is_pressed(restart) { reset(); }
+    }
+
+    fn handle_keys() {
+        if Input.Keyboard.just_pressed("Digit1") { choose(TOOL_ROAD); }
+        if Input.Keyboard.just_pressed("Digit2") { choose(TOOL_HOMES); }
+        if Input.Keyboard.just_pressed("Digit3") { choose(TOOL_SHOPS); }
+        if Input.Keyboard.just_pressed("Digit4") { choose(TOOL_WORKS); }
+        if Input.Keyboard.just_pressed("Digit5") { choose(TOOL_CLEAR); }
+        if Input.Keyboard.just_pressed("ArrowLeft") { Game.cursor_x -= 1.0; }
+        if Input.Keyboard.just_pressed("ArrowRight") { Game.cursor_x += 1.0; }
+        if Input.Keyboard.just_pressed("ArrowUp") { Game.cursor_z -= 1.0; }
+        if Input.Keyboard.just_pressed("ArrowDown") { Game.cursor_z += 1.0; }
+        Game.cursor_x = clamp(Game.cursor_x, 0.0, SIZE - 1.0);
+        Game.cursor_z = clamp(Game.cursor_z, 0.0, SIZE - 1.0);
+        if Input.Keyboard.just_pressed("Enter") || Input.Keyboard.just_pressed("Space") {
+            use_tool(cell_of(Game.cursor_x, Game.cursor_z));
+        }
+        if Input.Keyboard.just_pressed("F") { toggle_speed(); }
+        if over && Input.Keyboard.just_pressed("R") { reset(); }
+    }
+
+    // A tap builds where it lands; a drag belongs to the camera and builds
+    // nothing, because a tap is only reported for a press that stayed put.
+    fn handle_pointer() {
+        let pointed = pointed_cell();
+        if pointed >= 0.0 && Pointer.delta.length > 0.0 {
+            Game.cursor_x = pointed % SIZE;
+            Game.cursor_z = floor(pointed / SIZE);
+        }
+        if Gesture.tapped && !Pointer.over_ui && pointed >= 0.0 {
+            Game.cursor_x = pointed % SIZE;
+            Game.cursor_z = floor(pointed / SIZE);
+            use_tool(pointed);
+        }
+    }
+
+    // The cell under the pointer, or -1: the camera's ray met with the ground.
+    fn pointed_cell() -> number {
+        if Pointer.over_ui { return -1.0; }
+        let o = Pointer.ray_origin;
+        let d = Pointer.ray_direction;
+        if d.y > -0.0001 { return -1.0; }
+        let t = -o.y / d.y;
+        let x = floor(o.x + d.x * t + SIZE / 2.0);
+        let z = floor(o.z + d.z * t + SIZE / 2.0);
+        if x < 0.0 || z < 0.0 || x >= SIZE || z >= SIZE { return -1.0; }
+        return cell_of(x, z);
+    }
+
+    fn choose(tool: number) {
+        Game.tool = tool;
+    }
+
+    fn toggle_speed() {
+        if Game.speed > 1.0 { Game.speed = 1.0; } else { Game.speed = 4.0; }
+    }
+
+    // --- Building --------------------------------------------------------------
+
+    fn use_tool(c: number) {
+        if over || c < 0.0 { return; }
+        let tool = Game.tool;
+        if tool == TOOL_CLEAR {
+            if kind[c] == EMPTY { return; }
+            if !spend(CLEAR_COST) { return; }
+            set_cell(c, EMPTY);
+            return;
+        }
+        if tool == TOOL_ROAD {
+            if kind[c] == ROAD { return; }
+            if !spend(ROAD_COST) { return; }
+            set_cell(c, ROAD);
+            return;
+        }
+        var zone = HOMES;
+        if tool == TOOL_SHOPS { zone = SHOPS; }
+        if tool == TOOL_WORKS { zone = WORKS; }
+        if kind[c] == zone { return; }
+        if kind[c] == ROAD {
+            say("That's a road. Clear it first.");
+            return;
+        }
+        if !spend(ZONE_COST) { return; }
+        set_cell(c, zone);
+    }
+
+    fn spend(amount: number) -> bool {
+        if Game.money < amount {
+            say("Not enough money. Wait for taxes to come in.");
+            return false;
+        }
+        Game.money -= amount;
+        return true;
+    }
+
+    fn set_cell(c: number, k: number) {
+        kind[c] = k;
+        level[c] = 0.0;
+        variant[c] = Random.int(1.0, 2.0);
+        remodel(c);
+        // A road changes the tiles beside it, and which way their buildings face.
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        if z > 0.0 { remodel(c - SIZE); }
+        if z < SIZE - 1.0 { remodel(c + SIZE); }
+        if x > 0.0 { remodel(c - 1.0); }
+        if x < SIZE - 1.0 { remodel(c + 1.0); }
+        count();
+    }
+
+    // Puts the right model on a cell for what it holds now.
+    fn remodel(c: number) {
+        if models.contains(c) {
+            World.despawn(models[c]);
+            models.remove(c);
+        }
+        let k = kind[c];
+        if k == EMPTY { return; }
+        var made: Entity = null;
+        if k == ROAD {
+            made = World.spawn(road_prefab(road_mask(c)));
+        } else if level[c] <= 0.0 {
+            made = World.spawn(lot_prefab(k));
+        } else {
+            made = World.spawn(building_prefab(k, level[c], variant[c]));
+        }
+        made.transform.position = cell_position(c);
+        if k != ROAD {
+            let yaw = facing(c);
+            made.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
+        }
+        models[c] = made;
+    }
+
+    // Which neighbours are road, as N=1 E=2 S=4 W=8.
+    fn road_mask(c: number) -> number {
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        var mask = 0.0;
+        if z > 0.0 && kind[c - SIZE] == ROAD { mask += 1.0; }
+        if x < SIZE - 1.0 && kind[c + 1.0] == ROAD { mask += 2.0; }
+        if z < SIZE - 1.0 && kind[c + SIZE] == ROAD { mask += 4.0; }
+        if x > 0.0 && kind[c - 1.0] == ROAD { mask += 8.0; }
+        return mask;
+    }
+
+    // The turn about the vertical that faces a building's front (-Z) at its road.
+    fn facing(c: number) -> number {
+        let mask = road_mask(c);
+        if mask % 2.0 == 1.0 { return 0.0; }
+        if floor(mask / 2.0) % 2.0 == 1.0 { return -1.5707963; }
+        if floor(mask / 4.0) % 2.0 == 1.0 { return 3.1415927; }
+        if floor(mask / 8.0) % 2.0 == 1.0 { return 1.5707963; }
+        return 0.0;
+    }
+
+    fn cell_of(x: number, z: number) -> number {
+        return z * SIZE + x;
+    }
+
+    fn cell_position(c: number) -> Vec3 {
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        return Vec3(x - SIZE / 2.0 + 0.5, 0.0, z - SIZE / 2.0 + 0.5);
+    }
+
+    // --- The simulation ----------------------------------------------------------
+
+    fn simulate(dt: number) {
+        grow_clock += dt;
+        while grow_clock >= GROW_SECONDS {
+            grow_clock -= GROW_SECONDS;
+            grow();
+        }
+        month_clock += dt;
+        while month_clock >= MONTH_SECONDS && !over {
+            month_clock -= MONTH_SECONDS;
+            end_month();
+        }
+    }
+
+    fn residents(lv: number) -> number {
+        if lv == 1.0 { return 4.0; }
+        if lv == 2.0 { return 12.0; }
+        if lv == 3.0 { return 32.0; }
+        return 0.0;
+    }
+
+    fn shop_jobs(lv: number) -> number {
+        if lv == 1.0 { return 3.0; }
+        if lv == 2.0 { return 8.0; }
+        if lv == 3.0 { return 22.0; }
+        return 0.0;
+    }
+
+    fn works_jobs(lv: number) -> number {
+        if lv == 1.0 { return 5.0; }
+        if lv == 2.0 { return 12.0; }
+        if lv == 3.0 { return 26.0; }
+        return 0.0;
+    }
+
+    // Recounts the borough from its cells: who lives here, who works, and
+    // what each zone wants next.
+    fn count() {
+        var population = 0.0;
+        var shop = 0.0;
+        var works = 0.0;
+        var roads = 0.0;
+        var lots = 0.0;
+        var buildings = 0.0;
+        var tallest = 0.0;
+        var homes_built = 0.0;
+        var polluted = 0.0;
+        for c in 0..(SIZE * SIZE) {
+            let k = kind[c];
+            let lv = level[c];
+            if k == ROAD { roads += 1.0; }
+            if k >= HOMES { lots += 1.0; }
+            if k >= HOMES && lv > 0.0 {
+                buildings += 1.0;
+                tallest = max(tallest, lv);
+            }
+            if k == HOMES && lv > 0.0 {
+                population += residents(lv);
+                homes_built += 1.0;
+                if near_works(c) { polluted += 1.0; }
+            }
+            if k == SHOPS { shop += shop_jobs(lv); }
+            if k == WORKS { works += works_jobs(lv); }
+        }
+        Game.population = population;
+        Game.jobs = shop + works;
+        Game.roads = roads;
+        Game.lots = lots;
+        Game.buildings = buildings;
+        Game.tallest = tallest;
+        Game.polluted = 0.0;
+        if homes_built > 0.0 { Game.polluted = polluted / homes_built; }
+        Game.want_homes = Game.jobs + 6.0 - population;
+        Game.want_shops = population * 0.3 - shop;
+        Game.want_works = population * 0.5 + 6.0 - works;
+    }
+
+    // Works within two cells of a home: smoke over the washing line.
+    fn near_works(c: number) -> bool {
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        for dz in -2..3 {
+            for dx in -2..3 {
+                let nx = x + dx;
+                let nz = z + dz;
+                if nx < 0.0 || nz < 0.0 || nx >= SIZE || nz >= SIZE { continue; }
+                let n = cell_of(nx, nz);
+                if kind[n] == WORKS && level[n] > 0.0 { return true; }
+            }
+        }
+        return false;
+    }
+
+    fn wanted(k: number) -> number {
+        if k == HOMES { return Game.want_homes; }
+        if k == SHOPS { return Game.want_shops; }
+        return Game.want_works;
+    }
+
+    // One zoned lot beside a road grows a step, if its zone is wanted. Bigger
+    // buildings need a bigger borough to want them.
+    fn grow() {
+        var candidates: List<number> = [];
+        for c in 0..(SIZE * SIZE) {
+            let k = kind[c];
+            if k < HOMES { continue; }
+            let lv = level[c];
+            if lv >= 3.0 { continue; }
+            if road_mask(c) == 0.0 { continue; }
+            if wanted(k) <= 0.0 { continue; }
+            if lv == 1.0 && Game.population < 40.0 { continue; }
+            if lv == 2.0 && (Game.population < 160.0 || Game.money < 0.0) { continue; }
+            candidates.push(c);
+        }
+        if candidates.length == 0.0 { return; }
+        let c = candidates[Random.int(0.0, candidates.length - 1.0)];
+        level[c] += 1.0;
+        remodel(c);
+        count();
+    }
+
+    fn end_month() {
+        count();
+        let income = Game.population * 0.8 + Game.jobs * 0.5;
+        let upkeep = Game.roads * 0.6 + Game.lots * 0.2;
+        Game.money = round(Game.money + income - upkeep);
+
+        // What residents think: work for everyone, clean air, a council in credit.
+        let employed = min(Game.population, Game.jobs);
+        var jobless = 0.0;
+        if Game.population > 0.0 { jobless = (Game.population - employed) / Game.population; }
+        var idle = 0.0;
+        if Game.jobs > 0.0 { idle = (Game.jobs - employed) / Game.jobs; }
+        // A village forgives a few without work; a town does not.
+        jobless = jobless * min(1.0, Game.population / 40.0);
+        var target = 70.0 - 50.0 * jobless - 15.0 * idle - 35.0 * Game.polluted + min(10.0, Game.population / 40.0);
+        if Game.money < 0.0 { target -= 25.0; }
+        Game.approval = clamp(Game.approval + (target - Game.approval) * 0.3, 0.0, 100.0);
+
+        Game.month += 1.0;
+        if Game.month > 12.0 { election(); }
+    }
+
+    fn election() {
+        let share = round(Game.approval);
+        if Game.approval >= 50.0 {
+            Game.terms += 1.0;
+            Game.year += 1.0;
+            Game.month = 1.0;
+            say("Re-elected with " + share + "%. Another year.");
+            print("Borough re-elected " + share);
+            return;
+        }
+        over = true;
+        Game.voted_out = 1.0;
+        Game.month = 12.0;
+        say("Voted out with " + share + "%. Press New borough to try again.");
+        print("Borough voted out " + share);
+        if restart != null { World.set_active(restart, true); }
+    }
+
+    fn reset() {
+        for c in 0..(SIZE * SIZE) {
+            if models.contains(c) { World.despawn(models[c]); }
+            kind[c] = EMPTY;
+            level[c] = 0.0;
+        }
+        models = [:];
+        Game.money = START_MONEY;
+        Game.approval = 65.0;
+        Game.month = 1.0;
+        Game.year = 1.0;
+        Game.terms = 0.0;
+        Game.voted_out = 0.0;
+        month_clock = 0.0;
+        grow_clock = 0.0;
+        over = false;
+        count();
+        if restart != null { World.set_active(restart, false); }
+        say("A fresh borough. Lay a road to begin.");
+    }
+
+    // --- Showing it ----------------------------------------------------------------
+
+    fn say(text: String) {
+        if message != null {
+            Ui.set_text(message, text);
+            World.set_active(message, true);
+        }
+        message_left = 5.0;
+    }
+
+    fn show_cursor() {
+        if marker == null { return; }
+        marker.transform.position = cell_position(cell_of(Game.cursor_x, Game.cursor_z));
+    }
+
+    fn month_name(m: number) -> String {
+        let names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return names[clamp(m - 1.0, 0.0, 11.0)];
+    }
+
+    fn arrow(want: number) -> String {
+        if want > 8.0 { return "++"; }
+        if want > 0.0 { return "+"; }
+        return "-";
+    }
+
+    fn show_hud(dt: number) {
+        if stats != null {
+            Ui.set_text(stats, "$" + Game.money.fixed(0) + "    Pop " + Game.population.fixed(0)
+                + "    Jobs " + Game.jobs.fixed(0) + "    Approval " + Game.approval.fixed(0) + "%");
+        }
+        if date != null {
+            let left = 13.0 - Game.month;
+            var vote = "Vote in " + left.fixed(0) + " months";
+            if left <= 1.0 { vote = "Vote this month"; }
+            if over { vote = "Voted out"; }
+            var pace = "";
+            if Game.speed > 1.0 { pace = "   >>"; }
+            Ui.set_text(date, month_name(Game.month) + ", year " + Game.year.fixed(0) + "    " + vote + pace);
+        }
+        if wants != null {
+            Ui.set_text(wants, "Wanted:  homes " + arrow(Game.want_homes) + "   shops " + arrow(Game.want_shops)
+                + "   works " + arrow(Game.want_works));
+        }
+        if message_left > 0.0 && !over {
+            message_left -= dt;
+            if message_left <= 0.0 && message != null { World.set_active(message, false); }
+        }
+    }
+
+    // --- Catalogue ---------------------------------------------------------------
+    // Written out because a script reaches a prefab only through an exported
+    // field. tools/scene.py fills every one from the catalogue.
+
+    fn lot_prefab(k: number) -> Prefab {
+        if k == SHOPS { return this.lot_shops; }
+        if k == WORKS { return this.lot_works; }
+        return this.lot_homes;
+    }
+
+    fn building_prefab(k: number, lv: number, v: number) -> Prefab {
+        let second = v >= 2.0;
+        if k == HOMES {
+            if lv == 1.0 { if second { return this.homes_1_2; } return this.homes_1_1; }
+            if lv == 2.0 { if second { return this.homes_2_2; } return this.homes_2_1; }
+            if second { return this.homes_3_2; }
+            return this.homes_3_1;
+        }
+        if k == SHOPS {
+            if lv == 1.0 { if second { return this.shops_1_2; } return this.shops_1_1; }
+            if lv == 2.0 { if second { return this.shops_2_2; } return this.shops_2_1; }
+            if second { return this.shops_3_2; }
+            return this.shops_3_1;
+        }
+        if lv == 1.0 { if second { return this.works_1_2; } return this.works_1_1; }
+        if lv == 2.0 { if second { return this.works_2_2; } return this.works_2_1; }
+        if second { return this.works_3_2; }
+        return this.works_3_1;
+    }
+
+    fn road_prefab(mask: number) -> Prefab {
+        if mask == 1.0 { return this.road_1; }
+        if mask == 2.0 { return this.road_2; }
+        if mask == 3.0 { return this.road_3; }
+        if mask == 4.0 { return this.road_4; }
+        if mask == 5.0 { return this.road_5; }
+        if mask == 6.0 { return this.road_6; }
+        if mask == 7.0 { return this.road_7; }
+        if mask == 8.0 { return this.road_8; }
+        if mask == 9.0 { return this.road_9; }
+        if mask == 10.0 { return this.road_10; }
+        if mask == 11.0 { return this.road_11; }
+        if mask == 12.0 { return this.road_12; }
+        if mask == 13.0 { return this.road_13; }
+        if mask == 14.0 { return this.road_14; }
+        if mask == 15.0 { return this.road_15; }
+        return this.road_0;
+    }
+}

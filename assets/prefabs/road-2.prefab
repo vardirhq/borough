@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "road-2"
+  },
+  "entities": [
+    {
+      "id": "road-2",
+      "name": "road-2",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/roads/road-2.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}

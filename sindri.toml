@@ -1,0 +1,6 @@
+format_version = 1
+
+[project]
+name = "Borough"
+main_scene = "assets/borough.scene"
+scenes = ["assets/review.scene", "assets/stress.scene"]

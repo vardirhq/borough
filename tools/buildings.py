@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""Borough's building generator: every building, road and lot as a GLB.
+
+Nothing here is modelled by hand. A building is a zone (homes, shops,
+works), a density (1 small, 2 middling, 3 big) and a variant; the same
+seed always gives the same model, so the output is reproducible and the
+models are not committed by accident of taste.
+
+    python3 tools/buildings.py            # writes assets/models and assets/prefabs
+
+One grid cell is one world unit. A model stands on y = 0, centred on its
+cell, and faces -Z (north, towards the top of the screen at the start); the
+game turns it to face the road it was built beside. Keep every building
+inside the cell's 0.86 footprint so neighbours never touch.
+
+Roads are drawn once per neighbour mask (N=1, E=2, S=4, W=8), sixteen tiles,
+so the game never has to rotate one: it picks `road-<mask>` and places it.
+
+Why a fixed catalogue instead of a unique model per lot: the engine does not
+instance or batch 3D draws yet (see the engine's docs/parity.md, 3D view
+culling). A small set of repeated models is what instancing will make cheap,
+so the catalogue stays small on purpose.
+"""
+import argparse
+import hashlib
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from glb import Material, Mesh  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "assets"
+FOOT = 0.86          # the widest a building may be
+ZONES = ("homes", "shops", "works")
+DENSITIES = (1, 2, 3)
+VARIANTS = 2
+
+# --- Palette ----------------------------------------------------------------
+# Soft, readable colours that stay apart from each other at phone size. A new
+# colour goes here, never inline in a builder.
+MATERIALS = {
+    "grass": Material("#86b86b", 0.95),
+    "grass-edge": Material("#5f8a4c", 0.95),
+    "soil": Material("#8a6a4f", 0.95),
+    "lot-homes": Material("#b9e0a5", 0.9),
+    "lot-shops": Material("#a9cdf0", 0.9),
+    "lot-works": Material("#f3d48f", 0.9),
+    "asphalt": Material("#4b4f58", 0.9),
+    "kerb": Material("#c9c4b8", 0.9),
+    "paint": Material("#efe8d4", 0.7),
+    "wall-cream": Material("#f2e6cc", 0.85),
+    "wall-sand": Material("#e4cfa8", 0.85),
+    "wall-rose": Material("#efc9b8", 0.85),
+    "wall-brick": Material("#b5654a", 0.9),
+    "wall-white": Material("#eef1f3", 0.8),
+    "wall-stone": Material("#d5d0c4", 0.85),
+    "concrete": Material("#b8b2a6", 0.9),
+    "concrete-dark": Material("#8f877b", 0.9),
+    "metal": Material("#9aa3ab", 0.5, 0.4),
+    "roof-terracotta": Material("#c65a3f", 0.9),
+    "roof-slate": Material("#5d6f86", 0.85),
+    "roof-plum": Material("#8a5a5e", 0.85),
+    "roof-flat": Material("#7b7b78", 0.9),
+    "glass": Material("#3e5f7c", 0.25, 0.1),
+    "glass-light": Material("#8fbcd9", 0.2, 0.1),
+    "door": Material("#6b4a36", 0.8),
+    "awning-red": Material("#e0705a", 0.8),
+    "awning-blue": Material("#3f86c4", 0.8),
+    "awning-green": Material("#4f9a6b", 0.8),
+    "sign": Material("#f4d35e", 0.6, 0.0, "#f4d35e", 0.4),
+    "tree": Material("#4f8f4a", 0.95),
+    "trunk": Material("#7a5a3e", 0.95),
+    "cursor": Material("#ffffff", 0.5, 0.0, "#ffffff", 1.2),
+    "smoke": Material("#d9d6d0", 0.95),
+    "tank": Material("#d9dde0", 0.45, 0.3),
+}
+
+WALLS = {
+    "homes": ["wall-cream", "wall-sand", "wall-rose", "wall-brick"],
+    "shops": ["wall-white", "wall-stone", "wall-sand"],
+    "works": ["concrete", "concrete-dark", "wall-brick"],
+}
+ROOFS = ["roof-terracotta", "roof-slate", "roof-plum"]
+AWNINGS = ["awning-red", "awning-blue", "awning-green"]
+
+
+def rng_for(name):
+    """A random stream fixed by a name, so a model never changes by accident."""
+    seed = int.from_bytes(hashlib.sha256(name.encode()).digest()[:8], "little")
+    return random.Random(seed)
+
+
+# --- Details ----------------------------------------------------------------
+
+def windows(mesh, cx, cz, w, d, y, h, count, *, faces="NESW", material="glass", size=0.09):
+    """A row of windows at height `y` on the named faces of a w x d block."""
+    t = 0.012  # how far a window stands proud of the wall
+    for face in faces:
+        along = w if face in "NS" else d
+        n = count if face in "NS" else max(1, round(count * d / w))
+        for i in range(n):
+            u = -along / 2 + along * (i + 0.5) / n
+            if face == "N":
+                mesh.box(material, (cx + u, y, cz - d / 2 - t / 2), (size, h, t))
+            elif face == "S":
+                mesh.box(material, (cx + u, y, cz + d / 2 + t / 2), (size, h, t))
+            elif face == "E":
+                mesh.box(material, (cx + w / 2 + t / 2, y, cz + u), (t, h, size))
+            else:
+                mesh.box(material, (cx - w / 2 - t / 2, y, cz + u), (t, h, size))
+
+
+def door(mesh, cx, cz, d, width=0.1, height=0.16):
+    mesh.box("door", (cx, height / 2, cz - d / 2 - 0.008), (width, height, 0.016))
+
+
+def tree(mesh, x, z, scale=1.0):
+    mesh.cylinder("trunk", (x, 0.06 * scale, z), 0.02 * scale, 0.12 * scale, segments=5)
+    mesh.sphere("tree", (x, 0.2 * scale, z), 0.09 * scale, rings=3, segments=6, squash=1.2)
+
+
+# --- Homes ------------------------------------------------------------------
+
+def home_1(mesh, r):
+    """A cottage: one room under a pitched roof, a garden tree."""
+    w, d, h = r.uniform(0.42, 0.52), r.uniform(0.36, 0.44), r.uniform(0.26, 0.32)
+    wall, roof = r.choice(WALLS["homes"]), r.choice(ROOFS)
+    cx = r.uniform(-0.06, 0.06)
+    mesh.box(wall, (cx, h / 2, 0.02), (w, h, d), bevel=0.01)
+    mesh.wedge(roof, (cx, h + 0.1, 0.02), (w + 0.06, 0.2, d + 0.06), rotation=(0, 90, 0))
+    if r.random() < 0.6:
+        mesh.box("wall-brick", (cx + w * 0.28, h + 0.17, 0.02), (0.05, 0.14, 0.05))
+    door(mesh, cx, 0.02, d)
+    windows(mesh, cx, 0.02, w, d, h * 0.6, 0.08, 2, faces="NS")
+    tree(mesh, 0.3 * r.choice((-1, 1)), 0.28, r.uniform(0.8, 1.1))
+
+
+def home_2(mesh, r):
+    """A terrace: two or three narrow houses sharing a roof line."""
+    count = r.choice((2, 3))
+    d, h = r.uniform(0.4, 0.48), r.uniform(0.5, 0.6)
+    unit = FOOT / count
+    roof = r.choice(ROOFS)
+    for i in range(count):
+        x = -FOOT / 2 + unit * (i + 0.5)
+        wall = r.choice(WALLS["homes"])
+        hi = h + r.uniform(-0.03, 0.03)
+        mesh.box(wall, (x, hi / 2, 0.0), (unit - 0.01, hi, d), bevel=0.008)
+        door(mesh, x - unit * 0.2, 0.0, d, width=0.08)
+        windows(mesh, x + unit * 0.12, 0.0, unit * 0.5, d, hi * 0.35, 0.09, 1, faces="NS")
+        windows(mesh, x, 0.0, unit, d, hi * 0.75, 0.09, 2, faces="NS")
+    mesh.wedge(roof, (0, h + 0.09, 0.0), (d + 0.06, 0.18, FOOT + 0.02))
+
+
+def home_3(mesh, r):
+    """A block of flats: floors of windows, a flat roof with its plant."""
+    floors = r.randint(5, 7)
+    floor = 0.22
+    w, d = r.uniform(0.62, 0.78), r.uniform(0.5, 0.62)
+    h = floors * floor
+    wall = r.choice(["wall-cream", "wall-brick", "wall-stone"])
+    mesh.box(wall, (0, h / 2, 0), (w, h, d), bevel=0.01)
+    mesh.box("roof-flat", (0, h + 0.02, 0), (w + 0.02, 0.04, d + 0.02))
+    mesh.box("concrete", (w * 0.2, h + 0.08, 0), (0.14, 0.1, 0.12))
+    for f in range(floors):
+        windows(mesh, 0, 0, w, d, floor * (f + 0.55), 0.1, 4 if w > 0.7 else 3)
+    if r.random() < 0.5:
+        for f in range(1, floors):
+            mesh.box("concrete", (0, floor * f, -d / 2 - 0.03), (w * 0.7, 0.015, 0.06))
+    door(mesh, 0, 0, d, width=0.14)
+    tree(mesh, -0.36, -0.34, 0.8)
+
+
+# --- Shops ------------------------------------------------------------------
+
+def awning(mesh, colour, cx, w, d, y):
+    mesh.box(colour, (cx, y, -d / 2 - 0.05), (w, 0.02, 0.1), rotation=(-15, 0, 0))
+
+
+def shop_1(mesh, r):
+    """A corner shop: one storey, a shopfront, an awning and a sign."""
+    w, d, h = r.uniform(0.5, 0.62), r.uniform(0.42, 0.5), r.uniform(0.28, 0.34)
+    mesh.box(r.choice(WALLS["shops"]), (0, h / 2, 0.04), (w, h, d), bevel=0.008)
+    mesh.box("roof-flat", (0, h + 0.015, 0.04), (w + 0.02, 0.03, d + 0.02))
+    mesh.box("glass-light", (0, 0.11, 0.04 - d / 2 - 0.006), (w * 0.7, 0.14, 0.012))
+    awning(mesh, r.choice(AWNINGS), 0, w * 0.85, d - 0.08, 0.21)
+    mesh.box("sign", (0, h + 0.07, 0.04 - d / 2 + 0.02), (w * 0.5, 0.08, 0.02))
+
+
+def shop_2(mesh, r):
+    """A parade: shops on the ground, offices above."""
+    w, d, h = FOOT - r.uniform(0, 0.06), r.uniform(0.46, 0.56), r.uniform(0.52, 0.62)
+    mesh.box(r.choice(WALLS["shops"]), (0, h / 2, 0), (w, h, d), bevel=0.008)
+    mesh.box("roof-flat", (0, h + 0.015, 0), (w + 0.02, 0.03, d + 0.02))
+    fronts = 2
+    for i in range(fronts):
+        x = -w / 2 + w * (i + 0.5) / fronts
+        mesh.box("glass-light", (x, 0.1, -d / 2 - 0.006), (w / fronts * 0.75, 0.13, 0.012))
+        awning(mesh, r.choice(AWNINGS), x, w / fronts * 0.85, d, 0.2)
+    windows(mesh, 0, 0, w, d, h * 0.72, 0.1, 5, faces="NEW")
+    mesh.box("sign", (-w * 0.25, h + 0.06, -d / 2 + 0.02), (w * 0.3, 0.07, 0.02))
+
+
+def shop_3(mesh, r):
+    """An office tower: a glass shaft, stepped back at the top."""
+    floors = r.randint(8, 11)
+    floor = 0.2
+    w, d = r.uniform(0.5, 0.62), r.uniform(0.5, 0.62)
+    h = floors * floor
+    mesh.box("wall-stone", (0, 0.1, 0), (w + 0.06, 0.2, d + 0.06))
+    mesh.box("glass", (0, h / 2 + 0.1, 0), (w, h, d))
+    for f in range(1, floors + 1):
+        mesh.box("wall-white", (0, 0.1 + f * floor, 0), (w + 0.012, 0.02, d + 0.012))
+    mesh.box("glass", (0, h + 0.22, 0), (w * 0.6, 0.24, d * 0.6))
+    mesh.box("wall-white", (0, h + 0.35, 0), (w * 0.62, 0.02, d * 0.62))
+    mesh.cylinder("metal", (w * 0.15, h + 0.5, 0), 0.008, 0.3, segments=4)
+    door(mesh, 0, 0, d + 0.06, width=0.16, height=0.14)
+
+
+# --- Works ------------------------------------------------------------------
+
+def sawtooth(mesh, material, cx, cz, w, d, y, teeth):
+    """A north-light roof: a row of wedges, steep face to the north."""
+    tooth = d / teeth
+    for i in range(teeth):
+        z = cz - d / 2 + tooth * (i + 0.5)
+        mesh.wedge(material, (cx, y + 0.05, z), (tooth, 0.1, w), rotation=(0, 90, 0))
+
+
+def works_1(mesh, r):
+    """A workshop: a shed with a north-light roof and a yard."""
+    w, d, h = r.uniform(0.5, 0.62), r.uniform(0.46, 0.56), r.uniform(0.24, 0.3)
+    wall = r.choice(WALLS["works"])
+    mesh.box(wall, (0, h / 2, -0.06), (w, h, d))
+    sawtooth(mesh, "roof-flat", 0, -0.06, w, d, h, 3)
+    mesh.box("metal", (0, 0.11, -0.06 - d / 2 - 0.006), (w * 0.4, 0.2, 0.012))
+    mesh.box("kerb", (0, 0.005, 0.32), (w, 0.01, 0.18))
+    for i in range(r.randint(1, 3)):
+        mesh.box("door", (-w / 3 + i * 0.12, 0.04, 0.3), (0.08, 0.08, 0.08))
+
+
+def works_2(mesh, r):
+    """A factory: a long hall, an office end and a chimney."""
+    w, d, h = FOOT - 0.04, r.uniform(0.5, 0.6), r.uniform(0.38, 0.46)
+    wall = r.choice(WALLS["works"])
+    mesh.box(wall, (0, h / 2, 0), (w, h, d))
+    sawtooth(mesh, "roof-flat", 0.05, 0, w * 0.75, d, h, 4)
+    mesh.box("wall-stone", (-w / 2 + 0.11, h / 2 + 0.06, 0), (0.22, h + 0.12, d + 0.02))
+    windows(mesh, -w / 2 + 0.11, 0, 0.22, d + 0.02, h * 0.75, 0.08, 2, faces="NS")
+    mesh.box("metal", (0.1, 0.13, -d / 2 - 0.006), (0.22, 0.24, 0.012))
+    mesh.cylinder("wall-brick", (w / 2 - 0.1, h + 0.25, d / 2 - 0.1), 0.05, 0.9, top=0.04, segments=8)
+    mesh.sphere("smoke", (w / 2 - 0.08, h + 0.78, d / 2 - 0.12), 0.07, rings=3, segments=6)
+
+
+def works_3(mesh, r):
+    """A plant: a tall hall, storage tanks, twin stacks and a gantry."""
+    w, d, h = r.uniform(0.44, 0.52), FOOT - 0.04, r.uniform(0.62, 0.74)
+    mesh.box("concrete-dark", (-0.17, h / 2, 0), (w, h, d))
+    mesh.box("roof-flat", (-0.17, h + 0.02, 0), (w + 0.02, 0.04, d + 0.02))
+    windows(mesh, -0.17, 0, w, d, h * 0.8, 0.06, 4, faces="NE", material="glass-light")
+    for z in (-0.2, 0.18):
+        mesh.cylinder("tank", (0.27, 0.17, z), 0.13, 0.34, segments=10)
+        mesh.cylinder("metal", (0.27, 0.35, z), 0.13, 0.02, top=0.08, segments=10)
+    for x in (-0.3, -0.08):
+        mesh.cylinder("concrete", (x, h + 0.42, 0.22), 0.045, 0.84, top=0.035, segments=8)
+    mesh.box("metal", (0.06, h * 0.7, 0), (0.24, 0.02, 0.04))
+    mesh.sphere("smoke", (-0.3, h + 0.92, 0.22), 0.08, rings=3, segments=6)
+
+
+BUILDERS = {
+    ("homes", 1): home_1, ("homes", 2): home_2, ("homes", 3): home_3,
+    ("shops", 1): shop_1, ("shops", 2): shop_2, ("shops", 3): shop_3,
+    ("works", 1): works_1, ("works", 2): works_2, ("works", 3): works_3,
+}
+
+
+# --- Roads, lots, ground ----------------------------------------------------
+
+ROAD = 0.56       # the carriageway's width
+KERB = 0.06
+
+
+def road(mesh, mask):
+    """One road tile joined towards each set bit: N=1, E=2, S=4, W=8."""
+    half, inner = 0.5, ROAD / 2
+    mesh.box("kerb", (0, 0.01, 0), (1.0, 0.02, 1.0))
+    mesh.box("asphalt", (0, 0.022, 0), (ROAD, 0.02, ROAD))
+    arms = {1: (0, -1), 2: (1, 0), 4: (0, 1), 8: (-1, 0)}
+    for bit, (dx, dz) in arms.items():
+        if not mask & bit:
+            continue
+        length = half - inner
+        centre = (dx * (inner + length / 2), 0.022, dz * (inner + length / 2))
+        size = (length if dx else ROAD, 0.02, length if dz else ROAD)
+        mesh.box("asphalt", centre, size)
+        # A dash of centre line on each arm, so direction reads at a glance.
+        dash = (0.12 if dx else 0.025, 0.004, 0.12 if dz else 0.025)
+        mesh.box("paint", (dx * 0.36, 0.034, dz * 0.36), dash)
+    if mask == 0:
+        mesh.box("paint", (0, 0.034, 0), (0.1, 0.004, 0.1))
+    # Trees on the corners of the kerb that no arm crosses, for a street feel.
+    for sx, sz, bits in ((-1, -1, 9), (1, -1, 3), (1, 1, 6), (-1, 1, 12)):
+        if mask & bits == 0:
+            tree(mesh, sx * 0.4, sz * 0.4, 0.7)
+
+
+def lot(mesh, zone):
+    mesh.box(f"lot-{zone}", (0, 0.006, 0), (0.94, 0.012, 0.94))
+    for sx in (-1, 1):
+        mesh.box("paint", (sx * 0.45, 0.014, 0), (0.02, 0.004, 0.9))
+        mesh.box("paint", (0, 0.014, sx * 0.45), (0.9, 0.004, 0.02))
+
+
+def cursor(mesh):
+    for sx in (-1, 1):
+        mesh.box("cursor", (sx * 0.48, 0.04, 0), (0.04, 0.04, 1.0))
+        mesh.box("cursor", (0, 0.04, sx * 0.48), (1.0, 0.04, 0.04))
+
+
+def ground(mesh, size):
+    """The borough's land: a slab of grass `size` cells across, soil beneath."""
+    mesh.box("grass", (0, -0.02, 0), (size, 0.04, size))
+    mesh.box("grass-edge", (0, -0.1, 0), (size + 0.02, 0.12, size + 0.02))
+    mesh.box("soil", (0, -0.4, 0), (size, 0.5, size), bevel=0.04)
+
+
+# --- Catalogue --------------------------------------------------------------
+
+GROUND_SIZE = 24
+
+
+def catalogue():
+    """Every model Borough uses: (name, folder, builder)."""
+    items = []
+    for zone in ZONES:
+        for density in DENSITIES:
+            for variant in range(1, VARIANTS + 1):
+                name = f"{zone}-{density}-{variant}"
+                build = BUILDERS[(zone, density)]
+                items.append((name, "buildings", lambda m, n=name, b=build: b(m, rng_for(n))))
+    for mask in range(16):
+        items.append((f"road-{mask}", "roads", lambda m, k=mask: road(m, k)))
+    for zone in ZONES:
+        items.append((f"lot-{zone}", "lots", lambda m, z=zone: lot(m, z)))
+    items.append(("cursor", "ui", cursor))
+    items.append(("ground", "land", lambda m: ground(m, GROUND_SIZE)))
+    return items
+
+
+def prefab(name, folder):
+    return {
+        "format_version": 1,
+        "metadata": {"name": name},
+        "entities": [{
+            "id": name,
+            "name": name,
+            "transform_3d": {"position": [0, 0, 0], "rotation": [0, 0, 0, 1], "scale": [1, 1, 1]},
+            "components": {"sindri.model": {"asset": f"models/{folder}/{name}.glb", "layer": 0}},
+        }],
+    }
+
+
+def bounds(mesh):
+    points = [p for positions, _, _ in mesh.groups.values() for p in positions]
+    return [[min(p[i] for p in points) for i in range(3)], [max(p[i] for p in points) for i in range(3)]]
+
+
+def build(out_dir):
+    """Write every model, its prefab and catalogue.json under `out_dir`."""
+    entries = []
+    for name, folder, make in catalogue():
+        mesh = Mesh()
+        make(mesh)
+        model = out_dir / "models" / folder / f"{name}.glb"
+        model.parent.mkdir(parents=True, exist_ok=True)
+        mesh.write(model, MATERIALS, name=name)
+        pre = out_dir / "prefabs" / f"{name}.prefab"
+        pre.parent.mkdir(parents=True, exist_ok=True)
+        pre.write_text(json.dumps(prefab(name, folder), indent=2) + "\n")
+        low, high = bounds(mesh)
+        triangles = sum(len(i) // 3 for _, _, i in mesh.groups.values())
+        entries.append({"name": name, "kind": folder, "model": f"models/{folder}/{name}.glb",
+                        "prefab": f"prefabs/{name}.prefab", "min": [round(v, 4) for v in low],
+                        "max": [round(v, 4) for v in high], "triangles": triangles})
+    (out_dir / "catalogue.json").write_text(json.dumps({"ground_size": GROUND_SIZE, "items": entries}, indent=2) + "\n")
+    return entries
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", type=Path, default=ASSETS)
+    args = parser.parse_args()
+    entries = build(args.out)
+    print(f"wrote {len(entries)} models to {args.out / 'models'}")
+
+
+if __name__ == "__main__":
+    main()

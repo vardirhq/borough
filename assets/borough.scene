@@ -1,0 +1,896 @@
+{
+  "format_version": 10,
+  "metadata": {
+    "name": "Borough"
+  },
+  "entities": [
+    {
+      "id": "environment",
+      "name": "Environment",
+      "components": {
+        "sindri.environment": {
+          "background": [
+            0.62,
+            0.8,
+            0.92,
+            1.0
+          ],
+          "ambient_color": [
+            0.86,
+            0.9,
+            1.0
+          ],
+          "ambient_intensity": 0.55,
+          "ambient_occlusion": {
+            "enabled": true,
+            "strength": 0.5
+          },
+          "shadows": {
+            "enabled": true,
+            "distance": 40.0,
+            "map_size": 2048,
+            "bias": 0.0015
+          },
+          "fog": {
+            "enabled": true,
+            "color": [
+              0.62,
+              0.8,
+              0.92
+            ],
+            "density": 0.0,
+            "distance": 70.0,
+            "start": 40.0,
+            "height": 0.0,
+            "height_falloff": 0.0
+          },
+          "post_process": {
+            "exposure": 0.0,
+            "contrast": 1.05,
+            "saturation": 1.08,
+            "tone_mapping": "aces",
+            "vignette": 0.12
+          }
+        }
+      }
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform_3d": {
+        "position": [
+          0,
+          20,
+          0
+        ],
+        "rotation": [
+          -0.423434,
+          -0.232625,
+          -0.1134588,
+          0.8681684
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.light": {
+          "kind": "directional",
+          "color": [
+            1.0,
+            0.95,
+            0.86
+          ],
+          "intensity": 2.2
+        }
+      }
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "transform_3d": {
+        "position": [
+          10.54507,
+          21.29795,
+          10.54507
+        ],
+        "rotation": [
+          -0.4266001,
+          0.3394444,
+          0.1767035,
+          0.8194912
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.camera": {
+          "projection": "perspective",
+          "vertical_fov_degrees": 32.0,
+          "near": 0.5,
+          "far": 120.0
+        },
+        "sindri.script": {
+          "source": "scripts/camera.decay",
+          "script": "CityCamera",
+          "properties": {
+            "distance": 26.0
+          }
+        }
+      }
+    },
+    {
+      "id": "ground",
+      "name": "Ground",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/land/ground.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "city",
+      "name": "City",
+      "components": {
+        "sindri.script": {
+          "source": "scripts/city.decay",
+          "script": "City",
+          "properties": {
+            "homes_1_1": "prefabs/homes-1-1.prefab",
+            "homes_1_2": "prefabs/homes-1-2.prefab",
+            "homes_2_1": "prefabs/homes-2-1.prefab",
+            "homes_2_2": "prefabs/homes-2-2.prefab",
+            "homes_3_1": "prefabs/homes-3-1.prefab",
+            "homes_3_2": "prefabs/homes-3-2.prefab",
+            "shops_1_1": "prefabs/shops-1-1.prefab",
+            "shops_1_2": "prefabs/shops-1-2.prefab",
+            "shops_2_1": "prefabs/shops-2-1.prefab",
+            "shops_2_2": "prefabs/shops-2-2.prefab",
+            "shops_3_1": "prefabs/shops-3-1.prefab",
+            "shops_3_2": "prefabs/shops-3-2.prefab",
+            "works_1_1": "prefabs/works-1-1.prefab",
+            "works_1_2": "prefabs/works-1-2.prefab",
+            "works_2_1": "prefabs/works-2-1.prefab",
+            "works_2_2": "prefabs/works-2-2.prefab",
+            "works_3_1": "prefabs/works-3-1.prefab",
+            "works_3_2": "prefabs/works-3-2.prefab",
+            "road_0": "prefabs/road-0.prefab",
+            "road_1": "prefabs/road-1.prefab",
+            "road_2": "prefabs/road-2.prefab",
+            "road_3": "prefabs/road-3.prefab",
+            "road_4": "prefabs/road-4.prefab",
+            "road_5": "prefabs/road-5.prefab",
+            "road_6": "prefabs/road-6.prefab",
+            "road_7": "prefabs/road-7.prefab",
+            "road_8": "prefabs/road-8.prefab",
+            "road_9": "prefabs/road-9.prefab",
+            "road_10": "prefabs/road-10.prefab",
+            "road_11": "prefabs/road-11.prefab",
+            "road_12": "prefabs/road-12.prefab",
+            "road_13": "prefabs/road-13.prefab",
+            "road_14": "prefabs/road-14.prefab",
+            "road_15": "prefabs/road-15.prefab",
+            "lot_homes": "prefabs/lot-homes.prefab",
+            "lot_shops": "prefabs/lot-shops.prefab",
+            "lot_works": "prefabs/lot-works.prefab",
+            "cursor": "prefabs/cursor.prefab"
+          }
+        }
+      }
+    },
+    {
+      "id": "hud",
+      "name": "Hud",
+      "components": {
+        "sindri.script": {
+          "source": "scripts/hud.decay",
+          "script": "Hud"
+        }
+      }
+    },
+    {
+      "id": "hud-stats",
+      "name": "Stats",
+      "transform_3d": {
+        "position": [
+          0,
+          0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1.6,
+          0.07,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.98,
+            0.97,
+            0.93,
+            0.92
+          ],
+          "stroke": [
+            0.33,
+            0.42,
+            0.5,
+            1.0
+          ],
+          "stroke_width": 0.01,
+          "corner_radius": 0.3,
+          "anchor": "center",
+          "layer": 20
+        },
+        "sindri.ui.text": {
+          "text": "$600    Pop 0    Jobs 0    Approval 65%",
+          "font": "fonts/AlegreyaSans-Medium.ttf",
+          "font_size": 0.042,
+          "color": [
+            0.12,
+            0.16,
+            0.2,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 21
+        }
+      }
+    },
+    {
+      "id": "hud-date",
+      "name": "Date",
+      "transform_3d": {
+        "position": [
+          0,
+          0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1.6,
+          0.07,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.98,
+            0.97,
+            0.93,
+            0.92
+          ],
+          "stroke": [
+            0.33,
+            0.42,
+            0.5,
+            1.0
+          ],
+          "stroke_width": 0.01,
+          "corner_radius": 0.3,
+          "anchor": "center",
+          "layer": 20
+        },
+        "sindri.ui.text": {
+          "text": "Jan, year 1",
+          "font": "fonts/AlegreyaSans-Medium.ttf",
+          "font_size": 0.042,
+          "color": [
+            0.12,
+            0.16,
+            0.2,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 21
+        }
+      }
+    },
+    {
+      "id": "hud-wants",
+      "name": "Wants",
+      "transform_3d": {
+        "position": [
+          0,
+          0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1.6,
+          0.07,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.98,
+            0.97,
+            0.93,
+            0.92
+          ],
+          "stroke": [
+            0.33,
+            0.42,
+            0.5,
+            1.0
+          ],
+          "stroke_width": 0.01,
+          "corner_radius": 0.3,
+          "anchor": "center",
+          "layer": 20
+        },
+        "sindri.ui.text": {
+          "text": "Wanted:  homes +   shops -   works +",
+          "font": "fonts/AlegreyaSans-Medium.ttf",
+          "font_size": 0.036,
+          "color": [
+            0.12,
+            0.16,
+            0.2,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 21
+        }
+      }
+    },
+    {
+      "id": "hud-message",
+      "name": "Message",
+      "transform_3d": {
+        "position": [
+          0,
+          0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1.6,
+          0.07,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.98,
+            0.97,
+            0.93,
+            0.92
+          ],
+          "stroke": [
+            0.33,
+            0.42,
+            0.5,
+            1.0
+          ],
+          "stroke_width": 0.01,
+          "corner_radius": 0.3,
+          "anchor": "center",
+          "layer": 20
+        },
+        "sindri.ui.text": {
+          "text": "",
+          "font": "fonts/AlegreyaSans-Medium.ttf",
+          "font_size": 0.042,
+          "color": [
+            0.12,
+            0.16,
+            0.2,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 21
+        }
+      }
+    },
+    {
+      "id": "tool-marker",
+      "name": "Tool marker",
+      "transform_3d": {
+        "position": [
+          0,
+          -0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.33,
+          0.19,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            1.0,
+            0.84,
+            0.35,
+            1.0
+          ],
+          "stroke": [
+            0.85,
+            0.55,
+            0.1,
+            1.0
+          ],
+          "stroke_width": 0.02,
+          "corner_radius": 0.3,
+          "anchor": "center",
+          "layer": 29
+        }
+      }
+    },
+    {
+      "id": "tool-road",
+      "name": "Road",
+      "transform_3d": {
+        "position": [
+          0,
+          -0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.3,
+          0.16,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.86,
+            0.86,
+            0.84,
+            1.0
+          ],
+          "stroke": [
+            0.33,
+            0.42,
+            0.5,
+            1.0
+          ],
+          "stroke_width": 0.012,
+          "corner_radius": 0.25,
+          "anchor": "center",
+          "layer": 30
+        },
+        "sindri.ui.button": {
+          "label": "Road"
+        },
+        "sindri.ui.text": {
+          "text": "Road",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.05,
+          "color": [
+            0.12,
+            0.16,
+            0.2,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 31
+        }
+      }
+    },
+    {
+      "id": "tool-homes",
+      "name": "Homes",
+      "transform_3d": {
+        "position": [
+          0,
+          -0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.3,
+          0.16,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.73,
+            0.88,
+            0.65,
+            1.0
+          ],
+          "stroke": [
+            0.33,
+            0.42,
+            0.5,
+            1.0
+          ],
+          "stroke_width": 0.012,
+          "corner_radius": 0.25,
+          "anchor": "center",
+          "layer": 30
+        },
+        "sindri.ui.button": {
+          "label": "Homes"
+        },
+        "sindri.ui.text": {
+          "text": "Homes",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.05,
+          "color": [
+            0.12,
+            0.16,
+            0.2,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 31
+        }
+      }
+    },
+    {
+      "id": "tool-shops",
+      "name": "Shops",
+      "transform_3d": {
+        "position": [
+          0,
+          -0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.3,
+          0.16,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.66,
+            0.8,
+            0.94,
+            1.0
+          ],
+          "stroke": [
+            0.33,
+            0.42,
+            0.5,
+            1.0
+          ],
+          "stroke_width": 0.012,
+          "corner_radius": 0.25,
+          "anchor": "center",
+          "layer": 30
+        },
+        "sindri.ui.button": {
+          "label": "Shops"
+        },
+        "sindri.ui.text": {
+          "text": "Shops",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.05,
+          "color": [
+            0.12,
+            0.16,
+            0.2,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 31
+        }
+      }
+    },
+    {
+      "id": "tool-works",
+      "name": "Works",
+      "transform_3d": {
+        "position": [
+          0,
+          -0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.3,
+          0.16,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.95,
+            0.83,
+            0.56,
+            1.0
+          ],
+          "stroke": [
+            0.33,
+            0.42,
+            0.5,
+            1.0
+          ],
+          "stroke_width": 0.012,
+          "corner_radius": 0.25,
+          "anchor": "center",
+          "layer": 30
+        },
+        "sindri.ui.button": {
+          "label": "Works"
+        },
+        "sindri.ui.text": {
+          "text": "Works",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.05,
+          "color": [
+            0.12,
+            0.16,
+            0.2,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 31
+        }
+      }
+    },
+    {
+      "id": "tool-clear",
+      "name": "Clear",
+      "transform_3d": {
+        "position": [
+          0,
+          -0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.3,
+          0.16,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.94,
+            0.72,
+            0.68,
+            1.0
+          ],
+          "stroke": [
+            0.33,
+            0.42,
+            0.5,
+            1.0
+          ],
+          "stroke_width": 0.012,
+          "corner_radius": 0.25,
+          "anchor": "center",
+          "layer": 30
+        },
+        "sindri.ui.button": {
+          "label": "Clear"
+        },
+        "sindri.ui.text": {
+          "text": "Clear",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.05,
+          "color": [
+            0.12,
+            0.16,
+            0.2,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 31
+        }
+      }
+    },
+    {
+      "id": "speed",
+      "name": "Speed",
+      "transform_3d": {
+        "position": [
+          0,
+          -0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.3,
+          0.16,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0.93,
+            0.93,
+            0.93,
+            1.0
+          ],
+          "stroke": [
+            0.33,
+            0.42,
+            0.5,
+            1.0
+          ],
+          "stroke_width": 0.012,
+          "corner_radius": 0.25,
+          "anchor": "center",
+          "layer": 30
+        },
+        "sindri.ui.button": {
+          "label": ">>"
+        },
+        "sindri.ui.text": {
+          "text": ">>",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.05,
+          "color": [
+            0.12,
+            0.16,
+            0.2,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 31
+        }
+      }
+    },
+    {
+      "id": "restart",
+      "name": "Restart",
+      "transform_3d": {
+        "position": [
+          0,
+          -0.9,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          0.3,
+          0.16,
+          1
+        ]
+      },
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            1.0,
+            0.84,
+            0.35,
+            1.0
+          ],
+          "stroke": [
+            0.33,
+            0.42,
+            0.5,
+            1.0
+          ],
+          "stroke_width": 0.012,
+          "corner_radius": 0.25,
+          "anchor": "center",
+          "layer": 30
+        },
+        "sindri.ui.button": {
+          "label": "New borough"
+        },
+        "sindri.ui.text": {
+          "text": "New borough",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.05,
+          "color": [
+            0.12,
+            0.16,
+            0.2,
+            1.0
+          ],
+          "anchor": "center",
+          "layer": 31
+        }
+      }
+    }
+  ]
+}

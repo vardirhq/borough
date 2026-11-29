@@ -1,0 +1,7 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["*.scene"], "url": "./.sindri/scene.schema.json" },
+    { "fileMatch": ["*.prefab"], "url": "./.sindri/prefab.schema.json" }
+  ],
+  "files.associations": { "*.scene": "json", "*.prefab": "json" }
+}
