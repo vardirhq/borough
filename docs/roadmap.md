@@ -57,12 +57,13 @@ wondering why land does not grow.
 - [ ] Build accessible map overlays for road access, power, water, services,
   pollution, greenery and zoning/growth blockers, using simulation data.
 - [x] Show existing and proposed coverage distinctly while placing a service;
-  describe actual square-radius coverage, not road-network coverage. Distinguish
-  the chosen tool's footprint, cost, unmet requirements and overlap.
+  describe actual square-radius coverage, not road-network coverage.
+- [ ] Make the chosen tool's footprint, cost and unmet requirements clear.
 - [ ] Expand the inspector with current status, next growth requirement,
   service coverage, local influences and nearby jobs/demand where calculated.
-- [x] Show a budget breakdown (income, upkeep, trend) and approachable help;
-  validate that UI values update after build, remove, undo, growth and reload.
+- [x] Show current monthly tax income and upkeep in the borough report.
+- [ ] Add budget trends and approachable help; validate values after build,
+  remove, undo, growth and reload.
 - [ ] Add onboarding that teaches roads, zones, power and inspection through
   optional goals, without forcing a single layout or blocking returning users.
 
