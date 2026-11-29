@@ -1,0 +1,184 @@
+# Working with Sindri: a report from building Borough
+
+Borough is a small city builder made with Sindri as an **external project**:
+its own repository, content only (scenes, Decay, Weave, generated assets), built
+against one pinned engine commit. This report is what building it was like:
+what worked, what got in the way, which engine gaps it found and what would
+help most. It is written for the people working on the engine, and kept up to
+date as Borough grows.
+
+Each finding says how sure it is: **confirmed** (reproduced, cause known),
+**observed** (reproduced, cause not pinned down) or **opinion**.
+
+*Engine pinned at the time of writing:* `909aca8` (main, 26 Nov 2026).
+
+## Summary
+
+The engine's agent-facing tooling is the best part of working with it.
+`sindri project new`, `sindri project check`, the Decay checker and above all
+`sindri play run` with `expect:` steps turned "does it work?" into a command
+with an exit code, so every feature in Borough has a headless test that plays
+it, and CI runs them. Weave is close enough to CSS that thinking in web design
+works, and the result looks like a real product.
+
+The costs were in the places where the engine is still young: a few Weave
+layout behaviours that differ from CSS without saying so, Decay limits that
+force verbose workarounds (38 prefab fields, words that cannot live in shared
+state), and no 3D instancing for a genre whose whole point is many buildings.
+
+## Setting up an external project
+
+**Worked well**
+
+- `sindri project new` writes a project with an `AGENTS.md`, a Claude skill,
+  scene and prefab JSON schemas and VS Code settings. The guide's rule, "learn
+  the shapes from the engine, never from memory", is the right one: every
+  shape I needed was answered by `sindri capabilities …`.
+- The external-project pattern (low-tide-3d and mujaffa-remaster did it first)
+  works: pin a commit, build `sindri`, `decay-lsp` and `sindri-export` once per
+  pin in CI and cache them. A Borough change that touches no engine code never
+  waits on an engine build; the first run took about 7 minutes, later ones a
+  few.
+- `sindri-export` exports a project from outside the engine repository with
+  no special handling.
+
+**Friction**
+
+- *Confirmed.* Building the CLI needs ALSA and udev development headers, even
+  though the CLI plays headless and makes no sound. Every CI job and fresh
+  container pays for an apt install. A feature flag that leaves audio and
+  input backends out of `sindri-cli` would remove it.
+- *Confirmed.* `--scene` takes a scene's **file name** (`review.scene`), not
+  its path from the manifest or its `metadata.name`. The error ("sindri.toml
+  lists no scene review") does not say what it expected. Accepting the path
+  as written in `sindri.toml`, or listing the names it knows, would help.
+- *Opinion.* There is no versioned release to depend on, so "which engine"
+  is a commit SHA in a file. That is fine for now; a tag per engine milestone
+  would let external projects say what they need.
+
+## Headless play and testing
+
+**Worked well**
+
+- `sindri play run --steps "…"` with `expect:` is the single most useful tool
+  here. A failed expectation exits 1 and reports what was there instead, so a
+  play run is a test. Borough has six: toolbar, painting a line, panning with
+  the Look tool, the inspector, a first year that is re-elected, a lost vote,
+  and the stakes report. They caught real regressions while rebuilding the
+  interface.
+- `click:<id>` presses a laid-out UI element by id, so interface tests do not
+  depend on pixel positions. `move`, `down` and `up` drive the world.
+- `shot:` and `render capture` work in CI on software Vulkan (Mesa lavapipe),
+  so every pull request carries pictures of the game at its sizes.
+
+**Friction**
+
+- *Confirmed.* A board value that no script has written yet is reported as
+  "nothing", so `expect:voted_out=0` fails until a script writes it. Borough
+  writes every value once at start. Reporting a `state` field's declared
+  starting value would remove the boilerplate.
+- *Confirmed.* `click:` takes an entity **id**, while `World.find` in Decay
+  takes a **name**. Borough gives UI elements the same id and name to avoid
+  thinking about it; one convention for both would be easier.
+- *Opinion.* There is no step for a second finger, so two-finger pan and
+  pinch cannot be tested headless. A `touch:<id>,<x>,<y>` / `lift:<id>` pair
+  would cover them.
+
+## Decay
+
+**Worked well**
+
+- The checker's messages are precise and say what to write instead
+  ("`lowercase` is a property, not a function: write `.lowercase`").
+- `state Game { … }` gives a typed, shared board that tests read for free.
+- `shared const` across files keeps tool and mood numbers in one place.
+- Splitting the game into a model/controller script (`city.decay`) and a view
+  script (`hud.decay`) that only renders the board worked cleanly.
+
+**Gaps**
+
+1. *Confirmed.* **A script reaches a prefab only through an exported field.**
+   Borough's City script declares 41 `@export let …: Prefab` fields (one per model) and long
+   if-chains to choose among them, all of it generated. A `List<Prefab>`
+   export or spawning a project prefab by path would make the catalogue data.
+2. *Confirmed.* **Shared `state` holds numbers, flags and enums only.** Every
+   message, inspector line and dialog text has to be written into its element
+   by id from the script that decides it, and the board carries numbers the
+   view styles by. Strings in state would let the view own all its text and
+   tests read messages directly.
+3. *Confirmed.* **No way to change an entity's model.** A building that grows
+   is despawned and its next size spawned. It works; an upgrade animation or a
+   stable entity would want the model settable.
+4. *Confirmed.* **`decay-lsp --check a.decay b.decay`, run from the project
+   root, reports a sibling file's `state` members as unknown**, while
+   `--check .`, the same files from inside their directory, and the runtime
+   all see them. Borough's CI checks the whole project, which is clean.
+5. *Confirmed.* A trailing comma after the last argument of a call
+   (`Vec3(a, b, c,)`) is a syntax error. Most languages people come from allow
+   it, and generated code produces it.
+
+## Weave
+
+Weave is the part that most changed what Borough looks like. Design tokens as
+custom properties, components as classes, state as classes a script toggles,
+flexbox, `@media` for phones upright and on their side, transitions and
+`@keyframes`: the interface was built the way a small web app is, and it holds
+together at 1280×720, 390×844 and 844×390.
+
+**Differences from CSS that cost time**
+
+1. *Confirmed.* **An element takes its anchor from the outermost ancestor
+   that declares one.** A full-screen `.hud` root with a `sindri.ui.shape`
+   declares `center`, so every card under it anchors to the middle of the
+   screen whatever its own `anchor` says. The root must have no shape, text or
+   image. This is documented in the hierarchy source, not in the Weave guide,
+   and nothing warns about it. A `project check` warning for an anchor that
+   an ancestor overrides would have saved an hour.
+2. *Confirmed.* **`text-align` does not move a single line within a wider
+   box.** It places lines within the text block, and the block is centred by
+   its anchor. To left-align a label, Borough sizes it to its words
+   (`width: auto`) and lets the row or column place it at the start.
+3. *Confirmed.* **`x` and `y` refuse percentages** ("invalid `x` value
+   `-50%`"), so an absolutely positioned child cannot be placed relative to its
+   parent's size. Borough keeps meter fills in the flow instead.
+4. *Confirmed.* **No way to change an image's picture**, from Weave or Decay.
+   An icon that depends on state is two elements, one shown at a time.
+5. *Observed.* **`text-wrap: word` on a fixed-width text whose words a script
+   sets did not wrap**; the line ran past both edges. Borough keeps runtime
+   text to one short line.
+6. *Observed.* **On a portrait screen (390×844), a label sized to its words is
+   placed a little left of where it should be, by up to about 18px, and by
+   different amounts for labels of the same length.** The same layout at
+   844×390 and 1280×720 is exact. It looks like the measured width and the
+   drawn width disagree at that size. The council report's rows show it.
+   Shrinking the authored font size did not change it. Not yet diagnosed.
+7. *Opinion.* There is no `display: none`; hiding is `World.set_active` from
+   Decay. That is workable, but a class-driven `hidden` would let the
+   stylesheet own visibility the way it owns everything else.
+
+## Assets and rendering
+
+- Generating every model in Python and writing GLB with a small writer (copied
+  from the engine's `tools/glb.py`) works very well: flat-shaded low-poly
+  models import without fuss, and a review scene rendered in CI shows every
+  model on every pull request.
+- The environment component (ambient occlusion, shadows, tone mapping, fog)
+  makes plain coloured boxes look finished.
+- *Confirmed gap.* **3D draws are not instanced or batched** (the engine's own
+  parity table says so). A built-up borough is hundreds of model instances,
+  and `assets/stress.scene` is the worst case. Borough keeps its catalogue to
+  a few dozen repeated models so instancing can make them cheap later. Not yet
+  measured on a phone.
+
+## Recommendations, most useful first
+
+1. **3D instancing for repeated models.** It is the one gap that limits how
+   big Borough, or any city or strategy game, can get.
+2. **Prefabs as data in Decay:** a `List<Prefab>` export or spawn-by-path.
+3. **Strings in shared `state`.**
+4. **Fix or document the Weave differences above**, especially the anchor
+   inheritance rule, and warn about it in `project check`.
+5. **A headless step for touches**, so multi-touch can be tested.
+6. **An audio-free build of `sindri-cli`** for CI and agents.
+7. **Report a `state` field's starting value on the board** before any script
+   writes it.

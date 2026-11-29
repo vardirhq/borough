@@ -33,6 +33,10 @@ const ROAD_COST: number = 10.0;
 const ZONE_COST: number = 5.0;
 const CLEAR_COST: number = 2.0;
 const START_MONEY: number = 600.0;
+const TAX_RESIDENT: number = 0.5;
+const TAX_JOB: number = 0.3;
+const UPKEEP_ROAD: number = 1.0;
+const UPKEEP_LOT: number = 0.3;
 
 state Game {
     var money: number = 600.0;
@@ -585,7 +589,7 @@ script City {
         }
         if k == ROAD {
             write("insp-title", "Road");
-            write("insp-detail", "Upkeep $0.60 a month.");
+            write("insp-detail", "Upkeep $" + UPKEEP_ROAD.fixed(2) + " a month.");
             let joins = bits(road_mask(c));
             write("insp-status", "Joins " + plural(joins, "neighbour") + ".");
             return;
@@ -739,7 +743,8 @@ script City {
         Game.want_works = population * 0.5 + 6.0 - works;
         Game.smoky_homes = polluted;
         Game.jobless = max(0.0, population - Game.jobs);
-        Game.income = round(population * 0.8 + Game.jobs * 0.5 - roads * 0.6 - lots * 0.2);
+        // Taxes from residents and jobs, less upkeep on every road and lot.
+        Game.income = round(population * TAX_RESIDENT + Game.jobs * TAX_JOB - roads * UPKEEP_ROAD - lots * UPKEEP_LOT);
         opinion();
         mark_trouble();
     }

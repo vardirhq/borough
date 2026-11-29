@@ -69,3 +69,15 @@ Run("The Look tool explains a place: an empty lot with no road says so,",
     .then("key:Digit1", "key:ArrowUp", "key:Enter", "expect:inspected=300", "expect:insp_mood<3",
           "key:Escape", "expect:inspected=-1") \
     .write("inspect")
+
+Run("Readable stakes: works beside homes put clouds over them and the report",
+    "says so; a lot with no road gets a pin; debt costs votes; the approval",
+    "card opens and closes the report.") \
+    .row("road", 6, 14, 12).row("homes", 6, 14, 11).row("works", 6, 14, 13).row("homes", 6, 6, 16) \
+    .then("expect:roadless=1", "key:F", "wait:4",
+          "expect:smoky_homes>=3", "expect:ap_air<0", "expect:ap_target<70", "expect:income>0",
+          "click:civic", "expect:report=1", "shot:report",
+          "click:report-close", "expect:report=0",
+          "key:R", "expect:report=1", "key:R", "expect:report=0",
+          "set:money=-50", "wait:1", "expect:ap_credit=-25") \
+    .write("stakes")
