@@ -274,13 +274,14 @@ def sawtooth(mesh, material, cx, cz, w, d, y, teeth):
 
 
 def works_1(mesh, r):
-    """A workshop: a shed with a north-light roof and a yard."""
+    """A workshop: a shed with a north-light roof, a flue and a yard."""
     w, d, h = r.uniform(0.5, 0.62), r.uniform(0.46, 0.56), r.uniform(0.24, 0.3)
     wall = r.choice(WALLS["works"])
     mesh.box(wall, (0, h / 2, -0.06), (w, h, d))
     sawtooth(mesh, "roof-flat", 0, -0.06, w, d, h, 3)
     mesh.box("metal", (0, 0.11, -0.06 - d / 2 - 0.006), (w * 0.4, 0.2, 0.012))
     mesh.box("kerb", (0, 0.005, 0.32), (w, 0.01, 0.18))
+    mesh.cylinder("metal", (0.18, 0.39, 0.08), 0.032, 0.32, segments=8)
     for i in range(r.randint(1, 3)):
         mesh.box("door", (-w / 3 + i * 0.12, 0.04, 0.3), (0.08, 0.08, 0.08))
 
@@ -294,8 +295,7 @@ def works_2(mesh, r):
     mesh.box("wall-stone", (-w / 2 + 0.11, h / 2 + 0.06, 0), (0.22, h + 0.12, d + 0.02))
     windows(mesh, -w / 2 + 0.11, 0, 0.22, d + 0.02, h * 0.75, 0.08, 2, faces="NS")
     mesh.box("metal", (0.1, 0.13, -d / 2 - 0.006), (0.22, 0.24, 0.012))
-    mesh.cylinder("wall-brick", (w / 2 - 0.1, h + 0.25, d / 2 - 0.1), 0.05, 0.9, top=0.04, segments=8)
-    mesh.sphere("smoke", (w / 2 - 0.08, h + 0.78, d / 2 - 0.12), 0.07, rings=3, segments=6)
+    mesh.cylinder("wall-brick", (0.31, 0.69, 0.18), 0.05, 0.9, top=0.04, segments=8)
 
 
 def works_3(mesh, r):
@@ -308,9 +308,8 @@ def works_3(mesh, r):
         mesh.cylinder("tank", (0.27, 0.17, z), 0.13, 0.34, segments=10)
         mesh.cylinder("metal", (0.27, 0.35, z), 0.13, 0.02, top=0.08, segments=10)
     for x in (-0.3, -0.08):
-        mesh.cylinder("concrete", (x, h + 0.42, 0.22), 0.045, 0.84, top=0.035, segments=8)
+        mesh.cylinder("concrete", (x, 1.1, 0.22), 0.045, 0.84, top=0.035, segments=8)
     mesh.box("metal", (0.06, h * 0.7, 0), (0.24, 0.02, 0.04))
-    mesh.sphere("smoke", (-0.3, h + 0.92, 0.22), 0.08, rings=3, segments=6)
 
 
 BUILDERS = {
@@ -403,6 +402,12 @@ def mark_smoke(mesh):
         mesh.sphere(m, (x, y, 0), r, rings=4, segments=8)
 
 
+def smoke_puff(mesh):
+    """A lightweight cloudlet to animate above chimneys in world space."""
+    mesh.sphere("smoke", (0, 0, 0), 0.17, rings=3, segments=7)
+    mesh.sphere("smoke", (0.13, 0.06, 0.02), 0.13, rings=3, segments=7)
+
+
 def park(mesh, r):
     """A small park: lawn, a crossing path, trees, a pond and a bench."""
     mesh.box("park-grass", (0, 0.015, 0), (0.9, 0.03, 0.9), bevel=0.01)
@@ -416,7 +421,7 @@ def park(mesh, r):
 
 
 def power_plant(mesh, r):
-    """A power plant: a turbine hall, a cooling tower with its plume, a stack."""
+    """A power plant: a turbine hall, a cooling tower and a stack."""
     mesh.box("plant-wall", (-0.14, 0.2, 0.1), (0.5, 0.4, 0.5), bevel=0.01)
     mesh.box("roof-flat", (-0.14, 0.41, 0.1), (0.52, 0.02, 0.52))
     mesh.box("plant-stripe", (-0.14, 0.33, 0.1), (0.505, 0.05, 0.505))
@@ -424,8 +429,6 @@ def power_plant(mesh, r):
     # A cooling tower: waisted, wider at the foot.
     mesh.cylinder("concrete", (0.24, 0.2, -0.2), 0.19, 0.4, top=0.13, segments=14)
     mesh.cylinder("concrete", (0.24, 0.5, -0.2), 0.13, 0.2, top=0.15, segments=14)
-    mesh.sphere("smoke", (0.24, 0.72, -0.2), 0.13, rings=3, segments=8)
-    mesh.sphere("smoke", (0.3, 0.84, -0.16), 0.1, rings=3, segments=8)
     mesh.cylinder("wall-brick", (-0.32, 0.55, -0.2), 0.04, 1.1, top=0.03, segments=8)
     mesh.cylinder("plant-stripe", (-0.32, 1.02, -0.2), 0.034, 0.06, segments=8)
 
@@ -685,6 +688,7 @@ def catalogue():
     items.append(("map-new", "ui", lambda m: cursor(m, "map-new")))
     items.append(("mark-road", "ui", mark_road))
     items.append(("mark-smoke", "ui", mark_smoke))
+    items.append(("smoke-puff", "ui", smoke_puff))
     items.append(("mark-power", "ui", mark_power))
     items.append(("mark-wait", "ui", mark_wait))
     items.append(("park", "buildings", lambda m: park(m, rng_for("park"))))

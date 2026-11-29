@@ -217,10 +217,10 @@
       ],
       "max": [
         0.302,
-        0.3899,
+        0.55,
         0.41
       ],
-      "triangles": 72
+      "triangles": 100
     },
     {
       "name": "works-1-2",
@@ -234,10 +234,10 @@
       ],
       "max": [
         0.2672,
-        0.3408,
+        0.55,
         0.41
       ],
-      "triangles": 72
+      "triangles": 100
     },
     {
       "name": "works-2-1",
@@ -251,10 +251,10 @@
       ],
       "max": [
         0.41,
-        1.2717,
+        1.14,
         0.2813
       ],
-      "triangles": 168
+      "triangles": 144
     },
     {
       "name": "works-2-2",
@@ -268,10 +268,10 @@
       ],
       "max": [
         0.41,
-        1.2912,
+        1.14,
         0.3069
       ],
-      "triangles": 168
+      "triangles": 144
     },
     {
       "name": "works-3-1",
@@ -285,10 +285,10 @@
       ],
       "max": [
         0.3936,
-        1.7004,
+        1.52,
         0.42
       ],
-      "triangles": 392
+      "triangles": 368
     },
     {
       "name": "works-3-2",
@@ -302,10 +302,10 @@
       ],
       "max": [
         0.3936,
-        1.6812,
+        1.52,
         0.42
       ],
-      "triangles": 392
+      "triangles": 368
     },
     {
       "name": "homes-wide",
@@ -852,6 +852,23 @@
       "triangles": 192
     },
     {
+      "name": "smoke-puff",
+      "kind": "ui",
+      "model": "models/ui/smoke-puff.glb",
+      "prefab": "prefabs/smoke-puff.prefab",
+      "min": [
+        -0.1472,
+        -0.17,
+        -0.1435
+      ],
+      "max": [
+        0.2426,
+        0.19,
+        0.1435
+      ],
+      "triangles": 56
+    },
+    {
       "name": "mark-power",
       "kind": "ui",
       "model": "models/ui/mark-power.glb",
@@ -1274,7 +1291,7 @@
         1.1,
         0.36
       ],
-      "triangles": 388
+      "triangles": 324
     },
     {
       "name": "wind-turbine",

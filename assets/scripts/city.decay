@@ -74,6 +74,11 @@ const HAS_POLICE: number = 16.0;
 const HAS_FIRE: number = 32.0;
 const HAS_GREEN: number = 64.0;
 const HAS_SMOKE: number = 128.0;
+// A steady westerly wind carries smoke toward the east (+X).
+const WIND_EAST: number = 1.0;
+const SMOKE_REACH: number = 4.0;
+const SMOKE_EMITTER_LIMIT: number = 12.0;
+const PUFFS_PER_STACK: number = 4.0;
 
 shared const MAP_POLLUTION: number = 9.0;
 shared const MAP_GROWTH: number = 10.0;
@@ -125,10 +130,14 @@ state Game {
     var overlay_new: number = 0.0;
     var overlay_existing: number = 0.0;
     var map_smoke_tiles: number = 0.0;
+    var smoke_emitters: number = 0.0;
+    var camera_target_x: number = 0.0;
+    var camera_target_z: number = 0.0;
     var map_growth_waiting: number = 0.0;
     var map_growth_ready: number = 0.0;
     var highlighted_tiles: number = 0.0;
     var insp_power: number = 0.0;
+    var insp_smoke: number = 0.0;
     var insp_water: number = 0.0;
     var tallest: number = 0.0;
     var tool: number = 1.0;
@@ -150,6 +159,7 @@ state Game {
     var plan_cost: number = 0.0;
     // Placeable planned zone cells without road access after this plan.
     var plan_roadless: number = 0.0;
+    var plan_smoke: number = 0.0;
     var plan_direct: number = 0.0;
     var plan_second_row: number = 0.0;
     var painted: number = 0.0;
@@ -262,6 +272,7 @@ script City {
     @export let cursor_bad: Prefab;
     @export let mark_road: Prefab;
     @export let mark_smoke: Prefab;
+    @export let smoke_puff: Prefab;
     @export let mark_power: Prefab;
     @export let mark_wait: Prefab;
     @export let mark_water: Prefab;
@@ -357,6 +368,10 @@ script City {
     var undo_money: number = 0.0;
     // Buildings rising into place: cell to how far up, 0 to 1.
     var rising: Map<number, number> = [:];
+    var smoke_sources: List<number> = [];
+    var visible_stacks: List<number> = [];
+    var smoke_puffs: List<Entity> = [];
+    var smoke_refresh: number = 0.0;
     // Cars: each drives from `from` towards `to`, `along` of the way there.
     var cars: List<Entity> = [];
     var car_from: List<number> = [];
@@ -471,6 +486,7 @@ script City {
         clock += dt;
         bob_marks();
         raise_buildings(dt);
+        animate_smoke(dt);
         drive(dt);
     }
 
@@ -759,6 +775,7 @@ script City {
         Game.planned = 0.0;
         Game.plan_cost = 0.0;
         Game.plan_roadless = 0.0;
+        Game.plan_smoke = 0.0;
         Game.plan_direct = 0.0;
         Game.plan_second_row = 0.0;
         zone_preview_styles = [:];
@@ -879,10 +896,12 @@ script City {
     fn show_preview() {
         preview_money = Game.money;
         Game.plan_roadless = 0.0;
+        Game.plan_smoke = 0.0;
         Game.plan_direct = 0.0;
         Game.plan_second_row = 0.0;
         zone_preview_styles = [:];
-        let zoning = is_zone(kind_of(Game.tool));
+        let zone = kind_of(Game.tool);
+        let zoning = is_zone(zone);
         var budget = Game.money;
         var i = 0.0;
         for c in line {
@@ -898,6 +917,7 @@ script City {
             let bad = bad_marks[i];
             var white = ok;
             if zoning && ok && reason == "" {
+                if zone == HOMES && has(c, HAS_SMOKE) { Game.plan_smoke += 1.0; }
                 let access = planned_road_distance(c);
                 if access == 1.0 {
                     zone_preview_styles[c] = 1.0;
@@ -1300,6 +1320,7 @@ script City {
         if Game.plan_roadless > 0.0 {
             words = words + " · " + Game.plan_roadless.fixed(0) + " need road access";
         }
+        if Game.plan_smoke > 0.0 { words = words + " · " + Game.plan_smoke.fixed(0) + " in smoke"; }
         if replaces && Game.tool != TOOL_CLEAR { words = words + " · replaces building"; }
         if Game.tool == TOOL_CLEAR { words = "Clear " + plural(cells, "lot") + " · $" + cost.fixed(0); }
         write("plan-build-label", "Build · $" + cost.fixed(0));
@@ -1313,7 +1334,7 @@ script City {
         }
         if Game.tool == TOOL_HOSPITAL && hospital_problem() != "" { tell(hospital_problem(), MOOD_WARN); return; }
         if cost > Game.money { tell(words + " (you have $" + Game.money.fixed(0) + ")", MOOD_WARN); }
-        else if Game.plan_roadless > 0.0 { tell(words, MOOD_WARN); }
+        else if Game.plan_roadless > 0.0 || Game.plan_smoke > 0.0 { tell(words, MOOD_WARN); }
         else { tell(words, MOOD_FINE); }
     }
 
@@ -1474,6 +1495,8 @@ script City {
         Game.inspected = c;
         map_dirty = true;
         Game.insp_power = 0.0;
+        Game.insp_smoke = 0.0;
+        if has(c, HAS_SMOKE) { Game.insp_smoke = 1.0; }
         Game.insp_water = 0.0;
         let k = kind[c];
         let lv = level[c];
@@ -1482,7 +1505,8 @@ script City {
         if k == EMPTY {
             write("insp-title", "Open land");
             write("insp-detail", "Nothing here yet.");
-            write("insp-status", "Lay a road, or zone it beside one.");
+            if Game.insp_smoke > 0.0 { write("insp-status", "In smoke range. Homes here would be affected."); }
+            else { write("insp-status", "Lay a road, or zone it beside one."); }
             return;
         }
         if k == TREES {
@@ -1509,7 +1533,7 @@ script City {
             var upkeep = "No upkeep.";
             if upkeep_of(k) > 0.0 { upkeep = "Upkeep $" + upkeep_of(k).fixed(0) + " a month."; }
             if k == PARK || k == PLAYGROUND || k == PLAZA { upkeep = "Upkeep $" + upkeep_of(k).fixed(2) + " a month."; }
-            if k == POWER { upkeep = upkeep + " Smoke for two streets."; }
+            if k == POWER { upkeep = upkeep + " Smoke drifts east."; }
             write("insp-detail", upkeep);
             write("insp-status", place_does(k));
             Game.insp_mood = MOOD_GOOD;
@@ -1532,14 +1556,17 @@ script City {
         if footprint[c] > 0.0 { title = zone_name(k) + " · " + property_cells(c).length.fixed(0) + "-tile building"; }
         write("insp-title", title);
         let cells = property_cells(c).length;
-        if lv <= 0.0 { write("insp-detail", "Zoned, nothing built yet."); }
+        if lv <= 0.0 {
+            if k == HOMES && Game.insp_smoke > 0.0 { write("insp-detail", "Empty lot in smoke range."); }
+            else { write("insp-detail", "Zoned, nothing built yet."); }
+        }
         else if k == HOMES {
             var detail = plural(residents(lv) * cells, "resident") + ".";
             if has(c, HAS_SMOKE) { detail = detail + " Smoke exposure."; }
             write("insp-detail", detail);
         }
         else if k == SHOPS { write("insp-detail", plural(shop_jobs(lv) * cells, "job") + "."); }
-        else { write("insp-detail", plural(works_jobs(lv) * cells, "job") + ", and smoke for two streets."); }
+        else { write("insp-detail", plural(works_jobs(lv) * cells, "job") + ". Smoke drifts east."); }
         let why = blocked(c);
         write("insp-status", why_words(c, why));
         if why == "road" || why == "power" { Game.insp_mood = MOOD_DANGER; }
@@ -1733,12 +1760,15 @@ script City {
     // Works out what every cell is within reach of: each building that
     // serves lights a square around it with its flag.
     fn spread_cover() {
+        smoke_sources = [];
+        smoke_refresh = 0.0;
         for c in 0..(SIZE * SIZE) { cover[c] = 0.0; }
         for p in 0..(SIZE * SIZE) {
             if owner(p) != p { continue; }
             let k = kind[p];
             if k == POWER || (k == WORKS && level[p] > 0.0) {
-                spread_flag(p, HAS_SMOKE, 2.0, 0.0, 0.0);
+                smoke_sources.push(p);
+                spread_smoke(p);
             }
             let flag = flag_of(k);
             if flag == 0.0 { continue; }
@@ -1747,6 +1777,28 @@ script City {
             if footprint[p] == 1.0 || footprint[p] == 3.0 { extra_x = 1.0; }
             if footprint[p] == 2.0 || footprint[p] == 3.0 { extra_z = 1.0; }
             spread_flag(p, flag, reach_of(k), extra_x, extra_z);
+        }
+    }
+
+    // Smoke hugs the source, then spreads farther and wider downwind.
+    // Emit from the whole property so large factories cast the same plume
+    // from every occupied tile. Coverage still counts each affected lot once.
+    fn spread_smoke(p: number) {
+        for source in property_cells(p) {
+            let x = source % SIZE;
+            let z = floor(source / SIZE);
+            for along in -1..(SMOKE_REACH + 1.0) {
+                let nx = x + WIND_EAST * along;
+                if nx < 0.0 || nx >= SIZE { continue; }
+                var width = 1.0;
+                if along > 2.0 { width = 2.0; }
+                for across in -width..(width + 1.0) {
+                    let nz = z + across;
+                    if nz < 0.0 || nz >= SIZE { continue; }
+                    let c = cell_of(nx, nz);
+                    if !has(c, HAS_SMOKE) { cover[c] += HAS_SMOKE; }
+                }
+            }
         }
     }
 
@@ -2087,6 +2139,75 @@ script City {
             if sign == MARK_WATER { y = roof(level[c]) + 0.2 - bob; }
             if sign == MARK_SMOKE { y = roof(level[c]) + 0.25 + bob; }
             marks[key].transform.position.y = y;
+        }
+    }
+
+    // The engine's emitter is 2D. Reuse a small pool of low-poly 3D puffs,
+    // letting the nearest chimneys own it in a large borough.
+    fn select_visible_stacks() {
+        visible_stacks = [];
+        var distance: List<number> = [];
+        for c in smoke_sources {
+            let p = cell_position(c);
+            let dx = p.x - Game.camera_target_x;
+            let dz = p.z - Game.camera_target_z;
+            let score = dx * dx + dz * dz;
+            if visible_stacks.length < SMOKE_EMITTER_LIMIT {
+                visible_stacks.push(c);
+                distance.push(score);
+            } else {
+                var farthest = 0.0;
+                for i in 1..distance.length {
+                    if distance[i] > distance[farthest] { farthest = i; }
+                }
+                if score < distance[farthest] {
+                    visible_stacks[farthest] = c;
+                    distance[farthest] = score;
+                }
+            }
+        }
+        Game.smoke_emitters = visible_stacks.length;
+        let needed = visible_stacks.length * PUFFS_PER_STACK;
+        while smoke_puffs.length < needed { smoke_puffs.push(World.spawn(this.smoke_puff)); }
+        for i in 0..smoke_puffs.length { World.set_active(smoke_puffs[i], i < needed); }
+    }
+
+    // Model-local chimney tips, matching the profiles in tools/buildings.py.
+    fn chimney(c: number) -> Vec3 {
+        if kind[c] == POWER { return Vec3(-0.32, 1.10, -0.20); }
+        if footprint[c] > 0.0 { return Vec3(0.55, 1.085, 0.12); }
+        if level[c] == 3.0 { return Vec3(-0.30, 1.52, 0.22); }
+        if level[c] == 2.0 { return Vec3(0.31, 1.14, 0.18); }
+        return Vec3(0.18, 0.55, 0.08);
+    }
+
+    fn animate_smoke(dt: number) {
+        smoke_refresh -= dt;
+        if smoke_refresh <= 0.0 {
+            select_visible_stacks();
+            smoke_refresh = 0.5;
+        }
+        for slot in 0..visible_stacks.length {
+            let c = visible_stacks[slot];
+            if !models.contains(c) { continue; }
+            let model = models[c];
+            let tip = chimney(c);
+            var yaw = facing(c);
+            if footprint[c] > 0.0 { yaw = large_facing(c); }
+            let origin = model.transform.position + Vec3(
+                tip.x * cos(yaw) + tip.z * sin(yaw),
+                tip.y * model.transform.scale.y,
+                tip.z * cos(yaw) - tip.x * sin(yaw)
+            );
+            for i in 0..PUFFS_PER_STACK {
+                let age = (clock * 0.5 + (c * 0.173) % 1.0 + i / PUFFS_PER_STACK) % 1.0;
+                let puff = smoke_puffs[slot * PUFFS_PER_STACK + i];
+                let size = (0.38 + 1.15 * age) * min(1.0, (1.0 - age) * 4.0);
+                let drift = SMOKE_REACH * age * age;
+                puff.transform.position = origin + Vec3(WIND_EAST * drift, 0.05 + age * 1.38,
+                    sin(age * 7.0 + c) * age * 0.22);
+                puff.transform.scale = Vec3(size, size, size);
+            }
         }
     }
 

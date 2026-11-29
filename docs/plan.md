@@ -86,8 +86,12 @@ newly covered tiles. Coverage is the actual square tile radius used by the
 simulation, not a road network. Replacing a service excludes that service's
 old coverage from the preview. The inspector shows road and utility status,
 health, schooling and safety, and highlights a selected multi-tile property.
-**Pollution** outlines land within smoke range of coal plants or operating
-works, using the same reach as the happiness calculation. **Growth** outlines
+A steady wind blows east, diagonally down and right on screen. Plumes rise
+from coal and industrial chimneys and drift with the wind. **Pollution** shows
+where they reach the ground. Smoke spreads farther and wider downwind, and the
+same footprint affects residents' happiness and warns when planning homes.
+Homes can still grow in smoke, but upwind sites keep the air cleaner.
+**Growth** outlines
 zoned properties in green when eligible to grow and red when waiting on a
 requirement. Finished properties with their basic services in place are left
 unmarked. Use Look on a waiting property to see its current blocker.

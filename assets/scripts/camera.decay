@@ -79,6 +79,8 @@ script CityCamera {
         target_x = clamp(target_x, -HALF_LAND, HALF_LAND);
         target_z = clamp(target_z, -HALF_LAND, HALF_LAND);
 
+        Game.camera_target_x = target_x;
+        Game.camera_target_z = target_z;
         let level = cos(PITCH) * distance;
         this.entity.transform.position = Vec3(
             target_x + sin(YAW) * level,

@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "smoke-puff"
+  },
+  "entities": [
+    {
+      "id": "smoke-puff",
+      "name": "smoke-puff",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/ui/smoke-puff.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}
