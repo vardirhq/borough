@@ -88,11 +88,20 @@ jobs:
         run: tools-bin/sindri project check borough
       - name: Play the scripted runs
         run: borough/tests/play.sh "$PWD/tools-bin/sindri" "$PWD/shots"
-      - name: Check multi-tile controls on phone layouts
+      - name: Check planning controls on phone layouts
         run: |
           for size in 390x844 844x390; do
-            for name in hospital lot-size multi-square map-overlays inspect-footprint budget-breakdown inspect-coverage; do
-              steps="$(sed 's/#.*//' "borough/tests/play/$name.steps" | tr '\n' ' ')"
+            for name in hospital lot-size multi-square map-overlays inspect-footprint budget-breakdown inspect-coverage zone-road-resize; do
+              if [ "$name" = zone-road-resize ]; then
+                # The camera uses a vertical field of view. Scale the fixture's
+                # pointer offsets from screen center by the viewport height.
+                steps="$(awk -v w="${size%x*}" -v h="${size#*x}" -F '[:,]' '
+                  /^move:/ { printf "move:%d,%d ", w/2+($2-640)*h/720, h/2+($3-360)*h/720; next }
+                  !/^#/ { printf "%s ", $0 }
+                ' "borough/tests/play/$name.steps")"
+              else
+                steps="$(sed 's/#.*//' "borough/tests/play/$name.steps" | tr '\n' ' ')"
+              fi
               tools-bin/sindri play run borough --steps "$steps" --size "$size" \
                 --shots "$PWD/shots/$name-$size" --format json >"$PWD/shots/$name-$size.json"
             done
