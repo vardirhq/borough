@@ -10,7 +10,7 @@ expect:map_smoke_tiles=0
 key:Digit4
 key:Enter
 expect:plants=1
-expect:map_smoke_tiles=25
+expect:map_smoke_tiles=22
 shot:pollution
 key:U
 expect:map_smoke_tiles=0

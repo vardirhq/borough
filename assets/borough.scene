@@ -225,6 +225,7 @@
             "map_new": "prefabs/map-new.prefab",
             "mark_road": "prefabs/mark-road.prefab",
             "mark_smoke": "prefabs/mark-smoke.prefab",
+            "smoke_puff": "prefabs/smoke-puff.prefab",
             "mark_power": "prefabs/mark-power.prefab",
             "mark_wait": "prefabs/mark-wait.prefab",
             "park": "prefabs/park.prefab",

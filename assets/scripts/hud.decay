@@ -115,7 +115,7 @@ script Hud {
         show("map-status", (Game.overlay > 0.0 || showing_preview || zoning_preview) && Game.dialog == 0.0 && Game.report == 0.0);
         let labels = ["Off", "Road", "Power", "Water", "Health", "School", "Police", "Fire", "Green", "Pollution", "Growth"];
         var legend = labels[Game.overlay] + " · Green covered · Red missing";
-        if Game.overlay == MAP_POLLUTION { legend = "Pollution · Red shows smoke reach"; }
+        if Game.overlay == MAP_POLLUTION { legend = "Wind blows east ↘ · Red shows smoke reach"; }
         if Game.overlay == MAP_GROWTH { legend = "Growth · Green ready · Red waiting"; }
         if showing_preview { legend = "Coverage · Green existing · Blue new"; }
         if zoning_preview { legend = "Green direct · Blue second row · Pin needs road"; }
@@ -195,7 +195,7 @@ script Hud {
             show("toast-icon", Game.toast_mood != MOOD_GOOD);
         }
         if toast_left > 0.0 { toast_left -= dt; }
-        let needed = toast_left > 0.0 || (Game.planned > 0.0 && Game.plan_roadless > 0.0);
+        let needed = toast_left > 0.0 || (Game.planned > 0.0 && (Game.plan_roadless > 0.0 || Game.plan_smoke > 0.0));
         World.set_active(toast, needed && Game.report == 0.0);
     }
 
