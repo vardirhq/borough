@@ -90,6 +90,7 @@ script Hud {
         mark("menu-utilities", "selected", lit == MENU_UTILITIES);
         mark("menu-services", "selected", lit == MENU_SERVICES);
         mark("menu-leisure", "selected", lit == MENU_LEISURE);
+        mark("menu-map", "selected", Game.map_menu > 0.0 || Game.overlay > 0.0);
         mark("menu-services", "locked", Game.level < 2.0);
         fill("want-homes-fill", Game.want_homes / 20.0);
         fill("want-shops-fill", Game.want_shops / 20.0);
@@ -108,6 +109,15 @@ script Hud {
     // Build bar has the room.
     fn show_trays() {
         let quiet = Game.planned > 0.0 || Game.painting > 0.0 || Game.dialog > 0.0;
+        show("map-panel", Game.map_menu > 0.0 && !quiet);
+        let showing_preview = Game.overlay_new > 0.0 || Game.overlay_existing > 0.0;
+        show("map-status", (Game.overlay > 0.0 || showing_preview) && Game.dialog == 0.0);
+        let labels = ["Off", "Road", "Power", "Water", "Health", "School", "Police", "Fire", "Green"];
+        var legend = labels[Game.overlay] + " · Green covered · Red missing";
+        if showing_preview { legend = "Coverage · Green existing · Blue new"; }
+        text("map-status-text", legend);
+        let map_ids = ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school", "map-police", "map-fire", "map-green"];
+        for i in 0..map_ids.length { mark(map_ids[i], "selected", Game.overlay == i); }
         show("tray-zones", Game.menu == MENU_ZONES && !quiet);
         show("tray-utilities", Game.menu == MENU_UTILITIES && !quiet);
         show("tray-services", Game.menu == MENU_SERVICES && !quiet);
@@ -188,6 +198,7 @@ script Hud {
         World.set_active(inspector, open);
         if !open { return; }
         let k = Game.insp_kind;
+        show("insp-coverage", k >= 2.0 && k <= 4.0);
         mark("insp-dot", "road", k == 1.0);
         mark("insp-dot", "homes", k == 2.0);
         mark("insp-dot", "shops", k == 3.0);
@@ -195,7 +206,7 @@ script Hud {
         mark("insp-dot", "park", k == 5.0 || k == 15.0 || k == 16.0 || k == 17.0);
         mark("insp-dot", "power", k == 6.0 || k == 9.0);
         mark("insp-dot", "water", k == 8.0 || k == 10.0);
-        mark("insp-dot", "service", k >= 11.0 && k <= 14.0);
+        mark("insp-dot", "service", (k >= 11.0 && k <= 14.0) || k == 18.0);
         mark("insp-status", "warn", Game.insp_mood == MOOD_WARN);
         mark("insp-status", "danger", Game.insp_mood == MOOD_DANGER);
     }
@@ -221,6 +232,7 @@ script Hud {
         text("report-level", level_name(Game.level) + " · " + next);
         text("report-lede", "Happiness heading for " + Game.hp_target.fixed(0) + "%");
         text("report-worry", biggest_worry());
+        text("report-foot", "Monthly tax $" + Game.tax_income.fixed(1) + " · upkeep $" + Game.expenses.fixed(1));
         factor("work", Game.hp_work);
         factor("air", Game.hp_air);
         factor("green", Game.hp_green);

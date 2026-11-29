@@ -78,6 +78,8 @@ MATERIALS = {
     "trunk": Material("#7a5a3e", 0.95),
     "cursor": Material("#ffffff", 0.5, 0.0, "#ffffff", 1.2),
     "cursor-bad": Material("#e05a4f", 0.5, 0.0, "#e05a4f", 1.2),
+    "map-covered": Material("#36b567", 0.5, 0.0, "#36b567", 0.7),
+    "map-new": Material("#3ba8ed", 0.5, 0.0, "#3ba8ed", 0.7),
     "mark-red": Material("#e0473c", 0.4, 0.0, "#e0473c", 0.6),
     "mark-white": Material("#ffffff", 0.4, 0.0, "#ffffff", 0.5),
     "mark-smoke": Material("#8a8f96", 0.9),
@@ -679,6 +681,8 @@ def catalogue():
         items.append((f"lot-{zone}", "lots", lambda m, z=zone: lot(m, z)))
     items.append(("cursor", "ui", cursor))
     items.append(("cursor-bad", "ui", lambda m: cursor(m, "cursor-bad")))
+    items.append(("map-covered", "ui", lambda m: cursor(m, "map-covered")))
+    items.append(("map-new", "ui", lambda m: cursor(m, "map-new")))
     items.append(("mark-road", "ui", mark_road))
     items.append(("mark-smoke", "ui", mark_smoke))
     items.append(("mark-power", "ui", mark_power))

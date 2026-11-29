@@ -415,7 +415,7 @@
 .inspector {
     anchor: bottom_left;
     width: 300px;
-    height: 132px;
+    height: 174px;
     x: 162px;
     y: 182px;
     padding: 14px 16px;
@@ -485,6 +485,8 @@
     color: var(--muted);
     text-align: start;
 }
+
+.insp-coverage { width: 268px; height: 34px; font-size: 11px; line-height: 16px; color: var(--muted); text-wrap: word; }
 
 /* Up to two lines, wrapped in the card's width. */
 .insp-status {
@@ -592,6 +594,21 @@
 .homes .want-fill { tint: var(--homes); }
 .shops .want-fill { tint: var(--shops); }
 .works .want-fill { tint: var(--works); }
+
+/* Planning views: names and a legend accompany the colored ground outlines. */
+.map-status { anchor: top; width: 300px; height: 30px; y: -103px; padding: 4px 8px;
+    display: flex; align-items: center; justify-content: center; }
+.map-status-text { width: 284px; height: 18px; font-size: 11px; color: var(--ink); }
+
+.tool.map.selected { background: var(--accent-soft); border-color: var(--accent); }
+.map-panel { anchor: bottom; width: 456px; height: 96px; y: 154px; padding: 8px;
+    display: flex; direction: column; align-items: center; gap: 5px; }
+.map-legend { width: 430px; height: 20px; font-size: 11px; color: var(--ink); }
+.map-row { width: auto; height: 48px; display: flex; direction: row; gap: 2px; }
+.map-option { width: 47px; height: 46px; display: flex; align-items: center;
+    justify-content: center; background: #f3eee5; border-radius: 8px; }
+.map-option.selected { background: var(--accent-soft); border-color: var(--accent); border-width: 2px; }
+.map-label { width: 45px; height: 16px; font-size: 10px; color: var(--ink); }
 
 /* --- Trays: a category's buildings, just over the dock ------------------------- */
 
@@ -827,12 +844,17 @@
 
     /* A thumb's width per button, the dock clear of the build stamp. */
     .dock { height: 72px; y: 57px; padding: 5px; gap: 1px; }
-    .tool { width: 48px; height: 60px; padding: 8px 0px 4px 0px; gap: 3px; border-radius: 10px; }
+    .tool { width: 43px; height: 60px; padding: 8px 0px 4px 0px; gap: 3px; border-radius: 10px; }
     .tool-icon { width: 22px; height: 22px; }
-    .tool-label { width: 50px; height: 14px; font-size: 9px; line-height: 14px; }
+    .tool-label { width: 43px; height: 14px; font-size: 9px; line-height: 14px; }
     .zone-wants { width: 42px; gap: 2px; }
     .want.mini { width: 12px; }
 
+    .map-status { y: -180px; }
+    .map-panel { width: calc(100vw - 16px); height: 88px; y: 140px; padding: 5px; }
+    .map-legend { width: calc(100vw - 30px); font-size: 10px; }
+    .map-option { width: 38px; height: 42px; }
+    .map-label { width: 38px; font-size: 9px; }
     .tray { height: 82px; y: 140px; padding: 5px; gap: 2px; }
     .item { width: 74px; height: 70px; padding: 6px 0px 4px 0px; }
     .item-label { width: 74px; font-size: 10px; }
@@ -842,7 +864,8 @@
     .action { height: 38px; padding: 0px 14px 0px 10px; }
     .action-label { font-size: 14px; }
 
-    .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 170px; height: 126px; }
+    .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 194px; height: 168px; }
+    .insp-coverage { width: calc(100vw - 56px); }
     .insp-head { width: calc(100vw - 56px); }
     .insp-status { width: calc(100vw - 56px); }
     .report { anchor: top; width: calc(100vw - 24px); x: 0px; y: -352px; }
@@ -873,6 +896,9 @@
     .dock { height: 66px; y: 41px; }
     .tool { width: 56px; height: 56px; padding: 6px 0px 3px 0px; }
     .tool-label { width: 56px; }
+    .map-status { y: -82px; }
+    .map-panel { y: 120px; height: 74px; }
+    .map-option { height: 36px; }
     .tray { height: 74px; y: 120px; }
     .item { height: 64px; }
     .actions { y: 108px; }

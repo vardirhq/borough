@@ -1,0 +1,32 @@
+# Planning views show the real road and power status of zoned lots and
+# update after edits. Selecting Off removes the view.
+wait:0.2
+key:P
+key:Digit3
+key:Enter
+click:menu-map
+click:map-road
+expect:overlay=1
+expect:overlay_total=1
+expect:overlay_served=0
+shot:map-road
+key:Digit2
+key:ArrowDown
+key:Enter
+expect:overlay_total=1
+expect:overlay_served=1
+click:menu-map
+click:map-power
+expect:overlay=2
+expect:overlay_served=0
+key:Digit4
+key:ArrowRight
+key:ArrowRight
+key:Enter
+expect:overlay_total=1
+expect:overlay_served=1
+shot:map-power
+click:menu-map
+click:map-off
+expect:overlay=0
+expect:overlay_total=0

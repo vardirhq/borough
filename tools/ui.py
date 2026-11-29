@@ -83,6 +83,7 @@ DOCK = [
     ("menu-services", "Services", "services", "menu"),
     ("menu-leisure", "Leisure", "leisure", "menu"),
     ("tool-clear", "Clear", "clear", "tool"),
+    ("menu-map", "Map", "look", "menu"),
 ]
 
 # Each category's tray: (key, label, icon, cost, has a demand meter, the
@@ -151,6 +152,8 @@ def hud():
     t.add("toast-icon", ["toast-icon"], image("alert"), toast, 2)
     t.add("toast-good", ["toast-icon", "good"], image("check"), toast, 2)
     t.add("toast-text", ["toast-text"], text("Drag to plan a road, then tap Build."), toast, 2)
+    map_status = t.add("map-status", ["map-status", "card"], box(), root, 1, disabled=True, lift=125)
+    t.add("map-status-text", ["map-status-text"], text("Map · Green covered · Red missing"), map_status, 2)
 
     # --- Inspector: what is this place ------------------------------------------
     card = t.add("inspector", ["inspector", "card"], box(), root, 1, disabled=True, lift=200)
@@ -160,6 +163,7 @@ def hud():
     t.add("insp-spacer", ["spacer"], box(), head, 3)
     t.add("insp-close", ["insp-close"], with_button(image("close"), "Close"), head, 3)
     t.add("insp-detail", ["insp-detail"], text("4 residents"), card, 2)
+    t.add("insp-coverage", ["insp-coverage"], text("Road: yes · Power: yes · Water: no"), card, 2)
     t.add("insp-status", ["insp-status"], text("Growing: homes are wanted"), card, 2)
 
     # --- Borough report: level, happiness and why -------------------------------
@@ -203,6 +207,16 @@ def hud():
     t.add("lot-size-icon", ["item-icon"], image("zones"), lot, 3)
     t.add("lot-size-label", ["item-label"], text("Lot size"), lot, 3)
     t.add("lot-size-value", ["item-cost"], text("1 tile"), lot, 3)
+
+    # Compact, named map controls work without relying on color alone.
+    map_panel = t.add("map-panel", ["map-panel", "card"], box(), root, 1, disabled=True, lift=120)
+    t.add("map-legend", ["map-legend"], text("Green: covered · Red: missing · Blue: new"), map_panel, 2)
+    map_row = t.add("map-row", ["map-row"], box(), map_panel, 2)
+    for key, label in (("off", "Off"), ("road", "Road"), ("power", "Power"), ("water", "Water"),
+                       ("health", "Health"), ("school", "School"), ("police", "Police"),
+                       ("fire", "Fire"), ("green", "Green")):
+        button = t.add(f"map-{key}", ["map-option"], with_button(box(), label), map_row, 3)
+        t.add(f"map-{key}-label", ["map-label"], text(label), button, 4)
 
     # --- Actions: build or drop a waiting plan, or undo the last build -----------
     actions = t.add("actions", ["actions", "card"], box(), root, 1, disabled=True, lift=150)

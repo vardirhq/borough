@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "map-new"
+  },
+  "entities": [
+    {
+      "id": "map-new",
+      "name": "map-new",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/ui/map-new.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}

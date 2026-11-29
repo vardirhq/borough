@@ -1,0 +1,25 @@
+# Planning a plant shows its new coverage; a second plant distinguishes
+# overlapping existing coverage from newly covered land.
+wait:0.2
+key:P
+key:Digit4
+move:640,360
+down
+up
+wait:0.1
+expect:planned=1
+expect:overlay_new>0
+expect:overlay_existing=0
+click:plan-build
+expect:plants=1
+expect:overlay_new=0
+move:720,470
+down
+up
+wait:0.1
+expect:planned=1
+expect:overlay_new>0
+expect:overlay_existing>0
+shot:service-preview
+click:plan-cancel
+expect:overlay_new=0

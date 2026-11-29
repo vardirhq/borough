@@ -71,6 +71,18 @@ for skilled workers. Every lot held back says why: a pin for no road, a bolt
 for no power, a drop for no water, a bubble for a zone nobody wants yet, and
 the Look tool's card says what would help, in words.
 
+### Planning views and budget
+
+Use Map to see road access or power, water, health, school, police, fire and
+green coverage for zoned tiles. Green outlines mean covered and red means
+missing; the view name and legend stay on screen. While planning a utility,
+service or park, green outlines mark existing coverage and blue outlines mark
+newly covered tiles. Coverage is the actual square tile radius used by the
+simulation, not a road network. Replacing a service excludes that service's
+old coverage from the preview. The inspector shows road and utility status,
+health, schooling and safety, and highlights a selected multi-tile property.
+The borough report shows monthly tax income and upkeep alongside net cash flow.
+
 ### Larger lots
 
 The Zones tray has a Lot size control: 1 tile, up to 2 tiles, or up to 4
@@ -99,6 +111,7 @@ four land or zoned tiles next to a road and costs $300.
 | Choose a tool | dock and trays | dock and trays, or 1 to 7 (a category's key steps through its tray) |
 | Speed: normal, fast, paused | the speed chip | the speed chip, F (fast), P (pause) |
 | Borough report | tap happiness | click it, or R |
+| Planning views | Map, then a named view; Off hides it | the same |
 | Maximum zoned lot size | Lot size in Zones | Lot size in Zones, or B |
 
 Zoning can replace another zone but skips occupied non-zone tiles. Roads and
