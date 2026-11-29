@@ -308,6 +308,108 @@
       "triangles": 392
     },
     {
+      "name": "homes-wide",
+      "kind": "large",
+      "model": "models/large/homes-wide.glb",
+      "prefab": "prefabs/homes-wide.prefab",
+      "min": [
+        -0.9,
+        0.0,
+        -0.43
+      ],
+      "max": [
+        0.9,
+        0.99,
+        0.43
+      ],
+      "triangles": 584
+    },
+    {
+      "name": "homes-square",
+      "kind": "large",
+      "model": "models/large/homes-square.glb",
+      "prefab": "prefabs/homes-square.prefab",
+      "min": [
+        -0.9,
+        0.0,
+        -0.89
+      ],
+      "max": [
+        0.9,
+        0.99,
+        0.89
+      ],
+      "triangles": 776
+    },
+    {
+      "name": "shops-wide",
+      "kind": "large",
+      "model": "models/large/shops-wide.glb",
+      "prefab": "prefabs/shops-wide.prefab",
+      "min": [
+        -0.9,
+        0.0,
+        -0.445
+      ],
+      "max": [
+        0.9,
+        0.69,
+        0.43
+      ],
+      "triangles": 176
+    },
+    {
+      "name": "shops-square",
+      "kind": "large",
+      "model": "models/large/shops-square.glb",
+      "prefab": "prefabs/shops-square.prefab",
+      "min": [
+        -0.9,
+        0.0,
+        -0.905
+      ],
+      "max": [
+        0.9,
+        0.69,
+        0.89
+      ],
+      "triangles": 176
+    },
+    {
+      "name": "works-wide",
+      "kind": "large",
+      "model": "models/large/works-wide.glb",
+      "prefab": "prefabs/works-wide.prefab",
+      "min": [
+        -0.9,
+        0.0,
+        -0.43
+      ],
+      "max": [
+        0.9,
+        1.085,
+        0.43
+      ],
+      "triangles": 180
+    },
+    {
+      "name": "works-square",
+      "kind": "large",
+      "model": "models/large/works-square.glb",
+      "prefab": "prefabs/works-square.prefab",
+      "min": [
+        -0.9,
+        0.0,
+        -0.89
+      ],
+      "max": [
+        0.9,
+        1.085,
+        0.89
+      ],
+      "triangles": 180
+    },
+    {
       "name": "road-0",
       "kind": "roads",
       "model": "models/roads/road-0.glb",

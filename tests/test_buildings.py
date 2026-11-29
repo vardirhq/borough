@@ -28,6 +28,19 @@ class Generated(unittest.TestCase):
                 for variant in range(1, buildings.VARIANTS + 1):
                     self.assertIn(f"{zone}-{density}-{variant}", self.entries)
 
+    def test_multi_tile_models_fit_their_footprints(self):
+        for zone in buildings.ZONES:
+            for shape, width, depth in (("wide", 2, 1), ("square", 2, 2)):
+                name = f"{zone}-{shape}"
+                self.assertIn(name, self.entries)
+                entry = self.entries[name]
+                self.assertEqual(entry["kind"], "large")
+                low, high = entry["min"], entry["max"]
+                self.assertGreaterEqual(low[1], 0.0, name)
+                self.assertLessEqual(max(-low[0], high[0]), width / 2 - 0.04, name)
+                self.assertLessEqual(max(-low[2], high[2]), depth / 2 - 0.04, name)
+                self.assertGreater(high[0] - low[0], 0.9, name)
+
     def test_sixteen_road_masks(self):
         self.assertEqual(sorted(n for n in self.entries if n.startswith("road-")),
                          sorted(f"road-{m}" for m in range(16)))
