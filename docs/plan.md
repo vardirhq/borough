@@ -85,11 +85,11 @@ The borough report shows monthly tax income and upkeep alongside net cash flow.
 
 ### Larger lots
 
-The Zones tray has a Lot size control: 1 tile, up to 2 tiles, or up to 4
-tiles. Its default is 1 tile, preserving existing neighborhoods. With a
-larger limit, adjacent vacant compatible zones can develop into one 1 × 2,
-2 × 1 or 2 × 2 property when every cell has power and road access and the
-footprint has a suitable road frontage. Existing buildings are not merged.
+Lots size themselves as zones grow. Borough tries a 2 × 2 property first,
+then a two-tile property along a road, then a single tile. Larger lots need
+compatible vacant zoning, coverage and road access across the footprint, and
+suitable road frontage. Existing buildings stay in place. The optional Lot
+size control in Zones starts at Auto and can cap future growth at 1 or 2 tiles.
 Larger properties are a single building; inspect or clear any cell to select
 the whole property. Clear previews and charges for all occupied cells. Undo
 restores the property. For now these buildings are fully grown at their first

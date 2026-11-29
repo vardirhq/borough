@@ -5285,7 +5285,7 @@
       "name": "lot-size-value",
       "components": {
         "sindri.ui.text": {
-          "text": "1 tile",
+          "text": "Auto",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [

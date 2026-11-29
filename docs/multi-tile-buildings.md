@@ -37,9 +37,8 @@ size. Keep art deterministic and measure its rendering cost on target devices.
   communicated redevelopment rule. A planned building's frontage must face a
   road that actually serves its footprint.
 - Offer a simple lot-size preference on zoning or for an area: small only,
-  up to 2 cells, up to 2 × 2, or automatic. Keep the default accessible and
-  allow the player to preserve existing small neighborhoods. This preference
-  limits the footprint; it is not a demand for all lots to grow immediately.
+  up to 2 cells, or Auto. Auto is the default and tries 2 × 2, then two tiles
+  with road frontage, then a single tile. A cap applies to future growth.
 - Choose eligible candidates in a deterministic, documented order; avoid
   favoring one rotation unfairly. Prefer preserving existing development over
   silently replacing it. Explain why an area cannot form a larger lot.
