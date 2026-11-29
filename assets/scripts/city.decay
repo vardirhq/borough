@@ -118,6 +118,8 @@ state Game {
     // Hands: whether a plan is being drawn, how many cells it holds, and
     // whether it waits for the Build button. `painted` counts cells built.
     var painting: number = 0.0;
+    // One-finger camera drag begun away from a waiting plan.
+    var plan_pan: number = 0.0;
     var preview: number = 0.0;
     var planned: number = 0.0;
     var plan_cost: number = 0.0;
@@ -531,8 +533,9 @@ script City {
     // where it ends, lift. Roads plan a straight line, like a ruler; zones,
     // trees and clearing plan a rectangle; a single building goes where the
     // finger lifts. The plan waits, framed on the land with its cost, until
-    // Build is pressed, so a stray thumb never spends money. Two fingers, or
-    // the right button, move the camera instead. With Look a tap asks what
+    // Build is pressed, so a stray thumb never spends money. While a plan
+    // waits, one finger away from it pans; its handles and interior edit it.
+    // Two fingers, or the right button, also pan. With Look a tap asks what
     // is there and a drag pans.
 
     fn handle_pointer() {
@@ -551,6 +554,21 @@ script City {
             return;
         }
 
+        // A waiting plan owns drags on its handles or interior. A drag
+        // starting elsewhere belongs to the camera until it is released.
+        if Game.plan_pan > 0.0 {
+            if !Pointer.is_down("Left") { Game.plan_pan = 0.0; }
+            return;
+        }
+        if Game.planned > 0.0 && Pointer.just_pressed("Left") && !Pointer.over_ui {
+            var on_plan = false;
+            if pointed >= 0.0 {
+                on_plan = near(pointed, plan_end) || in_plan(pointed);
+                if !single(Game.tool) && near(pointed, start_cell) { on_plan = true; }
+            }
+            if !on_plan { Game.plan_pan = 1.0; return; }
+        }
+
         if Input.Touch.count >= 2.0 {
             // A second finger means the camera: a plan being drawn stops,
             // but one waiting for Build keeps, so the view can move around it.
@@ -560,7 +578,7 @@ script City {
         if Pointer.just_pressed("Left") && !Pointer.over_ui && pointed >= 0.0 {
             // A plan waiting for Build can be changed before it is built: its
             // ends (a road's) or corners (a zone's) drag to resize it, its
-            // middle drags to move it. A press anywhere else starts afresh.
+            // middle drags to move it. A press elsewhere pans the camera.
             grab = 0.0;
             if Game.planned > 0.0 {
                 // A thumb is wider than a cell: a handle answers a press on
@@ -643,6 +661,7 @@ script City {
 
     fn cancel_paint() {
         Game.painting = 0.0;
+        Game.plan_pan = 0.0;
         Game.preview = 0.0;
         Game.planned = 0.0;
         Game.plan_cost = 0.0;
