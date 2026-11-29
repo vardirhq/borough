@@ -33,6 +33,10 @@ const ROAD_COST: number = 10.0;
 const ZONE_COST: number = 5.0;
 const CLEAR_COST: number = 2.0;
 const START_MONEY: number = 600.0;
+const TAX_RESIDENT: number = 0.5;
+const TAX_JOB: number = 0.3;
+const UPKEEP_ROAD: number = 1.0;
+const UPKEEP_LOT: number = 0.3;
 
 state Game {
     var money: number = 600.0;
@@ -69,7 +73,24 @@ state Game {
     var insp_kind: number = 0.0;
     var insp_mood: number = 0.0;
     var dialog: number = 0.0;
+    // Why residents feel as they do: approval is heading for `ap_target`,
+    // which is 70 plus each of these (each zero or less, but growth).
+    var ap_work: number = 0.0;
+    var ap_filled: number = 0.0;
+    var ap_air: number = 0.0;
+    var ap_credit: number = 0.0;
+    var ap_growth: number = 0.0;
+    var ap_target: number = 70.0;
+    var jobless: number = 0.0;
+    var smoky_homes: number = 0.0;
+    var roadless: number = 0.0;
+    // Money in less money out, a month; and which way approval moved last.
+    var income: number = 0.0;
+    var trend: number = 0.0;
+    var report: number = 0.0;
 }
+
+shared const APPROVAL_BASE: number = 70.0;
 
 shared const MOOD_FINE: number = 0.0;
 shared const MOOD_GOOD: number = 1.0;
@@ -116,6 +137,8 @@ script City {
     @export let lot_works: Prefab;
     @export let cursor: Prefab;
     @export let cursor_bad: Prefab;
+    @export let mark_road: Prefab;
+    @export let mark_smoke: Prefab;
 
     var kind: List<number> = [];
     var level: List<number> = [];
@@ -135,6 +158,12 @@ script City {
     var speed_button: Entity = null;
     var close_button: Entity = null;
     var dialog_button: Entity = null;
+    var civic_button: Entity = null;
+    var report_close: Entity = null;
+    var road_marks: Map<number, Entity> = [:];
+    var smoke_marks: Map<number, Entity> = [:];
+    var clock: number = 0.0;
+    var batching: bool = false;
 
     fn start() {
         for c in 0..(SIZE * SIZE) {
@@ -158,6 +187,9 @@ script City {
         speed_button = World.find("speed");
         close_button = World.find("insp-close");
         dialog_button = World.find("dialog-button");
+        civic_button = World.find("civic");
+        report_close = World.find("report-close");
+        Game.report = 0.0;
         // Write every board value once, so a run reports it from the start.
         Game.money = START_MONEY;
         Game.approval = 65.0;
@@ -187,6 +219,8 @@ script City {
         handle_pointer();
         if !over { simulate(dt * Game.speed); }
         show_cursor();
+        clock += dt;
+        bob_marks();
     }
 
     // --- Buttons and keys -------------------------------------------------------
@@ -200,6 +234,8 @@ script City {
         if speed_button != null && Ui.is_pressed(speed_button) { toggle_speed(); }
         if close_button != null && Ui.is_pressed(close_button) { Game.inspected = -1.0; }
         if dialog_button != null && Ui.is_pressed(dialog_button) { answer_dialog(); }
+        if civic_button != null && Ui.is_pressed(civic_button) { Game.report = 1.0 - Game.report; }
+        if report_close != null && Ui.is_pressed(report_close) { Game.report = 0.0; }
     }
 
     fn handle_keys() {
@@ -226,6 +262,7 @@ script City {
         }
         if Input.Keyboard.just_pressed("Escape") { Game.inspected = -1.0; }
         if Input.Keyboard.just_pressed("F") { toggle_speed(); }
+        if Input.Keyboard.just_pressed("R") { Game.report = 1.0 - Game.report; }
     }
 
     fn choose(tool: number) {
@@ -407,6 +444,8 @@ script City {
         var spent = 0.0;
         var broke = false;
         var on_road = 0.0;
+        // Count the borough once for the whole line, not once a cell.
+        batching = true;
         for c in line {
             let reason = refusal(c, tool);
             if reason == "road" { on_road += 1.0; continue; }
@@ -417,6 +456,9 @@ script City {
             done += 1.0;
             if tool == TOOL_CLEAR { set_cell(c, EMPTY); } else { set_cell(c, zone_of(tool)); }
         }
+        batching = false;
+        count();
+        if Game.inspected >= 0.0 { inspect(Game.inspected); }
         Game.painted += done;
         if done > 0.0 {
             var words = "Built " + plural(done, noun(tool)) + " for $" + spent.fixed(0);
@@ -467,6 +509,7 @@ script City {
         if z < SIZE - 1.0 { remodel(c + SIZE); }
         if x > 0.0 { remodel(c - 1.0); }
         if x < SIZE - 1.0 { remodel(c + 1.0); }
+        if batching { return; }
         count();
         if Game.inspected == c { inspect(c); }
     }
@@ -546,7 +589,7 @@ script City {
         }
         if k == ROAD {
             write("insp-title", "Road");
-            write("insp-detail", "Upkeep $0.60 a month.");
+            write("insp-detail", "Upkeep $" + UPKEEP_ROAD.fixed(2) + " a month.");
             let joins = bits(road_mask(c));
             write("insp-status", "Joins " + plural(joins, "neighbour") + ".");
             return;
@@ -698,6 +741,82 @@ script City {
         Game.want_homes = Game.jobs + 6.0 - population;
         Game.want_shops = population * 0.3 - shop;
         Game.want_works = population * 0.5 + 6.0 - works;
+        Game.smoky_homes = polluted;
+        Game.jobless = max(0.0, population - Game.jobs);
+        // Taxes from residents and jobs, less upkeep on every road and lot.
+        Game.income = round(population * TAX_RESIDENT + Game.jobs * TAX_JOB - roads * UPKEEP_ROAD - lots * UPKEEP_LOT);
+        opinion();
+        mark_trouble();
+    }
+
+    // What residents think, factor by factor, so the interface can say why.
+    // Work for everyone, jobs that get filled, clean air, a council in
+    // credit, and a little pride in a town that grows.
+    fn opinion() {
+        let employed = min(Game.population, Game.jobs);
+        var jobless = 0.0;
+        if Game.population > 0.0 { jobless = (Game.population - employed) / Game.population; }
+        var idle = 0.0;
+        if Game.jobs > 0.0 { idle = (Game.jobs - employed) / Game.jobs; }
+        // A village forgives a few without work; a town does not.
+        jobless = jobless * min(1.0, Game.population / 40.0);
+        Game.ap_work = -round(50.0 * jobless);
+        Game.ap_filled = -round(15.0 * idle);
+        Game.ap_air = -round(35.0 * Game.polluted);
+        Game.ap_credit = 0.0;
+        if Game.money < 0.0 { Game.ap_credit = -25.0; }
+        Game.ap_growth = round(min(10.0, Game.population / 40.0));
+        Game.ap_target = clamp(APPROVAL_BASE + Game.ap_work + Game.ap_filled + Game.ap_air
+            + Game.ap_credit + Game.ap_growth, 0.0, 100.0);
+    }
+
+    // Floats a pin over every zoned lot with no road, and a cloud over every
+    // home under smoke, so trouble can be seen without looking for it.
+    fn mark_trouble() {
+        var roadless = 0.0;
+        for c in 0..(SIZE * SIZE) {
+            let k = kind[c];
+            let needs_road = k >= HOMES && road_mask(c) == 0.0;
+            let smoky = k == HOMES && level[c] > 0.0 && near_works(c);
+            if needs_road { roadless += 1.0; }
+            if needs_road && !road_marks.contains(c) {
+                let pin = World.spawn(this.mark_road);
+                pin.transform.position = cell_position(c);
+                road_marks[c] = pin;
+            }
+            if !needs_road && road_marks.contains(c) {
+                World.despawn(road_marks[c]);
+                road_marks.remove(c);
+            }
+            if smoky && !smoke_marks.contains(c) {
+                let cloud = World.spawn(this.mark_smoke);
+                cloud.transform.position = cell_position(c);
+                smoke_marks[c] = cloud;
+            }
+            if !smoky && smoke_marks.contains(c) {
+                World.despawn(smoke_marks[c]);
+                smoke_marks.remove(c);
+            }
+        }
+        Game.roadless = roadless;
+    }
+
+    // Markers bob gently above their lots, the cloud above its roof.
+    fn bob_marks() {
+        let bob = sin(clock * 3.0) * 0.06;
+        for c in road_marks.keys() {
+            road_marks[c].transform.position.y = 0.35 + bob;
+        }
+        for c in smoke_marks.keys() {
+            smoke_marks[c].transform.position.y = roof(level[c]) + 0.25 + bob;
+        }
+    }
+
+    // About how tall a home of each size is, for what floats above it.
+    fn roof(lv: number) -> number {
+        if lv == 1.0 { return 0.55; }
+        if lv == 2.0 { return 0.8; }
+        return 1.7;
     }
 
     // Works within two cells of a home: smoke over the washing line.
@@ -747,25 +866,18 @@ script City {
 
     fn end_month() {
         count();
-        let income = Game.population * 0.8 + Game.jobs * 0.5;
-        let upkeep = Game.roads * 0.6 + Game.lots * 0.2;
-        Game.money = round(Game.money + income - upkeep);
-
-        // What residents think: work for everyone, clean air, a council in credit.
-        let employed = min(Game.population, Game.jobs);
-        var jobless = 0.0;
-        if Game.population > 0.0 { jobless = (Game.population - employed) / Game.population; }
-        var idle = 0.0;
-        if Game.jobs > 0.0 { idle = (Game.jobs - employed) / Game.jobs; }
-        // A village forgives a few without work; a town does not.
-        jobless = jobless * min(1.0, Game.population / 40.0);
-        var target = 70.0 - 50.0 * jobless - 15.0 * idle - 35.0 * Game.polluted + min(10.0, Game.population / 40.0);
-        if Game.money < 0.0 { target -= 25.0; }
-        Game.approval = clamp(Game.approval + (target - Game.approval) * 0.3, 0.0, 100.0);
+        Game.money = Game.money + Game.income;
+        opinion();
+        // Approval moves a third of the way to where residents' feelings are.
+        let before = Game.approval;
+        Game.approval = clamp(Game.approval + (Game.ap_target - Game.approval) * 0.3, 0.0, 100.0);
+        Game.trend = 0.0;
+        if Game.approval > before + 0.5 { Game.trend = 1.0; }
+        if Game.approval < before - 0.5 { Game.trend = -1.0; }
 
         Game.month += 1.0;
         if Game.month == 11.0 && Game.approval < 55.0 {
-            tell("The vote is in two months and approval is " + round(Game.approval).fixed(0) + "%.", MOOD_WARN);
+            tell("Vote in two months at " + round(Game.approval).fixed(0) + "%. " + worst_reason(), MOOD_WARN);
         }
         if Game.month > 12.0 { election(); }
         if Game.inspected >= 0.0 { inspect(Game.inspected); }
@@ -790,9 +902,32 @@ script City {
         Game.month = 12.0;
         Game.dialog = 2.0;
         write("dialog-title", "Voted out");
-        write("dialog-text", "Only " + share.fixed(0) + "% voted for you. The borough starts again.");
+        write("dialog-text", "Only " + share.fixed(0) + "% voted for you. " + worst_reason());
         write("dialog-button-label", "New borough");
         print("Borough voted out " + share);
+    }
+
+    // The one thing costing the most votes, said as residents would say it.
+    fn worst_reason() -> String {
+        var worst = 0.0;
+        var words = "Residents were content enough.";
+        if Game.ap_work < worst {
+            worst = Game.ap_work;
+            words = plural(Game.jobless, "resident") + " had no work.";
+        }
+        if Game.ap_air < worst {
+            worst = Game.ap_air;
+            words = "Smoke from works hung over " + plural(Game.smoky_homes, "home") + ".";
+        }
+        if Game.ap_credit < worst {
+            worst = Game.ap_credit;
+            words = "The council was in debt.";
+        }
+        if Game.ap_filled < worst {
+            worst = Game.ap_filled;
+            words = "Jobs went unfilled for want of workers.";
+        }
+        return words;
     }
 
     fn answer_dialog() {
@@ -808,6 +943,10 @@ script City {
             level[c] = 0.0;
         }
         models = [:];
+        for c in road_marks.keys() { World.despawn(road_marks[c]); }
+        for c in smoke_marks.keys() { World.despawn(smoke_marks[c]); }
+        road_marks = [:];
+        smoke_marks = [:];
         Game.money = START_MONEY;
         Game.approval = 65.0;
         Game.month = 1.0;

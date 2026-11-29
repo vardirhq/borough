@@ -31,4 +31,5 @@ python3 -m unittest discover -s tests
 ```
 
 `docs/plan.md` is the design and the order of work; `AGENTS.md` is the guide
-for coding agents.
+for coding agents; `docs/working-with-sindri.md` is a report on what building
+Borough with Sindri has been like.

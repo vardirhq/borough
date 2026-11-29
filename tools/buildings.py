@@ -76,6 +76,10 @@ MATERIALS = {
     "trunk": Material("#7a5a3e", 0.95),
     "cursor": Material("#ffffff", 0.5, 0.0, "#ffffff", 1.2),
     "cursor-bad": Material("#e05a4f", 0.5, 0.0, "#e05a4f", 1.2),
+    "mark-red": Material("#e0473c", 0.4, 0.0, "#e0473c", 0.6),
+    "mark-white": Material("#ffffff", 0.4, 0.0, "#ffffff", 0.5),
+    "mark-smoke": Material("#8a8f96", 0.9),
+    "mark-smoke-dark": Material("#5d636b", 0.9),
     "smoke": Material("#d9d6d0", 0.95),
     "tank": Material("#d9dde0", 0.45, 0.3),
 }
@@ -323,6 +327,20 @@ def cursor(mesh, material="cursor"):
         mesh.box(material, (0, 0.04, sx * 0.46), (0.98, 0.05, 0.06))
 
 
+def mark_road(mesh):
+    """A map pin: this lot needs a road. Stands on y = 0; the game floats it."""
+    mesh.cone("mark-red", (0, 0.11, 0), 0.07, 0.22, segments=10, rotation=(180, 0, 0))
+    mesh.sphere("mark-red", (0, 0.28, 0), 0.11, rings=5, segments=10)
+    mesh.sphere("mark-white", (0, 0.29, 0), 0.045, rings=3, segments=8)
+
+
+def mark_smoke(mesh):
+    """A smoke cloud: works nearby are spoiling these homes."""
+    for x, y, r, m in ((-0.1, 0.12, 0.1, "mark-smoke"), (0.05, 0.17, 0.13, "mark-smoke"),
+                       (0.17, 0.1, 0.09, "mark-smoke-dark"), (0.0, 0.07, 0.1, "mark-smoke-dark")):
+        mesh.sphere(m, (x, y, 0), r, rings=4, segments=8)
+
+
 def ground(mesh, size):
     """The borough's land: a slab of grass `size` cells across, soil beneath."""
     mesh.box("grass", (0, -0.02, 0), (size, 0.04, size))
@@ -350,6 +368,8 @@ def catalogue():
         items.append((f"lot-{zone}", "lots", lambda m, z=zone: lot(m, z)))
     items.append(("cursor", "ui", cursor))
     items.append(("cursor-bad", "ui", lambda m: cursor(m, "cursor-bad")))
+    items.append(("mark-road", "ui", mark_road))
+    items.append(("mark-smoke", "ui", mark_smoke))
     items.append(("ground", "land", lambda m: ground(m, GROUND_SIZE)))
     return items
 

@@ -136,12 +136,27 @@
     font-weight: bold;
 }
 
+/* Money a month, beside the balance: green coming in, red going out. */
+.stat-trend {
+    width: auto;
+    height: 16px;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--accent);
+}
+
+.stat-trend.down { color: var(--danger); }
+
 .stat.money.danger { background: #fbe3df; }
 .stat.money.danger .stat-value { color: var(--danger); }
 
+/* The approval card is a button that opens the council report. */
 .civic {
     width: 230px;
     height: 46px;
+    padding: 0px 8px;
+    border-radius: 10px;
+    transition: background 120ms ease-out;
     display: flex;
     direction: column;
     align-items: stretch;
@@ -158,7 +173,21 @@
     gap: 6px;
 }
 
+.civic:hover { background: #f4efe4; }
+.civic.open { background: var(--accent-soft); }
+
 .heart { tint: var(--danger); }
+
+.approval-trend {
+    width: auto;
+    height: 20px;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: bold;
+}
+
+.approval-trend.up { color: var(--accent); }
+.approval-trend.down { color: var(--danger); }
 
 .approval-value {
     width: 44px;
@@ -255,6 +284,94 @@
 
 .toast-icon.good { tint: #8bd3a8; }
 .toast.warn { background: #5a2e1b; border-color: #5a2e1b; }
+
+/* --- Council report ----------------------------------------------------------- */
+
+.report {
+    anchor: top_right;
+    width: 370px;
+    height: 286px;
+    x: -197px;
+    y: -229px;
+    padding: 14px 18px;
+    display: flex;
+    direction: column;
+    align-items: start;
+    gap: 4px;
+    animation: flash 400ms ease-out;
+}
+
+.report-head {
+    width: 334px;
+    height: 26px;
+    display: flex;
+    direction: row;
+    align-items: center;
+}
+
+.report-title {
+    width: auto;
+    height: 24px;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: bold;
+}
+
+.report-lede {
+    width: auto;
+    height: 24px;
+    font-size: 18px;
+    line-height: 24px;
+    font-weight: bold;
+}
+
+.report-worry {
+    width: auto;
+    height: 20px;
+    margin: 0px 0px 4px 0px;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--danger);
+}
+
+.report-row {
+    width: 334px;
+    height: 28px;
+    padding: 0px 10px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    background: #f7f3ea;
+    border-radius: 8px;
+}
+
+.report-label {
+    width: auto;
+    height: 18px;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.report-value {
+    width: auto;
+    height: 18px;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: bold;
+    color: var(--muted);
+}
+
+.report-value.bad { color: var(--danger); }
+.report-value.good { color: var(--accent); }
+
+.report-foot {
+    width: auto;
+    height: 18px;
+    margin: 4px 0px 0px 0px;
+    font-size: 11px;
+    line-height: 18px;
+    color: var(--muted);
+}
 
 /* --- Inspector --------------------------------------------------------------- */
 
@@ -540,6 +657,8 @@
 
     .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 158px; height: 112px; }
     .insp-head { width: calc(100vw - 56px); }
+    .report { anchor: top; width: calc(100vw - 24px); x: 0px; y: -271px; }
+    .report-head, .report-row { width: calc(100vw - 60px); }
 }
 
 /* Short landscape phones: everything slimmer so the board keeps its middle. */
@@ -554,4 +673,7 @@
     .tool-label { width: 58px; }
     .tool-cost { width: 58px; }
     .inspector { anchor: bottom_left; width: 270px; x: 147px; y: 150px; }
+    .report { anchor: top_right; width: 360px; x: -192px; y: -197px; height: 250px; gap: 1px; padding: 10px 18px; }
+    .report-head, .report-row { width: 324px; }
+    .report-row { height: 26px; }
 }

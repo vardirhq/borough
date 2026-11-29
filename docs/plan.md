@@ -71,6 +71,9 @@ What it exercises:
 
 ## Engine gaps found so far
 
+`docs/working-with-sindri.md` is the full report on building Borough with
+Sindri; this list is the short form.
+
 1. **3D draws are not instanced or batched.** A full borough draws every
    building separately. This is the first engine work Borough asks for, and it
    would help every 3D game. Measure with `stress.scene` before and after.
@@ -106,9 +109,14 @@ What it exercises:
    for phones upright and on their side; drag to paint lines; two-finger
    pan; the Look tool. Still to do: play the Pages build on real phones and
    fix what the thumbs find.
-3. **Balance.** Tune demand, income, upkeep and approval so a careful first
-   year passes, a careless one fails, and growth to the third size takes a
-   few years. Add a test for each rule it settles.
+3. **Done: readable stakes.** Approval is five named factors (work for
+   everyone, jobs filled, clean air, a council in credit, a growing town)
+   that the council report shows as signed points with the biggest worry in
+   words; smoke clouds float over spoiled homes and pins over lots with no
+   road; money shows its monthly flow and approval its trend; the vote's
+   dialog names the reason. First balance pass: taxes and upkeep tightened
+   so money stays scarce for the first years. Balance stays open: growth to
+   the third size, and what money is for once parks and power exist.
 4. **Services.** Parks raise approval nearby; a power plant and water tower
    that lots need before they grow. Each one a new kind of placement and a new
    way to lose votes.
