@@ -178,7 +178,23 @@ together at 1280×720, 390×844 and 844×390.
    844×390 and 1280×720 is exact. It looks like the measured width and the
    drawn width disagree at that size. The council report's rows show it.
    Shrinking the authored font size did not change it. Not yet diagnosed.
-7. *Opinion.* There is no `display: none`; hiding is `World.set_active` from
+7. *Observed, on a real phone.* **A headless capture at the phone's size
+   did not match the phone.** At 410×725 the capture fitted the top bar in
+   two rows; on the phone (Chrome, Android, same CSS size) its text came out
+   wider, approval wrapped onto a third row, the bar overflowed its fixed
+   height and the toast below it was drawn under the numbers. The lesson
+   Borough took: on phones, give every row of a card its own fixed height
+   and never let the layout depend on text width. The engine could help by
+   letting a card size itself to its children (`height: fit-content` on a
+   wrapping row) and by drawing later siblings over earlier ones whatever
+   their depth.
+8. *Confirmed.* **Draw order follows each element's `layer`, which Borough
+   derives from depth**, so a toast one level deep drew under a stat chip
+   four levels deep in another card. Borough now lifts whole overlays
+   (toast, cards, dialog) above the bars. A `z-index` that applies to an
+   element and everything in it, as in CSS stacking contexts, would make
+   this the stylesheet's decision.
+9. *Opinion.* There is no `display: none`; hiding is `World.set_active` from
    Decay. That is workable, but a class-driven `hidden` would let the
    stylesheet own visibility the way it owns everything else.
 
@@ -208,6 +224,16 @@ together at 1280×720, 390×844 and 844×390.
   a few dozen repeated models so instancing can make them cheap later. Not yet
   measured on a phone.
 
+## The exported page
+
+- *Confirmed.* **The page's build stamp sits in the bottom-right corner over
+  the game**, with pointer events on, and prints the whole `--build-id` it
+  is given. Borough passed a full 40-character commit hash, which ran across
+  its tool dock. It now passes seven characters and keeps the dock clear of
+  the corner. The stamp is worth keeping; fading it after a few seconds, or
+  putting it in the error panel and the console only, would keep it out of
+  the game.
+
 ## Recommendations, most useful first
 
 1. **3D instancing for repeated models.** It is the one gap that limits how
@@ -220,3 +246,5 @@ together at 1280×720, 390×844 and 844×390.
 6. **An audio-free build of `sindri-cli`** for CI and agents.
 7. **Report a `state` field's starting value on the board** before any script
    writes it.
+8. **Stacking for UI**: a `z-index` that lifts an element and its subtree, so
+   overlays are the stylesheet's to order.

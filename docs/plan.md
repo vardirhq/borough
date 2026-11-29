@@ -135,7 +135,20 @@ Sindri; this list is the short form.
    the sun is down. Generated textures: grass, asphalt, paving, brick,
    plaster, roof tiles and concrete, as soft greyscale detail under each
    material's colour. Still to do: streetlights, seasons, sound.
-6. **Instancing in the engine,** measured on the stress scene, then a bigger
+6. **Done: first feedback from a real phone.** Messages drew under the top
+   bar's numbers, and the top bar overflowed when its text came out wider
+   than in headless captures: overlays now draw above the bars, the
+   upright-phone top bar is three fixed rows, and every message fits a
+   phone. Lots sat idle with no explanation, and growth stalled for good
+   near 85 residents, because homes only wanted the jobs that existed and
+   jobs only wanted the residents who did. Homes now want a quarter more
+   residents than jobs plus a few who would come anyway (more with parks);
+   the second size comes at 24 residents, not 40, so seven cottages can
+   grow; a "…" bubble floats over a lot waiting to be wanted, and every few
+   months a toast says what would unstick it ("4 home lots wait for jobs:
+   zone shops or works", "Homes are wanted: zone more"). Still open: money
+   piles up once a borough stops expanding.
+7. **Instancing in the engine,** measured on the stress scene, then a bigger
    land.
 
 ## Assets

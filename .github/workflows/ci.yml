@@ -154,7 +154,7 @@ jobs:
           wasm-bindgen target/wasm32-unknown-unknown/release/sindri_player.wasm --target web --out-dir cached-player --out-name sindri_player
           cp target/release/sindri-export cached-player/
       - name: Export Borough
-        run: sindri-engine/cached-player/sindri-export borough "$RUNNER_TEMP/web" --base /borough/ --build-id "$GITHUB_SHA"
+        run: sindri-engine/cached-player/sindri-export borough "$RUNNER_TEMP/web" --base /borough/ --build-id "${GITHUB_SHA::7}"
       - name: Add the player
         run: |
           mkdir -p "$RUNNER_TEMP/web/pkg"

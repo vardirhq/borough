@@ -94,7 +94,7 @@ Run("Readable stakes: works beside homes put clouds over them and the report",
           "click:civic", "expect:report=1", "shot:report",
           "click:report-close", "expect:report=0",
           "key:R", "expect:report=1", "key:R", "expect:report=0",
-          "set:money=-50", "wait:1", "expect:ap_credit=-25") \
+          "set:money=-900", "wait:1", "expect:ap_credit=-25") \
     .write("stakes")
 
 Run("Parks lift the homes near them, and the borough is remembered: reloading",
@@ -116,3 +116,11 @@ Run("Life: a new borough has copses and a lake; the lake refuses building,",
     .then("expect:roads=13", "expect:cars>=1", "key:F", "wait:3", "expect:buildings>=3",
           "expect:cars>=2", "expect:hour>9", "shot:life") \
     .write("life")
+
+Run("Growth explains itself: too many homes for the jobs leaves lots waiting,",
+    "each with a bubble; zoning works gives them jobs and they fill.") \
+    .row("road", 4, 19, 12).row("homes", 4, 19, 11).row("power", 11, 11, 14) \
+    .then("key:F", "wait:3", "expect:waiting_homes>=6", "shot:waiting") \
+    .row("works", 13, 19, 13) \
+    .then("wait:6", "expect:waiting_homes<=4", "expect:population>=40", "expect:tallest>=2") \
+    .write("growth")

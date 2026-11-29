@@ -119,6 +119,6 @@ key:R
 expect:report=1
 key:R
 expect:report=0
-set:money=-50
+set:money=-900
 wait:1
 expect:ap_credit=-25

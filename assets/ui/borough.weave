@@ -644,36 +644,51 @@
 /* Narrow: the date tucks under the name, stats lose their padding, the
    approval card shrinks, and the dock buttons drop to a thumb's width. */
 @media (max-width: 760px) {
-    .topbar { height: 104px; y: -64px; padding: 10px 14px; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .brand { height: 36px; gap: 6px; }
+    /* Upright phones: three rows that never depend on text widths. Name
+       and date; approval across the whole card; the numbers. Each row has
+       its own fixed height, so the card is exactly as tall as it says and
+       what sits below it can be placed exactly. */
+    .topbar { height: 146px; y: -85px; padding: 10px 14px; direction: column; align-items: stretch;
+              justify-content: start; gap: 8px; }
+    .brand { width: 100%; height: 32px; gap: 8px; justify-content: start; }
     .brand-name { font-size: 22px; line-height: 26px; height: 26px; }
-    .civic { width: 150px; height: 40px; flex-grow: 1; }
-    .stats { width: 100%; height: 36px; justify-content: space-between; order: 3; gap: 6px; }
+    .civic { width: 100%; height: 40px; padding: 0px 4px; }
+    .stats { width: 100%; height: 36px; justify-content: space-between; gap: 6px; }
     .stat { height: 32px; padding: 0px 8px; gap: 5px; flex-grow: 1; justify-content: center; }
     .stat-value { font-size: 15px; }
     .stat-trend { font-size: 10px; }
     .speed { flex-grow: 0; }
-    .toast { y: -144px; }
 
-    .dock { height: 74px; y: 47px; padding: 6px; gap: 2px; }
+    /* Messages sit just under the top bar, smaller, and over everything. */
+    .toast { y: -186px; height: 34px; padding: 0px 12px 0px 10px; }
+    .toast-text { font-size: 12px; }
+
+    /* The dock keeps clear of the page's build stamp in the corner. */
+    .dock { height: 74px; y: 59px; padding: 6px; gap: 2px; }
     .tool { width: 42px; height: 62px; padding: 7px 0px 4px 0px; gap: 2px; border-radius: 10px; }
     .tool-icon { width: 22px; height: 22px; }
     .tool-label { width: 42px; height: 14px; font-size: 9px; line-height: 14px; }
     .tool-cost { width: 42px; height: 12px; font-size: 9px; line-height: 12px; }
     .want { width: 30px; margin: 1px 0px 0px 0px; }
 
-    .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 158px; height: 112px; }
+    .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 170px; height: 112px; }
     .insp-head { width: calc(100vw - 56px); }
-    .report { anchor: top; width: calc(100vw - 24px); x: 0px; y: -287px; }
+    .report { anchor: top; width: calc(100vw - 24px); x: 0px; y: -325px; }
     .report-head, .report-row { width: calc(100vw - 60px); }
 }
 
 /* Short landscape phones: everything slimmer so the board keeps its middle. */
 @media (max-height: 460px) {
-    .topbar { height: 52px; y: -34px; padding: 0px 14px; flex-wrap: nowrap; }
-    .stats { width: auto; order: 0; }
+    /* A small phone on its side matches the upright rules too (it is
+       narrow), so everything they changed is put back to one row here. */
+    .topbar { height: 52px; y: -34px; padding: 0px 14px; direction: row; align-items: center;
+              justify-content: space-between; gap: 12px; }
+    .brand { width: auto; height: 40px; }
+    .stats { width: auto; height: 36px; justify-content: start; }
     .stat { height: 30px; flex-grow: 0; }
-    .civic { width: 200px; height: 40px; }
+    .civic { width: 160px; height: 40px; padding: 0px 6px; }
+    .vote { font-size: 10px; }
+    .stat-trend { font-size: 9px; }
     .toast { y: -86px; }
     .dock { height: 70px; y: 43px; }
     .tool { width: 58px; height: 58px; padding: 5px 0px 3px 0px; }
