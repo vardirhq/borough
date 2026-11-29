@@ -81,7 +81,7 @@ the Look tool's card says what would help, in words.
 | Build on the cursor's cell at once | | arrows, then Enter |
 | Take the last build back | Undo, for a few seconds after | Undo, or U |
 | Ask what a place is | Look tool, tap | Look tool, click; or 1 then Enter |
-| Pan | two fingers, or drag with Look | right-drag, WASD, or drag with Look |
+| Pan | two fingers, drag with Look, or drag away from a waiting plan | right-drag, WASD, drag with Look, or drag away from a waiting plan |
 | Zoom | pinch | Q / E |
 | Choose a tool | dock and trays | dock and trays, or 1 to 7 (a category's key steps through its tray) |
 | Speed: normal, fast, paused | the speed chip | the speed chip, F (fast), P (pause) |
