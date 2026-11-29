@@ -10,3 +10,20 @@ expect:plan_roadless=1
 click:plan-cancel
 expect:planned=0
 expect:plan_roadless=0
+# A second-row preview uses a neighboring existing zone and its road.
+key:Digit2
+key:ArrowRight
+key:ArrowRight
+key:Enter
+key:Digit3
+key:ArrowLeft
+key:Enter
+move:640,360
+down
+up
+wait:0.1
+expect:planned=1
+expect:plan_roadless=0
+click:plan-build
+expect:lots=2
+expect:roadless=0
