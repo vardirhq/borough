@@ -32,10 +32,10 @@ script CityCamera {
         // How far the hands moved the view this step, in screen pixels.
         var dx = 0.0;
         var dy = 0.0;
-        // One finger pans only with the Look tool; with a building tool it
-        // paints. Two fingers always pan (their midpoint), and so does the
-        // right mouse button.
-        if Game.tool == TOOL_LOOK && Game.painting == 0.0 && Input.Touch.count < 2.0
+        // One finger pans in Look mode or when its drag started away from
+        // a waiting plan. Otherwise City uses it to draw or edit a plan.
+        // Two fingers and the right mouse button also pan.
+        if (Game.tool == TOOL_LOOK || Game.plan_pan > 0.0) && Game.painting == 0.0 && Input.Touch.count < 2.0
             && Gesture.dragging && !Pointer.over_ui {
             dx = Gesture.drag_x;
             dy = Gesture.drag_y;
