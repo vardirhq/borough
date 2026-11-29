@@ -112,7 +112,7 @@ script Hud {
         show("map-panel", Game.map_menu > 0.0 && !quiet);
         let showing_preview = Game.overlay_new > 0.0 || Game.overlay_existing > 0.0;
         let zoning_preview = Game.plan_direct + Game.plan_second_row + Game.plan_roadless > 0.0;
-        show("map-status", (Game.overlay > 0.0 || showing_preview || zoning_preview) && Game.dialog == 0.0);
+        show("map-status", (Game.overlay > 0.0 || showing_preview || zoning_preview) && Game.dialog == 0.0 && Game.report == 0.0);
         let labels = ["Off", "Road", "Power", "Water", "Health", "School", "Police", "Fire", "Green", "Pollution", "Growth"];
         var legend = labels[Game.overlay] + " · Green covered · Red missing";
         if Game.overlay == MAP_POLLUTION { legend = "Pollution · Red shows smoke reach"; }
@@ -174,7 +174,9 @@ script Hud {
         show("undo", undoing);
         mark("plan-build", "short", Game.plan_cost > Game.money);
         // Keep Undo above any open tray, including the map controls.
-        mark("actions", "raised", (Game.menu != MENU_NONE || Game.map_menu > 0.0) && !planning);
+        mark("actions", "raised", Game.menu != MENU_NONE && !planning);
+        mark("actions", "map-raised", Game.map_menu > 0.0 && !planning);
+        mark("actions", "inspect-raised", undoing && Game.inspected >= 0.0 && Game.map_menu == 0.0);
     }
 
     // --- Messages and cards -------------------------------------------------------
@@ -193,7 +195,8 @@ script Hud {
             show("toast-icon", Game.toast_mood != MOOD_GOOD);
         }
         if toast_left > 0.0 { toast_left -= dt; }
-        World.set_active(toast, toast_left > 0.0 || (Game.planned > 0.0 && Game.plan_roadless > 0.0));
+        let needed = toast_left > 0.0 || (Game.planned > 0.0 && Game.plan_roadless > 0.0);
+        World.set_active(toast, needed && Game.report == 0.0);
     }
 
     fn show_inspector() {
