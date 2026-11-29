@@ -328,7 +328,7 @@
 }
 
 .report-head {
-    width: 334px;
+    width: 100%;
     height: 26px;
     display: flex;
     direction: row;
@@ -370,7 +370,7 @@
 }
 
 .report-row {
-    width: 334px;
+    width: 100%;
     height: 28px;
     padding: 0px 10px;
     display: flex;
@@ -401,8 +401,9 @@
 
 /* Two lines: the words wrap in the card's width. */
 .report-foot {
-    width: 334px;
-    height: 34px;
+    width: 100%;
+    height: auto;
+    min-height: 34px;
     margin: 4px 0px 0px 0px;
     font-size: 11px;
     line-height: 16px;
@@ -426,7 +427,7 @@
 }
 
 .insp-head {
-    width: 268px;
+    width: 100%;
     height: 26px;
     display: flex;
     direction: row;
@@ -486,12 +487,13 @@
     text-align: start;
 }
 
-.insp-coverage { width: 268px; height: 34px; font-size: 11px; line-height: 16px; color: var(--muted); text-wrap: word; }
+.insp-coverage { width: 100%; height: auto; min-height: 34px; font-size: 11px; line-height: 16px; color: var(--muted); text-wrap: word; }
 
 /* Up to two lines, wrapped in the card's width. */
 .insp-status {
-    width: 268px;
-    height: 40px;
+    width: 100%;
+    height: auto;
+    min-height: 40px;
     font-size: 13px;
     line-height: 19px;
     font-weight: bold;
@@ -601,13 +603,13 @@
 .map-status-text { width: 284px; height: 18px; font-size: 11px; color: var(--ink); }
 
 .tool.map.selected { background: var(--accent-soft); border-color: var(--accent); }
-.map-panel { anchor: bottom; width: 456px; height: 96px; y: 154px; padding: 8px;
+.map-panel { anchor: bottom; width: 456px; height: 100px; y: 154px; padding: 8px;
     display: flex; direction: column; align-items: center; gap: 4px; }
-.map-row { width: auto; height: auto; display: flex; direction: row; gap: 4px; }
-.map-option { width: 64px; height: 38px; display: flex; align-items: center;
-    justify-content: center; background: #f3eee5; border-radius: 8px; }
-.map-option.selected { background: var(--accent-soft); border-color: var(--accent); border-width: 2px; }
-.map-label { width: 60px; height: 16px; font-size: 10px; color: var(--ink); }
+.map-row { width: 100%; height: auto; display: flex; direction: row; gap: 4px; }
+.map-option { width: 0px; height: 38px; flex-grow: 1; display: flex; align-items: center;
+    justify-content: center; background: #f3eee5; border-radius: 8px; border-width: 2px; border-color: transparent; }
+.map-option.selected { background: var(--accent-soft); border-color: var(--accent); }
+.map-label { width: 100%; height: auto; line-height: 16px; font-size: 11px; color: var(--ink); }
 
 /* --- Trays: a category's buildings, just over the dock ------------------------- */
 
@@ -695,6 +697,7 @@
 
 /* Over an open tray instead of over the dock. */
 .actions.raised { y: 236px; }
+.actions.map-raised { y: 244px; }
 
 .action {
     width: auto;
@@ -838,7 +841,7 @@
     /* Messages sit just under the top bar, over everything, and wrap onto
        a second line rather than run off the screen. */
     .toast { width: calc(100vw - 24px); y: -192px; height: 46px; padding: 0px 12px 0px 10px; }
-    .toast-text { width: calc(100vw - 74px); height: 40px; font-size: 12px; line-height: 17px;
+    .toast-text { width: 0px; flex-grow: 1; min-width: 0px; height: auto; font-size: 12px; line-height: 17px;
                   text-wrap: word; text-align: start; }
 
     /* A thumb's width per button, the dock clear of the build stamp. */
@@ -850,25 +853,27 @@
     .want.mini { width: 12px; }
 
     .map-status { y: -236px; }
-    .map-panel { width: calc(100vw - 16px); height: 88px; y: 140px; padding: 5px; }
+    .map-panel { width: calc(100vw - 16px); height: 92px; y: 140px; padding: 5px; }
     .map-row { gap: 3px; }
-    .map-option { width: 46px; height: 37px; }
-    .map-label { width: 44px; font-size: 9px; }
+    .map-option { height: 37px; }
+    .map-label { font-size: 10px; }
     .tray { height: 82px; y: 140px; padding: 5px; gap: 2px; }
     .item { width: 74px; height: 70px; padding: 6px 0px 4px 0px; }
     .item-label { width: 74px; font-size: 10px; }
     .item-cost { width: 74px; }
     .actions { y: 126px; height: 52px; padding: 6px; }
     .actions.raised { y: 214px; }
+    .actions.map-raised { y: 222px; }
     .action { height: 38px; padding: 0px 14px 0px 10px; }
     .action-label { font-size: 14px; }
 
     .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 194px; height: 168px; }
-    .insp-coverage { width: calc(100vw - 56px); }
-    .insp-head { width: calc(100vw - 56px); }
-    .insp-status { width: calc(100vw - 56px); }
     .report { anchor: top; width: calc(100vw - 24px); x: 0px; y: -352px; }
-    .report-head, .report-row, .report-foot { width: calc(100vw - 60px); }
+}
+
+/* The portrait inspector stretches across the Undo button's usual spot. */
+@media (max-width: 760px) and (min-height: 461px) {
+    .actions.inspect-raised { y: 312px; }
 }
 
 /* Short landscape phones: everything slimmer so the board keeps its middle. */
@@ -891,21 +896,20 @@
     .happy-value { width: 38px; font-size: 14px; }
     .goal-text, .goal-count { font-size: 10px; }
     .toast { width: auto; y: -86px; height: 34px; }
-    .toast-text { width: auto; height: 18px; text-wrap: none; }
+    .toast-text { width: auto; flex-grow: 0; height: 18px; text-wrap: none; }
     .dock { height: 66px; y: 41px; }
     .tool { width: 56px; height: 56px; padding: 6px 0px 3px 0px; }
     .tool-label { width: 56px; }
     .map-status { y: -124px; }
-    .map-panel { y: 120px; height: 80px; padding: 4px; }
+    .map-panel { y: 120px; height: 82px; padding: 4px; }
     .map-option { height: 34px; }
     .tray { height: 74px; y: 120px; }
     .item { height: 64px; }
     .actions { y: 108px; }
     .actions.raised { y: 190px; }
+    .actions.map-raised { y: 198px; }
     .inspector { anchor: bottom_left; width: 270px; x: 147px; y: 150px; }
-    .insp-status { width: 238px; }
-    .report { anchor: top_right; width: 360px; x: -192px; y: -200px; height: 300px; gap: 1px; padding: 8px 18px; }
-    .report-head, .report-row, .report-foot { width: 324px; }
+    .report { anchor: top_right; width: 360px; x: -192px; y: -214px; height: 300px; gap: 1px; padding: 8px 18px; }
     .report-row { height: 24px; }
-    .report-foot { height: 18px; }
+    .report-foot { min-height: 18px; }
 }
