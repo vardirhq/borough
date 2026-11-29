@@ -40,11 +40,14 @@ def yaw_pitch(yaw, pitch):
     return [round(v, 7) for v in (b * c, a * d, -a * c, b * d)]
 
 
-def environment():
+def environment(sky=False):
+    components = {}
+    if sky:
+        components["sindri.script"] = {"source": "scripts/sky.decay", "script": "Sky"}
     return {
         "id": "environment",
         "name": "Environment",
-        "components": {"sindri.environment": {
+        "components": components | {"sindri.environment": {
             "background": [0.62, 0.8, 0.92, 1.0],
             "ambient_color": [0.86, 0.9, 1.0],
             "ambient_intensity": 0.55,
@@ -54,17 +57,19 @@ def environment():
                     "start": 40.0, "height": 0.0, "height_falloff": 0.0},
             "post_process": {"exposure": 0.0, "contrast": 1.05, "saturation": 1.08,
                              "tone_mapping": "aces", "vignette": 0.12},
+            "bloom": {"enabled": True, "threshold": 0.6, "knee": 0.2, "intensity": 0.15, "passes": 3},
         }},
     }
 
 
-def sun():
+def sun(sky=False):
     return {
         "id": "sun",
         "name": "Sun",
         "transform_3d": transform((0, 20, 0), yaw_pitch(math.radians(-30), math.radians(52))),
         "components": {"sindri.light": {"kind": "directional", "color": [1.0, 0.95, 0.86],
-                                         "intensity": 2.2}},
+                                         "intensity": 2.2}} | (
+            {"sindri.script": {"source": "scripts/sky.decay", "script": "Sun"}} if sky else {}),
     }
 
 
@@ -122,10 +127,10 @@ def field(name):
 
 def game_scene(catalogue):
     props = {field(item["name"]): item["prefab"] for item in catalogue["items"]
-             if item["kind"] in ("buildings", "roads", "lots", "ui")}
+             if item["kind"] in ("buildings", "roads", "lots", "ui", "land") and item["name"] != "ground"}
     entities = [
-        environment(),
-        sun(),
+        environment(sky=True),
+        sun(sky=True),
         camera(),
         model("ground", "models/land/ground.glb", name="Ground"),
         {"id": "city", "name": "City", "components": {"sindri.script": {

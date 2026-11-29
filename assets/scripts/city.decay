@@ -22,6 +22,8 @@ const SHOPS: number = 3.0;
 const WORKS: number = 4.0;
 const PARK: number = 5.0;
 const POWER: number = 6.0;
+const TREES: number = 7.0;    // a copse: building over it clears it
+const WATER: number = 8.0;    // the lake: nothing is built on it
 
 // Tools, in dock order. Also the keys 1 to 8.
 shared const TOOL_LOOK: number = 0.0;
@@ -101,6 +103,15 @@ state Game {
     var parks: number = 0.0;
     var parked_homes: number = 0.0;
     var restored: number = 0.0;
+    // The time of day, 0 to 24, kept by the Sky.
+    var hour: number = 7.2;
+    var daylight: number = 1.0;
+    var golden: number = 0.0;
+    var sun_height: number = 0.5;
+    // The land's life: copses and lake cells, and cars on the road.
+    var trees: number = 0.0;
+    var water: number = 0.0;
+    var cars: number = 0.0;
     // Money in less money out, a month; and which way approval moved last.
     var income: number = 0.0;
     var trend: number = 0.0;
@@ -159,6 +170,27 @@ script City {
     @export let mark_power: Prefab;
     @export let park: Prefab;
     @export let power_plant: Prefab;
+    @export let woods_1: Prefab;
+    @export let woods_2: Prefab;
+    @export let water_0: Prefab;
+    @export let water_1: Prefab;
+    @export let water_2: Prefab;
+    @export let water_3: Prefab;
+    @export let water_4: Prefab;
+    @export let water_5: Prefab;
+    @export let water_6: Prefab;
+    @export let water_7: Prefab;
+    @export let water_8: Prefab;
+    @export let water_9: Prefab;
+    @export let water_10: Prefab;
+    @export let water_11: Prefab;
+    @export let water_12: Prefab;
+    @export let water_13: Prefab;
+    @export let water_14: Prefab;
+    @export let water_15: Prefab;
+    @export let car_red: Prefab;
+    @export let car_blue: Prefab;
+    @export let car_yellow: Prefab;
 
     var kind: List<number> = [];
     var level: List<number> = [];
@@ -184,6 +216,14 @@ script City {
     var smoke_marks: Map<number, Entity> = [:];
     var power_marks: Map<number, Entity> = [:];
     var powered: List<bool> = [];
+    // Buildings rising into place: cell to how far up, 0 to 1.
+    var rising: Map<number, number> = [:];
+    // Cars: each drives from `from` towards `to`, `along` of the way there.
+    var cars: List<Entity> = [];
+    var car_from: List<number> = [];
+    var car_to: List<number> = [];
+    var car_along: List<number> = [];
+    var road_cells: List<number> = [];
     var clock: number = 0.0;
     var batching: bool = false;
 
@@ -226,9 +266,21 @@ script City {
         Game.dialog = 0.0;
         Game.inspected = -1.0;
         count();
+        for colour in 0..14 {
+            var made: Entity = null;
+            if colour % 3.0 == 0.0 { made = World.spawn(this.car_red); }
+            else if colour % 3.0 == 1.0 { made = World.spawn(this.car_blue); }
+            else { made = World.spawn(this.car_yellow); }
+            World.set_active(made, false);
+            cars.push(made);
+            car_from.push(-1.0);
+            car_to.push(-1.0);
+            car_along.push(0.0);
+        }
         if restore() {
             tell("Welcome back to your borough.", MOOD_GOOD);
         } else {
+            make_land();
             tell("Lay a road, zone beside it, and build a power plant nearby.", MOOD_FINE);
         }
         print("Borough opened");
@@ -248,6 +300,8 @@ script City {
         show_cursor();
         clock += dt;
         bob_marks();
+        raise_buildings(dt);
+        drive(dt);
     }
 
     // --- Buttons and keys -------------------------------------------------------
@@ -396,6 +450,7 @@ script City {
         for c in line {
             let reason = refusal(c, Game.tool);
             var ok = reason == "" || reason == "same" || reason == "nothing";
+            if reason == "water" { ok = false; }
             if reason == "" {
                 let cost = cost_of(Game.tool);
                 if budget < cost { ok = false; } else { budget -= cost; }
@@ -460,9 +515,10 @@ script City {
     // "nothing" are harmless: the cell is already as asked.
     fn refusal(c: number, tool: number) -> String {
         if tool == TOOL_CLEAR {
-            if kind[c] == EMPTY { return "nothing"; }
+            if kind[c] == EMPTY || kind[c] == WATER { return "nothing"; }
             return "";
         }
+        if kind[c] == WATER { return "water"; }
         let k = zone_of(tool);
         if kind[c] == k { return "same"; }
         if k != ROAD && kind[c] == ROAD { return "road"; }
@@ -479,11 +535,13 @@ script City {
         var spent = 0.0;
         var broke = false;
         var on_road = 0.0;
+        var on_water = 0.0;
         // Count the borough once for the whole line, not once a cell.
         batching = true;
         for c in line {
             let reason = refusal(c, tool);
             if reason == "road" { on_road += 1.0; continue; }
+            if reason == "water" { on_water += 1.0; continue; }
             if reason != "" { continue; }
             if Game.money < cost { broke = true; break; }
             Game.money -= cost;
@@ -506,6 +564,7 @@ script City {
         }
         if broke { tell("Not enough money: that costs $" + cost.fixed(0) + ", you have $" + Game.money.fixed(0) + ".", MOOD_WARN); return; }
         if on_road > 0.0 { tell("That's road. Clear it first to zone there.", MOOD_WARN); return; }
+        if on_water > 0.0 { tell("That's the lake. Build on land.", MOOD_WARN); return; }
     }
 
     // What the line being painted will cost, while it is being painted.
@@ -563,6 +622,10 @@ script City {
         var made: Entity = null;
         if k == ROAD {
             made = World.spawn(road_prefab(road_mask(c)));
+        } else if k == TREES {
+            if variant[c] >= 2.0 { made = World.spawn(this.woods_2); } else { made = World.spawn(this.woods_1); }
+        } else if k == WATER {
+            made = World.spawn(water_prefab(water_mask(c)));
         } else if k == PARK {
             made = World.spawn(this.park);
         } else if k == POWER {
@@ -573,7 +636,7 @@ script City {
             made = World.spawn(building_prefab(k, level[c], variant[c]));
         }
         made.transform.position = cell_position(c);
-        if k != ROAD {
+        if k != ROAD && k != WATER {
             let yaw = facing(c);
             made.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
         }
@@ -627,6 +690,19 @@ script City {
             write("insp-title", "Open land");
             write("insp-detail", "Nothing here yet.");
             write("insp-status", "Lay a road, or zone it beside one.");
+            return;
+        }
+        if k == TREES {
+            write("insp-title", "Copse");
+            write("insp-detail", "Trees, until something is built here.");
+            write("insp-status", "Building over it clears it at no extra cost.");
+            return;
+        }
+        if k == WATER {
+            write("insp-title", "The lake");
+            write("insp-detail", "Nothing is built on water.");
+            write("insp-status", "Homes within two streets enjoy it, as they would a park.");
+            Game.insp_mood = MOOD_GOOD;
             return;
         }
         if k == PARK {
@@ -773,16 +849,24 @@ script City {
         var tallest = 0.0;
         var homes_built = 0.0;
         var polluted = 0.0;
+        var cells_of_road: List<number> = [];
         var parked = 0.0;
         var parks = 0.0;
         var plants = 0.0;
+        var trees = 0.0;
+        var water = 0.0;
         spread_power();
         for c in 0..(SIZE * SIZE) {
             let k = kind[c];
             let lv = level[c];
-            if k == ROAD { roads += 1.0; }
+            if k == ROAD {
+                roads += 1.0;
+                cells_of_road.push(c);
+            }
             if is_zone(k) { lots += 1.0; }
             if k == PARK { parks += 1.0; }
+            if k == TREES { trees += 1.0; }
+            if k == WATER { water += 1.0; }
             if k == POWER { plants += 1.0; }
             if is_zone(k) && lv > 0.0 {
                 buildings += 1.0;
@@ -792,7 +876,8 @@ script City {
                 population += residents(lv);
                 homes_built += 1.0;
                 if near_works(c) { polluted += 1.0; }
-                if near_kind(c, PARK, PARK_REACH) { parked += 1.0; }
+                // A park or the lakeside: somewhere green or blue to walk to.
+                if near_kind(c, PARK, PARK_REACH) || near_kind(c, WATER, PARK_REACH) { parked += 1.0; }
             }
             if k == SHOPS { shop += shop_jobs(lv); }
             if k == WORKS { works += works_jobs(lv); }
@@ -808,9 +893,12 @@ script City {
         Game.want_homes = Game.jobs + 6.0 - population;
         Game.want_shops = population * 0.3 - shop;
         Game.want_works = population * 0.5 + 6.0 - works;
+        road_cells = cells_of_road;
         Game.smoky_homes = polluted;
         Game.parked_homes = parked;
         Game.parks = parks;
+        Game.trees = trees;
+        Game.water = water;
         Game.plants = plants;
         Game.jobless = max(0.0, population - Game.jobs);
         // Taxes from residents and jobs, less upkeep on every road and lot.
@@ -996,6 +1084,8 @@ script City {
         let c = candidates[Random.int(0.0, candidates.length - 1.0)];
         level[c] += 1.0;
         remodel(c);
+        rising[c] = 0.0;
+        if models.contains(c) { models[c].transform.scale.y = 0.05; }
         count();
         if Game.inspected == c { inspect(c); }
     }
@@ -1087,6 +1177,7 @@ script City {
         smoke_marks = [:];
         power_marks = [:];
         Save.clear();
+        make_land();
         Game.money = START_MONEY;
         Game.approval = 65.0;
         Game.month = 1.0;
@@ -1099,6 +1190,120 @@ script City {
         over = false;
         count();
         tell("A fresh borough. Drag to lay a road.", MOOD_FINE);
+    }
+
+    // --- The land and its life ----------------------------------------------------
+    //
+    // A new borough starts with a lake in one corner and copses scattered by
+    // a few overlapping waves, the same every time. Buildings rise as they
+    // grow; cars drive the roads, more of them as the borough fills.
+
+    fn make_land() {
+        for c in 0..(SIZE * SIZE) {
+            let x = c % SIZE;
+            let z = floor(c / SIZE);
+            let lake = (x - 3.5) * (x - 3.5) + (z - 20.5) * (z - 20.5) < 7.5;
+            let wave = sin(x * 0.9 + 1.3) + cos(z * 1.1 + 0.4) + sin((x + z) * 0.47);
+            if lake { kind[c] = WATER; }
+            else if wave > 2.2 { kind[c] = TREES; }
+            else { continue; }
+            level[c] = 0.0;
+            variant[c] = 1.0 + (c * 7.0 + z) % 2.0;
+        }
+        for c in 0..(SIZE * SIZE) {
+            if kind[c] == WATER || kind[c] == TREES { remodel(c); }
+        }
+        count();
+    }
+
+    fn water_mask(c: number) -> number {
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        var mask = 0.0;
+        if z > 0.0 && kind[c - SIZE] == WATER { mask += 1.0; }
+        if x < SIZE - 1.0 && kind[c + 1.0] == WATER { mask += 2.0; }
+        if z < SIZE - 1.0 && kind[c + SIZE] == WATER { mask += 4.0; }
+        if x > 0.0 && kind[c - 1.0] == WATER { mask += 8.0; }
+        return mask;
+    }
+
+    // A building that just grew rises from the ground, with a little overshoot.
+    fn raise_buildings(dt: number) {
+        var done: List<number> = [];
+        for c in rising.keys() {
+            let t = min(1.0, rising[c] + dt * 2.5);
+            rising[c] = t;
+            if !models.contains(c) { done.push(c); continue; }
+            let up = 1.0 + sin(t * 3.1415927) * 0.08 * t;
+            models[c].transform.scale.y = max(0.05, t * up);
+            if t >= 1.0 {
+                models[c].transform.scale.y = 1.0;
+                done.push(c);
+            }
+        }
+        for c in done { rising.remove(c); }
+    }
+
+    // Cars: as many as the borough has buildings to visit, up to the pool,
+    // each driving cell to cell on the left of the road, turning at junctions
+    // and doubling back at dead ends.
+    fn drive(dt: number) {
+        var wanted_cars = 0.0;
+        if road_cells.length >= 3.0 { wanted_cars = min(cars.length, floor(Game.buildings / 2.0) + 1.0); }
+        Game.cars = wanted_cars;
+        for i in 0..cars.length {
+            let car = cars[i];
+            if i >= wanted_cars {
+                World.set_active(car, false);
+                car_from[i] = -1.0;
+                continue;
+            }
+            if car_from[i] < 0.0 || kind[car_from[i]] != ROAD || kind[car_to[i]] != ROAD {
+                let start = road_cells[Random.int(0.0, road_cells.length - 1.0)];
+                car_from[i] = start;
+                car_to[i] = next_road(start, -1.0);
+                car_along[i] = Random.range(0.0, 1.0);
+                World.set_active(car, true);
+            }
+            car_along[i] += dt * 1.4;
+            while car_along[i] >= 1.0 {
+                car_along[i] -= 1.0;
+                let came = car_from[i];
+                car_from[i] = car_to[i];
+                car_to[i] = next_road(car_to[i], came);
+            }
+            let a = cell_position(car_from[i]);
+            let b = cell_position(car_to[i]);
+            let t = car_along[i];
+            let dx = b.x - a.x;
+            let dz = b.z - a.z;
+            // Keep left: a step to the left of the way it is heading.
+            let side = 0.13;
+            car.transform.position = Vec3(a.x + dx * t + dz * side, 0.03, a.z + dz * t - dx * side);
+            if dx != 0.0 || dz != 0.0 {
+                let yaw = atan2(-dx, -dz);
+                car.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
+            }
+        }
+    }
+
+    // A road beside this one to drive to, not the one just left if there is
+    // another; the same cell if the road is a single tile.
+    fn next_road(c: number, came: number) -> number {
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        var options: List<number> = [];
+        if z > 0.0 && kind[c - SIZE] == ROAD { options.push(c - SIZE); }
+        if x < SIZE - 1.0 && kind[c + 1.0] == ROAD { options.push(c + 1.0); }
+        if z < SIZE - 1.0 && kind[c + SIZE] == ROAD { options.push(c + SIZE); }
+        if x > 0.0 && kind[c - 1.0] == ROAD { options.push(c - 1.0); }
+        if options.length == 0.0 { return c; }
+        var ahead: List<number> = [];
+        for o in options {
+            if o != came { ahead.push(o); }
+        }
+        if ahead.length == 0.0 { return came; }
+        return ahead[Random.int(0.0, ahead.length - 1.0)];
     }
 
     // --- Remembering ---------------------------------------------------------------
@@ -1194,6 +1399,25 @@ script City {
         if lv == 2.0 { if second { return this.works_2_2; } return this.works_2_1; }
         if second { return this.works_3_2; }
         return this.works_3_1;
+    }
+
+    fn water_prefab(mask: number) -> Prefab {
+        if mask == 1.0 { return this.water_1; }
+        if mask == 2.0 { return this.water_2; }
+        if mask == 3.0 { return this.water_3; }
+        if mask == 4.0 { return this.water_4; }
+        if mask == 5.0 { return this.water_5; }
+        if mask == 6.0 { return this.water_6; }
+        if mask == 7.0 { return this.water_7; }
+        if mask == 8.0 { return this.water_8; }
+        if mask == 9.0 { return this.water_9; }
+        if mask == 10.0 { return this.water_10; }
+        if mask == 11.0 { return this.water_11; }
+        if mask == 12.0 { return this.water_12; }
+        if mask == 13.0 { return this.water_13; }
+        if mask == 14.0 { return this.water_14; }
+        if mask == 15.0 { return this.water_15; }
+        return this.water_0;
     }
 
     fn road_prefab(mask: number) -> Prefab {

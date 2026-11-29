@@ -105,3 +105,14 @@ Run("Parks lift the homes near them, and the borough is remembered: reloading",
           "expect:roads=9", "expect:lots=16", "key:L", "wait:0.3",
           "expect:restored=1", "expect:roads=9", "expect:parks=3", "expect:plants=1") \
     .write("parks-and-saves")
+
+Run("Life: a new borough has copses and a lake; the lake refuses building,",
+    "a road over a copse clears it, cars come once there is somewhere to go,",
+    "and the day turns.") \
+    .then("expect:water>10", "expect:trees>3", "expect:hour>6", "expect:hour<9") \
+    .row("road", 3, 3, 20) \
+    .then("expect:roads=0", "expect:printed=Borough") \
+    .row("road", 6, 18, 12).row("homes", 6, 12, 11).row("shops", 13, 16, 11).row("power", 12, 12, 14) \
+    .then("expect:roads=13", "expect:cars>=1", "key:F", "wait:3", "expect:buildings>=3",
+          "expect:cars>=2", "expect:hour>9", "shot:life") \
+    .write("life")

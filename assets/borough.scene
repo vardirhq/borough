@@ -8,6 +8,10 @@
       "id": "environment",
       "name": "Environment",
       "components": {
+        "sindri.script": {
+          "source": "scripts/sky.decay",
+          "script": "Sky"
+        },
         "sindri.environment": {
           "background": [
             0.62,
@@ -50,6 +54,13 @@
             "saturation": 1.08,
             "tone_mapping": "aces",
             "vignette": 0.12
+          },
+          "bloom": {
+            "enabled": true,
+            "threshold": 0.6,
+            "knee": 0.2,
+            "intensity": 0.15,
+            "passes": 3
           }
         }
       }
@@ -84,6 +95,10 @@
             0.86
           ],
           "intensity": 2.2
+        },
+        "sindri.script": {
+          "source": "scripts/sky.decay",
+          "script": "Sun"
         }
       }
     },
@@ -203,6 +218,27 @@
             "mark_smoke": "prefabs/mark-smoke.prefab",
             "mark_power": "prefabs/mark-power.prefab",
             "park": "prefabs/park.prefab",
+            "woods_1": "prefabs/woods-1.prefab",
+            "woods_2": "prefabs/woods-2.prefab",
+            "water_0": "prefabs/water-0.prefab",
+            "water_1": "prefabs/water-1.prefab",
+            "water_2": "prefabs/water-2.prefab",
+            "water_3": "prefabs/water-3.prefab",
+            "water_4": "prefabs/water-4.prefab",
+            "water_5": "prefabs/water-5.prefab",
+            "water_6": "prefabs/water-6.prefab",
+            "water_7": "prefabs/water-7.prefab",
+            "water_8": "prefabs/water-8.prefab",
+            "water_9": "prefabs/water-9.prefab",
+            "water_10": "prefabs/water-10.prefab",
+            "water_11": "prefabs/water-11.prefab",
+            "water_12": "prefabs/water-12.prefab",
+            "water_13": "prefabs/water-13.prefab",
+            "water_14": "prefabs/water-14.prefab",
+            "water_15": "prefabs/water-15.prefab",
+            "car_red": "prefabs/car-red.prefab",
+            "car_blue": "prefabs/car-blue.prefab",
+            "car_yellow": "prefabs/car-yellow.prefab",
             "power_plant": "prefabs/power-plant.prefab"
           }
         }

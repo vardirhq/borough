@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "water-0"
+  },
+  "entities": [
+    {
+      "id": "water-0",
+      "name": "water-0",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/land/water-0.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}

@@ -265,7 +265,9 @@ class Mesh:
         if images:
             document["images"] = [{"bufferView": view, "mimeType": "image/png"}
                                   for _, view in images.values()]
-            document["textures"] = [{"source": i} for i in range(len(images))]
+            # Borough: one repeating, linear-filtered sampler for every texture.
+            document["samplers"] = [{"magFilter": 9729, "minFilter": 9729, "wrapS": 10497, "wrapT": 10497}]
+            document["textures"] = [{"source": i, "sampler": 0} for i in range(len(images))]
         if any("extensions" in m for m in gltf_materials):
             document["extensionsUsed"] = ["KHR_materials_emissive_strength"]
         text = json.dumps(document, separators=(",", ":")).encode()

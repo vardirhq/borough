@@ -733,6 +733,363 @@
       "triangles": 296
     },
     {
+      "name": "woods-1",
+      "kind": "land",
+      "model": "models/land/woods-1.glb",
+      "prefab": "prefabs/woods-1.prefab",
+      "min": [
+        -0.3136,
+        0.0,
+        -0.3177
+      ],
+      "max": [
+        0.36,
+        0.4084,
+        0.2531
+      ],
+      "triangles": 240
+    },
+    {
+      "name": "woods-2",
+      "kind": "land",
+      "model": "models/land/woods-2.glb",
+      "prefab": "prefabs/woods-2.prefab",
+      "min": [
+        -0.382,
+        0.0,
+        -0.1955
+      ],
+      "max": [
+        0.2131,
+        0.4462,
+        0.2634
+      ],
+      "triangles": 200
+    },
+    {
+      "name": "water-0",
+      "kind": "land",
+      "model": "models/land/water-0.glb",
+      "prefab": "prefabs/water-0.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-1",
+      "kind": "land",
+      "model": "models/land/water-1.glb",
+      "prefab": "prefabs/water-1.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-2",
+      "kind": "land",
+      "model": "models/land/water-2.glb",
+      "prefab": "prefabs/water-2.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-3",
+      "kind": "land",
+      "model": "models/land/water-3.glb",
+      "prefab": "prefabs/water-3.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-4",
+      "kind": "land",
+      "model": "models/land/water-4.glb",
+      "prefab": "prefabs/water-4.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-5",
+      "kind": "land",
+      "model": "models/land/water-5.glb",
+      "prefab": "prefabs/water-5.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-6",
+      "kind": "land",
+      "model": "models/land/water-6.glb",
+      "prefab": "prefabs/water-6.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-7",
+      "kind": "land",
+      "model": "models/land/water-7.glb",
+      "prefab": "prefabs/water-7.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-8",
+      "kind": "land",
+      "model": "models/land/water-8.glb",
+      "prefab": "prefabs/water-8.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-9",
+      "kind": "land",
+      "model": "models/land/water-9.glb",
+      "prefab": "prefabs/water-9.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-10",
+      "kind": "land",
+      "model": "models/land/water-10.glb",
+      "prefab": "prefabs/water-10.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-11",
+      "kind": "land",
+      "model": "models/land/water-11.glb",
+      "prefab": "prefabs/water-11.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-12",
+      "kind": "land",
+      "model": "models/land/water-12.glb",
+      "prefab": "prefabs/water-12.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-13",
+      "kind": "land",
+      "model": "models/land/water-13.glb",
+      "prefab": "prefabs/water-13.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-14",
+      "kind": "land",
+      "model": "models/land/water-14.glb",
+      "prefab": "prefabs/water-14.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.024,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "water-15",
+      "kind": "land",
+      "model": "models/land/water-15.glb",
+      "prefab": "prefabs/water-15.prefab",
+      "min": [
+        -0.5,
+        -0.02,
+        -0.5
+      ],
+      "max": [
+        0.5,
+        0.008,
+        0.5
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "car-red",
+      "kind": "ui",
+      "model": "models/ui/car-red.glb",
+      "prefab": "prefabs/car-red.prefab",
+      "min": [
+        -0.058,
+        0.0017,
+        -0.1
+      ],
+      "max": [
+        0.058,
+        0.105,
+        0.1
+      ],
+      "triangles": 212
+    },
+    {
+      "name": "car-blue",
+      "kind": "ui",
+      "model": "models/ui/car-blue.glb",
+      "prefab": "prefabs/car-blue.prefab",
+      "min": [
+        -0.058,
+        0.0017,
+        -0.1
+      ],
+      "max": [
+        0.058,
+        0.105,
+        0.1
+      ],
+      "triangles": 212
+    },
+    {
+      "name": "car-yellow",
+      "kind": "ui",
+      "model": "models/ui/car-yellow.glb",
+      "prefab": "prefabs/car-yellow.prefab",
+      "min": [
+        -0.058,
+        0.0017,
+        -0.1
+      ],
+      "max": [
+        0.058,
+        0.105,
+        0.1
+      ],
+      "triangles": 212
+    },
+    {
       "name": "power-plant",
       "kind": "buildings",
       "model": "models/buildings/power-plant.glb",

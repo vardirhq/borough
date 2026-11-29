@@ -31,6 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from glb import Material, Mesh  # noqa: E402
+import textures  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -65,7 +66,8 @@ MATERIALS = {
     "roof-slate": Material("#5d6f86", 0.85),
     "roof-plum": Material("#8a5a5e", 0.85),
     "roof-flat": Material("#7b7b78", 0.9),
-    "glass": Material("#3e5f7c", 0.25, 0.1),
+    # Windows glow faintly warm: lost in daylight, lit when the sun goes down.
+    "glass": Material("#3e5f7c", 0.25, 0.1, "#ffc56b", 0.75),
     "glass-light": Material("#8fbcd9", 0.2, 0.1),
     "door": Material("#6b4a36", 0.8),
     "awning-red": Material("#e0705a", 0.8),
@@ -87,6 +89,15 @@ MATERIALS = {
     "pond": Material("#5ba3d0", 0.2, 0.1),
     "plant-wall": Material("#c9c3b8", 0.85),
     "plant-stripe": Material("#d0503f", 0.8),
+    "water": Material("#4f9fd1", 0.15, 0.1),
+    "water-deep": Material("#3b84b8", 0.15, 0.1),
+    "sand": Material("#e8d9a8", 0.95),
+    "forest-floor": Material("#679f52", 0.95),
+    "tree-dark": Material("#3f7a3e", 0.95),
+    "car-red": Material("#d6453d", 0.35, 0.2),
+    "car-blue": Material("#3c74c4", 0.35, 0.2),
+    "car-yellow": Material("#f0b631", 0.35, 0.2),
+    "tyre": Material("#2a2d33", 0.8),
     "smoke": Material("#d9d6d0", 0.95),
     "tank": Material("#d9dde0", 0.45, 0.3),
 }
@@ -391,6 +402,45 @@ def power_plant(mesh, r):
     mesh.cylinder("plant-stripe", (-0.32, 1.02, -0.2), 0.034, 0.06, segments=8)
 
 
+def woods(mesh, r):
+    """A copse: a few trees of two greens, standing on the grass."""
+    for i in range(r.randint(4, 6)):
+        x, z = r.uniform(-0.32, 0.32), r.uniform(-0.32, 0.32)
+        s = r.uniform(0.9, 1.5)
+        mesh.cylinder("trunk", (x, 0.06 * s, z), 0.02 * s, 0.12 * s, segments=5)
+        mesh.sphere(r.choice(("tree", "tree-dark")), (x, 0.2 * s, z), 0.09 * s, rings=3, segments=6, squash=1.2)
+
+
+def water(mesh, mask):
+    """Lake water to the cell's edge where a neighbour is water too, and a
+    sandy bank on every side that is land. N=1, E=2, S=4, W=8."""
+    mesh.box("water-deep", (0, -0.01, 0), (1.0, 0.02, 1.0))
+    mesh.box("water", (0, 0.004, 0), (0.7, 0.008, 0.7))
+    sides = {1: (0, -1), 2: (1, 0), 4: (0, 1), 8: (-1, 0)}
+    for bit, (dx, dz) in sides.items():
+        if mask & bit:
+            mesh.box("water", (dx * 0.425, 0.004, dz * 0.425), (0.15 if dx else 0.7, 0.008, 0.15 if dz else 0.7))
+        else:
+            mesh.box("sand", (dx * 0.44, 0.012, dz * 0.44), (0.12 if dx else 1.0, 0.024, 0.12 if dz else 1.0))
+    for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        horizontal = 2 if sx > 0 else 8
+        vertical = 4 if sz > 0 else 1
+        if mask & horizontal and mask & vertical:
+            mesh.box("water", (sx * 0.425, 0.004, sz * 0.425), (0.15, 0.008, 0.15))
+        else:
+            mesh.box("sand", (sx * 0.44, 0.012, sz * 0.44), (0.12, 0.024, 0.12))
+
+
+def car(mesh, colour):
+    """A small car pointing along -Z, sized for one lane."""
+    mesh.box(colour, (0, 0.045, 0), (0.1, 0.05, 0.2), bevel=0.012)
+    mesh.box(colour, (0, 0.085, 0.015), (0.085, 0.04, 0.1), bevel=0.01)
+    mesh.box("glass-light", (0, 0.085, -0.036), (0.08, 0.03, 0.004))
+    for x in (-0.05, 0.05):
+        for z in (-0.065, 0.065):
+            mesh.cylinder("tyre", (x, 0.022, z), 0.022, 0.016, segments=8, rotation=(0, 0, 90))
+
+
 def ground(mesh, size):
     """The borough's land: a slab of grass `size` cells across, soil beneath."""
     mesh.box("grass", (0, -0.02, 0), (size, 0.04, size))
@@ -422,6 +472,12 @@ def catalogue():
     items.append(("mark-smoke", "ui", mark_smoke))
     items.append(("mark-power", "ui", mark_power))
     items.append(("park", "buildings", lambda m: park(m, rng_for("park"))))
+    for variant in (1, 2):
+        items.append((f"woods-{variant}", "land", lambda m, v=variant: woods(m, rng_for(f"woods-{v}"))))
+    for mask in range(16):
+        items.append((f"water-{mask}", "land", lambda m, k=mask: water(m, k)))
+    for colour in ("red", "blue", "yellow"):
+        items.append((f"car-{colour}", "ui", lambda m, c=colour: car(m, f"car-{c}")))
     items.append(("power-plant", "buildings", lambda m: power_plant(m, rng_for("power"))))
     items.append(("ground", "land", lambda m: ground(m, GROUND_SIZE)))
     return items
@@ -445,6 +501,9 @@ def bounds(mesh):
     return [[min(p[i] for p in points) for i in range(3)], [max(p[i] for p in points) for i in range(3)]]
 
 
+TEXTURES = textures.library()
+
+
 def build(out_dir):
     """Write every model, its prefab and catalogue.json under `out_dir`."""
     entries = []
@@ -453,7 +512,8 @@ def build(out_dir):
         make(mesh)
         model = out_dir / "models" / folder / f"{name}.glb"
         model.parent.mkdir(parents=True, exist_ok=True)
-        mesh.write(model, MATERIALS, name=name)
+        used = {m: t for m, t in TEXTURES.items() if m in mesh.groups and mesh.groups[m][2]}
+        mesh.write(model, MATERIALS, name=name, textures=used)
         pre = out_dir / "prefabs" / f"{name}.prefab"
         pre.parent.mkdir(parents=True, exist_ok=True)
         pre.write_text(json.dumps(prefab(name, folder), indent=2) + "\n")

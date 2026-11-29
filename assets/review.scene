@@ -50,6 +50,13 @@
             "saturation": 1.08,
             "tone_mapping": "aces",
             "vignette": 0.12
+          },
+          "bloom": {
+            "enabled": true,
+            "threshold": 0.6,
+            "knee": 0.2,
+            "intensity": 0.15,
+            "passes": 3
           }
         }
       }
