@@ -82,6 +82,10 @@ jobs:
           cargo build --release -p sindri-cli -p decay-lsp -p sindri-export --bin sindri --bin decay-lsp --bin sindri-export
           mkdir -p ../tools-bin
           cp target/release/sindri target/release/decay-lsp target/release/sindri-export ../tools-bin/
+      - name: Collect runtime libraries for development
+        run: |
+          mkdir -p tools-bin/runtime
+          cp -L /lib/x86_64-linux-gnu/libc.so.6 /lib/x86_64-linux-gnu/libm.so.6 /lib64/ld-linux-x86-64.so.2 tools-bin/runtime/
       - name: Upload pinned tools for development
         uses: actions/upload-artifact@v4
         with:
