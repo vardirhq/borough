@@ -127,7 +127,7 @@ def field(name):
 
 def game_scene(catalogue):
     props = {field(item["name"]): item["prefab"] for item in catalogue["items"]
-             if item["kind"] in ("buildings", "roads", "lots", "ui", "land") and item["name"] != "ground"}
+             if item["kind"] in ("buildings", "roads", "lots", "ui", "land", "large") and item["name"] != "ground"}
     entities = [
         environment(sky=True),
         sun(sky=True),
@@ -142,14 +142,19 @@ def game_scene(catalogue):
 
 def review_scene(catalogue):
     """Every model in rows by kind, buildings by zone and density."""
-    entities = [environment(), sun(), camera(distance=21.0, script=False, target=(-0.6, 1.4))]
+    entities = [environment(), sun(), camera(distance=28.0, script=False, target=(-0.6, -0.4))]
     rows = {"homes": 0, "shops": 1, "works": 2}
     roads = 0
     singles = [i["name"] for i in catalogue["items"] if i["kind"] == "buildings" and i["name"].count("-") != 2
                and not i["name"].startswith(("homes", "shops", "works"))]
     for item in catalogue["items"]:
         name, kind = item["name"], item["kind"]
-        if name in singles:
+        if kind == "large":
+            # Generous spacing: these models occupy two or four cells.
+            zone, shape = name.split("-")
+            x = (rows[zone] - 1) * 2.1 if zone in rows else 4.2
+            z = -5.0 if shape == "wide" else -7.2
+        elif name in singles:
             # Parks, plants and services: a row behind the zones.
             x, z = singles.index(name) - (len(singles) - 1) / 2, -2.6
         elif kind == "buildings":

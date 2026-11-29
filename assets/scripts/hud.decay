@@ -99,7 +99,7 @@ script Hud {
     fn in_menu(tool: number) -> number {
         if tool >= TOOL_HOMES && tool <= TOOL_WORKS { return MENU_ZONES; }
         if tool == TOOL_POWER || tool == TOOL_WIND || tool == TOOL_TOWER { return MENU_UTILITIES; }
-        if tool >= TOOL_CLINIC && tool <= TOOL_FIRE { return MENU_SERVICES; }
+        if tool == TOOL_HOSPITAL || (tool >= TOOL_CLINIC && tool <= TOOL_FIRE) { return MENU_SERVICES; }
         if tool == TOOL_PARK || tool >= TOOL_PLAYGROUND { return MENU_LEISURE; }
         return MENU_NONE;
     }
@@ -122,6 +122,7 @@ script Hud {
         item("school", TOOL_SCHOOL, 2.0);
         item("police", TOOL_POLICE, 3.0);
         item("fire", TOOL_FIRE, 3.0);
+        item("hospital", TOOL_HOSPITAL, 4.0);
         item("park", TOOL_PARK, 0.0);
         item("playground", TOOL_PLAYGROUND, 1.0);
         item("plaza", TOOL_PLAZA, 2.0);

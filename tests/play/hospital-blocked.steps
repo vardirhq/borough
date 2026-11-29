@@ -1,0 +1,23 @@
+# A hospital without road access or on the map edge cannot charge or build.
+wait:0.2
+key:P
+set:level=4
+click:menu-services
+click:item-hospital
+key:Enter
+expect:money=600
+expect:services=0
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:Enter
+expect:money=600
+expect:services=0

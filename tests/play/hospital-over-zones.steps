@@ -1,0 +1,22 @@
+# A hospital may replace zoned land, and undo restores those zones.
+wait:0.2
+key:P
+key:Digit2
+key:Enter
+key:ArrowRight
+key:Enter
+key:Digit3
+key:ArrowUp
+key:Enter
+key:ArrowUp
+key:Enter
+expect:lots=2
+set:level=4
+click:menu-services
+click:item-hospital
+key:Enter
+expect:services=1
+expect:lots=0
+key:U
+expect:services=0
+expect:lots=2

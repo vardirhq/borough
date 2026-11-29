@@ -66,7 +66,8 @@ class Run:
 def high_street(run):
     """Homes and shops on one side of a high street, works at the far end out
     of smoke range, and a plant at each end."""
-    return run.row("road", 3, 20, 12).row("homes", 3, 9, 11).row("shops", 3, 6, 13).row("works", 16, 20, 13) \
+    return run.row("road", 3, 20, 12).row("clear", 3, 9, 11).row("homes", 3, 9, 11) \
+        .row("clear", 3, 6, 13).row("shops", 3, 6, 13).row("clear", 16, 20, 13).row("works", 16, 20, 13) \
         .row("power", 6, 6, 14).row("power", 17, 17, 14)
 
 
@@ -81,7 +82,8 @@ high_street(Run("A first year: a high street grows into a village. The level-up 
 
 Run("Smoke: works beside every home put clouds over them and cost happiness,",
     "the report says why, and the borough carries on regardless.") \
-    .row("road", 6, 14, 12).row("homes", 6, 14, 11).row("works", 6, 14, 13).row("homes", 6, 6, 16) \
+    .row("road", 6, 14, 12).row("clear", 6, 14, 11).row("homes", 6, 14, 11) \
+    .row("clear", 6, 14, 13).row("works", 6, 14, 13).row("clear", 6, 6, 16).row("homes", 6, 6, 16) \
     .then("expect:roadless=1", "expect:unpowered=18") \
     .row("power", 10, 10, 15) \
     .then("expect:unpowered=0", "key:F", "wait:6",
@@ -107,7 +109,8 @@ Run("The Look tool explains a place: a lot with no road says so, then one",
 
 Run("Parks make homes happier, and the borough is remembered: reloading",
     "(L) opens the scene again from the save, as starting the game does.") \
-    .row("road", 6, 14, 12).row("homes", 6, 14, 11).row("shops", 6, 9, 13).row("works", 12, 14, 13) \
+    .row("road", 6, 14, 12).row("clear", 6, 14, 11).row("homes", 6, 14, 11) \
+    .row("clear", 6, 9, 13).row("shops", 6, 9, 13).row("clear", 12, 14, 13).row("works", 12, 14, 13) \
     .row("power", 10, 10, 15).row("park", 8, 10, 10) \
     .then("expect:parks=3", "key:F", "wait:3", "expect:hp_green>0",
           "expect:roads=9", "expect:lots=16", "set:dialog=0", "key:L", "wait:0.3",

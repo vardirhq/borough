@@ -625,6 +625,41 @@ SERVICES = {
 GROUND_SIZE = 24
 
 
+def large_building(mesh, zone, square):
+    """A purpose-built two- or four-cell building, centered and facing north."""
+    width = 1.70
+    depth = 1.60 if square else 0.68
+    wall = {"homes": "wall-cream", "shops": "wall-white", "works": "concrete"}[zone]
+    height = {"homes": 0.85, "shops": 0.55, "works": 0.65}[zone]
+    mesh.box("grass-edge", (0, 0.035, 0), (1.80, 0.07, 1.78 if square else 0.86))
+    mesh.box(wall, (0, 0.07 + height / 2, 0), (width, height, depth), bevel=0.02)
+    mesh.box("roof-flat", (0, 0.07 + height + 0.035, 0), (width + 0.04, 0.07, depth + 0.04))
+    if zone == "homes":
+        for floor_no in range(2):
+            windows(mesh, 0, 0, width, depth, 0.29 + floor_no * 0.32, 0.12, 7)
+        for x in (-0.52, 0, 0.52):
+            door(mesh, x, 0, depth, width=0.13, height=0.23)
+    elif zone == "shops":
+        windows(mesh, 0, 0, width, depth, 0.32, 0.22, 7, faces="N", material="glass-light", size=0.16)
+        mesh.box("awning-red", (0, 0.60, -depth / 2 - 0.045), (1.50, 0.05, 0.12))
+        door(mesh, 0, 0, depth, width=0.15, height=0.24)
+    else:
+        windows(mesh, 0, 0, width, depth, 0.42, 0.13, 6, faces="N")
+        mesh.box("metal", (0, 0.22, -depth / 2 - 0.01), (0.36, 0.3, 0.02))
+        mesh.cylinder("concrete-dark", (0.55, 0.91, 0.12), 0.08, 0.35, segments=8)
+
+
+def large_hospital(mesh):
+    """A two-by-two hospital with a clear red medical cross."""
+    mesh.box("grass-edge", (0, 0.035, 0), (1.8, 0.07, 1.8))
+    mesh.box("wall-white", (0, 0.48, 0), (1.62, 0.82, 1.50), bevel=0.025)
+    mesh.box("roof-flat", (0, 0.92, 0), (1.68, 0.07, 1.56))
+    windows(mesh, 0, 0, 1.62, 1.50, 0.55, 0.16, 6)
+    mesh.box("clinic-cross", (0, 0.95, 0), (0.58, 0.025, 0.16))
+    mesh.box("clinic-cross", (0, 0.95, 0), (0.16, 0.025, 0.58))
+    door(mesh, 0, 0, 1.50, width=0.22, height=0.26)
+
+
 def catalogue():
     """Every model Borough uses: (name, folder, builder)."""
     items = []
@@ -634,6 +669,10 @@ def catalogue():
                 name = f"{zone}-{density}-{variant}"
                 build = BUILDERS[(zone, density)]
                 items.append((name, "buildings", lambda m, n=name, b=build: b(m, rng_for(n))))
+    for zone in ZONES:
+        for shape in ("wide", "square"):
+            items.append((f"{zone}-{shape}", "large", lambda m, z=zone, q=shape == "square": large_building(m, z, q)))
+    items.append(("hospital-square", "large", large_hospital))
     for mask in range(16):
         items.append((f"road-{mask}", "roads", lambda m, k=mask: road(m, k)))
     for zone in ZONES:

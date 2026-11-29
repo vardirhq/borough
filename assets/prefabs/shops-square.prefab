@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "shops-square"
+  },
+  "entities": [
+    {
+      "id": "shops-square",
+      "name": "shops-square",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/shops-square.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}

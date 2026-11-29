@@ -96,7 +96,8 @@ TRAYS = {
     "services": [("clinic", "Clinic", "clinic", "$150", False, "Small town"),
                  ("school", "School", "school", "$180", False, "Small town"),
                  ("police", "Police", "police", "$150", False, "Town"),
-                 ("fire", "Fire station", "fire", "$150", False, "Town")],
+                 ("fire", "Fire station", "fire", "$150", False, "Town"),
+                 ("hospital", "Hospital", "clinic", "$300", False, "City")],
     "leisure": [("park", "Park", "park", "$30", False, None),
                 ("playground", "Playground", "playground", "$40", False, "Village"),
                 ("plaza", "Plaza", "plaza", "$60", False, "Small town"), ("tree", "Tree", "tree", "$5", False, None)],
@@ -196,6 +197,12 @@ def hud():
             if wants:
                 well = t.add(f"item-{key}-want", ["want"], box(), item, 3)
                 t.add(f"item-{key}-want-fill", ["want-fill"], bar(), well, 4)
+
+    # A lot-size preference sits beside the zone types, reachable by touch.
+    lot = t.add("lot-size", ["item"], with_button(box(), "Lot size"), "tray-zones", 2)
+    t.add("lot-size-icon", ["item-icon"], image("zones"), lot, 3)
+    t.add("lot-size-label", ["item-label"], text("Lot size"), lot, 3)
+    t.add("lot-size-value", ["item-cost"], text("1 tile"), lot, 3)
 
     # --- Actions: build or drop a waiting plan, or undo the last build -----------
     actions = t.add("actions", ["actions", "card"], box(), root, 1, disabled=True, lift=150)

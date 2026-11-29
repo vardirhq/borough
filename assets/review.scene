@@ -99,9 +99,9 @@
       "name": "Camera",
       "transform_3d": {
         "position": [
-          7.91718,
-          17.20219,
-          9.91718
+          10.75623,
+          22.93626,
+          10.95623
         ],
         "rotation": [
           -0.4266001,
@@ -624,6 +624,202 @@
       "components": {
         "sindri.model": {
           "asset": "models/buildings/works-3-2.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "homes-wide",
+      "name": "homes-wide",
+      "transform_3d": {
+        "position": [
+          -2.3100000000000005,
+          0,
+          -5.0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/homes-wide.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "homes-square",
+      "name": "homes-square",
+      "transform_3d": {
+        "position": [
+          -2.3100000000000005,
+          0,
+          -7.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/homes-square.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "shops-wide",
+      "name": "shops-wide",
+      "transform_3d": {
+        "position": [
+          0.0,
+          0,
+          -5.0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/shops-wide.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "shops-square",
+      "name": "shops-square",
+      "transform_3d": {
+        "position": [
+          0.0,
+          0,
+          -7.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/shops-square.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "works-wide",
+      "name": "works-wide",
+      "transform_3d": {
+        "position": [
+          2.3100000000000005,
+          0,
+          -5.0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/works-wide.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "works-square",
+      "name": "works-square",
+      "transform_3d": {
+        "position": [
+          2.3100000000000005,
+          0,
+          -7.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/works-square.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "hospital-square",
+      "name": "hospital-square",
+      "transform_3d": {
+        "position": [
+          4.620000000000001,
+          0,
+          -7.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/hospital-square.glb",
           "layer": 0
         }
       }

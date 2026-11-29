@@ -1,0 +1,33 @@
+# A two-cell lot also grows along a north-south road.
+wait:0.2
+key:P
+key:Digit2
+key:Enter
+key:ArrowDown
+key:Enter
+key:Digit3
+key:ArrowRight
+key:Enter
+key:ArrowUp
+key:Enter
+key:Digit4
+key:ArrowRight
+key:ArrowRight
+key:Enter
+key:B
+key:P
+wait:2
+expect:multi_buildings=1
+expect:buildings=1
+expect:lots=2
+# Looking at the second tile resolves to the shared building anchor.
+key:Digit1
+key:ArrowLeft
+key:ArrowLeft
+key:ArrowDown
+key:Enter
+expect:inspected=301
+expect:insp_kind=2
+key:L
+wait:0.2
+expect:multi_buildings=1
