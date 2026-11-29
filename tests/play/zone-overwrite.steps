@@ -26,3 +26,13 @@ key:Enter
 expect:roads=1
 expect:lots=0
 expect:money=485
+# A road can replace a zone.
+key:ArrowRight
+key:Enter
+expect:lots=1
+expect:money=480
+key:Digit2
+key:Enter
+expect:roads=2
+expect:lots=0
+expect:money=470
