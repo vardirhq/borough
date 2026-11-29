@@ -31,7 +31,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Generator tests (models valid, in their cells, committed copies current)
+      - name: Install Pillow (icons)
+        run: python -m pip install --disable-pip-version-check pillow
+      - name: Generator and interface tests
         run: python -m unittest discover -s tests -v
       - name: Scenes are current with the catalogue
         run: |

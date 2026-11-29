@@ -636,14 +636,31 @@
       "model": "models/ui/cursor.glb",
       "prefab": "prefabs/cursor.prefab",
       "min": [
-        -0.5,
-        0.02,
-        -0.5
+        -0.49,
+        0.015,
+        -0.49
       ],
       "max": [
-        0.5,
-        0.06,
-        0.5
+        0.49,
+        0.065,
+        0.49
+      ],
+      "triangles": 48
+    },
+    {
+      "name": "cursor-bad",
+      "kind": "ui",
+      "model": "models/ui/cursor-bad.glb",
+      "prefab": "prefabs/cursor-bad.prefab",
+      "min": [
+        -0.49,
+        0.015,
+        -0.49
+      ],
+      "max": [
+        0.49,
+        0.065,
+        0.49
       ],
       "triangles": 48
     },

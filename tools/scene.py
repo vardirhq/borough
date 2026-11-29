@@ -17,6 +17,8 @@ import json
 import math
 from pathlib import Path
 
+import ui
+
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
 FONT = "fonts/AlegreyaSans-Bold.ttf"
@@ -128,27 +130,8 @@ def game_scene(catalogue):
         model("ground", "models/land/ground.glb", name="Ground"),
         {"id": "city", "name": "City", "components": {"sindri.script": {
             "source": "scripts/city.decay", "script": "City", "properties": props}}},
-        {"id": "hud", "name": "Hud", "components": {"sindri.script": {
-            "source": "scripts/hud.decay", "script": "Hud"}}},
-        panel("hud-stats", "Stats", "$600    Pop 0    Jobs 0    Approval 65%"),
-        panel("hud-date", "Date", "Jan, year 1"),
-        panel("hud-wants", "Wants", "Wanted:  homes +   shops -   works +", size=0.036),
-        panel("hud-message", "Message", ""),
-        {
-            "id": "tool-marker", "name": "Tool marker",
-            "transform_3d": transform((0, -0.9, 0), scale=(0.33, 0.19, 1)),
-            "components": {"sindri.ui.shape": {"kind": "rect", "fill": [1.0, 0.84, 0.35, 1.0],
-                                               "stroke": [0.85, 0.55, 0.1, 1.0], "stroke_width": 0.02,
-                                               "corner_radius": 0.3, "anchor": "center", "layer": 29}},
-        },
-        button("tool-road", "Road", "Road", [0.86, 0.86, 0.84, 1.0]),
-        button("tool-homes", "Homes", "Homes", [0.73, 0.88, 0.65, 1.0]),
-        button("tool-shops", "Shops", "Shops", [0.66, 0.8, 0.94, 1.0]),
-        button("tool-works", "Works", "Works", [0.95, 0.83, 0.56, 1.0]),
-        button("tool-clear", "Clear", "Clear", [0.94, 0.72, 0.68, 1.0]),
-        button("speed", "Speed", ">>", [0.93, 0.93, 0.93, 1.0]),
-        button("restart", "Restart", "New borough", [1.0, 0.84, 0.35, 1.0]),
     ]
+    entities += ui.hud()
     return scene("Borough", entities)
 
 

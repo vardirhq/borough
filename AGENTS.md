@@ -23,9 +23,12 @@ here in its own pull request.
 
 - `assets/` is the asset root. Asset paths in scenes, prefabs and scripts are
   relative to it (`models/buildings/homes-1-1.glb`).
-- `assets/scripts/*.decay`: `city.decay` is the borough (grid, tools, growth,
-  money, approval, the vote); `camera.decay` the camera; `hud.decay` lays the
-  HUD out for any screen shape.
+- `assets/scripts/*.decay`: `city.decay` is the model and controller (land,
+  tools, painting, growth, money, approval, the vote, the inspector's words);
+  `hud.decay` is the view, drawing the board into the interface; `camera.decay`
+  the camera.
+- `assets/ui/borough.weave` is the interface's stylesheet; `tools/ui.py` is
+  its element tree; `tools/icons.py` draws its icons.
 - `assets/borough.scene` is the game; `review.scene` shows every model;
   `stress.scene` is the land built up at its densest.
 - `tools/buildings.py` generates every model and its prefab;
@@ -56,6 +59,32 @@ accident.
 - Look at the result: `sindri render capture --scene review.scene --size
   1600x1000 --steps "wait:0.1" --out review.png`. CI uploads the same picture.
 
+## The interface
+
+Think of it as a small web app. `tools/ui.py` is the DOM: elements, nesting,
+ids, classes and placeholder words. `assets/ui/borough.weave` is the CSS:
+every size, colour, gap and layout, design tokens as `--variables` on `.hud`,
+and the phone layouts as `@media` rules at the end. Decay never places or
+sizes an element; it sets words (`Ui.set_text`), meters (`Ui.set_fill`),
+state classes (`Ui.set_class`: `.selected`, `.warn`, `.danger`, `.soon`) and
+shows or hides whole elements (`World.set_active`).
+
+- Read `sindri capabilities weave-guide` before writing Weave; it is close to
+  CSS but not the same.
+- The `.hud` root must declare no shape, text or image: an element anchors to
+  the outermost ancestor that declares an anchor, so a root with a shape pins
+  every card to the middle of the screen.
+- `text-align` only places lines within a text block; a single line is
+  placed by its box. Left-align a line by sizing it to its words
+  (`width: auto`) in a row or a column with `align-items: start`.
+- A meter is a well with its fill image in the flow at full size; Decay sets
+  how much draws.
+- Give a class a rule when you add it; `tests/test_interface.py` checks.
+- Look at every change at three sizes: `--size 1280x720`, `390x844` (phone
+  upright) and `844x390` (phone on its side).
+- Shared `state` holds numbers, flags and enums only, so words go straight
+  into their element and the board carries what the HUD styles by.
+
 ## Gameplay scripts
 
 - Shared state is the `state Game` block in `city.decay`; every value in it
@@ -66,7 +95,8 @@ accident.
   not yours.
 - Prove behaviour with a play run, not the checker alone. Add a
   `tests/play/<name>.steps` file for anything a player can do. `click:` takes
-  an entity **ID** (`tool-homes`), not its name.
+  an entity **ID** (`tool-homes`), not its name. The long keyboard runs are
+  written by `tests/play/make_steps.py`; edit that, not their output.
 - Run them all: `tests/play.sh path/to/sindri`.
 
 ## Engine pin

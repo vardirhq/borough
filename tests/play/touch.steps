@@ -1,4 +1,5 @@
-# A tap builds where it lands; a drag pans the camera and builds nothing.
+# One finger paints: a tap builds one road where it lands, a drag builds a
+# straight line of them. With the Look tool a drag pans and builds nothing.
 # The screen's centre looks at the middle of the land, cell (12, 12).
 wait:0.2
 move:640,360
@@ -8,13 +9,25 @@ wait:0.1
 expect:roads=1
 expect:cursor_x=12
 expect:cursor_z=12
-move:400,500
+move:560,420
 down
-move:450,500
-move:500,500
-move:550,500
-move:600,500
+move:600,450
+move:660,480
+move:720,510
+expect:painting=1
+expect:preview>=3
+shot:painting
 up
 wait:0.1
-expect:roads=1
+expect:painting=0
+expect:roads>=4
+click:tool-look
+move:400,300
+down
+move:450,300
+move:500,300
+move:550,300
+up
+wait:0.1
 expect:camera.x<9
+expect:painting=0

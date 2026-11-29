@@ -1,0 +1,21 @@
+# The Look tool explains a place: an empty lot with no road says so,
+# and the same lot beside a new road says it is waiting or growing.
+wait:0.2
+key:Digit3
+key:Enter
+key:Digit1
+key:Enter
+expect:inspected=300
+expect:insp_kind=2
+expect:insp_mood=3
+shot:inspect-no-road
+key:Digit2
+key:ArrowDown
+key:Enter
+key:Digit1
+key:ArrowUp
+key:Enter
+expect:inspected=300
+expect:insp_mood<3
+key:Escape
+expect:inspected=-1

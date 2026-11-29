@@ -1,69 +1,141 @@
-// Lays the HUD out for whatever screen it is on, every frame, so a phone
-// held upright, turned, or a browser resized all work.
+// The HUD: draws the shared board into the interface, every frame.
 //
-// Overlay units: the screen is 2 tall (y from -1 to 1) and 2 * aspect wide.
-// The status panel sits across the top, the toolbar along the bottom under
-// the thumbs, and the selected tool is lit by a marker behind its button.
+// It decides nothing. City writes the numbers and the words; this turns
+// numbers into text, meters and classes, and the stylesheet
+// (`ui/borough.weave`) turns classes into looks. Layout is entirely the
+// stylesheet's: nothing here places or sizes an element.
 
-const MARGIN: number = 0.04;
-const GAP: number = 0.02;
-const BAR_H: number = 0.16;
-const PANEL_H: number = 0.07;
+const TOAST_SECONDS: number = 4.0;
 
 script Hud {
-    var buttons: List<Entity> = [];
-    var speed: Entity = null;
-    var marker: Entity = null;
-    var panels: List<Entity> = [];
-    var message: Entity = null;
-    var restart: Entity = null;
+    var tools: List<Entity> = [];
+    var toast: Entity = null;
+    var toast_left: number = 0.0;
+    var seen_serial: number = -1.0;
+    var inspector: Entity = null;
+    var scrim: Entity = null;
+    var dialog: Entity = null;
 
     fn start() {
-        for name in ["Road", "Homes", "Shops", "Works", "Clear"] {
+        for name in ["tool-look", "tool-road", "tool-homes", "tool-shops", "tool-works", "tool-clear"] {
             let found = World.find(name);
-            if found != null { buttons.push(found); }
+            if found != null { tools.push(found); }
         }
-        speed = World.find("Speed");
-        marker = World.find("Tool marker");
-        for name in ["Stats", "Date", "Wants"] {
-            let found = World.find(name);
-            if found != null { panels.push(found); }
-        }
-        message = World.find("Message");
-        restart = World.find("Restart");
+        toast = World.find("toast");
+        inspector = World.find("inspector");
+        scrim = World.find("scrim");
+        dialog = World.find("dialog");
     }
 
     fn update(dt: number) {
-        let half = max(Viewport.aspect, 0.4);
-        // Six buttons share the width, no wider than a comfortable thumb.
-        let count = buttons.length + 1.0;
-        let width = min(0.34, (2.0 * half - 2.0 * MARGIN - (count - 1.0) * GAP) / count);
-        let row_width = count * width + (count - 1.0) * GAP;
-        let y = -1.0 + MARGIN + BAR_H / 2.0;
-        var x = -row_width / 2.0 + width / 2.0;
-        var index = 0.0;
-        for button in buttons {
-            place(button, x, y, width, BAR_H);
-            if index == Game.tool { place(marker, x, y, width + 0.03, BAR_H + 0.03); }
-            x += width + GAP;
-            index += 1.0;
-        }
-        place(speed, x, y, width, BAR_H);
-
-        // Status lines down from the top edge, as wide as the screen allows.
-        let panel_w = min(1.9, 2.0 * half - 2.0 * MARGIN);
-        var top = 1.0 - MARGIN - PANEL_H / 2.0;
-        for panel in panels {
-            place(panel, 0.0, top, panel_w, PANEL_H);
-            top -= PANEL_H + 0.01;
-        }
-        place(message, 0.0, -1.0 + MARGIN + BAR_H + 0.1, panel_w, PANEL_H);
-        place(restart, 0.0, 0.0, min(0.8, panel_w), 0.18);
+        show_stats();
+        show_approval();
+        show_tools();
+        show_toast(dt);
+        show_inspector();
+        show_dialog();
     }
 
-    fn place(element: Entity, x: number, y: number, w: number, h: number) {
-        if element == null { return; }
-        element.transform.position = Vec3(x, y, 0.0);
-        element.transform.scale = Vec3(w, h, 1.0);
+    fn element(id: String) -> Entity {
+        return World.find(id);
+    }
+
+    fn text(id: String, words: String) {
+        let e = World.find(id);
+        if e != null { Ui.set_text(e, words); }
+    }
+
+    fn fill(id: String, amount: number) {
+        let e = World.find(id);
+        if e != null { Ui.set_fill(e, clamp(amount, 0.0, 1.0)); }
+    }
+
+    fn mark(id: String, class_name: String, on: bool) {
+        let e = World.find(id);
+        if e != null { Ui.set_class(e, class_name, on); }
+    }
+
+    fn show_stats() {
+        var money = "$" + Game.money.fixed(0);
+        if Game.money < 0.0 { money = "-$" + (-Game.money).fixed(0); }
+        text("stat-money-value", money);
+        mark("stat-money", "danger", Game.money < 0.0);
+        text("stat-pop-value", Game.population.fixed(0));
+        text("stat-jobs-value", Game.jobs.fixed(0));
+        text("date", month_name(Game.month) + " · Year " + Game.year.fixed(0));
+    }
+
+    fn show_approval() {
+        text("approval-value", Game.approval.fixed(0) + "%");
+        fill("approval-fill", Game.approval / 100.0);
+        mark("approval-meter", "warn", Game.approval < 60.0 && Game.approval >= 50.0);
+        mark("approval-meter", "danger", Game.approval < 50.0);
+        let left = 13.0 - Game.month;
+        var vote = "Vote in " + left.fixed(0) + " months";
+        if left <= 1.0 { vote = "Vote this month"; }
+        if left == 2.0 { vote = "Vote next month"; }
+        if Game.voted_out > 0.0 { vote = "Voted out"; }
+        text("vote", vote);
+        mark("vote", "soon", left <= 2.0 && Game.voted_out == 0.0);
+    }
+
+    fn show_tools() {
+        var index = 0.0;
+        for tool in tools {
+            Ui.set_class(tool, "selected", index == Game.tool);
+            index += 1.0;
+        }
+        fill("tool-homes-want-fill", Game.want_homes / 20.0);
+        fill("tool-shops-want-fill", Game.want_shops / 20.0);
+        fill("tool-works-want-fill", Game.want_works / 20.0);
+        let fast = Game.speed > 1.0;
+        mark("speed", "fast", fast);
+        if fast { text("speed-cost", "4x"); } else { text("speed-cost", "1x"); }
+    }
+
+    // A message shows for a few seconds; a new one, even with the same words,
+    // shows afresh and replays the toast's flash.
+    fn show_toast(dt: number) {
+        if toast == null { return; }
+        if Game.toast_serial != seen_serial {
+            seen_serial = Game.toast_serial;
+            toast_left = TOAST_SECONDS;
+            World.set_active(toast, false);
+            Ui.set_class(toast, "warn", Game.toast_mood == MOOD_WARN);
+            // A tick for things done, a triangle for everything else.
+            let good = World.find("toast-good");
+            let alert = World.find("toast-icon");
+            if good != null { World.set_active(good, Game.toast_mood == MOOD_GOOD); }
+            if alert != null { World.set_active(alert, Game.toast_mood != MOOD_GOOD); }
+        }
+        if toast_left > 0.0 { toast_left -= dt; }
+        World.set_active(toast, toast_left > 0.0);
+    }
+
+    fn show_inspector() {
+        if inspector == null { return; }
+        let open = Game.inspected >= 0.0 && Game.dialog == 0.0;
+        World.set_active(inspector, open);
+        if !open { return; }
+        let dot = World.find("insp-dot");
+        if dot != null {
+            Ui.set_class(dot, "road", Game.insp_kind == 1.0);
+            Ui.set_class(dot, "homes", Game.insp_kind == 2.0);
+            Ui.set_class(dot, "shops", Game.insp_kind == 3.0);
+            Ui.set_class(dot, "works", Game.insp_kind == 4.0);
+        }
+        mark("insp-status", "warn", Game.insp_mood == MOOD_WARN);
+        mark("insp-status", "danger", Game.insp_mood == MOOD_DANGER);
+    }
+
+    fn show_dialog() {
+        if scrim == null { return; }
+        World.set_active(scrim, Game.dialog > 0.0);
+        if dialog != null { Ui.set_class(dialog, "lost", Game.dialog == 2.0); }
+    }
+
+    fn month_name(m: number) -> String {
+        let names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        return names[clamp(m - 1.0, 0.0, 11.0)];
     }
 }

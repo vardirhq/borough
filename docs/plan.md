@@ -37,11 +37,19 @@ worth keeping unless play shows otherwise.
 
 | | Touch | Desktop |
 | --- | --- | --- |
-| Build with the selected tool | tap a cell | click, or arrows then Enter |
-| Pan | drag | drag, or WASD |
+| Build with the selected tool | tap, or drag a straight line | click or drag, or arrows then Enter |
+| Ask what a place is | Look tool, tap | Look tool, click; or 1 then Enter |
+| Pan | two fingers, or drag with Look | right-drag, WASD, or drag with Look |
 | Zoom | pinch | Q / E |
-| Choose a tool | toolbar | toolbar, or 1 to 5 |
-| Fast-forward | `>>` | `>>`, or F |
+| Choose a tool | dock | dock, or 1 to 6 |
+| Fast-forward | Faster | Faster, or F |
+
+A drag paints along whichever axis it went further in, like a ruler, with a
+white frame on each cell the tool will change and a red one where it cannot
+or where the money runs out; the toast shows the line's cost as it grows.
+Every result and every refusal is said in the toast. The Look tool opens a
+card saying what a place is and the one thing that matters about it next:
+why it is not growing, or what it is doing to the vote.
 
 Every control works with a thumb on an upright phone: the toolbar sits along
 the bottom, the status along the top, and the HUD lays itself out again every
@@ -77,6 +85,14 @@ What it exercises:
 4. **No way to change an entity's model from Decay.** Growing a building
    despawns it and spawns its next size. That works, but an upgrade animation
    or keeping the same entity would want the model settable.
+5. **`text-align` does not move a single line within a wider box.** It
+   places lines within the text block, and the block is centred by its
+   anchor. Borough sizes left-aligned lines to their words instead.
+6. **Shared `state` cannot hold text.** Words go straight into elements by
+   id, which is fine, but a board value per message would make tests and
+   views simpler.
+7. **Weave cannot change an image's picture**, so an icon that depends on
+   state is two elements, one shown at a time.
 
 ## Stages
 
@@ -84,9 +100,12 @@ What it exercises:
    sizes, money, approval, the yearly vote, a restart, touch and keyboard
    controls, a HUD for any screen, the generated catalogue, headless play
    tests, the browser build on Pages.
-2. **Feel on a phone.** Play the Pages build on real phones; fix what the
-   thumbs find. Drag to paint roads and zones in a line (a drag now pans);
-   a pan mode or two-finger pan would free one-finger drags for painting.
+2. **Done: the interface and the feel of building.** A Weave interface
+   written like a web app (top bar, tool dock with costs and demand meters,
+   toasts, an inspector card, the vote as a dialog) that rearranges itself
+   for phones upright and on their side; drag to paint lines; two-finger
+   pan; the Look tool. Still to do: play the Pages build on real phones and
+   fix what the thumbs find.
 3. **Balance.** Tune demand, income, upkeep and approval so a careful first
    year passes, a careless one fails, and growth to the third size takes a
    few years. Add a test for each rule it settles.

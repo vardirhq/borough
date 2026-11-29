@@ -197,700 +197,2186 @@
             "lot_homes": "prefabs/lot-homes.prefab",
             "lot_shops": "prefabs/lot-shops.prefab",
             "lot_works": "prefabs/lot-works.prefab",
-            "cursor": "prefabs/cursor.prefab"
+            "cursor": "prefabs/cursor.prefab",
+            "cursor_bad": "prefabs/cursor-bad.prefab"
           }
         }
       }
     },
     {
       "id": "hud",
-      "name": "Hud",
+      "name": "hud",
       "components": {
         "sindri.script": {
           "source": "scripts/hud.decay",
           "script": "Hud"
-        }
-      }
-    },
-    {
-      "id": "hud-stats",
-      "name": "Stats",
-      "transform_3d": {
-        "position": [
-          0,
-          0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          1.6,
-          0.07,
-          1
-        ]
-      },
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0.98,
-            0.97,
-            0.93,
-            0.92
-          ],
-          "stroke": [
-            0.33,
-            0.42,
-            0.5,
-            1.0
-          ],
-          "stroke_width": 0.01,
-          "corner_radius": 0.3,
-          "anchor": "center",
-          "layer": 20
         },
-        "sindri.ui.text": {
-          "text": "$600    Pop 0    Jobs 0    Approval 65%",
-          "font": "fonts/AlegreyaSans-Medium.ttf",
-          "font_size": 0.042,
-          "color": [
-            0.12,
-            0.16,
-            0.2,
-            1.0
-          ],
-          "anchor": "center",
-          "layer": 21
+        "weave.style": {
+          "classes": [
+            "hud"
+          ]
         }
       }
     },
     {
-      "id": "hud-date",
-      "name": "Date",
-      "transform_3d": {
-        "position": [
-          0,
-          0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          1.6,
-          0.07,
-          1
-        ]
-      },
+      "id": "topbar",
+      "name": "topbar",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
           "fill": [
-            0.98,
-            0.97,
-            0.93,
-            0.92
+            0,
+            0,
+            0,
+            0
           ],
           "stroke": [
-            0.33,
-            0.42,
-            0.5,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
-          "stroke_width": 0.01,
-          "corner_radius": 0.3,
-          "anchor": "center",
-          "layer": 20
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 110,
+          "anchor": "center"
         },
-        "sindri.ui.text": {
-          "text": "Jan, year 1",
-          "font": "fonts/AlegreyaSans-Medium.ttf",
-          "font_size": 0.042,
-          "color": [
-            0.12,
-            0.16,
-            0.2,
-            1.0
-          ],
-          "anchor": "center",
-          "layer": 21
+        "weave.style": {
+          "classes": [
+            "topbar",
+            "card"
+          ]
         }
-      }
+      },
+      "parent": "hud"
     },
     {
-      "id": "hud-wants",
-      "name": "Wants",
-      "transform_3d": {
-        "position": [
-          0,
-          0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          1.6,
-          0.07,
-          1
-        ]
-      },
+      "id": "brand",
+      "name": "brand",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
           "fill": [
-            0.98,
-            0.97,
-            0.93,
-            0.92
+            0,
+            0,
+            0,
+            0
           ],
           "stroke": [
-            0.33,
-            0.42,
-            0.5,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
-          "stroke_width": 0.01,
-          "corner_radius": 0.3,
-          "anchor": "center",
-          "layer": 20
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
         },
-        "sindri.ui.text": {
-          "text": "Wanted:  homes +   shops -   works +",
-          "font": "fonts/AlegreyaSans-Medium.ttf",
-          "font_size": 0.036,
-          "color": [
-            0.12,
-            0.16,
-            0.2,
-            1.0
-          ],
-          "anchor": "center",
-          "layer": 21
+        "weave.style": {
+          "classes": [
+            "brand"
+          ]
         }
-      }
+      },
+      "parent": "topbar"
     },
     {
-      "id": "hud-message",
-      "name": "Message",
-      "transform_3d": {
-        "position": [
-          0,
-          0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          1.6,
-          0.07,
-          1
-        ]
-      },
+      "id": "brand-name",
+      "name": "brand-name",
       "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0.98,
-            0.97,
-            0.93,
-            0.92
+        "sindri.ui.text": {
+          "text": "Borough",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
           ],
-          "stroke": [
-            0.33,
-            0.42,
-            0.5,
-            1.0
-          ],
-          "stroke_width": 0.01,
-          "corner_radius": 0.3,
-          "anchor": "center",
-          "layer": 20
+          "layer": 131,
+          "anchor": "center"
         },
-        "sindri.ui.text": {
-          "text": "",
-          "font": "fonts/AlegreyaSans-Medium.ttf",
-          "font_size": 0.042,
-          "color": [
-            0.12,
-            0.16,
-            0.2,
-            1.0
-          ],
-          "anchor": "center",
-          "layer": 21
+        "weave.style": {
+          "classes": [
+            "brand-name"
+          ]
         }
-      }
+      },
+      "parent": "brand"
     },
     {
-      "id": "tool-marker",
-      "name": "Tool marker",
-      "transform_3d": {
-        "position": [
-          0,
-          -0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          0.33,
-          0.19,
-          1
-        ]
-      },
+      "id": "date-chip",
+      "name": "date-chip",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
           "fill": [
-            1.0,
-            0.84,
-            0.35,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
           "stroke": [
-            0.85,
-            0.55,
-            0.1,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
-          "stroke_width": 0.02,
-          "corner_radius": 0.3,
-          "anchor": "center",
-          "layer": 29
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "date-chip"
+          ]
         }
-      }
+      },
+      "parent": "brand"
+    },
+    {
+      "id": "date",
+      "name": "date",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Jan \u00b7 Year 1",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "date"
+          ]
+        }
+      },
+      "parent": "date-chip"
+    },
+    {
+      "id": "stats",
+      "name": "stats",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stats"
+          ]
+        }
+      },
+      "parent": "topbar"
+    },
+    {
+      "id": "stat-money",
+      "name": "stat-money",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat",
+            "money"
+          ]
+        }
+      },
+      "parent": "stats"
+    },
+    {
+      "id": "stat-money-icon",
+      "name": "stat-money-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/coin.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-icon"
+          ]
+        }
+      },
+      "parent": "stat-money"
+    },
+    {
+      "id": "stat-money-value",
+      "name": "stat-money-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$600",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-value"
+          ]
+        }
+      },
+      "parent": "stat-money"
+    },
+    {
+      "id": "stat-pop",
+      "name": "stat-pop",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat",
+            "pop"
+          ]
+        }
+      },
+      "parent": "stats"
+    },
+    {
+      "id": "stat-pop-icon",
+      "name": "stat-pop-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/people.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-icon"
+          ]
+        }
+      },
+      "parent": "stat-pop"
+    },
+    {
+      "id": "stat-pop-value",
+      "name": "stat-pop-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-value"
+          ]
+        }
+      },
+      "parent": "stat-pop"
+    },
+    {
+      "id": "stat-jobs",
+      "name": "stat-jobs",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat",
+            "jobs"
+          ]
+        }
+      },
+      "parent": "stats"
+    },
+    {
+      "id": "stat-jobs-icon",
+      "name": "stat-jobs-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/jobs.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-icon"
+          ]
+        }
+      },
+      "parent": "stat-jobs"
+    },
+    {
+      "id": "stat-jobs-value",
+      "name": "stat-jobs-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-value"
+          ]
+        }
+      },
+      "parent": "stat-jobs"
+    },
+    {
+      "id": "civic",
+      "name": "civic",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "civic"
+          ]
+        }
+      },
+      "parent": "topbar"
+    },
+    {
+      "id": "civic-head",
+      "name": "civic-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "civic-head"
+          ]
+        }
+      },
+      "parent": "civic"
+    },
+    {
+      "id": "approval-icon",
+      "name": "approval-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/heart.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-icon",
+            "heart"
+          ]
+        }
+      },
+      "parent": "civic-head"
+    },
+    {
+      "id": "approval-value",
+      "name": "approval-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "65%",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "approval-value"
+          ]
+        }
+      },
+      "parent": "civic-head"
+    },
+    {
+      "id": "vote",
+      "name": "vote",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Vote in 12 months",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "vote"
+          ]
+        }
+      },
+      "parent": "civic-head"
+    },
+    {
+      "id": "approval-meter",
+      "name": "approval-meter",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "meter"
+          ]
+        }
+      },
+      "parent": "civic"
+    },
+    {
+      "id": "approval-fill",
+      "name": "approval-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "meter-fill"
+          ]
+        }
+      },
+      "parent": "approval-meter"
+    },
+    {
+      "id": "approval-mark",
+      "name": "approval-mark",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 140,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "meter-mark"
+          ]
+        }
+      },
+      "parent": "approval-meter"
+    },
+    {
+      "id": "toast",
+      "name": "toast",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 110,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "toast",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud"
+    },
+    {
+      "id": "toast-icon",
+      "name": "toast-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/alert.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 121,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "toast-icon"
+          ]
+        }
+      },
+      "parent": "toast"
+    },
+    {
+      "id": "toast-good",
+      "name": "toast-good",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/check.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 121,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "toast-icon",
+            "good"
+          ]
+        }
+      },
+      "parent": "toast"
+    },
+    {
+      "id": "toast-text",
+      "name": "toast-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Lay a road, then zone beside it.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 121,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "toast-text"
+          ]
+        }
+      },
+      "parent": "toast"
+    },
+    {
+      "id": "inspector",
+      "name": "inspector",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 110,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "inspector",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "insp-head",
+      "name": "insp-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-head"
+          ]
+        }
+      },
+      "parent": "inspector"
+    },
+    {
+      "id": "insp-dot",
+      "name": "insp-dot",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-dot"
+          ]
+        }
+      },
+      "parent": "insp-head"
+    },
+    {
+      "id": "insp-title",
+      "name": "insp-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Homes \u00b7 Cottage",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-title"
+          ]
+        }
+      },
+      "parent": "insp-head"
+    },
+    {
+      "id": "insp-spacer",
+      "name": "insp-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "insp-head"
+    },
+    {
+      "id": "insp-close",
+      "name": "insp-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "insp-head"
+    },
+    {
+      "id": "insp-detail",
+      "name": "insp-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "4 residents",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 121,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "inspector"
+    },
+    {
+      "id": "insp-status",
+      "name": "insp-status",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Growing: homes are wanted",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 121,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-status"
+          ]
+        }
+      },
+      "parent": "inspector"
+    },
+    {
+      "id": "dock",
+      "name": "dock",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 110,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dock",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud"
+    },
+    {
+      "id": "tool-look",
+      "name": "tool-look",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Look"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "look"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "tool-look-icon",
+      "name": "tool-look-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/look.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "tool-look"
+    },
+    {
+      "id": "tool-look-label",
+      "name": "tool-look-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Look",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "tool-look"
+    },
+    {
+      "id": "tool-look-cost",
+      "name": "tool-look-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Free",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-cost"
+          ]
+        }
+      },
+      "parent": "tool-look"
     },
     {
       "id": "tool-road",
-      "name": "Road",
-      "transform_3d": {
-        "position": [
-          0,
-          -0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          0.3,
-          0.16,
-          1
-        ]
-      },
+      "name": "tool-road",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
           "fill": [
-            0.86,
-            0.86,
-            0.84,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
           "stroke": [
-            0.33,
-            0.42,
-            0.5,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
-          "stroke_width": 0.012,
-          "corner_radius": 0.25,
-          "anchor": "center",
-          "layer": 30
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
         },
         "sindri.ui.button": {
           "label": "Road"
         },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "road"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "tool-road-icon",
+      "name": "tool-road-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/road.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "tool-road"
+    },
+    {
+      "id": "tool-road-label",
+      "name": "tool-road-label",
+      "components": {
         "sindri.ui.text": {
           "text": "Road",
-          "font": "fonts/AlegreyaSans-Bold.ttf",
-          "font_size": 0.05,
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
           "color": [
-            0.12,
-            0.16,
-            0.2,
-            1.0
+            1,
+            1,
+            1,
+            1
           ],
-          "anchor": "center",
-          "layer": 31
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
         }
-      }
+      },
+      "parent": "tool-road"
+    },
+    {
+      "id": "tool-road-cost",
+      "name": "tool-road-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$10",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-cost"
+          ]
+        }
+      },
+      "parent": "tool-road"
     },
     {
       "id": "tool-homes",
-      "name": "Homes",
-      "transform_3d": {
-        "position": [
-          0,
-          -0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          0.3,
-          0.16,
-          1
-        ]
-      },
+      "name": "tool-homes",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
           "fill": [
-            0.73,
-            0.88,
-            0.65,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
           "stroke": [
-            0.33,
-            0.42,
-            0.5,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
-          "stroke_width": 0.012,
-          "corner_radius": 0.25,
-          "anchor": "center",
-          "layer": 30
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
         },
         "sindri.ui.button": {
           "label": "Homes"
         },
-        "sindri.ui.text": {
-          "text": "Homes",
-          "font": "fonts/AlegreyaSans-Bold.ttf",
-          "font_size": 0.05,
-          "color": [
-            0.12,
-            0.16,
-            0.2,
-            1.0
-          ],
-          "anchor": "center",
-          "layer": 31
+        "weave.style": {
+          "classes": [
+            "tool",
+            "homes"
+          ]
         }
-      }
+      },
+      "parent": "dock"
     },
     {
-      "id": "tool-shops",
-      "name": "Shops",
-      "transform_3d": {
-        "position": [
-          0,
-          -0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          0.3,
-          0.16,
-          1
-        ]
+      "id": "tool-homes-icon",
+      "name": "tool-homes-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/homes.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
       },
+      "parent": "tool-homes"
+    },
+    {
+      "id": "tool-homes-label",
+      "name": "tool-homes-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Homes",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "tool-homes"
+    },
+    {
+      "id": "tool-homes-cost",
+      "name": "tool-homes-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$5",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-cost"
+          ]
+        }
+      },
+      "parent": "tool-homes"
+    },
+    {
+      "id": "tool-homes-want",
+      "name": "tool-homes-want",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
           "fill": [
-            0.66,
-            0.8,
-            0.94,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
           "stroke": [
-            0.33,
-            0.42,
-            0.5,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
-          "stroke_width": 0.012,
-          "corner_radius": 0.25,
-          "anchor": "center",
-          "layer": 30
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want"
+          ]
+        }
+      },
+      "parent": "tool-homes"
+    },
+    {
+      "id": "tool-homes-want-fill",
+      "name": "tool-homes-want-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want-fill"
+          ]
+        }
+      },
+      "parent": "tool-homes-want"
+    },
+    {
+      "id": "tool-shops",
+      "name": "tool-shops",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
         },
         "sindri.ui.button": {
           "label": "Shops"
         },
-        "sindri.ui.text": {
-          "text": "Shops",
-          "font": "fonts/AlegreyaSans-Bold.ttf",
-          "font_size": 0.05,
-          "color": [
-            0.12,
-            0.16,
-            0.2,
-            1.0
-          ],
-          "anchor": "center",
-          "layer": 31
+        "weave.style": {
+          "classes": [
+            "tool",
+            "shops"
+          ]
         }
-      }
+      },
+      "parent": "dock"
     },
     {
-      "id": "tool-works",
-      "name": "Works",
-      "transform_3d": {
-        "position": [
-          0,
-          -0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          0.3,
-          0.16,
-          1
-        ]
+      "id": "tool-shops-icon",
+      "name": "tool-shops-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/shops.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
       },
+      "parent": "tool-shops"
+    },
+    {
+      "id": "tool-shops-label",
+      "name": "tool-shops-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Shops",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "tool-shops"
+    },
+    {
+      "id": "tool-shops-cost",
+      "name": "tool-shops-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$5",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-cost"
+          ]
+        }
+      },
+      "parent": "tool-shops"
+    },
+    {
+      "id": "tool-shops-want",
+      "name": "tool-shops-want",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
           "fill": [
-            0.95,
-            0.83,
-            0.56,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
           "stroke": [
-            0.33,
-            0.42,
-            0.5,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
-          "stroke_width": 0.012,
-          "corner_radius": 0.25,
-          "anchor": "center",
-          "layer": 30
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want"
+          ]
+        }
+      },
+      "parent": "tool-shops"
+    },
+    {
+      "id": "tool-shops-want-fill",
+      "name": "tool-shops-want-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want-fill"
+          ]
+        }
+      },
+      "parent": "tool-shops-want"
+    },
+    {
+      "id": "tool-works",
+      "name": "tool-works",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
         },
         "sindri.ui.button": {
           "label": "Works"
         },
-        "sindri.ui.text": {
-          "text": "Works",
-          "font": "fonts/AlegreyaSans-Bold.ttf",
-          "font_size": 0.05,
-          "color": [
-            0.12,
-            0.16,
-            0.2,
-            1.0
-          ],
-          "anchor": "center",
-          "layer": 31
+        "weave.style": {
+          "classes": [
+            "tool",
+            "works"
+          ]
         }
-      }
+      },
+      "parent": "dock"
     },
     {
-      "id": "tool-clear",
-      "name": "Clear",
-      "transform_3d": {
-        "position": [
-          0,
-          -0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          0.3,
-          0.16,
-          1
-        ]
+      "id": "tool-works-icon",
+      "name": "tool-works-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/works.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
       },
+      "parent": "tool-works"
+    },
+    {
+      "id": "tool-works-label",
+      "name": "tool-works-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Works",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "tool-works"
+    },
+    {
+      "id": "tool-works-cost",
+      "name": "tool-works-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$5",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-cost"
+          ]
+        }
+      },
+      "parent": "tool-works"
+    },
+    {
+      "id": "tool-works-want",
+      "name": "tool-works-want",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
           "fill": [
-            0.94,
-            0.72,
-            0.68,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
           "stroke": [
-            0.33,
-            0.42,
-            0.5,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
-          "stroke_width": 0.012,
-          "corner_radius": 0.25,
-          "anchor": "center",
-          "layer": 30
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want"
+          ]
+        }
+      },
+      "parent": "tool-works"
+    },
+    {
+      "id": "tool-works-want-fill",
+      "name": "tool-works-want-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want-fill"
+          ]
+        }
+      },
+      "parent": "tool-works-want"
+    },
+    {
+      "id": "tool-clear",
+      "name": "tool-clear",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
         },
         "sindri.ui.button": {
           "label": "Clear"
         },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "clear"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "tool-clear-icon",
+      "name": "tool-clear-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/clear.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "tool-clear"
+    },
+    {
+      "id": "tool-clear-label",
+      "name": "tool-clear-label",
+      "components": {
         "sindri.ui.text": {
           "text": "Clear",
-          "font": "fonts/AlegreyaSans-Bold.ttf",
-          "font_size": 0.05,
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
           "color": [
-            0.12,
-            0.16,
-            0.2,
-            1.0
+            1,
+            1,
+            1,
+            1
           ],
-          "anchor": "center",
-          "layer": 31
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
         }
-      }
+      },
+      "parent": "tool-clear"
+    },
+    {
+      "id": "tool-clear-cost",
+      "name": "tool-clear-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$2",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-cost"
+          ]
+        }
+      },
+      "parent": "tool-clear"
+    },
+    {
+      "id": "dock-rule",
+      "name": "dock-rule",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dock-rule"
+          ]
+        }
+      },
+      "parent": "dock"
     },
     {
       "id": "speed",
-      "name": "Speed",
-      "transform_3d": {
-        "position": [
-          0,
-          -0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          0.3,
-          0.16,
-          1
-        ]
-      },
+      "name": "speed",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
           "fill": [
-            0.93,
-            0.93,
-            0.93,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
           "stroke": [
-            0.33,
-            0.42,
-            0.5,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
-          "stroke_width": 0.012,
-          "corner_radius": 0.25,
-          "anchor": "center",
-          "layer": 30
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": ">>"
+          "label": "Fast forward"
         },
-        "sindri.ui.text": {
-          "text": ">>",
-          "font": "fonts/AlegreyaSans-Bold.ttf",
-          "font_size": 0.05,
-          "color": [
-            0.12,
-            0.16,
-            0.2,
-            1.0
-          ],
-          "anchor": "center",
-          "layer": 31
+        "weave.style": {
+          "classes": [
+            "tool",
+            "speed"
+          ]
         }
-      }
+      },
+      "parent": "dock"
     },
     {
-      "id": "restart",
-      "name": "Restart",
-      "transform_3d": {
-        "position": [
-          0,
-          -0.9,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "scale": [
-          0.3,
-          0.16,
-          1
-        ]
+      "id": "speed-icon",
+      "name": "speed-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/fast.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
       },
+      "parent": "speed"
+    },
+    {
+      "id": "speed-label",
+      "name": "speed-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Faster",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "speed"
+    },
+    {
+      "id": "speed-cost",
+      "name": "speed-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "1x",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-cost"
+          ]
+        }
+      },
+      "parent": "speed"
+    },
+    {
+      "id": "scrim",
+      "name": "scrim",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
           "fill": [
-            1.0,
-            0.84,
-            0.35,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
           "stroke": [
-            0.33,
-            0.42,
-            0.5,
-            1.0
+            0,
+            0,
+            0,
+            0
           ],
-          "stroke_width": 0.012,
-          "corner_radius": 0.25,
-          "anchor": "center",
-          "layer": 30
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 150,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "scrim"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "dialog",
+      "name": "dialog",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 160,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dialog",
+            "card"
+          ]
+        }
+      },
+      "parent": "scrim"
+    },
+    {
+      "id": "dialog-icon",
+      "name": "dialog-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/ballot.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 171,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dialog-icon"
+          ]
+        }
+      },
+      "parent": "dialog"
+    },
+    {
+      "id": "dialog-title",
+      "name": "dialog-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Re-elected",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 171,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dialog-title"
+          ]
+        }
+      },
+      "parent": "dialog"
+    },
+    {
+      "id": "dialog-text",
+      "name": "dialog-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "68% of residents voted for you.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 171,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dialog-text"
+          ]
+        }
+      },
+      "parent": "dialog"
+    },
+    {
+      "id": "dialog-button",
+      "name": "dialog-button",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 170,
+          "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "New borough"
+          "label": "Continue"
         },
-        "sindri.ui.text": {
-          "text": "New borough",
-          "font": "fonts/AlegreyaSans-Bold.ttf",
-          "font_size": 0.05,
-          "color": [
-            0.12,
-            0.16,
-            0.2,
-            1.0
-          ],
-          "anchor": "center",
-          "layer": 31
+        "weave.style": {
+          "classes": [
+            "dialog-button"
+          ]
         }
-      }
+      },
+      "parent": "dialog"
+    },
+    {
+      "id": "dialog-button-label",
+      "name": "dialog-button-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Carry on",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 181,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dialog-button-label"
+          ]
+        }
+      },
+      "parent": "dialog-button"
     }
   ]
 }
