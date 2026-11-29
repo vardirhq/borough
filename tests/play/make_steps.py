@@ -80,7 +80,7 @@ high_street(Run("A first year: a high street grows into a village. The level-up 
           "expect:population>=20", "expect:goals_done>=3") \
     .write("first-year")
 
-Run("Smoke: works beside every home put clouds over them and cost happiness,",
+Run("Smoke from a coal plant and works puts clouds over homes and costs happiness,",
     "the report says why, and the borough carries on regardless.",
     "Keep houses single-tile so this fixture counts individual cottages.") \
     .then("key:B") \
@@ -90,7 +90,7 @@ Run("Smoke: works beside every home put clouds over them and cost happiness,",
     .row("power", 8, 8, 10) \
     .then("expect:unpowered=0", "key:F", "wait:6",
           "expect:smoke_emitters>=2", "expect:smoky_homes>=3", "expect:hp_air<0", "expect:hp_target<60",
-          "set:dialog=0", "click:civic", "expect:report=1", "shot:report",
+          "set:dialog=0", "shot:factory-smoke", "click:civic", "expect:report=1", "shot:report",
           "click:report-close", "expect:report=0",
           "key:R", "expect:report=1", "key:R", "expect:report=0",
           "set:money=-900", "wait:40", "expect:year>=2", "expect:dialog=0") \

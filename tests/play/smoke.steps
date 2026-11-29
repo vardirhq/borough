@@ -1,4 +1,4 @@
-# Smoke: works beside every home put clouds over them and cost happiness,
+# Smoke from a coal plant and works puts clouds over homes and costs happiness,
 # the report says why, and the borough carries on regardless.
 # Keep houses single-tile so this fixture counts individual cottages.
 wait:0.2
@@ -179,6 +179,7 @@ expect:smoky_homes>=3
 expect:hp_air<0
 expect:hp_target<60
 set:dialog=0
+shot:factory-smoke
 click:civic
 expect:report=1
 shot:report

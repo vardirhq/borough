@@ -37,8 +37,13 @@ expect:map_smoke_tiles=22
 wait:0.6
 shot:eastward-plume
 key:Digit7
-key:ArrowLeft
-key:Enter
+move:640,388
+down
+up
+wait:0.1
+expect:planned=1
+click:plan-build
+expect:plants=0
 expect:smoke_emitters=0
 expect:map_smoke_tiles=0
 key:U

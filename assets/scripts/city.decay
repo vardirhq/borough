@@ -1496,7 +1496,7 @@ script City {
         map_dirty = true;
         Game.insp_power = 0.0;
         Game.insp_smoke = 0.0;
-        if has(c, HAS_SMOKE) { Game.insp_smoke = 1.0; }
+        if property_in_smoke(c) { Game.insp_smoke = 1.0; }
         Game.insp_water = 0.0;
         let k = kind[c];
         let lv = level[c];
@@ -1562,7 +1562,7 @@ script City {
         }
         else if k == HOMES {
             var detail = plural(residents(lv) * cells, "resident") + ".";
-            if has(c, HAS_SMOKE) { detail = detail + " Smoke exposure."; }
+            if Game.insp_smoke > 0.0 { detail = detail + " Smoke exposure."; }
             write("insp-detail", detail);
         }
         else if k == SHOPS { write("insp-detail", plural(shop_jobs(lv) * cells, "job") + "."); }
@@ -1802,6 +1802,15 @@ script City {
         }
     }
 
+    fn property_in_smoke(c: number) -> bool {
+        if has(c, HAS_SMOKE) { return true; }
+        if footprint[c] == 0.0 { return false; }
+        for member in property_cells(c) {
+            if has(member, HAS_SMOKE) { return true; }
+        }
+        return false;
+    }
+
     fn spread_flag(p: number, flag: number, reach: number, extra_x: number, extra_z: number) {
         let px = p % SIZE;
         let pz = floor(p / SIZE);
@@ -2003,7 +2012,7 @@ script City {
             if k == HOMES && lv > 0.0 {
                 population += residents(lv) * property_cells(c).length;
                 homes_built += 1.0;
-                if has(c, HAS_SMOKE) { polluted += 1.0; }
+                if property_in_smoke(c) { polluted += 1.0; }
                 if has(c, HAS_GREEN) { green += 1.0; }
                 if has(c, HAS_HEALTH) { health += 1.0; }
                 if has(c, HAS_SCHOOL) { schooled += 1.0; }
