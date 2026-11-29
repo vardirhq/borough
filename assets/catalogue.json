@@ -699,6 +699,57 @@
       "triangles": 192
     },
     {
+      "name": "mark-power",
+      "kind": "ui",
+      "model": "models/ui/mark-power.glb",
+      "prefab": "prefabs/mark-power.prefab",
+      "min": [
+        -0.09,
+        0.0,
+        -0.03
+      ],
+      "max": [
+        0.1,
+        0.36,
+        0.03
+      ],
+      "triangles": 24
+    },
+    {
+      "name": "park",
+      "kind": "buildings",
+      "model": "models/buildings/park.glb",
+      "prefab": "prefabs/park.prefab",
+      "min": [
+        -0.45,
+        0.0,
+        -0.45
+      ],
+      "max": [
+        0.45,
+        0.3881,
+        0.45
+      ],
+      "triangles": 296
+    },
+    {
+      "name": "power-plant",
+      "kind": "buildings",
+      "model": "models/buildings/power-plant.glb",
+      "prefab": "prefabs/power-plant.prefab",
+      "min": [
+        -0.4,
+        0.0,
+        -0.39
+      ],
+      "max": [
+        0.4252,
+        1.1,
+        0.36
+      ],
+      "triangles": 388
+    },
+    {
       "name": "ground",
       "kind": "land",
       "model": "models/land/ground.glb",

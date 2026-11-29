@@ -80,6 +80,14 @@ key:ArrowRight
 key:Enter
 key:ArrowRight
 key:Enter
+key:Digit7
+key:ArrowDown
+key:ArrowDown
+key:ArrowLeft
+key:ArrowLeft
+key:ArrowLeft
+key:ArrowLeft
+key:Enter
 key:F
 wait:12
 expect:voted_out=1

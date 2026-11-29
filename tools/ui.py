@@ -72,6 +72,8 @@ TOOLS = [
     ("homes", "Homes", "homes", "$5", True),
     ("shops", "Shops", "shops", "$5", True),
     ("works", "Works", "works", "$5", True),
+    ("park", "Park", "park", "$30", False),
+    ("power", "Power", "power", "$100", False),
     ("clear", "Clear", "clear", "$2", False),
 ]
 
@@ -96,6 +98,10 @@ def hud():
         t.add(f"stat-{key}-value", ["stat-value"], text(value), chip, 4)
         if key == "money":
             t.add("stat-money-trend", ["stat-trend"], text("+0/mo"), chip, 4)
+    # Speed is a control over the whole borough, so it sits with the numbers.
+    speed = t.add("speed", ["stat", "speed"], with_button(box(), "Fast forward"), stats, 3)
+    t.add("speed-icon", ["stat-icon"], image("fast"), speed, 4)
+    t.add("speed-cost", ["stat-value"], text("1x"), speed, 4)
 
     # The approval card is a button: it opens the council report.
     civic = t.add("civic", ["civic"], with_button(box(), "Council report"), top, 2)
@@ -133,7 +139,7 @@ def hud():
     t.add("report-lede", ["report-lede"], text("Heading for 70%"), report, 2)
     t.add("report-worry", ["report-worry"], text("Residents are content."), report, 2)
     for key, label in (("work", "Work for everyone"), ("filled", "Jobs filled"), ("air", "Clean air"),
-                       ("credit", "Council in credit"), ("growth", "A growing town")):
+                       ("credit", "Council in credit"), ("parks", "Parks nearby"), ("growth", "A growing town")):
         row = t.add(f"report-{key}", ["report-row"], box(), report, 2)
         t.add(f"report-{key}-label", ["report-label"], text(label), row, 3)
         t.add(f"report-{key}-spacer", ["spacer"], box(), row, 3)
@@ -150,11 +156,6 @@ def hud():
         if wants:
             well = t.add(f"tool-{key}-want", ["want"], box(), tool, 3)
             t.add(f"tool-{key}-want-fill", ["want-fill"], bar(), well, 4)
-    t.add("dock-rule", ["dock-rule"], box(), dock, 2)
-    speed = t.add("speed", ["tool", "speed"], with_button(box(), "Fast forward"), dock, 2)
-    t.add("speed-icon", ["tool-icon"], image("fast"), speed, 3)
-    t.add("speed-label", ["tool-label"], text("Faster"), speed, 3)
-    t.add("speed-cost", ["tool-cost"], text("1x"), speed, 3)
 
     # --- The vote: a dialog over a dimmed borough -------------------------------------
     scrim = t.add("scrim", ["scrim"], box(), root, 5, disabled=True)

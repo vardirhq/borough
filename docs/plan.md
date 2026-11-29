@@ -41,8 +41,9 @@ worth keeping unless play shows otherwise.
 | Ask what a place is | Look tool, tap | Look tool, click; or 1 then Enter |
 | Pan | two fingers, or drag with Look | right-drag, WASD, or drag with Look |
 | Zoom | pinch | Q / E |
-| Choose a tool | dock | dock, or 1 to 6 |
-| Fast-forward | Faster | Faster, or F |
+| Choose a tool | dock | dock, or 1 to 8 |
+| Fast-forward | the speed chip | the speed chip, or F |
+| Council report | tap approval | click approval, or R |
 
 A drag paints along whichever axis it went further in, like a ruler, with a
 white frame on each cell the tool will change and a red one where it cannot
@@ -117,10 +118,18 @@ Sindri; this list is the short form.
    dialog names the reason. First balance pass: taxes and upkeep tightened
    so money stays scarce for the first years. Balance stays open: growth to
    the third size, and what money is for once parks and power exist.
-4. **Services.** Parks raise approval nearby; a power plant and water tower
-   that lots need before they grow. Each one a new kind of placement and a new
-   way to lose votes.
-5. **Saves.** Keep a borough between sessions.
+4. **Done: parks, power and saves.** A zoned lot grows only within six
+   streets of a power plant ($100, $3 a month, and smoke for two streets
+   like works); a yellow bolt floats over lots out of reach. A park ($30)
+   lifts approval by up to ten points for the share of homes within two
+   streets of one. The borough is saved as it changes (the land as one line
+   of text, two digits a cell) and restored when the game opens; New borough
+   clears it. Economy retuned so a careful first year with two plants stays
+   in credit. Next services: a water tower, schools.
+5. **Looks and life, and textures.** Buildings that rise as they grow,
+   trees and water on the land, cars on busy roads, light that changes
+   through the day, windows that glow at dusk; textured ground, roads and
+   facades.
 6. **Instancing in the engine,** measured on the stress scene, then a bigger
    land.
 
