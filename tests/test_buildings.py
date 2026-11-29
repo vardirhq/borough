@@ -1,0 +1,79 @@
+"""The building generator's contract: reproducible, valid GLBs that fit their cells."""
+import json
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import buildings  # noqa: E402
+
+
+class Generated(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = Path(cls.tmp.name)
+        cls.entries = {e["name"]: e for e in buildings.build(cls.out)}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_every_zone_density_and_variant_exists(self):
+        for zone in buildings.ZONES:
+            for density in buildings.DENSITIES:
+                for variant in range(1, buildings.VARIANTS + 1):
+                    self.assertIn(f"{zone}-{density}-{variant}", self.entries)
+
+    def test_sixteen_road_masks(self):
+        self.assertEqual(sorted(n for n in self.entries if n.startswith("road-")),
+                         sorted(f"road-{m}" for m in range(16)))
+
+    def test_models_are_well_formed_glb(self):
+        for entry in self.entries.values():
+            data = (self.out / entry["model"]).read_bytes()
+            magic, version, length = struct.unpack_from("<4sII", data)
+            self.assertEqual((magic, version, length), (b"glTF", 2, len(data)), entry["name"])
+
+    def test_buildings_fit_inside_their_cell(self):
+        for entry in self.entries.values():
+            if entry["kind"] != "buildings":
+                continue
+            low, high = entry["min"], entry["max"]
+            self.assertGreaterEqual(low[1], 0.0, entry["name"])
+            for axis in (0, 2):
+                self.assertLessEqual(max(-low[axis], high[axis]), 0.46, entry["name"])
+
+    def test_density_grows_taller(self):
+        for zone in buildings.ZONES:
+            tallest = [max(self.entries[f"{zone}-{d}-{v}"]["max"][1]
+                           for v in range(1, buildings.VARIANTS + 1)) for d in buildings.DENSITIES]
+            self.assertEqual(tallest, sorted(tallest), zone)
+
+    def test_prefabs_point_at_their_models(self):
+        for entry in self.entries.values():
+            prefab = json.loads((self.out / entry["prefab"]).read_text())
+            self.assertEqual(prefab["entities"][0]["components"]["sindri.model"]["asset"], entry["model"])
+
+    def test_same_seed_same_bytes(self):
+        with tempfile.TemporaryDirectory() as again:
+            buildings.build(Path(again))
+            for entry in self.entries.values():
+                self.assertEqual((self.out / entry["model"]).read_bytes(),
+                                 (Path(again) / entry["model"]).read_bytes(), entry["name"])
+
+    def test_committed_assets_are_current(self):
+        """Run `python3 tools/buildings.py` after changing the generator."""
+        for entry in self.entries.values():
+            for key in ("model", "prefab"):
+                committed = buildings.ASSETS / entry[key]
+                self.assertTrue(committed.exists(), f"{committed} missing")
+                self.assertEqual(committed.read_bytes(), (self.out / entry[key]).read_bytes(),
+                                 f"{entry[key]} is stale")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "lot-works"
+  },
+  "entities": [
+    {
+      "id": "lot-works",
+      "name": "lot-works",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/lots/lot-works.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}

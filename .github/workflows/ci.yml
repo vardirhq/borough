@@ -1,0 +1,193 @@
+name: Borough
+
+# Borough builds against one pinned Sindri commit (`.sindri-engine`). The
+# engine's tools are compiled once per pin and cached, so a change to the
+# game alone never waits on an engine build. Bump the pin deliberately, in its
+# own pull request, and fix what the new engine breaks there.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: borough-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  generators:
+    name: Generators and their tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Generator tests (models valid, in their cells, committed copies current)
+        run: python -m unittest discover -s tests -v
+      - name: Scenes are current with the catalogue
+        run: |
+          python tools/scene.py
+          git diff --exit-code -- assets/*.scene || {
+            echo "::error::Scenes are stale: run python3 tools/buildings.py && python3 tools/scene.py"
+            exit 1
+          }
+
+  play:
+    name: Check, play and picture
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out Borough
+        uses: actions/checkout@v4
+        with:
+          path: borough
+      - name: Read the engine pin
+        id: pin
+        run: echo "sha=$(tr -d '\r\n' < borough/.sindri-engine)" >> "$GITHUB_OUTPUT"
+      - name: Restore engine tools for this pin
+        id: tools
+        uses: actions/cache@v4
+        with:
+          path: tools-bin
+          key: sindri-tools-v1-${{ runner.os }}-${{ steps.pin.outputs.sha }}
+      - name: Install Linux libraries (audio, input, software Vulkan)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libudev-dev pkg-config libvulkan1 mesa-vulkan-drivers
+      - name: Check out pinned Sindri
+        if: steps.tools.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: vardirhq/sindri-engine
+          ref: ${{ steps.pin.outputs.sha }}
+          path: sindri-engine
+      - name: Install Rust
+        if: steps.tools.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@1.95.0
+      - name: Build sindri, decay-lsp and sindri-export
+        if: steps.tools.outputs.cache-hit != 'true'
+        working-directory: sindri-engine
+        run: |
+          cargo build --release -p sindri-cli -p decay-lsp -p sindri-export --bin sindri --bin decay-lsp --bin sindri-export
+          mkdir -p ../tools-bin
+          cp target/release/sindri target/release/decay-lsp target/release/sindri-export ../tools-bin/
+      - name: Check Decay scripts
+        run: tools-bin/decay-lsp --check borough
+      - name: Check the project
+        run: tools-bin/sindri project check borough
+      - name: Play the scripted runs
+        run: borough/tests/play.sh "$PWD/tools-bin/sindri" "$PWD/shots"
+      - name: Picture the building review sheet and the stress scene
+        if: always()
+        run: |
+          tools-bin/sindri render capture borough --scene review.scene --size 1600x1000 --steps "wait:0.1" --out shots/review.png
+          tools-bin/sindri render capture borough --scene stress.scene --size 1280x720 --steps "wait:0.1" --out shots/stress.png
+      - name: Upload pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: borough-shots-${{ github.run_id }}
+          path: shots
+          if-no-files-found: warn
+
+  web:
+    name: Browser build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: generators
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - name: Check out Borough
+        uses: actions/checkout@v4
+        with:
+          path: borough
+      - name: Read the engine pin
+        id: pin
+        run: echo "sha=$(tr -d '\r\n' < borough/.sindri-engine)" >> "$GITHUB_OUTPUT"
+      - name: Check out pinned Sindri
+        uses: actions/checkout@v4
+        with:
+          repository: vardirhq/sindri-engine
+          ref: ${{ steps.pin.outputs.sha }}
+          path: sindri-engine
+      - name: Restore browser player and exporter for this pin
+        id: player
+        uses: actions/cache@v4
+        with:
+          path: sindri-engine/cached-player
+          key: sindri-web-v1-${{ runner.os }}-${{ steps.pin.outputs.sha }}
+      - name: Install Rust and the WASM target
+        if: steps.player.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@1.95.0
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Install Linux libraries
+        if: steps.player.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libudev-dev pkg-config
+      - name: Build the browser player and exporter
+        if: steps.player.outputs.cache-hit != 'true'
+        working-directory: sindri-engine
+        shell: bash
+        run: |
+          cargo build --release -p sindri-player --lib --target wasm32-unknown-unknown
+          cargo build --release -p sindri-export --bin sindri-export
+          version=$(awk '/name = "wasm-bindgen"/ { found=1; next } found && /^version = / { gsub(/"/, "", $3); print $3; exit }' Cargo.lock)
+          test -n "$version"
+          cargo install wasm-bindgen-cli --version "$version" --locked
+          mkdir -p cached-player
+          wasm-bindgen target/wasm32-unknown-unknown/release/sindri_player.wasm --target web --out-dir cached-player --out-name sindri_player
+          cp target/release/sindri-export cached-player/
+      - name: Export Borough
+        run: sindri-engine/cached-player/sindri-export borough "$RUNNER_TEMP/web" --base /borough/ --build-id "$GITHUB_SHA"
+      - name: Add the player
+        run: |
+          mkdir -p "$RUNNER_TEMP/web/pkg"
+          cp sindri-engine/cached-player/sindri_player.js sindri-engine/cached-player/sindri_player_bg.wasm "$RUNNER_TEMP/web/pkg/"
+          touch "$RUNNER_TEMP/web/.nojekyll"
+          test -s "$RUNNER_TEMP/web/index.html"
+          grep -q '/borough/' "$RUNNER_TEMP/web/index.html"
+      - name: Upload the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: borough-web-${{ github.run_id }}
+          path: ${{ runner.temp }}/web
+      - name: Configure Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/web
+
+  deploy:
+    name: Publish to GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [web, play]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

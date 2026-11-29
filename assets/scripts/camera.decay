@@ -1,0 +1,64 @@
+// The borough camera: a three-quarter view looking down on a point of the
+// ground. Drag pans, pinch zooms; on a keyboard WASD pans and Q/E zoom.
+//
+// Panning moves the point looked at along the ground, in screen directions,
+// scaled by how far away the camera is so a drag keeps the ground under the
+// finger at every zoom.
+
+const YAW: number = 0.7853982;     // 45 degrees: streets run corner to corner
+const PITCH: number = 0.9599311;   // 55 degrees down
+const NEAREST: number = 6.0;
+const FARTHEST: number = 34.0;
+const HALF_LAND: number = 12.0;
+
+script CityCamera {
+    @export var distance: number = 26.0;
+    var target_x: number = 0.0;
+    var target_z: number = 0.0;
+
+    fn update(dt: number) {
+        // Screen right and screen up, as directions on the ground.
+        let right_x = cos(YAW);
+        let right_z = -sin(YAW);
+        let up_x = -sin(YAW);
+        let up_z = -cos(YAW);
+        let scale = distance * 0.0016;
+
+        if Gesture.dragging && !Pointer.over_ui {
+            target_x -= (right_x * Gesture.drag_x - up_x * Gesture.drag_y) * scale;
+            target_z -= (right_z * Gesture.drag_x - up_z * Gesture.drag_y) * scale;
+        }
+        if Gesture.pinching && Gesture.pinch > 0.0 {
+            distance = distance / Gesture.pinch;
+        }
+
+        var kx = 0.0;
+        var ky = 0.0;
+        if Input.Keyboard.is_down("D") { kx += 1.0; }
+        if Input.Keyboard.is_down("A") { kx -= 1.0; }
+        if Input.Keyboard.is_down("W") { ky += 1.0; }
+        if Input.Keyboard.is_down("S") { ky -= 1.0; }
+        let pan = distance * 0.6 * dt;
+        target_x += (right_x * kx + up_x * ky) * pan;
+        target_z += (right_z * kx + up_z * ky) * pan;
+        if Input.Keyboard.is_down("Q") { distance += 12.0 * dt; }
+        if Input.Keyboard.is_down("E") { distance -= 12.0 * dt; }
+
+        distance = clamp(distance, NEAREST, FARTHEST);
+        target_x = clamp(target_x, -HALF_LAND, HALF_LAND);
+        target_z = clamp(target_z, -HALF_LAND, HALF_LAND);
+
+        let level = cos(PITCH) * distance;
+        this.entity.transform.position = Vec3(
+            target_x + sin(YAW) * level,
+            sin(PITCH) * distance,
+            target_z + cos(YAW) * level
+        );
+        // Turn about the vertical, then tip down: yaw * pitch.
+        let a = sin(YAW / 2.0);
+        let b = cos(YAW / 2.0);
+        let c = sin(-PITCH / 2.0);
+        let d = cos(-PITCH / 2.0);
+        this.entity.transform.rotation = Quat(x: b * c, y: a * d, z: -a * c, w: b * d);
+    }
+}

@@ -1,0 +1,20 @@
+# A tap builds where it lands; a drag pans the camera and builds nothing.
+# The screen's centre looks at the middle of the land, cell (12, 12).
+wait:0.2
+move:640,360
+down
+up
+wait:0.1
+expect:roads=1
+expect:cursor_x=12
+expect:cursor_z=12
+move:400,500
+down
+move:450,500
+move:500,500
+move:550,500
+move:600,500
+up
+wait:0.1
+expect:roads=1
+expect:camera.x<9

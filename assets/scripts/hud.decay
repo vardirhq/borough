@@ -1,0 +1,69 @@
+// Lays the HUD out for whatever screen it is on, every frame, so a phone
+// held upright, turned, or a browser resized all work.
+//
+// Overlay units: the screen is 2 tall (y from -1 to 1) and 2 * aspect wide.
+// The status panel sits across the top, the toolbar along the bottom under
+// the thumbs, and the selected tool is lit by a marker behind its button.
+
+const MARGIN: number = 0.04;
+const GAP: number = 0.02;
+const BAR_H: number = 0.16;
+const PANEL_H: number = 0.07;
+
+script Hud {
+    var buttons: List<Entity> = [];
+    var speed: Entity = null;
+    var marker: Entity = null;
+    var panels: List<Entity> = [];
+    var message: Entity = null;
+    var restart: Entity = null;
+
+    fn start() {
+        for name in ["Road", "Homes", "Shops", "Works", "Clear"] {
+            let found = World.find(name);
+            if found != null { buttons.push(found); }
+        }
+        speed = World.find("Speed");
+        marker = World.find("Tool marker");
+        for name in ["Stats", "Date", "Wants"] {
+            let found = World.find(name);
+            if found != null { panels.push(found); }
+        }
+        message = World.find("Message");
+        restart = World.find("Restart");
+    }
+
+    fn update(dt: number) {
+        let half = max(Viewport.aspect, 0.4);
+        // Six buttons share the width, no wider than a comfortable thumb.
+        let count = buttons.length + 1.0;
+        let width = min(0.34, (2.0 * half - 2.0 * MARGIN - (count - 1.0) * GAP) / count);
+        let row_width = count * width + (count - 1.0) * GAP;
+        let y = -1.0 + MARGIN + BAR_H / 2.0;
+        var x = -row_width / 2.0 + width / 2.0;
+        var index = 0.0;
+        for button in buttons {
+            place(button, x, y, width, BAR_H);
+            if index == Game.tool { place(marker, x, y, width + 0.03, BAR_H + 0.03); }
+            x += width + GAP;
+            index += 1.0;
+        }
+        place(speed, x, y, width, BAR_H);
+
+        // Status lines down from the top edge, as wide as the screen allows.
+        let panel_w = min(1.9, 2.0 * half - 2.0 * MARGIN);
+        var top = 1.0 - MARGIN - PANEL_H / 2.0;
+        for panel in panels {
+            place(panel, 0.0, top, panel_w, PANEL_H);
+            top -= PANEL_H + 0.01;
+        }
+        place(message, 0.0, -1.0 + MARGIN + BAR_H + 0.1, panel_w, PANEL_H);
+        place(restart, 0.0, 0.0, min(0.8, panel_w), 0.18);
+    }
+
+    fn place(element: Entity, x: number, y: number, w: number, h: number) {
+        if element == null { return; }
+        element.transform.position = Vec3(x, y, 0.0);
+        element.transform.scale = Vec3(w, h, 1.0);
+    }
+}
