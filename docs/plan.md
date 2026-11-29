@@ -59,7 +59,10 @@ A locked building shows a padlock and the level that opens it.
 
 ### How lots grow
 
-A zoned lot needs a road beside it and power within reach to grow at all. To
+A zoned lot needs road access and power within reach to grow at all. A road
+serves a zone beside it and a second zone directly behind that one; a third
+row needs another road. Removing the road or the intervening zone stops
+further growth until access is restored; it does not remove an existing building. To
 grow to its second size it needs water within reach (a water tower) and a
 borough of 24 residents. To grow to its third it needs 120 residents, a
 council in credit, and a pleasant neighbourhood: homes and shops want two of
