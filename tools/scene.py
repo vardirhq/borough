@@ -152,7 +152,7 @@ def review_scene(catalogue):
         if kind == "large":
             # Generous spacing: these models occupy two or four cells.
             zone, shape = name.split("-")
-            x = (rows[zone] - 1) * 2.1
+            x = (rows[zone] - 1) * 2.1 if zone in rows else 4.2
             z = -5.0 if shape == "wide" else -7.2
         elif name in singles:
             # Parks, plants and services: a row behind the zones.

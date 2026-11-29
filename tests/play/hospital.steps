@@ -1,0 +1,29 @@
+# A hospital is one four-cell service. Clearing any tile removes all of it;
+# undo and reload restore the complete building.
+wait:0.2
+key:P
+key:Digit2
+key:Enter
+key:ArrowRight
+key:Enter
+set:level=4
+click:menu-services
+click:item-hospital
+key:ArrowUp
+key:ArrowUp
+key:Enter
+expect:services=1
+expect:multi_buildings=1
+key:ArrowRight
+key:ArrowDown
+key:Digit7
+key:Enter
+expect:services=0
+expect:multi_buildings=0
+key:U
+expect:services=1
+expect:multi_buildings=1
+key:L
+wait:0.3
+expect:services=1
+expect:multi_buildings=1

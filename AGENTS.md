@@ -56,8 +56,9 @@ it from boxes, wedges and cylinders, seeded by its name so it never changes by
 accident.
 
 - Colours come from `MATERIALS`; add a colour there, never inline.
-- Stay inside the 0.86 footprint, stand on y = 0, face -Z. The tests enforce
-  the first two, and that density grows taller.
+- One-cell buildings stay inside the 0.86 footprint; larger buildings fit
+  their specified two- or four-cell footprint. All stand on y = 0 and face -Z.
+  Tests check these bounds and that single-cell density grows taller.
 - After changing the generator: `python3 tools/buildings.py && python3
   tools/scene.py`, then `python3 -m unittest discover -s tests`. Commit the
   regenerated files; CI fails when they are stale.
@@ -97,11 +98,13 @@ shows or hides whole elements (`World.set_active`).
 
 ## Saves
 
-The borough is saved under `borough.*` keys: `borough.land` is the land as
-one line of text, two characters a cell (kind, then size), and the year's numbers sit beside it. `KIND_CHARS` encodes kinds using digits and lowercase
-letters; older digit-only saves remain readable. Variants are worked out from the cell,
-not saved. In a play run the save lives in memory for the run; key `L`
-restarts the scene, which restores from it, so a test can prove a save.
+The borough is saved under `borough.*` keys. `borough.land.v2` contains a
+version character, the two-character kind/size record for each cell, and one
+footprint character per cell. The original `borough.land` is retained as a
+recovery copy and is read when no versioned save exists. New saves validate
+footprint membership before restoring. Older digit-only kind encodings remain
+readable; variants are derived from cells. In a play run the save lives in
+memory; key `L` restarts the scene and restores it.
 
 ## Gameplay scripts
 

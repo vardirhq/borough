@@ -654,7 +654,7 @@
 .item.works .item-icon { tint: var(--works); }
 .item.power .item-icon, .item.wind .item-icon { tint: var(--power); }
 .item.tower .item-icon { tint: var(--water); }
-.item.clinic .item-icon { tint: var(--danger); }
+.item.clinic .item-icon, .item.hospital .item-icon { tint: var(--danger); }
 .item.school .item-icon { tint: #2f7d5b; }
 .item.police .item-icon { tint: #3b5f9e; }
 .item.fire .item-icon { tint: #d0603f; }

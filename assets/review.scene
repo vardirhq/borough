@@ -797,6 +797,34 @@
       }
     },
     {
+      "id": "hospital-square",
+      "name": "hospital-square",
+      "transform_3d": {
+        "position": [
+          4.620000000000001,
+          0,
+          -7.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/hospital-square.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "road-0",
       "name": "road-0",
       "transform_3d": {

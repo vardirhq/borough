@@ -649,6 +649,17 @@ def large_building(mesh, zone, square):
         mesh.cylinder("concrete-dark", (0.55, 0.91, 0.12), 0.08, 0.35, segments=8)
 
 
+def large_hospital(mesh):
+    """A two-by-two hospital with a clear red medical cross."""
+    mesh.box("grass-edge", (0, 0.035, 0), (1.8, 0.07, 1.8))
+    mesh.box("wall-white", (0, 0.48, 0), (1.62, 0.82, 1.50), bevel=0.025)
+    mesh.box("roof-flat", (0, 0.92, 0), (1.68, 0.07, 1.56))
+    windows(mesh, 0, 0, 1.62, 1.50, 0.55, 0.16, 6)
+    mesh.box("clinic-cross", (0, 0.95, 0), (0.58, 0.025, 0.16))
+    mesh.box("clinic-cross", (0, 0.95, 0), (0.16, 0.025, 0.58))
+    door(mesh, 0, 0, 1.50, width=0.22, height=0.26)
+
+
 def catalogue():
     """Every model Borough uses: (name, folder, builder)."""
     items = []
@@ -661,6 +672,7 @@ def catalogue():
     for zone in ZONES:
         for shape in ("wide", "square"):
             items.append((f"{zone}-{shape}", "large", lambda m, z=zone, q=shape == "square": large_building(m, z, q)))
+    items.append(("hospital-square", "large", large_hospital))
     for mask in range(16):
         items.append((f"road-{mask}", "roads", lambda m, k=mask: road(m, k)))
     for zone in ZONES:

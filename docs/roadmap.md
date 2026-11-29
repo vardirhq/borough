@@ -28,11 +28,11 @@ See `plan.md` for the current game; update it as features ship.
 **Outcome:** players can plan blocks without filling the map with roads or
 wondering why land does not grow.
 
-- [ ] Let zones up to two orthogonal cells from a road develop. Direct roads
+- [x] Let zones up to two orthogonal cells from a road develop. Direct roads
   take priority; use deterministic direction ties. A second-row lot may be
   reached only through a zoned first-row lot, not through water, a service,
   trees or empty land. Access is an abstraction, not a simulated driveway.
-- [ ] Use the same serving-road direction for growth, orientation, warnings
+- [x] Use the same serving-road direction for growth, orientation, warnings
   and inspection. Refresh both rows after a road or intervening tile changes;
   avoid wrapping at map edges. Removing access does not destroy a building;
   it stops further growth and explains why. Existing saves remain readable.

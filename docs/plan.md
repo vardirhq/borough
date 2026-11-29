@@ -52,7 +52,7 @@ categories, each opening a tray of buildings:
 | --- | --- | --- |
 | Zones | homes, shops, works | Hamlet |
 | Utilities | power plant (smoke), wind turbine (clean, shorter reach), water tower | Hamlet; turbine and tower at Village |
-| Services | clinic, school, police station, fire station | Small town; police and fire at Town |
+| Services | clinic, school, police station, fire station, hospital (2 × 2) | Small town; police and fire at Town; hospital at City |
 | Leisure | park, playground, plaza, tree | Hamlet; playground at Village, plaza at Small town |
 
 A locked building shows a padlock and the level that opens it.
@@ -71,6 +71,19 @@ for skilled workers. Every lot held back says why: a pin for no road, a bolt
 for no power, a drop for no water, a bubble for a zone nobody wants yet, and
 the Look tool's card says what would help, in words.
 
+### Larger lots
+
+The Zones tray has a Lot size control: 1 tile, up to 2 tiles, or up to 4
+tiles. Its default is 1 tile, preserving existing neighborhoods. With a
+larger limit, adjacent vacant compatible zones can develop into one 1 × 2,
+2 × 1 or 2 × 2 property when every cell has power and road access and the
+footprint has a suitable road frontage. Existing buildings are not merged.
+Larger properties are a single building; inspect or clear any cell to select
+the whole property. Clear previews and charges for all occupied cells. Undo
+restores the property. For now these buildings are fully grown at their first
+stage; further visual upgrades are future work. The City hospital is placed on
+four empty land tiles next to a road and costs $300.
+
 ### Controls
 
 | | Touch | Desktop |
@@ -86,6 +99,7 @@ the Look tool's card says what would help, in words.
 | Choose a tool | dock and trays | dock and trays, or 1 to 7 (a category's key steps through its tray) |
 | Speed: normal, fast, paused | the speed chip | the speed chip, F (fast), P (pause) |
 | Borough report | tap happiness | click it, or R |
+| Maximum zoned lot size | Lot size in Zones | Lot size in Zones, or B |
 
 Nothing is built until Build is pressed, so a stray thumb costs nothing; a
 second finger moves the camera without losing the plan. The ideas of

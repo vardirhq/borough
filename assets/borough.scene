@@ -199,6 +199,7 @@
             "shops_square": "prefabs/shops-square.prefab",
             "works_wide": "prefabs/works-wide.prefab",
             "works_square": "prefabs/works-square.prefab",
+            "hospital_square": "prefabs/hospital-square.prefab",
             "road_0": "prefabs/road-0.prefab",
             "road_1": "prefabs/road-1.prefab",
             "road_2": "prefabs/road-2.prefab",
@@ -4319,6 +4320,177 @@
         }
       },
       "parent": "item-fire",
+      "disabled": true
+    },
+    {
+      "id": "item-hospital",
+      "name": "item-hospital",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Hospital"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "hospital"
+          ]
+        }
+      },
+      "parent": "tray-services"
+    },
+    {
+      "id": "item-hospital-icon",
+      "name": "item-hospital-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/clinic.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-hospital"
+    },
+    {
+      "id": "item-hospital-lock",
+      "name": "item-hospital-lock",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/lock.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-lock"
+          ]
+        }
+      },
+      "parent": "item-hospital",
+      "disabled": true
+    },
+    {
+      "id": "item-hospital-label",
+      "name": "item-hospital-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Hospital",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-hospital"
+    },
+    {
+      "id": "item-hospital-cost",
+      "name": "item-hospital-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$300",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-hospital"
+    },
+    {
+      "id": "item-hospital-needs",
+      "name": "item-hospital-needs",
+      "components": {
+        "sindri.ui.text": {
+          "text": "City",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost",
+            "needs"
+          ]
+        }
+      },
+      "parent": "item-hospital",
       "disabled": true
     },
     {
