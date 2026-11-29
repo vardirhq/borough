@@ -12,6 +12,7 @@
 const SIZE: number = 24.0;
 const MONTH_SECONDS: number = 3.0;
 const GROW_SECONDS: number = 0.5;
+const AUTO_LOT_SIZE: number = 4.0;
 const MOST: number = 100.0;    // an 8 x 8 plan plus complete neighboring footprints
 const LINE_MOST: number = 24.0;
 
@@ -110,7 +111,7 @@ state Game {
     var lots: number = 0.0;
     var buildings: number = 0.0;
     var multi_buildings: number = 0.0;
-    var lot_size: number = 1.0;
+    var lot_size: number = 4.0; // Auto
     // Map view: 0 off, 1 road, then power/water/services/green.
     var overlay: number = 0.0;
     var map_menu: number = 0.0;
@@ -576,11 +577,19 @@ script City {
 
     fn cycle_lot_size() {
         if Game.lot_size == 1.0 { Game.lot_size = 2.0; }
-        else if Game.lot_size == 2.0 { Game.lot_size = 4.0; }
+        else if Game.lot_size == 2.0 { Game.lot_size = AUTO_LOT_SIZE; }
         else { Game.lot_size = 1.0; }
-        write("lot-size-value", Game.lot_size.fixed(0) + " tiles");
-        tell("Maximum zoned building: " + Game.lot_size.fixed(0) + " tiles.", MOOD_FINE);
+        show_lot_size();
+        if Game.lot_size == AUTO_LOT_SIZE { tell("Lots size themselves as they grow.", MOOD_FINE); }
+        else { tell("Maximum zoned building: " + Game.lot_size.fixed(0) + " tiles.", MOOD_FINE); }
         if !save_locked { Save.set_number("borough.lot_size", Game.lot_size); }
+    }
+
+    fn show_lot_size() {
+        var label = "Auto";
+        if Game.lot_size == 1.0 { label = "1 tile"; }
+        if Game.lot_size == 2.0 { label = "Up to 2"; }
+        write("lot-size-value", label);
     }
 
     fn toggle_fast() {
@@ -2106,7 +2115,7 @@ script City {
         if Game.lot_size <= 1.0 || level[c] != 0.0 { return false; }
         let x = c % SIZE;
         let z = floor(c / SIZE);
-        if Game.lot_size >= 4.0 {
+        if Game.lot_size == AUTO_LOT_SIZE {
             if combine(c, 3.0) { return true; }
             if x > 0.0 && kind[c - 1.0] == kind[c] && combine(c - 1.0, 3.0) { return true; }
             if z > 0.0 && kind[c - SIZE] == kind[c] && combine(c - SIZE, 3.0) { return true; }
@@ -2533,8 +2542,8 @@ script City {
             variant[c] = 1.0 + (c * 7.0 + floor(c / SIZE)) % 2.0;
             if shapes.length == SIZE * SIZE { footprint[c] = max(KIND_CHARS.find(shapes.slice(c, c + 1.0)), 0.0); }
         }
-        Game.lot_size = Save.number("borough.lot_size", 1.0);
-        write("lot-size-value", Game.lot_size.fixed(0) + " tiles");
+        Game.lot_size = Save.number("borough.lot_size", AUTO_LOT_SIZE);
+        show_lot_size();
         for c in 0..(SIZE * SIZE) { remodel(c); }
         Game.money = Save.number("borough.money", START_MONEY);
         // A borough saved before happiness kept its approval instead.

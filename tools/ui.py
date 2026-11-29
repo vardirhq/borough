@@ -206,7 +206,7 @@ def hud():
     lot = t.add("lot-size", ["item"], with_button(box(), "Lot size"), "tray-zones", 2)
     t.add("lot-size-icon", ["item-icon"], image("zones"), lot, 3)
     t.add("lot-size-label", ["item-label"], text("Lot size"), lot, 3)
-    t.add("lot-size-value", ["item-cost"], text("1 tile"), lot, 3)
+    t.add("lot-size-value", ["item-cost"], text("Auto"), lot, 3)
 
     # Compact, named map controls work without relying on color alone.
     map_panel = t.add("map-panel", ["map-panel", "card"], box(), root, 1, disabled=True, lift=120)

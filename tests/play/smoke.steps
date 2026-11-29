@@ -1,6 +1,8 @@
 # Smoke: works beside every home put clouds over them and cost happiness,
 # the report says why, and the borough carries on regardless.
+# Keep houses single-tile so this fixture counts individual cottages.
 wait:0.2
+key:B
 key:Digit1
 key:Digit2
 key:ArrowLeft

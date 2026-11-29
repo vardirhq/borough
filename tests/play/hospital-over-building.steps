@@ -16,7 +16,6 @@ key:ArrowRight
 key:ArrowRight
 key:ArrowRight
 key:Enter
-key:B
 key:P
 wait:2
 expect:multi_buildings=1

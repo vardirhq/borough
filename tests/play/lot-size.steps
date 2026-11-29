@@ -1,15 +1,15 @@
-# The zones tray lets touch players pick and persist a maximum lot size.
+# Smart sizing starts on. A deliberate cap persists and can return to Auto.
 wait:0.2
 click:menu-zones
-click:lot-size
-expect:lot_size=2
 shot:lot-size
 click:lot-size
-expect:lot_size=4
+expect:lot_size=1
+click:lot-size
+expect:lot_size=2
 key:Digit2
 key:Enter
 key:L
 wait:0.2
-expect:lot_size=4
+expect:lot_size=2
 key:B
-expect:lot_size=1
+expect:lot_size=4

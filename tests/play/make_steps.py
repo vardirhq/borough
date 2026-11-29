@@ -81,7 +81,9 @@ high_street(Run("A first year: a high street grows into a village. The level-up 
     .write("first-year")
 
 Run("Smoke: works beside every home put clouds over them and cost happiness,",
-    "the report says why, and the borough carries on regardless.") \
+    "the report says why, and the borough carries on regardless.",
+    "Keep houses single-tile so this fixture counts individual cottages.") \
+    .then("key:B") \
     .row("road", 6, 14, 12).row("clear", 6, 14, 11).row("homes", 6, 14, 11) \
     .row("clear", 6, 14, 13).row("works", 6, 14, 13).row("clear", 6, 6, 16).row("homes", 6, 6, 16) \
     .then("expect:roadless=1", "expect:unpowered=18") \
