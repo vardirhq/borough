@@ -14,6 +14,7 @@ key:ArrowUp
 key:Enter
 expect:services=1
 expect:multi_buildings=1
+shot:hospital
 key:ArrowRight
 key:ArrowDown
 key:Digit7
