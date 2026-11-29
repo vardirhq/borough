@@ -143,6 +143,8 @@ state Game {
     var plan_cost: number = 0.0;
     // Placeable planned zone cells without road access after this plan.
     var plan_roadless: number = 0.0;
+    var plan_direct: number = 0.0;
+    var plan_second_row: number = 0.0;
     var painted: number = 0.0;
     var can_undo: number = 0.0;
     // What the interface shows. Words go straight into their text elements;
@@ -308,6 +310,8 @@ script City {
     var map_buttons: List<Entity> = [];
     var map_button: Entity = null;
     var map_dirty: bool = true;
+    var zone_preview_styles: Map<number, number> = [:];
+    var preview_money: number = -1.0;
     var bad_marks: List<Entity> = [];
     var month_clock: number = 0.0;
     var grow_clock: number = 0.0;
@@ -454,6 +458,7 @@ script City {
         handle_keys();
         handle_pointer();
         simulate(dt * Game.speed);
+        if Game.planned > 0.0 && Game.money != preview_money { tell_plan(); }
         if map_dirty { update_map(); }
         show_cursor();
         clock += dt;
@@ -683,10 +688,8 @@ script City {
             let first = line_start;
             let last = plan_end;
             plan();
-            show_preview();
             if line.length != before || line_start != first || plan_end != last || single(Game.tool) {
                 tell_plan();
-                map_dirty = true;
             }
             if !Pointer.is_down("Left") {
                 Game.painting = 0.0;
@@ -749,6 +752,9 @@ script City {
         Game.planned = 0.0;
         Game.plan_cost = 0.0;
         Game.plan_roadless = 0.0;
+        Game.plan_direct = 0.0;
+        Game.plan_second_row = 0.0;
+        zone_preview_styles = [:];
         map_dirty = true;
         start_cell = -1.0;
         end_cell = -1.0;
@@ -862,9 +868,14 @@ script City {
         }
     }
 
-    // Frames each cell of the plan: white where the tool will work, red where
-    // it cannot or where the money has run out by then.
+    // Red marks cells the tool skips. Valid zones show their forecast road access.
     fn show_preview() {
+        preview_money = Game.money;
+        Game.plan_roadless = 0.0;
+        Game.plan_direct = 0.0;
+        Game.plan_second_row = 0.0;
+        zone_preview_styles = [:];
+        let zoning = is_zone(kind_of(Game.tool));
         var budget = Game.money;
         var i = 0.0;
         for c in line {
@@ -878,7 +889,23 @@ script City {
             }
             let good = good_marks[i];
             let bad = bad_marks[i];
-            World.set_active(good, ok);
+            var white = ok;
+            if zoning && ok && reason == "" {
+                let access = planned_road_distance(c);
+                if access == 1.0 {
+                    zone_preview_styles[c] = 1.0;
+                    Game.plan_direct += 1.0;
+                    white = false;
+                } else if access == 2.0 {
+                    zone_preview_styles[c] = 3.0;
+                    Game.plan_second_row += 1.0;
+                    white = false;
+                } else {
+                    zone_preview_styles[c] = 5.0;
+                    Game.plan_roadless += 1.0;
+                }
+            }
+            World.set_active(good, white);
             World.set_active(bad, !ok);
             good.transform.position = cell_position(c);
             bad.transform.position = cell_position(c);
@@ -1235,19 +1262,21 @@ script City {
 
     // Forecast the same direct or two-row access used by built zones, using
     // this plan's prospective first row as well as the current borough.
-    fn planned_road_access(c: number) -> bool {
-        if road_mask(c) != 0.0 { return true; }
+    fn planned_road_distance(c: number) -> number {
+        if road_mask(c) != 0.0 { return 1.0; }
         let x = c % SIZE;
         let z = floor(c / SIZE);
-        if z > 1.0 && plan_has_zone(c - SIZE) && kind[c - SIZE * 2.0] == ROAD { return true; }
-        if x < SIZE - 2.0 && plan_has_zone(c + 1.0) && kind[c + 2.0] == ROAD { return true; }
-        if z < SIZE - 2.0 && plan_has_zone(c + SIZE) && kind[c + SIZE * 2.0] == ROAD { return true; }
-        if x > 1.0 && plan_has_zone(c - 1.0) && kind[c - 2.0] == ROAD { return true; }
-        return false;
+        if z > 1.0 && plan_has_zone(c - SIZE) && kind[c - SIZE * 2.0] == ROAD { return 2.0; }
+        if x < SIZE - 2.0 && plan_has_zone(c + 1.0) && kind[c + 2.0] == ROAD { return 2.0; }
+        if z < SIZE - 2.0 && plan_has_zone(c + SIZE) && kind[c + SIZE * 2.0] == ROAD { return 2.0; }
+        if x > 1.0 && plan_has_zone(c - 1.0) && kind[c - 2.0] == ROAD { return 2.0; }
+        return 0.0;
     }
 
     // What the plan will cost, while it is drawn and while it waits.
     fn tell_plan() {
+        show_preview();
+        map_dirty = true;
         var cells = 0.0;
         for c in line {
             if refusal(c, Game.tool) == "" { cells += 1.0; }
@@ -1255,16 +1284,6 @@ script City {
         var cost = cells * cost_of(Game.tool);
         if Game.tool == TOOL_HOSPITAL { cost = cost_of(Game.tool); }
         Game.plan_cost = cost;
-        Game.plan_roadless = 0.0;
-        if is_zone(kind_of(Game.tool)) {
-            var budget = Game.money;
-            for c in line {
-                if refusal(c, Game.tool) == "" && budget >= cost_of(Game.tool) {
-                    budget -= cost_of(Game.tool);
-                    if !planned_road_access(c) { Game.plan_roadless += 1.0; }
-                }
-            }
-        }
         var replaces = false;
         for c in line {
             if refusal(c, Game.tool) == "" && is_zone(kind[c]) && level[owner(c)] > 0.0 { replaces = true; }
@@ -1798,6 +1817,7 @@ script City {
                 if Game.tool != TOOL_HOSPITAL || hospital_problem() == "" { preview_flag = flag_of(k); }
             }
         }
+        let zone_preview = (Game.painting > 0.0 || Game.planned > 0.0) && is_zone(k);
         let flag = overlay_flag(Game.overlay);
         var subtract_source = false;
         var sources: List<number> = [];
@@ -1812,7 +1832,9 @@ script City {
         }
         for c in 0..(SIZE * SIZE) {
             var style = 0.0;
-            if preview_flag > 0.0 {
+            if zone_preview {
+                if zone_preview_styles.contains(c) { style = zone_preview_styles[c]; }
+            } else if preview_flag > 0.0 {
                 let proposed = planned_cover(c, k);
                 var existing = has(c, preview_flag);
                 if existing && subtract_source { existing = covered_by_sources(c, sources); }
@@ -1831,7 +1853,7 @@ script City {
                 } else if served { Game.overlay_open += 1.0; }
                 if served { style = 1.0; }
             }
-            if Game.inspected >= 0.0 && footprint[Game.inspected] > 0.0 && owner(c) == Game.inspected {
+            if !zone_preview && Game.inspected >= 0.0 && footprint[Game.inspected] > 0.0 && owner(c) == Game.inspected {
                 style = 4.0;
                 Game.highlighted_tiles += 1.0;
             }
@@ -1842,9 +1864,11 @@ script City {
                     if style == 1.0 { marker = World.spawn(this.map_covered); }
                     else if style == 2.0 { marker = World.spawn(this.cursor_bad); }
                     else if style == 3.0 { marker = World.spawn(this.map_new); }
+                    else if style == 5.0 { marker = World.spawn(this.mark_road); }
                     else { marker = World.spawn(this.cursor); }
                     marker.transform.position = cell_position(c);
                     marker.transform.position.y = 0.03;
+                    if style == 5.0 { marker.transform.position.y = 0.55; }
                     map_cells[c] = marker;
                 }
                 map_styles[c] = style;
