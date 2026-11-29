@@ -44,6 +44,10 @@ const POWER_REACH: number = 6.0;   // streets a plant powers, every way
 const PARK_REACH: number = 2.0;
 const SAVE_KEY: String = "borough.land";
 const START_MONEY: number = 600.0;
+// Residents a borough needs before buildings grow to their second and third
+// size. Seven cottages hold 28, so the second size must come before that.
+const SIZE_2_AT: number = 24.0;
+const SIZE_3_AT: number = 120.0;
 const TAX_RESIDENT: number = 0.8;
 const TAX_JOB: number = 0.4;
 const UPKEEP_ROAD: number = 0.5;
@@ -99,6 +103,10 @@ state Game {
     var smoky_homes: number = 0.0;
     var roadless: number = 0.0;
     var unpowered: number = 0.0;
+    // Empty lots with road and power, waiting because their zone is not wanted.
+    var waiting_homes: number = 0.0;
+    var waiting_shops: number = 0.0;
+    var waiting_works: number = 0.0;
     var plants: number = 0.0;
     var parks: number = 0.0;
     var parked_homes: number = 0.0;
@@ -168,6 +176,7 @@ script City {
     @export let mark_road: Prefab;
     @export let mark_smoke: Prefab;
     @export let mark_power: Prefab;
+    @export let mark_wait: Prefab;
     @export let park: Prefab;
     @export let power_plant: Prefab;
     @export let woods_1: Prefab;
@@ -215,6 +224,8 @@ script City {
     var road_marks: Map<number, Entity> = [:];
     var smoke_marks: Map<number, Entity> = [:];
     var power_marks: Map<number, Entity> = [:];
+    var wait_marks: Map<number, Entity> = [:];
+    var advised_month: number = -12.0;
     var powered: List<bool> = [];
     // Buildings rising into place: cell to how far up, 0 to 1.
     var rising: Map<number, number> = [:];
@@ -281,7 +292,7 @@ script City {
             tell("Welcome back to your borough.", MOOD_GOOD);
         } else {
             make_land();
-            tell("Lay a road, zone beside it, and build a power plant nearby.", MOOD_FINE);
+            tell("Lay a road, zone beside it, add power.", MOOD_FINE);
         }
         print("Borough opened");
     }
@@ -557,13 +568,13 @@ script City {
         if done > 0.0 {
             var words = "Built " + plural(done, noun(tool)) + " for $" + spent.fixed(0);
             if tool == TOOL_CLEAR { words = "Cleared " + plural(done, "lot") + " for $" + spent.fixed(0); }
-            if broke { tell(words + ". Out of money for the rest.", MOOD_WARN); }
-            else if on_road > 0.0 { tell(words + ". Roads were left alone.", MOOD_FINE); }
+            if broke { tell(words + ". Ran out of money.", MOOD_WARN); }
+            else if on_road > 0.0 { tell(words + ". Skipped the road.", MOOD_FINE); }
             else { tell(words + ".", MOOD_GOOD); }
             return;
         }
-        if broke { tell("Not enough money: that costs $" + cost.fixed(0) + ", you have $" + Game.money.fixed(0) + ".", MOOD_WARN); return; }
-        if on_road > 0.0 { tell("That's road. Clear it first to zone there.", MOOD_WARN); return; }
+        if broke { tell("Costs $" + cost.fixed(0) + ", you have $" + Game.money.fixed(0) + ".", MOOD_WARN); return; }
+        if on_road > 0.0 { tell("That's road: clear it first.", MOOD_WARN); return; }
         if on_water > 0.0 { tell("That's the lake. Build on land.", MOOD_WARN); return; }
     }
 
@@ -755,13 +766,13 @@ script City {
             Game.insp_mood = MOOD_WARN;
             return;
         }
-        if lv == 1.0 && Game.population < 40.0 {
-            write("insp-status", "Grows again at 40 residents.");
+        if lv == 1.0 && Game.population < SIZE_2_AT {
+            write("insp-status", "Grows again at " + SIZE_2_AT.fixed(0) + " residents.");
             Game.insp_mood = MOOD_WARN;
             return;
         }
-        if lv == 2.0 && Game.population < 160.0 {
-            write("insp-status", "Grows again at 160 residents.");
+        if lv == 2.0 && Game.population < SIZE_3_AT {
+            write("insp-status", "Grows again at " + SIZE_3_AT.fixed(0) + " residents.");
             Game.insp_mood = MOOD_WARN;
             return;
         }
@@ -890,7 +901,11 @@ script City {
         Game.tallest = tallest;
         Game.polluted = 0.0;
         if homes_built > 0.0 { Game.polluted = polluted / homes_built; }
-        Game.want_homes = Game.jobs + 6.0 - population;
+        // Not everyone works (children, the retired), so a borough wants a
+        // quarter more residents than it has jobs, plus a few who would move
+        // in anyway, more where there are parks. Without the slack, homes and
+        // jobs each wait for the other and growth stops for good.
+        Game.want_homes = Game.jobs * 1.25 + 8.0 + parks * 2.0 - population;
         Game.want_shops = population * 0.3 - shop;
         Game.want_works = population * 0.5 + 6.0 - works;
         road_cells = cells_of_road;
@@ -944,10 +959,28 @@ script City {
     fn mark_trouble() {
         var roadless = 0.0;
         var unpowered = 0.0;
+        var waiting_homes = 0.0;
+        var waiting_shops = 0.0;
+        var waiting_works = 0.0;
         for c in 0..(SIZE * SIZE) {
             let k = kind[c];
             let needs_road = is_zone(k) && road_mask(c) == 0.0;
             let needs_power = is_zone(k) && !needs_road && !powered[c];
+            let waits = is_zone(k) && !needs_road && !needs_power && level[c] == 0.0 && wanted(k) <= 0.0;
+            if waits && k == HOMES { waiting_homes += 1.0; }
+            if waits && k == SHOPS { waiting_shops += 1.0; }
+            if waits && k == WORKS { waiting_works += 1.0; }
+            if waits && !wait_marks.contains(c) {
+                let bubble = World.spawn(this.mark_wait);
+                bubble.transform.position = cell_position(c);
+                // Turned to face the camera, which looks from 45 degrees.
+                bubble.transform.rotation = Quat(x: 0.0, y: 0.3826834, z: 0.0, w: 0.9238795);
+                wait_marks[c] = bubble;
+            }
+            if !waits && wait_marks.contains(c) {
+                World.despawn(wait_marks[c]);
+                wait_marks.remove(c);
+            }
             if needs_power { unpowered += 1.0; }
             if needs_power && !power_marks.contains(c) {
                 let bolt = World.spawn(this.mark_power);
@@ -981,6 +1014,9 @@ script City {
         }
         Game.roadless = roadless;
         Game.unpowered = unpowered;
+        Game.waiting_homes = waiting_homes;
+        Game.waiting_shops = waiting_shops;
+        Game.waiting_works = waiting_works;
     }
 
     // Markers bob gently above their lots, the cloud above its roof.
@@ -991,6 +1027,9 @@ script City {
         }
         for c in power_marks.keys() {
             power_marks[c].transform.position.y = 0.3 - bob;
+        }
+        for c in wait_marks.keys() {
+            wait_marks[c].transform.position.y = 0.25 + bob * 0.5;
         }
         for c in smoke_marks.keys() {
             smoke_marks[c].transform.position.y = roof(level[c]) + 0.25 + bob;
@@ -1076,8 +1115,8 @@ script City {
             if lv >= 3.0 { continue; }
             if road_mask(c) == 0.0 { continue; }
             if wanted(k) <= 0.0 { continue; }
-            if lv == 1.0 && Game.population < 40.0 { continue; }
-            if lv == 2.0 && (Game.population < 160.0 || Game.money < 0.0) { continue; }
+            if lv == 1.0 && Game.population < SIZE_2_AT { continue; }
+            if lv == 2.0 && (Game.population < SIZE_3_AT || Game.money < 0.0) { continue; }
             candidates.push(c);
         }
         if candidates.length == 0.0 { return; }
@@ -1103,8 +1142,9 @@ script City {
 
         Game.month += 1.0;
         if Game.month == 11.0 && Game.approval < 55.0 {
-            tell("Vote in two months at " + round(Game.approval).fixed(0) + "%. " + worst_reason(), MOOD_WARN);
+            tell("Vote in 2 months at " + round(Game.approval).fixed(0) + "%: " + short_reason(), MOOD_WARN);
         }
+        advise();
         if Game.month > 12.0 { election(); }
         if Game.voted_out == 0.0 { save(); }
         if Game.inspected >= 0.0 { inspect(Game.inspected); }
@@ -1134,6 +1174,50 @@ script City {
         print("Borough voted out " + share);
     }
 
+    // When lots sit idle because nobody wants their zone yet, say what would
+    // unstick them, at most every four months so it does not nag.
+    fn advise() {
+        let now = Game.year * 12.0 + Game.month;
+        if now - advised_month < 4.0 { return; }
+        var words = "";
+        if Game.want_homes > 6.0 && empty_lots(HOMES) == 0.0 && !can_grow(HOMES) {
+            words = "Homes are wanted: zone more.";
+        } else if Game.want_shops > 4.0 && empty_lots(SHOPS) == 0.0 && !can_grow(SHOPS) {
+            words = "Shops are wanted: zone more.";
+        } else if Game.want_works > 4.0 && empty_lots(WORKS) == 0.0 && !can_grow(WORKS) {
+            words = "Works are wanted: zone more.";
+        } else if Game.waiting_homes >= 2.0 {
+            words = plural(Game.waiting_homes, "home lot") + " wait for jobs: zone shops or works.";
+        } else if Game.waiting_shops >= 2.0 {
+            words = plural(Game.waiting_shops, "shop lot") + " wait for customers: zone homes.";
+        } else if Game.waiting_works >= 2.0 {
+            words = plural(Game.waiting_works, "works lot") + " wait for workers: zone homes.";
+        }
+        if words == "" { return; }
+        advised_month = now;
+        tell(words, MOOD_FINE);
+    }
+
+    // Zoned lots of a kind with nothing on them yet.
+    fn empty_lots(k: number) -> number {
+        var n = 0.0;
+        for c in 0..(SIZE * SIZE) {
+            if kind[c] == k && level[c] == 0.0 { n += 1.0; }
+        }
+        return n;
+    }
+
+    // Whether any lot of a kind could grow a size now.
+    fn can_grow(k: number) -> bool {
+        for c in 0..(SIZE * SIZE) {
+            if kind[c] != k || !powered[c] || road_mask(c) == 0.0 { continue; }
+            let lv = level[c];
+            if lv == 1.0 && Game.population >= SIZE_2_AT { return true; }
+            if lv == 2.0 && Game.population >= SIZE_3_AT { return true; }
+        }
+        return false;
+    }
+
     // The one thing costing the most votes, said as residents would say it.
     fn worst_reason() -> String {
         var worst = 0.0;
@@ -1157,6 +1241,17 @@ script City {
         return words;
     }
 
+    // The same worry, short enough for a toast on a phone.
+    fn short_reason() -> String {
+        var worst = 0.0;
+        var words = "steady";
+        if Game.ap_work < worst { worst = Game.ap_work; words = Game.jobless.fixed(0) + " without work"; }
+        if Game.ap_air < worst { worst = Game.ap_air; words = Game.smoky_homes.fixed(0) + " homes in smoke"; }
+        if Game.ap_credit < worst { worst = Game.ap_credit; words = "council in debt"; }
+        if Game.ap_filled < worst { worst = Game.ap_filled; words = "jobs unfilled"; }
+        return words;
+    }
+
     fn answer_dialog() {
         let lost = Game.dialog == 2.0;
         Game.dialog = 0.0;
@@ -1173,6 +1268,8 @@ script City {
         for c in road_marks.keys() { World.despawn(road_marks[c]); }
         for c in smoke_marks.keys() { World.despawn(smoke_marks[c]); }
         for c in power_marks.keys() { World.despawn(power_marks[c]); }
+        for c in wait_marks.keys() { World.despawn(wait_marks[c]); }
+        wait_marks = [:];
         road_marks = [:];
         smoke_marks = [:];
         power_marks = [:];

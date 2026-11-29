@@ -20,9 +20,15 @@ class Tree:
 
     def __init__(self):
         self.entities = []
+        self.lifts = {}
 
-    def add(self, entity_id, classes, components, parent=None, depth=0, disabled=False):
-        layer = 100 + depth * 10
+    def add(self, entity_id, classes, components, parent=None, depth=0, disabled=False, lift=None):
+        """`lift` raises an element and everything inside it above the rest of
+        the interface: messages, cards and dialogs draw over the bars."""
+        if lift is None:
+            lift = self.lifts.get(parent, 0)
+        self.lifts[entity_id] = lift
+        layer = 100 + lift + depth * 10
         for kind in ("sindri.ui.shape", "sindri.ui.text", "sindri.ui.image"):
             if kind in components:
                 components[kind].setdefault("layer", layer + (1 if kind != "sindri.ui.shape" else 0))
@@ -115,13 +121,13 @@ def hud():
     t.add("approval-mark", ["meter-mark"], box(), meter, 4)
 
     # --- Toast: what just happened, or why it could not ---------------------------
-    toast = t.add("toast", ["toast", "card"], box(), root, 1)
+    toast = t.add("toast", ["toast", "card"], box(), root, 1, lift=300)
     t.add("toast-icon", ["toast-icon"], image("alert"), toast, 2)
     t.add("toast-good", ["toast-icon", "good"], image("check"), toast, 2)
     t.add("toast-text", ["toast-text"], text("Lay a road, then zone beside it."), toast, 2)
 
     # --- Inspector: what is this place ------------------------------------------
-    card = t.add("inspector", ["inspector", "card"], box(), root, 1, disabled=True)
+    card = t.add("inspector", ["inspector", "card"], box(), root, 1, disabled=True, lift=200)
     head = t.add("insp-head", ["insp-head"], box(), card, 2)
     t.add("insp-dot", ["insp-dot"], box(), head, 3)
     t.add("insp-title", ["insp-title"], text("Homes · Cottage"), head, 3)
@@ -131,7 +137,7 @@ def hud():
     t.add("insp-status", ["insp-status"], text("Growing: homes are wanted"), card, 2)
 
     # --- Council report: why approval is moving ---------------------------------
-    report = t.add("report", ["report", "card"], box(), root, 1, disabled=True)
+    report = t.add("report", ["report", "card"], box(), root, 1, disabled=True, lift=200)
     head = t.add("report-head", ["report-head"], box(), report, 2)
     t.add("report-title", ["report-title"], text("Council report"), head, 3)
     t.add("report-spacer", ["spacer"], box(), head, 3)
@@ -158,7 +164,7 @@ def hud():
             t.add(f"tool-{key}-want-fill", ["want-fill"], bar(), well, 4)
 
     # --- The vote: a dialog over a dimmed borough -------------------------------------
-    scrim = t.add("scrim", ["scrim"], box(), root, 5, disabled=True)
+    scrim = t.add("scrim", ["scrim"], box(), root, 5, disabled=True, lift=400)
     dialog = t.add("dialog", ["dialog", "card"], box(), scrim, 6)
     t.add("dialog-icon", ["dialog-icon"], image("ballot"), dialog, 7)
     t.add("dialog-title", ["dialog-title"], text("Re-elected", BRAND_FONT), dialog, 7)

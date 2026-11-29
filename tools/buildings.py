@@ -83,6 +83,7 @@ MATERIALS = {
     "mark-smoke": Material("#8a8f96", 0.9),
     "mark-smoke-dark": Material("#5d636b", 0.9),
     "mark-power": Material("#f5c23a", 0.4, 0.0, "#f5c23a", 0.8),
+    "mark-dot": Material("#6c7684", 0.6),
     "park-grass": Material("#6fb35a", 0.95),
     "path": Material("#e6d6b0", 0.95),
     "bench": Material("#8a5a3a", 0.85),
@@ -368,6 +369,15 @@ def mark_power(mesh):
                          (sum(x for x, _ in piece) / 4, sum(y for _, y in piece) / 4, 0))
 
 
+def mark_wait(mesh):
+    """A speech bubble with three dots: this lot is waiting to be wanted."""
+    mesh.cylinder("mark-white", (0, 0.3, 0), 0.2, 0.07, segments=16, rotation=(90, 0, 0))
+    mesh.cone("mark-white", (-0.09, 0.12, 0), 0.06, 0.12, segments=6, rotation=(180, 0, 0))
+    for x in (-0.09, 0.0, 0.09):
+        mesh.sphere("mark-dot", (x, 0.3, 0.04), 0.034, rings=3, segments=6)
+        mesh.sphere("mark-dot", (x, 0.3, -0.04), 0.034, rings=3, segments=6)
+
+
 def mark_smoke(mesh):
     """A smoke cloud: works nearby are spoiling these homes."""
     for x, y, r, m in ((-0.1, 0.12, 0.1, "mark-smoke"), (0.05, 0.17, 0.13, "mark-smoke"),
@@ -471,6 +481,7 @@ def catalogue():
     items.append(("mark-road", "ui", mark_road))
     items.append(("mark-smoke", "ui", mark_smoke))
     items.append(("mark-power", "ui", mark_power))
+    items.append(("mark-wait", "ui", mark_wait))
     items.append(("park", "buildings", lambda m: park(m, rng_for("park"))))
     for variant in (1, 2):
         items.append((f"woods-{variant}", "land", lambda m, v=variant: woods(m, rng_for(f"woods-{v}"))))

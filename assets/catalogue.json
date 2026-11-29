@@ -716,6 +716,23 @@
       "triangles": 24
     },
     {
+      "name": "mark-wait",
+      "kind": "ui",
+      "model": "models/ui/mark-wait.glb",
+      "prefab": "prefabs/mark-wait.prefab",
+      "min": [
+        -0.1962,
+        0.06,
+        -0.0694
+      ],
+      "max": [
+        0.1962,
+        0.4962,
+        0.0694
+      ],
+      "triangles": 214
+    },
+    {
       "name": "park",
       "kind": "buildings",
       "model": "models/buildings/park.glb",
