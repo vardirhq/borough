@@ -1,0 +1,25 @@
+# A road serves the first two rows of zones, but not a third.  Removing the
+# intervening zone takes access away; undo restores it.  L reloads the save.
+wait:0.2
+key:Digit2
+key:Enter
+key:Digit3
+key:ArrowRight
+key:Enter
+expect:roadless=0
+key:ArrowRight
+key:Enter
+expect:roadless=0
+key:ArrowRight
+key:Enter
+expect:roadless=1
+key:Digit7
+key:ArrowLeft
+key:ArrowLeft
+key:Enter
+expect:roadless=2
+key:U
+expect:roadless=1
+key:L
+wait:0.3
+expect:roadless=1

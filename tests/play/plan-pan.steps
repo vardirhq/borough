@@ -1,0 +1,21 @@
+# After a road plan is drawn, dragging away from it pans without replacing it.
+wait:0.2
+move:640,360
+down
+up
+wait:0.1
+expect:planned=1
+expect:roads=0
+move:350,300
+down
+move:400,300
+move:450,300
+move:500,300
+up
+wait:0.1
+expect:camera.x<9
+expect:planned=1
+expect:roads=0
+click:plan-build
+expect:roads=1
+expect:planned=0

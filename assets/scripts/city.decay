@@ -118,9 +118,13 @@ state Game {
     // Hands: whether a plan is being drawn, how many cells it holds, and
     // whether it waits for the Build button. `painted` counts cells built.
     var painting: number = 0.0;
+    // One-finger camera drag begun away from a waiting plan.
+    var plan_pan: number = 0.0;
     var preview: number = 0.0;
     var planned: number = 0.0;
     var plan_cost: number = 0.0;
+    // Placeable planned zone cells without road access after this plan.
+    var plan_roadless: number = 0.0;
     var painted: number = 0.0;
     var can_undo: number = 0.0;
     // What the interface shows. Words go straight into their text elements;
@@ -529,8 +533,9 @@ script City {
     // where it ends, lift. Roads plan a straight line, like a ruler; zones,
     // trees and clearing plan a rectangle; a single building goes where the
     // finger lifts. The plan waits, framed on the land with its cost, until
-    // Build is pressed, so a stray thumb never spends money. Two fingers, or
-    // the right button, move the camera instead. With Look a tap asks what
+    // Build is pressed, so a stray thumb never spends money. While a plan
+    // waits, one finger away from it pans; its handles and interior edit it.
+    // Two fingers, or the right button, also pan. With Look a tap asks what
     // is there and a drag pans.
 
     fn handle_pointer() {
@@ -549,6 +554,21 @@ script City {
             return;
         }
 
+        // A waiting plan owns drags on its handles or interior. A drag
+        // starting elsewhere belongs to the camera until it is released.
+        if Game.plan_pan > 0.0 {
+            if !Pointer.is_down("Left") { Game.plan_pan = 0.0; }
+            return;
+        }
+        if Game.planned > 0.0 && Pointer.just_pressed("Left") && !Pointer.over_ui {
+            var on_plan = false;
+            if pointed >= 0.0 {
+                on_plan = near(pointed, plan_end) || in_plan(pointed);
+                if !single(Game.tool) && near(pointed, start_cell) { on_plan = true; }
+            }
+            if !on_plan { Game.plan_pan = 1.0; return; }
+        }
+
         if Input.Touch.count >= 2.0 {
             // A second finger means the camera: a plan being drawn stops,
             // but one waiting for Build keeps, so the view can move around it.
@@ -558,7 +578,7 @@ script City {
         if Pointer.just_pressed("Left") && !Pointer.over_ui && pointed >= 0.0 {
             // A plan waiting for Build can be changed before it is built: its
             // ends (a road's) or corners (a zone's) drag to resize it, its
-            // middle drags to move it. A press anywhere else starts afresh.
+            // middle drags to move it. A press elsewhere pans the camera.
             grab = 0.0;
             if Game.planned > 0.0 {
                 // A thumb is wider than a cell: a handle answers a press on
@@ -581,9 +601,10 @@ script City {
             }
             let before = line.length;
             let first = line_start;
+            let last = plan_end;
             plan();
             show_preview();
-            if line.length != before || line_start != first || single(Game.tool) { tell_plan(); }
+            if line.length != before || line_start != first || plan_end != last || single(Game.tool) { tell_plan(); }
             if !Pointer.is_down("Left") {
                 Game.painting = 0.0;
                 // The end is where the plan ends, not where the finger went
@@ -640,9 +661,11 @@ script City {
 
     fn cancel_paint() {
         Game.painting = 0.0;
+        Game.plan_pan = 0.0;
         Game.preview = 0.0;
         Game.planned = 0.0;
         Game.plan_cost = 0.0;
+        Game.plan_roadless = 0.0;
         start_cell = -1.0;
         end_cell = -1.0;
         grab = 0.0;
@@ -964,6 +987,34 @@ script City {
         tell("Undone: $" + undo_money.fixed(0) + " back.", MOOD_GOOD);
     }
 
+    // A planned zone exists only if it is already zoned or this plan can
+    // afford to place it in commit order. This matches partial builds.
+    fn plan_has_zone(c: number) -> bool {
+        if is_zone(kind[c]) { return true; }
+        var budget = Game.money;
+        for p in line {
+            if refusal(p, Game.tool) == "" {
+                if budget < cost_of(Game.tool) { return false; }
+                budget -= cost_of(Game.tool);
+                if p == c { return true; }
+            }
+        }
+        return false;
+    }
+
+    // Forecast the same direct or two-row access used by built zones, using
+    // this plan's prospective first row as well as the current borough.
+    fn planned_road_access(c: number) -> bool {
+        if road_mask(c) != 0.0 { return true; }
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        if z > 1.0 && plan_has_zone(c - SIZE) && kind[c - SIZE * 2.0] == ROAD { return true; }
+        if x < SIZE - 2.0 && plan_has_zone(c + 1.0) && kind[c + 2.0] == ROAD { return true; }
+        if z < SIZE - 2.0 && plan_has_zone(c + SIZE) && kind[c + SIZE * 2.0] == ROAD { return true; }
+        if x > 1.0 && plan_has_zone(c - 1.0) && kind[c - 2.0] == ROAD { return true; }
+        return false;
+    }
+
     // What the plan will cost, while it is drawn and while it waits.
     fn tell_plan() {
         var cells = 0.0;
@@ -972,7 +1023,20 @@ script City {
         }
         let cost = cells * cost_of(Game.tool);
         Game.plan_cost = cost;
+        Game.plan_roadless = 0.0;
+        if is_zone(kind_of(Game.tool)) {
+            var budget = Game.money;
+            for c in line {
+                if refusal(c, Game.tool) == "" && budget >= cost_of(Game.tool) {
+                    budget -= cost_of(Game.tool);
+                    if !planned_road_access(c) { Game.plan_roadless += 1.0; }
+                }
+            }
+        }
         var words = plural(cells, noun(Game.tool)) + " · $" + cost.fixed(0);
+        if Game.plan_roadless > 0.0 {
+            words = words + " · " + Game.plan_roadless.fixed(0) + " need road access";
+        }
         if Game.tool == TOOL_CLEAR { words = "Clear " + plural(cells, "lot") + " · $" + cost.fixed(0); }
         write("plan-build-label", "Build · $" + cost.fixed(0));
         if Game.tool == TOOL_CLEAR { write("plan-build-label", "Clear · $" + cost.fixed(0)); }
@@ -983,6 +1047,7 @@ script City {
             if reason == "same" { tell("Already built.", MOOD_FINE); return; }
         }
         if cost > Game.money { tell(words + " (you have $" + Game.money.fixed(0) + ")", MOOD_WARN); }
+        else if Game.plan_roadless > 0.0 { tell(words, MOOD_WARN); }
         else { tell(words, MOOD_FINE); }
     }
 
@@ -991,13 +1056,17 @@ script City {
         level[c] = 0.0;
         variant[c] = 1.0 + (c * 7.0 + floor(c / SIZE)) % 2.0;
         remodel(c);
-        // A road changes the tiles beside it, and which way their buildings face.
+        // An edit can change road access and orientation up to two cells away.
         let x = c % SIZE;
         let z = floor(c / SIZE);
         if z > 0.0 { remodel(c - SIZE); }
         if z < SIZE - 1.0 { remodel(c + SIZE); }
         if x > 0.0 { remodel(c - 1.0); }
         if x < SIZE - 1.0 { remodel(c + 1.0); }
+        if z > 1.0 { remodel(c - SIZE * 2.0); }
+        if z < SIZE - 2.0 { remodel(c + SIZE * 2.0); }
+        if x > 1.0 { remodel(c - 2.0); }
+        if x < SIZE - 2.0 { remodel(c + 2.0); }
         if batching { return; }
         count();
         if Game.inspected == c { inspect(c); }
@@ -1044,9 +1113,25 @@ script City {
         return mask;
     }
 
+    // Direct roads take precedence. A zoned cell may also reach a road
+    // two cells away through another zoned cell. Direction order is N E S W.
+    fn access_mask(c: number) -> number {
+        let direct = road_mask(c);
+        if direct != 0.0 { return direct; }
+        if !is_zone(kind[c]) { return 0.0; }
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        var mask = 0.0;
+        if z > 1.0 && is_zone(kind[c - SIZE]) && kind[c - SIZE * 2.0] == ROAD { mask += 1.0; }
+        if x < SIZE - 2.0 && is_zone(kind[c + 1.0]) && kind[c + 2.0] == ROAD { mask += 2.0; }
+        if z < SIZE - 2.0 && is_zone(kind[c + SIZE]) && kind[c + SIZE * 2.0] == ROAD { mask += 4.0; }
+        if x > 1.0 && is_zone(kind[c - 1.0]) && kind[c - 2.0] == ROAD { mask += 8.0; }
+        return mask;
+    }
+
     // The turn about the vertical that faces a building's front (-Z) at its road.
     fn facing(c: number) -> number {
-        let mask = road_mask(c);
+        let mask = access_mask(c);
         if mask % 2.0 == 1.0 { return 0.0; }
         if floor(mask / 2.0) % 2.0 == 1.0 { return -1.5707963; }
         if floor(mask / 4.0) % 2.0 == 1.0 { return 3.1415927; }
@@ -1131,7 +1216,7 @@ script City {
     fn blocked(c: number) -> String {
         let k = kind[c];
         let lv = level[c];
-        if road_mask(c) == 0.0 { return "road"; }
+        if access_mask(c) == 0.0 { return "road"; }
         if !has(c, HAS_POWER) { return "power"; }
         if lv >= 3.0 { return "full"; }
         if wanted(k) <= 0.0 { return "wanted"; }
@@ -1145,7 +1230,7 @@ script City {
 
     fn why_words(c: number, why: String) -> String {
         let k = kind[c];
-        if why == "road" { return "No road: nothing grows without one beside it."; }
+        if why == "road" { return "No road access: zones need a road within two rows."; }
         if why == "power" { return "No power: build a plant or turbine nearby."; }
         if why == "full" { return "Fully grown."; }
         if why == "wanted" { return "Waiting: " + need_of(k) + "."; }

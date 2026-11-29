@@ -59,7 +59,10 @@ A locked building shows a padlock and the level that opens it.
 
 ### How lots grow
 
-A zoned lot needs a road beside it and power within reach to grow at all. To
+A zoned lot needs road access and power within reach to grow at all. A road
+serves a zone beside it and a second zone directly behind that one; a third
+row needs another road. Removing the road or the intervening zone stops
+further growth until access is restored; it does not remove an existing building. To
 grow to its second size it needs water within reach (a water tower) and a
 borough of 24 residents. To grow to its third it needs 120 residents, a
 council in credit, and a pleasant neighbourhood: homes and shops want two of
@@ -78,7 +81,7 @@ the Look tool's card says what would help, in words.
 | Build on the cursor's cell at once | | arrows, then Enter |
 | Take the last build back | Undo, for a few seconds after | Undo, or U |
 | Ask what a place is | Look tool, tap | Look tool, click; or 1 then Enter |
-| Pan | two fingers, or drag with Look | right-drag, WASD, or drag with Look |
+| Pan | two fingers, drag with Look, or drag away from a waiting plan | right-drag, WASD, drag with Look, or drag away from a waiting plan |
 | Zoom | pinch | Q / E |
 | Choose a tool | dock and trays | dock and trays, or 1 to 7 (a category's key steps through its tray) |
 | Speed: normal, fast, paused | the speed chip | the speed chip, F (fast), P (pause) |

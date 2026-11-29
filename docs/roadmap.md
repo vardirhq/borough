@@ -1,0 +1,166 @@
+# Borough: development roadmap
+
+Borough is a cozy, living miniature town builder for phones and desktops. Grow
+at your own pace, make a place worth looking at, and keep playing without a
+losing condition. A village is a valid destination, not a failed city. The
+work below is ordered by player value and dependencies, not release promises.
+See `plan.md` for the current game; update it as features ship.
+
+## Principles and constraints
+
+- Make building, inspection and correction clear on a phone as well as desktop.
+- Explain simulation with its actual data. Avoid fake traffic or utility views.
+- Decisions should have understandable consequences, not mandatory busywork.
+- No premium currency, energy, real-time timers, forced disasters or daily
+  login rewards. Goals are suggestions. Preserve the no-loss design.
+- Respect existing cities: version and migrate saves before changing their
+  structure. Test restore, undo, interrupted operations and deterministic
+  generation. Keep a recoverable old save on migration failure.
+- Preserve stable scene IDs and generated-file conventions in `AGENTS.md`.
+  Engine changes are general Sindri capabilities, landed there first and
+  adopted via a separate pin update.
+- Test behavior through headless play and project checks; visually inspect
+  desktop and both phone orientations, plus real touch/browser builds. Record
+  performance measurements rather than assuming a bottleneck.
+
+## 1. Build a town comfortably
+
+**Outcome:** players can plan blocks without filling the map with roads or
+wondering why land does not grow.
+
+- [ ] Let zones up to two orthogonal cells from a road develop. Direct roads
+  take priority; use deterministic direction ties. A second-row lot may be
+  reached only through a zoned first-row lot, not through water, a service,
+  trees or empty land. Access is an abstraction, not a simulated driveway.
+- [ ] Use the same serving-road direction for growth, orientation, warnings
+  and inspection. Refresh both rows after a road or intervening tile changes;
+  avoid wrapping at map edges. Removing access does not destroy a building;
+  it stops further growth and explains why. Existing saves remain readable.
+- [ ] Test all four directions, map edges, disconnected roads, ties, blocked
+  intermediates, changes and undo, first/second/third rows, saving and reload.
+- [ ] Show served and unserved planned zones before confirming, with a legend;
+  allow zone-first construction and show reasons instead of silently refusing.
+- [ ] Improve road and zone drawing, resizing, cancellation, costs, undo and
+  replacement on desktop and touch. Review occlusion and accidental taps on
+  portrait/landscape devices; include accessibility, readable contrast and
+  non-color-only signals.
+- [ ] Implement multi-tile zoned and placed buildings: 1 × 1, 1 × 2,
+  2 × 1 and 2 × 2 to start, with larger special buildings when appropriate.
+  See `multi-tile-buildings.md` for ownership, growth, player control,
+  placement, editing, migration and acceptance tests. Deliver this as a core
+  building feature; do not just stretch the existing one-cell models.
+
+## 2. Make the simulation legible
+
+**Outcome:** a player can understand a stalled lot and choose a response.
+
+- [ ] Build accessible map overlays for road access, power, water, services,
+  pollution, greenery and zoning/growth blockers, using simulation data.
+- [ ] Show existing and proposed coverage distinctly while placing a service;
+  describe actual square-radius coverage, not road-network coverage. Distinguish
+  the chosen tool's footprint, cost, unmet requirements and overlap.
+- [ ] Expand the inspector with current status, next growth requirement,
+  service coverage, local influences and nearby jobs/demand where calculated.
+- [ ] Show a budget breakdown (income, upkeep, trend) and approachable help;
+  validate that UI values update after build, remove, undo, growth and reload.
+- [ ] Add onboarding that teaches roads, zones, power and inspection through
+  optional goals, without forcing a single layout or blocking returning users.
+
+## 3. A place with character
+
+**Outcome:** a small Borough is attractive and recognizably its own.
+
+- [ ] Develop a Scandinavian miniature-town art direction: varied colors,
+  wooden homes, shops, roof shapes, gardens, greenery and public spaces.
+- [ ] Extend the generated catalogue with distinct, deterministic silhouettes
+  and contextual variation; keep the catalogue and draw count within measured
+  budgets. Regenerate assets and visually inspect variants and orientations.
+- [ ] Add automatic street furniture, gardens and construction stages where
+  appropriate, without requiring players to place every small object.
+- [ ] Offer greenery, plazas, landscaping, building-style choice and control
+  over unwanted redevelopment, so a village can remain a village.
+- [ ] Add representative pedestrians and daily activity, location-aware ambient
+  sound, and seasons/weather as independently switchable, measured additions.
+  The day/night cycle, vehicles and construction animation already exist.
+
+## 4. Connected, understandable systems
+
+**Outcome:** planning relationships matter without micromanagement.
+
+- [ ] Improve local jobs, residents, shops and industrial pollution; make the
+  reasons for demand and growth visible. Add land value only if it changes
+  meaningful choices beyond existing happiness and pleasantness.
+- [ ] Design power and water production/consumption and service capacities,
+  balancing coverage versus capacity; explain shortages and recovery. Decide
+  explicitly whether network connectivity is required before changing rules.
+- [ ] Add education and healthcare outcomes, local desirability and economic
+  options incrementally; avoid redundant meters and measure player burden.
+- [ ] Prototype aggregate home-to-work/service journeys, road capacity and
+  congestion with representative cars. Congestion affects accessibility and
+  productivity, never ends the game; make routes and causes inspectable.
+- [ ] Add road hierarchy, pedestrian/bicycle routes and buses when their effects
+  are simulated; evaluate bridges, roundabouts, rail and ferries after terrain
+  and network support. Do not imply decorative vehicles are individual agents.
+
+## 5. Growth and creative freedom
+
+**Outcome:** players can develop distinct settlements and keep multiple towns.
+
+- [ ] Fill City and Big City progression with useful, distinctive unlocks;
+  evaluate farms, markets, libraries, hospitals, offices, hotels and landmarks.
+  Avoid arbitrary population gates or rewards that force a preferred style.
+- [ ] Add classic and sandbox options: unlimited funds, unlocks and optional
+  requirements in sandbox; keep calm, recoverable play in classic.
+- [ ] Add city naming, multiple save slots, safe rename/delete/overwrite and
+  export/import where platform storage allows. Version, validate and migrate
+  saves, with round-trip and corruption tests before adding more map data.
+- [ ] Develop organic suburban, rural, town-center, waterfront and industrial
+  identities driven by actual surroundings, while allowing player direction.
+- [ ] Add camera rotation, cinematic/photo mode and district names where useful;
+  support UI hiding, accessible controls and reproducible capture.
+
+## 6. Landscape and scale
+
+**Outcome:** geography affects where and how a town grows.
+
+- [ ] Benchmark stress.scene and representative cities on desktop and phone,
+  including frame times, memory, draws, script and HUD costs; record baselines.
+- [ ] Address measured Sindri rendering/API gaps upstream, including 3D
+  instancing if measurements justify it. Optimize simulation and UI based on
+  profiling, keeping cache invalidation and tests correct.
+- [ ] Make map dimensions data-driven, then add seeded, reproducible maps with
+  lakes/coasts/rivers, forests and terrain. Add expansion and water crossings
+  only with clear construction, access, save and performance behavior.
+- [ ] Evaluate 32, 48 and 64-cell maps against measured target-device budgets;
+  do not promise 128 or a 2,500-resident milestone before proving capacity.
+
+## 7. A community with identity
+
+**Outcome:** residents and places become memorable without becoming chores.
+
+- [ ] Prototype persistent households, names, employment and preferences with
+  truthful inspector data; define memory, save migration and simulation cost.
+- [ ] Add optional local stories, festivals, neighborhood names and milestones;
+  avoid fabricated claims of detailed individual simulation.
+- [ ] Explore tourism, exports, demographics and unique achievement landmarks
+  only when they create legible decisions and support the calm game.
+
+## First implementation slice: two-row access
+
+**Files:** `assets/scripts/city.decay` owns access, orientation and refresh;
+`tests/play/*.steps` exercise behavior; `docs/plan.md` describes shipped rules;
+`AGENTS.md` documents the real save encoding. Generated content is unchanged.
+
+1. Write a headless play regression that zones beside a road and behind another
+   zone, verifies the first two rows have access and the third does not, then
+   removes/rebuilds access and reloads. Run it against the old game: it must
+   fail specifically on second-row access.
+2. Add one deterministic helper returning the serving direction, preferring a
+   directly adjacent road, then a road two cells away across a zoned cell.
+   Reuse it in growth and facing. Refresh affected lots within two cells of an
+   edited tile. Keep road shape masks unchanged.
+3. Update player-facing explanation and current design/save documentation.
+   Run the play regression and full `tests/play.sh`, `sindri project check`,
+   `decay-lsp --check .`, Python tests and the three prescribed captures.
+4. Commit and open a reviewable PR. If the pinned engine is unavailable, record
+   exactly which checks could not run; never present unverified play as passed.

@@ -1,0 +1,22 @@
+# A waiting zone can be panned around and still confirmed in its original place.
+wait:0.2
+key:Digit3
+move:640,360
+down
+up
+wait:0.1
+expect:planned=1
+expect:lots=0
+move:350,300
+down
+move:400,300
+move:450,300
+move:500,300
+up
+wait:0.1
+expect:camera.x<9
+expect:planned=1
+expect:lots=0
+click:plan-build
+expect:lots=1
+expect:planned=0
