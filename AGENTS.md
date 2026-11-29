@@ -98,10 +98,8 @@ shows or hides whole elements (`World.set_active`).
 ## Saves
 
 The borough is saved under `borough.*` keys: `borough.land` is the land as
-one line of text, two digits a cell (kind, then size), and the year's numbers
-sit beside it. Kinds are 0 empty, 1 road, 2 homes, 3 shops, 4 works, 5 park,
-6 power, 7 copse, 8 lake: one more fits, and past nine the encoding must
-change while still reading the old one. Variants are worked out from the cell,
+one line of text, two characters a cell (kind, then size), and the year's numbers sit beside it. `KIND_CHARS` encodes kinds using digits and lowercase
+letters; older digit-only saves remain readable. Variants are worked out from the cell,
 not saved. In a play run the save lives in memory for the run; key `L`
 restarts the scene, which restores from it, so a test can prove a save.
 
