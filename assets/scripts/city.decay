@@ -121,6 +121,8 @@ state Game {
     var preview: number = 0.0;
     var planned: number = 0.0;
     var plan_cost: number = 0.0;
+    // Placeable planned zone cells without road access after this plan.
+    var plan_roadless: number = 0.0;
     var painted: number = 0.0;
     var can_undo: number = 0.0;
     // What the interface shows. Words go straight into their text elements;
@@ -581,9 +583,10 @@ script City {
             }
             let before = line.length;
             let first = line_start;
+            let last = plan_end;
             plan();
             show_preview();
-            if line.length != before || line_start != first || single(Game.tool) { tell_plan(); }
+            if line.length != before || line_start != first || plan_end != last || single(Game.tool) { tell_plan(); }
             if !Pointer.is_down("Left") {
                 Game.painting = 0.0;
                 // The end is where the plan ends, not where the finger went
@@ -643,6 +646,7 @@ script City {
         Game.preview = 0.0;
         Game.planned = 0.0;
         Game.plan_cost = 0.0;
+        Game.plan_roadless = 0.0;
         start_cell = -1.0;
         end_cell = -1.0;
         grab = 0.0;
@@ -964,6 +968,34 @@ script City {
         tell("Undone: $" + undo_money.fixed(0) + " back.", MOOD_GOOD);
     }
 
+    // A planned zone exists only if it is already zoned or this plan can
+    // afford to place it in commit order. This matches partial builds.
+    fn plan_has_zone(c: number) -> bool {
+        if is_zone(kind[c]) { return true; }
+        var budget = Game.money;
+        for p in line {
+            if refusal(p, Game.tool) == "" {
+                if budget < cost_of(Game.tool) { return false; }
+                budget -= cost_of(Game.tool);
+                if p == c { return true; }
+            }
+        }
+        return false;
+    }
+
+    // Forecast the same direct or two-row access used by built zones, using
+    // this plan's prospective first row as well as the current borough.
+    fn planned_road_access(c: number) -> bool {
+        if road_mask(c) != 0.0 { return true; }
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        if z > 1.0 && plan_has_zone(c - SIZE) && kind[c - SIZE * 2.0] == ROAD { return true; }
+        if x < SIZE - 2.0 && plan_has_zone(c + 1.0) && kind[c + 2.0] == ROAD { return true; }
+        if z < SIZE - 2.0 && plan_has_zone(c + SIZE) && kind[c + SIZE * 2.0] == ROAD { return true; }
+        if x > 1.0 && plan_has_zone(c - 1.0) && kind[c - 2.0] == ROAD { return true; }
+        return false;
+    }
+
     // What the plan will cost, while it is drawn and while it waits.
     fn tell_plan() {
         var cells = 0.0;
@@ -972,7 +1004,20 @@ script City {
         }
         let cost = cells * cost_of(Game.tool);
         Game.plan_cost = cost;
+        Game.plan_roadless = 0.0;
+        if is_zone(kind_of(Game.tool)) {
+            var budget = Game.money;
+            for c in line {
+                if refusal(c, Game.tool) == "" && budget >= cost_of(Game.tool) {
+                    budget -= cost_of(Game.tool);
+                    if !planned_road_access(c) { Game.plan_roadless += 1.0; }
+                }
+            }
+        }
         var words = plural(cells, noun(Game.tool)) + " · $" + cost.fixed(0);
+        if Game.plan_roadless > 0.0 {
+            words = words + " · " + Game.plan_roadless.fixed(0) + " need road access";
+        }
         if Game.tool == TOOL_CLEAR { words = "Clear " + plural(cells, "lot") + " · $" + cost.fixed(0); }
         write("plan-build-label", "Build · $" + cost.fixed(0));
         if Game.tool == TOOL_CLEAR { write("plan-build-label", "Clear · $" + cost.fixed(0)); }
@@ -983,6 +1028,7 @@ script City {
             if reason == "same" { tell("Already built.", MOOD_FINE); return; }
         }
         if cost > Game.money { tell(words + " (you have $" + Game.money.fixed(0) + ")", MOOD_WARN); }
+        else if Game.plan_roadless > 0.0 { tell(words, MOOD_WARN); }
         else { tell(words, MOOD_FINE); }
     }
 
