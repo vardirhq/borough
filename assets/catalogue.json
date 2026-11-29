@@ -1124,6 +1124,193 @@
       "triangles": 388
     },
     {
+      "name": "wind-turbine",
+      "kind": "buildings",
+      "model": "models/buildings/wind-turbine.glb",
+      "prefab": "prefabs/wind-turbine.prefab",
+      "min": [
+        -0.3378,
+        0.0,
+        -0.15
+      ],
+      "max": [
+        0.3378,
+        1.62,
+        0.15
+      ],
+      "triangles": 192
+    },
+    {
+      "name": "water-tower",
+      "kind": "buildings",
+      "model": "models/buildings/water-tower.glb",
+      "prefab": "prefabs/water-tower.prefab",
+      "min": [
+        -0.2256,
+        0.0,
+        -0.2256
+      ],
+      "max": [
+        0.36,
+        1.04,
+        0.39
+      ],
+      "triangles": 214
+    },
+    {
+      "name": "clinic",
+      "kind": "buildings",
+      "model": "models/buildings/clinic.glb",
+      "prefab": "prefabs/clinic.prefab",
+      "min": [
+        -0.362,
+        0.0,
+        -0.36
+      ],
+      "max": [
+        0.362,
+        0.5,
+        0.302
+      ],
+      "triangles": 476
+    },
+    {
+      "name": "school",
+      "kind": "buildings",
+      "model": "models/buildings/school.glb",
+      "prefab": "prefabs/school.prefab",
+      "min": [
+        -0.43,
+        0.0,
+        -0.43
+      ],
+      "max": [
+        0.43,
+        0.54,
+        0.43
+      ],
+      "triangles": 308
+    },
+    {
+      "name": "police",
+      "kind": "buildings",
+      "model": "models/buildings/police.glb",
+      "prefab": "prefabs/police.prefab",
+      "min": [
+        -0.362,
+        0.0,
+        -0.418
+      ],
+      "max": [
+        0.362,
+        0.42,
+        0.312
+      ],
+      "triangles": 704
+    },
+    {
+      "name": "fire-station",
+      "kind": "buildings",
+      "model": "models/buildings/fire-station.glb",
+      "prefab": "prefabs/fire-station.prefab",
+      "min": [
+        -0.38,
+        0.0,
+        -0.222
+      ],
+      "max": [
+        0.4,
+        0.74,
+        0.32
+      ],
+      "triangles": 148
+    },
+    {
+      "name": "playground",
+      "kind": "buildings",
+      "model": "models/buildings/playground.glb",
+      "prefab": "prefabs/playground.prefab",
+      "min": [
+        -0.45,
+        0.0,
+        -0.45
+      ],
+      "max": [
+        0.45,
+        0.3388,
+        0.45
+      ],
+      "triangles": 268
+    },
+    {
+      "name": "plaza",
+      "kind": "buildings",
+      "model": "models/buildings/plaza.glb",
+      "prefab": "prefabs/plaza.prefab",
+      "min": [
+        -0.45,
+        0.0,
+        -0.45
+      ],
+      "max": [
+        0.45,
+        0.3234,
+        0.45
+      ],
+      "triangles": 468
+    },
+    {
+      "name": "tree",
+      "kind": "buildings",
+      "model": "models/buildings/tree.glb",
+      "prefab": "prefabs/tree.prefab",
+      "min": [
+        -0.1182,
+        0.0,
+        -0.1859
+      ],
+      "max": [
+        0.1662,
+        0.5619,
+        0.0985
+      ],
+      "triangles": 40
+    },
+    {
+      "name": "mark-water",
+      "kind": "ui",
+      "model": "models/ui/mark-water.glb",
+      "prefab": "prefabs/mark-water.prefab",
+      "min": [
+        -0.0951,
+        0.02,
+        -0.0951
+      ],
+      "max": [
+        0.0951,
+        0.35,
+        0.0951
+      ],
+      "triangles": 98
+    },
+    {
+      "name": "handle",
+      "kind": "ui",
+      "model": "models/ui/handle.glb",
+      "prefab": "prefabs/handle.prefab",
+      "min": [
+        -0.1975,
+        0.0,
+        -0.1975
+      ],
+      "max": [
+        0.1975,
+        0.135,
+        0.1975
+      ],
+      "triangles": 180
+    },
+    {
       "name": "ground",
       "kind": "land",
       "model": "models/land/ground.glb",

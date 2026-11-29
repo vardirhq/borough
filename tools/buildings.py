@@ -84,6 +84,7 @@ MATERIALS = {
     "mark-smoke-dark": Material("#5d636b", 0.9),
     "mark-power": Material("#f5c23a", 0.4, 0.0, "#f5c23a", 0.8),
     "mark-dot": Material("#6c7684", 0.6),
+    "mark-water": Material("#4aa3e8", 0.3, 0.0, "#4aa3e8", 0.7),
     "park-grass": Material("#6fb35a", 0.95),
     "path": Material("#e6d6b0", 0.95),
     "bench": Material("#8a5a3a", 0.85),
@@ -101,6 +102,21 @@ MATERIALS = {
     "tyre": Material("#2a2d33", 0.8),
     "smoke": Material("#d9d6d0", 0.95),
     "tank": Material("#d9dde0", 0.45, 0.3),
+    "turbine": Material("#f1f3f4", 0.4, 0.1),
+    "tower-tank": Material("#7fb2d6", 0.45, 0.25),
+    "tower-legs": Material("#6f7a85", 0.6, 0.4),
+    "clinic-cross": Material("#e0473c", 0.5, 0.0, "#e0473c", 0.5),
+    "police-blue": Material("#3b5f9e", 0.7),
+    "police-light": Material("#6fa8ff", 0.4, 0.0, "#6fa8ff", 0.9),
+    "fire-red": Material("#c9392f", 0.7),
+    "fire-door": Material("#e9e1d0", 0.6),
+    "school-roof": Material("#3f6e5a", 0.85),
+    "play-red": Material("#e0574a", 0.6),
+    "play-yellow": Material("#f2c14b", 0.6),
+    "play-blue": Material("#4a8fd1", 0.6),
+    "play-sand": Material("#ead8a4", 0.95),
+    "plaza-stone": Material("#d8cfbd", 0.9),
+    "fountain": Material("#bfc6cc", 0.7),
 }
 
 WALLS = {
@@ -412,6 +428,136 @@ def power_plant(mesh, r):
     mesh.cylinder("plant-stripe", (-0.32, 1.02, -0.2), 0.034, 0.06, segments=8)
 
 
+# --- Utilities, services and leisure ----------------------------------------
+
+def wind_turbine(mesh, r):
+    """A wind turbine: a tapering white mast, a nacelle and three blades."""
+    mesh.box("concrete", (0, 0.02, 0), (0.3, 0.04, 0.3), bevel=0.01)
+    mesh.cylinder("turbine", (0, 0.62, 0), 0.04, 1.2, top=0.022, segments=10)
+    mesh.box("turbine", (0, 1.24, 0.02), (0.06, 0.06, 0.14), bevel=0.01)
+    mesh.sphere("turbine", (0, 1.24, -0.06), 0.03, rings=3, segments=8)
+    # Blades in the plane facing -Z, at 120 degrees apart.
+    for angle in (0, 120, 240):
+        a = math.radians(angle)
+        cx, cy = math.sin(a) * 0.19, 1.24 + math.cos(a) * 0.19
+        mesh.box("turbine", (cx, cy, -0.075), (0.035, 0.38, 0.012), rotation=(0, 0, -angle))
+
+
+def water_tower(mesh, r):
+    """A water tower: a round tank on four legs, a ladder and a pump house."""
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            mesh.box("tower-legs", (sx * 0.13, 0.3, sz * 0.13), (0.035, 0.6, 0.035))
+    mesh.box("tower-legs", (0, 0.3, 0.13), (0.26, 0.02, 0.02))
+    mesh.box("tower-legs", (0, 0.3, -0.13), (0.26, 0.02, 0.02))
+    mesh.cylinder("tower-tank", (0, 0.76, 0), 0.22, 0.32, segments=16)
+    mesh.cone("tower-tank", (0, 0.98, 0), 0.23, 0.12, segments=16)
+    mesh.box("wall-stone", (0.25, 0.09, 0.27), (0.22, 0.18, 0.16), bevel=0.01)
+    mesh.wedge("roof-slate", (0.25, 0.22, 0.27), (0.24, 0.08, 0.18), rotation=(0, 90, 0))
+
+
+def clinic(mesh, r):
+    """A clinic: a white two-storey block, a red cross on its front."""
+    mesh.box("wall-white", (0, 0.24, 0.04), (0.7, 0.48, 0.5), bevel=0.01)
+    mesh.box("roof-flat", (0, 0.49, 0.04), (0.72, 0.02, 0.52))
+    windows(mesh, 0, 0.04, 0.7, 0.5, 0.14, 0.1, 5, faces="NEW", material="glass-light")
+    windows(mesh, 0, 0.04, 0.7, 0.5, 0.34, 0.1, 5, faces="NESW")
+    door(mesh, 0, 0.04, 0.5, width=0.16)
+    mesh.box("clinic-cross", (0, 0.4, -0.22), (0.14, 0.04, 0.012))
+    mesh.box("clinic-cross", (0, 0.4, -0.22), (0.04, 0.14, 0.012))
+    mesh.box("wall-white", (0, 0.2, -0.3), (0.3, 0.02, 0.12))
+
+
+def school(mesh, r):
+    """A school: a brick hall with a clock gable, and a playground at the side."""
+    mesh.box("play-sand", (0, 0.012, 0), (0.86, 0.024, 0.86))
+    mesh.box("wall-brick", (-0.08, 0.17, 0.06), (0.66, 0.34, 0.42), bevel=0.01)
+    mesh.wedge("school-roof", (-0.08, 0.42, 0.06), (0.7, 0.16, 0.46), rotation=(0, 90, 0))
+    windows(mesh, -0.08, 0.06, 0.66, 0.42, 0.18, 0.14, 6, faces="NS", material="glass-light", size=0.07)
+    mesh.box("wall-cream", (-0.08, 0.36, -0.17), (0.18, 0.2, 0.06))
+    mesh.wedge("school-roof", (-0.08, 0.5, -0.17), (0.2, 0.08, 0.08), rotation=(0, 0, 0))
+    mesh.cylinder("wall-white", (-0.08, 0.38, -0.205), 0.05, 0.01, segments=12, rotation=(90, 0, 0))
+    door(mesh, -0.08, 0.06, 0.42, width=0.12)
+    mesh.box("metal", (0.36, 0.08, 0.3), (0.012, 0.16, 0.012))
+    mesh.box("play-red", (0.36, 0.17, 0.3), (0.1, 0.03, 0.06))
+
+
+def police(mesh, r):
+    """A police station: a stone block, a blue band, a lamp at the door."""
+    mesh.box("wall-stone", (0, 0.2, 0.05), (0.7, 0.4, 0.5), bevel=0.01)
+    mesh.box("police-blue", (0, 0.36, 0.05), (0.705, 0.06, 0.505))
+    mesh.box("roof-flat", (0, 0.41, 0.05), (0.72, 0.02, 0.52))
+    windows(mesh, 0, 0.05, 0.7, 0.5, 0.18, 0.12, 4, faces="NESW")
+    door(mesh, 0, 0.05, 0.5, width=0.14)
+    mesh.sphere("police-light", (0, 0.26, -0.22), 0.035, rings=3, segments=8)
+    for x in (-0.25, 0.25):
+        car(mesh, "police-blue", offset=(x, 0, -0.36), rotate=True)
+
+
+def fire_station(mesh, r):
+    """A fire station: a red hall with two tall doors and a hose tower."""
+    mesh.box("fire-red", (-0.06, 0.2, 0.05), (0.62, 0.4, 0.52), bevel=0.01)
+    mesh.box("roof-flat", (-0.06, 0.41, 0.05), (0.64, 0.02, 0.54))
+    for x in (-0.2, 0.08):
+        mesh.box("fire-door", (x, 0.13, -0.215), (0.2, 0.26, 0.012))
+    windows(mesh, -0.06, 0.05, 0.62, 0.52, 0.33, 0.06, 4, faces="N")
+    mesh.box("wall-brick", (0.32, 0.33, 0.22), (0.14, 0.66, 0.14))
+    mesh.wedge("roof-slate", (0.32, 0.7, 0.22), (0.16, 0.08, 0.16), rotation=(0, 90, 0))
+
+
+def playground(mesh, r):
+    """A playground: soft sand, a slide, swings and a climbing frame."""
+    mesh.box("park-grass", (0, 0.015, 0), (0.9, 0.03, 0.9), bevel=0.01)
+    mesh.box("play-sand", (0, 0.034, 0), (0.62, 0.008, 0.62))
+    # Swings: a frame with two seats.
+    for x in (-0.28, 0.02):
+        mesh.box("play-blue", (x, 0.16, -0.18), (0.02, 0.28, 0.02))
+    mesh.box("play-blue", (-0.13, 0.3, -0.18), (0.34, 0.02, 0.02))
+    for x in (-0.2, -0.06):
+        mesh.box("metal", (x, 0.2, -0.18), (0.006, 0.18, 0.006))
+        mesh.box("play-red", (x, 0.11, -0.18), (0.06, 0.012, 0.04))
+    # A slide: a platform and a chute.
+    mesh.box("play-yellow", (0.2, 0.12, 0.12), (0.12, 0.24, 0.12))
+    mesh.box("play-red", (0.2, 0.25, 0.12), (0.14, 0.02, 0.14))
+    mesh.box("play-blue", (0.2, 0.11, -0.04), (0.08, 0.016, 0.26), rotation=(-40, 0, 0))
+    tree(mesh, -0.32, 0.3, 1.1)
+    tree(mesh, 0.32, -0.33, 0.9)
+    mesh.box("bench", (-0.12, 0.06, 0.32), (0.16, 0.03, 0.05))
+
+
+def plaza(mesh, r):
+    """A plaza: paved square, a fountain in the middle, benches and trees."""
+    mesh.box("plaza-stone", (0, 0.015, 0), (0.9, 0.03, 0.9), bevel=0.01)
+    mesh.cylinder("fountain", (0, 0.05, 0), 0.2, 0.05, segments=16)
+    mesh.cylinder("pond", (0, 0.07, 0), 0.17, 0.012, segments=16)
+    mesh.cylinder("fountain", (0, 0.13, 0), 0.03, 0.14, segments=8)
+    mesh.cylinder("fountain", (0, 0.2, 0), 0.08, 0.02, segments=12)
+    for x, z in ((-0.33, -0.33), (0.33, -0.33), (-0.33, 0.33), (0.33, 0.33)):
+        mesh.box("park-grass", (x, 0.04, z), (0.16, 0.02, 0.16))
+        tree(mesh, x, z, 1.05)
+    for x, z, rot in ((0, -0.32, 0), (0, 0.32, 0)):
+        mesh.box("bench", (x, 0.06, z), (0.16, 0.03, 0.05))
+
+
+def single_tree(mesh, r):
+    """One planted tree, a little taller than the copse's."""
+    tree(mesh, r.uniform(-0.05, 0.05), r.uniform(-0.05, 0.05), r.uniform(1.6, 1.9))
+
+
+def handle(mesh):
+    """A round grip on a waiting plan's end: a white disc in a dark ring,
+    standing on a short post so it shows over lots and roads."""
+    mesh.cylinder("mark-dot", (0, 0.1, 0), 0.2, 0.04, segments=20)
+    mesh.cylinder("cursor", (0, 0.125, 0), 0.15, 0.02, segments=20)
+    mesh.cylinder("mark-dot", (0, 0.04, 0), 0.03, 0.08, segments=8)
+
+
+def mark_water(mesh):
+    """A water drop: these lots need a water tower within reach to grow."""
+    mesh.sphere("mark-water", (0, 0.12, 0), 0.1, rings=5, segments=10)
+    mesh.cone("mark-water", (0, 0.27, 0), 0.085, 0.16, segments=10)
+
+
 def woods(mesh, r):
     """A copse: a few trees of two greens, standing on the grass."""
     for i in range(r.randint(4, 6)):
@@ -441,14 +587,23 @@ def water(mesh, mask):
             mesh.box("sand", (sx * 0.44, 0.012, sz * 0.44), (0.12, 0.024, 0.12))
 
 
-def car(mesh, colour):
-    """A small car pointing along -Z, sized for one lane."""
-    mesh.box(colour, (0, 0.045, 0), (0.1, 0.05, 0.2), bevel=0.012)
-    mesh.box(colour, (0, 0.085, 0.015), (0.085, 0.04, 0.1), bevel=0.01)
-    mesh.box("glass-light", (0, 0.085, -0.036), (0.08, 0.03, 0.004))
+def car(mesh, colour, offset=(0, 0, 0), rotate=False):
+    """A small car pointing along -Z, sized for one lane; `rotate` turns it
+    to point along X, `offset` moves it (a car parked in a yard)."""
+    ox, _, oz = offset
+
+    def at(x, y, z):
+        return (ox + z, y, oz + x) if rotate else (ox + x, y, oz + z)
+
+    def size(w, h, d):
+        return (d, h, w) if rotate else (w, h, d)
+    mesh.box(colour, at(0, 0.045, 0), size(0.1, 0.05, 0.2), bevel=0.012)
+    mesh.box(colour, at(0, 0.085, 0.015), size(0.085, 0.04, 0.1), bevel=0.01)
+    mesh.box("glass-light", at(0, 0.085, -0.036), size(0.08, 0.03, 0.004))
     for x in (-0.05, 0.05):
         for z in (-0.065, 0.065):
-            mesh.cylinder("tyre", (x, 0.022, z), 0.022, 0.016, segments=8, rotation=(0, 0, 90))
+            mesh.cylinder("tyre", at(x, 0.022, z), 0.022, 0.016, segments=8,
+                          rotation=(90, 0, 0) if rotate else (0, 0, 90))
 
 
 def ground(mesh, size):
@@ -459,6 +614,13 @@ def ground(mesh, size):
 
 
 # --- Catalogue --------------------------------------------------------------
+
+# Single-cell buildings beyond the zones, by the name the game knows them by.
+SERVICES = {
+    "wind-turbine": wind_turbine, "water-tower": water_tower, "clinic": clinic,
+    "school": school, "police": police, "fire-station": fire_station,
+    "playground": playground, "plaza": plaza, "tree": single_tree,
+}
 
 GROUND_SIZE = 24
 
@@ -490,6 +652,10 @@ def catalogue():
     for colour in ("red", "blue", "yellow"):
         items.append((f"car-{colour}", "ui", lambda m, c=colour: car(m, f"car-{c}")))
     items.append(("power-plant", "buildings", lambda m: power_plant(m, rng_for("power"))))
+    for name, make in SERVICES.items():
+        items.append((name, "buildings", lambda m, n=name, b=make: b(m, rng_for(n))))
+    items.append(("mark-water", "ui", mark_water))
+    items.append(("handle", "ui", handle))
     items.append(("ground", "land", lambda m: ground(m, GROUND_SIZE)))
     return items
 

@@ -1,14 +1,22 @@
-# The dock answers clicks, and the speed button toggles fast-forward.
+# The dock answers clicks: Look, Road and Clear act at once; a category opens
+# its tray on its first tool and closes it when pressed again; a tray item
+# picks its tool; a locked one says when it opens. The speed chip steps
+# normal, fast, paused.
 wait:0.2
 expect:tool=1
-click:tool-look    expect:tool=0
-click:tool-homes   expect:tool=2
-click:tool-shops   expect:tool=3
-click:tool-works   expect:tool=4
-click:tool-park    expect:tool=5
-click:tool-power   expect:tool=6
-click:tool-clear   expect:tool=7
-click:tool-road    expect:tool=1
-click:speed        expect:speed=4
-click:speed        expect:speed=1
+click:tool-look       expect:tool=0  expect:menu=0
+click:menu-zones      expect:menu=1  expect:tool=2
+click:item-shops      expect:tool=3
+click:item-works      expect:tool=4
+shot:tray
+click:menu-zones      expect:menu=0  expect:tool=4
+click:menu-utilities  expect:menu=2  expect:tool=6
+click:item-tower      expect:tool=6
+click:menu-leisure    expect:menu=4  expect:tool=5
+click:item-tree       expect:tool=16
+click:tool-clear      expect:tool=7  expect:menu=0
+click:tool-road       expect:tool=1
+click:speed           expect:speed=4
+click:speed           expect:speed=0
+click:speed           expect:speed=1
 shot:dock

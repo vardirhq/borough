@@ -145,10 +145,13 @@ def review_scene(catalogue):
     entities = [environment(), sun(), camera(distance=21.0, script=False, target=(-0.6, 1.4))]
     rows = {"homes": 0, "shops": 1, "works": 2}
     roads = 0
+    singles = [i["name"] for i in catalogue["items"] if i["kind"] == "buildings" and i["name"].count("-") != 2
+               and not i["name"].startswith(("homes", "shops", "works"))]
     for item in catalogue["items"]:
         name, kind = item["name"], item["kind"]
-        if kind == "buildings" and name.count("-") != 2:
-            x, z = 3.6, ["park", "power-plant"].index(name) * 1.3 - 0.6
+        if name in singles:
+            # Parks, plants and services: a row behind the zones.
+            x, z = singles.index(name) - (len(singles) - 1) / 2, -2.6
         elif kind == "buildings":
             zone, density, variant = name.split("-")
             x = (int(density) - 1) * 2 + int(variant) - 1 - 2.5

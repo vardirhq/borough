@@ -10,51 +10,91 @@ You run a borough. You lay roads and zone the land beside them for **homes**,
 **shops** and **works**. A zoned lot grows a building when its zone is wanted,
 and keeps growing, up to three sizes, while it still is:
 
-- homes are wanted when there are jobs to fill;
+- homes are wanted when there are jobs to fill (and more when residents are
+  happy and there is green space);
 - shops are wanted when there are residents to serve;
 - works are wanted when there are workers.
 
-Money comes in every month from residents and jobs; roads and lots cost upkeep.
+Money comes in every month from residents and jobs; everything built costs a
+little upkeep.
 
-### What is at stake
+### A calm builder
 
-**The council votes every winter.** Approval moves each month towards what
-residents think of the borough: whether there is work for everyone, whether
-there are jobs nobody fills, whether smoke from works drifts over their homes,
-whether the council is in debt. Under half at the vote and you are out, and the
-borough starts again.
+Borough is meant to be calm: a place to build at your own pace, not a race
+against losing what you built. **There is no way to lose.** An earlier
+version had the council vote every winter and put you out under half;
+playing it on a phone showed that this made the game a race not to lose the
+borough, which is not what it should feel like. Now:
 
-This is the pressure that keeps Borough a game rather than a toy: a builder
-with nothing to lose is the trap Causeway's voxel builder fell into. The vote
-gives every placement a consequence you can read (the approval figure, the
-wanted arrows) and a deadline you can see coming (*Vote in 3 months*).
+- **Happiness** (0 to 100) is how residents feel, from six factors the
+  borough report shows as signed points: work for everyone and clean air can
+  only cost; green space, health care, schools and safety can only add, for
+  the share of homes within reach of each. A happy borough draws more
+  neighbours; an unhappy one fewer. That is all it does.
+- **Debt** stops building (nothing costs less than it costs) and stops lots
+  growing to their third size, and a toast says how to get out of the red.
+  It ends nothing.
+- **Levels** give the borough something to grow towards. At 20, 80, 200, 450
+  and 900 residents it becomes a Village, a Small town, a Town, a City and a
+  Big city; each level opens new buildings and brings a grant from the
+  county, said in a dialog worth stopping for.
+- **Goals** suggest what to try next, one at a time, each with a small
+  reward: lay 8 roads, zone 6 home lots, build a power plant, reach 20
+  residents, build a water tower, open a school, grow a block of flats, and
+  on to 900 residents. They teach the game without a tutorial.
 
-The rule is a proposal and the numbers are first guesses. Balance is open (see
-*Stages*); the shape of it, a yearly vote on how residents feel, is the part
-worth keeping unless play shows otherwise.
+### What to build
+
+The dock holds the tools that act at once (Look, Road, Clear) and four
+categories, each opening a tray of buildings:
+
+| Category | Buildings | Opens at |
+| --- | --- | --- |
+| Zones | homes, shops, works | Hamlet |
+| Utilities | power plant (smoke), wind turbine (clean, shorter reach), water tower | Hamlet; turbine and tower at Village |
+| Services | clinic, school, police station, fire station | Small town; police and fire at Town |
+| Leisure | park, playground, plaza, tree | Hamlet; playground at Village, plaza at Small town |
+
+A locked building shows a padlock and the level that opens it.
+
+### How lots grow
+
+A zoned lot needs a road beside it and power within reach to grow at all. To
+grow to its second size it needs water within reach (a water tower) and a
+borough of 24 residents. To grow to its third it needs 120 residents, a
+council in credit, and a pleasant neighbourhood: homes and shops want two of
+green space, a clinic, a school and police or fire cover; works want a school
+for skilled workers. Every lot held back says why: a pin for no road, a bolt
+for no power, a drop for no water, a bubble for a zone nobody wants yet, and
+the Look tool's card says what would help, in words.
 
 ### Controls
 
 | | Touch | Desktop |
 | --- | --- | --- |
-| Build with the selected tool | tap, or drag a straight line | click or drag, or arrows then Enter |
+| Plan with the selected tool | drag: a road is a straight line, a zone or trees a rectangle, a building one cell | the same with the mouse |
+| Change a waiting plan | drag a handle to resize, the middle to move | the same with the mouse |
+| Build it | Build (it shows the cost) | Build, or Enter |
+| Build on the cursor's cell at once | | arrows, then Enter |
+| Take the last build back | Undo, for a few seconds after | Undo, or U |
 | Ask what a place is | Look tool, tap | Look tool, click; or 1 then Enter |
 | Pan | two fingers, or drag with Look | right-drag, WASD, or drag with Look |
 | Zoom | pinch | Q / E |
-| Choose a tool | dock | dock, or 1 to 8 |
-| Fast-forward | the speed chip | the speed chip, or F |
-| Council report | tap approval | click approval, or R |
+| Choose a tool | dock and trays | dock and trays, or 1 to 7 (a category's key steps through its tray) |
+| Speed: normal, fast, paused | the speed chip | the speed chip, F (fast), P (pause) |
+| Borough report | tap happiness | click it, or R |
 
-A drag paints along whichever axis it went further in, like a ruler, with a
-white frame on each cell the tool will change and a red one where it cannot
-or where the money runs out; the toast shows the line's cost as it grows.
-Every result and every refusal is said in the toast. The Look tool opens a
-card saying what a place is and the one thing that matters about it next:
-why it is not growing, or what it is doing to the vote.
+Nothing is built until Build is pressed, so a stray thumb costs nothing; a
+second finger moves the camera without losing the plan. The ideas of
+building categories with trays, placing by dragging, an undo, levels that
+open buildings and goals with rewards come from looking at how mobile city
+builders such as Pocket City handle a phone; the rules, look and buildings
+are Borough's own.
 
-Every control works with a thumb on an upright phone: the toolbar sits along
-the bottom, the status along the top, and the HUD lays itself out again every
-frame, so turning the phone or resizing the browser keeps it whole.
+Every control works with a thumb on an upright phone: the dock sits along
+the bottom with its tray above it, the status along the top, and the HUD
+lays itself out again every frame, so turning the phone or resizing the
+browser keeps it whole.
 
 ## What it proves in Sindri
 
@@ -97,6 +137,13 @@ Sindri; this list is the short form.
    views simpler.
 7. **Weave cannot change an image's picture**, so an icon that depends on
    state is two elements, one shown at a time.
+8. **Text did not wrap unless the scene wrote a `bounds`.** Fixed in the
+   engine (vardirhq/sindri-engine#710); Borough writes one until its pin
+   moves past the fix.
+9. **An animation that moves `y` replaces the element's own `y`**, and a
+   press restarts it, so a bar that rose into place moved out from under the
+   finger and its buttons never saw the press. Borough animates nothing that
+   moves a button.
 
 ## Stages
 
@@ -148,7 +195,17 @@ Sindri; this list is the short form.
    months a toast says what would unstick it ("4 home lots wait for jobs:
    zone shops or works", "Homes are wanted: zone more"). Still open: money
    piles up once a borough stops expanding.
-7. **Instancing in the engine,** measured on the stress scene, then a bigger
+7. **Done: a calm builder with more to build.** No more vote: happiness
+   from six factors, levels from Hamlet to Big city that open buildings and
+   bring grants, nineteen goals with rewards. A build menu of categories and
+   trays; utilities (wind turbine, water tower), services (clinic, school,
+   police, fire station) and leisure (playground, plaza, trees) with their
+   models and icons; water as a second need for growth and a pleasant
+   neighbourhood for the third size. Plans wait for Build and can be resized
+   and moved first; Undo; pause. Text wraps on phones. Still open: data
+   overlays (a map of coverage while placing a service), traffic, seasons,
+   sound, and balance past a few hundred residents.
+8. **Instancing in the engine,** measured on the stress scene, then a bigger
    land.
 
 ## Assets

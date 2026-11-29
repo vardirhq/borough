@@ -28,6 +28,9 @@
     --clear: #c8554d;
     --park: #3f9a57;
     --power: #d9a41c;
+    --water: #3d8fd0;
+    --service: #6a5acd;
+    --leisure: #3f9a57;
     --warn: #e09a2d;
     --danger: #d04a3f;
     --radius: 16px;
@@ -77,6 +80,33 @@
     font-size: 26px;
     line-height: 30px;
     color: var(--accent);
+}
+
+.level-chip {
+    width: auto;
+    height: 26px;
+    padding: 0px 10px 0px 8px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 5px;
+    background: #fff0c9;
+    border-radius: 13px;
+}
+
+.level-icon {
+    width: 14px;
+    height: 14px;
+    tint: #c48a12;
+}
+
+.level {
+    width: auto;
+    height: 16px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: bold;
+    color: #8a5d00;
 }
 
 .date-chip {
@@ -152,9 +182,9 @@
 .stat.money.danger { background: #fbe3df; }
 .stat.money.danger .stat-value { color: var(--danger); }
 
-/* The approval card is a button that opens the council report. */
+/* Happiness and the goal: a button that opens the borough report. */
 .civic {
-    width: 230px;
+    width: 320px;
     height: 46px;
     padding: 0px 8px;
     border-radius: 10px;
@@ -178,21 +208,11 @@
 .civic:hover { background: #f4efe4; }
 .civic.open { background: var(--accent-soft); }
 
-.heart { tint: var(--danger); }
+.heart { tint: #e0697a; }
+.goal-icon { tint: var(--accent); margin: 0px 0px 0px 6px; }
 
-.approval-trend {
-    width: auto;
-    height: 20px;
-    font-size: 13px;
-    line-height: 20px;
-    font-weight: bold;
-}
-
-.approval-trend.up { color: var(--accent); }
-.approval-trend.down { color: var(--danger); }
-
-.approval-value {
-    width: 44px;
+.happy-value {
+    width: 40px;
     height: 20px;
     font-size: 16px;
     line-height: 20px;
@@ -200,52 +220,55 @@
     text-align: start;
 }
 
-.vote {
+.happy-value.low { color: #b26d0c; }
+
+.happy-trend {
+    width: 12px;
+    height: 20px;
+    font-size: 11px;
+    line-height: 20px;
+    font-weight: bold;
+}
+
+.happy-trend.up { color: var(--accent); }
+.happy-trend.down { color: #b26d0c; }
+
+/* The goal's words take whatever the row has left. */
+.goal-text {
     width: auto;
     height: 18px;
     flex-grow: 1;
     font-size: 12px;
     line-height: 18px;
-    color: var(--muted);
-    text-align: end;
+    font-weight: bold;
+    color: var(--ink);
+    text-align: start;
 }
 
-.vote.soon { color: var(--danger); animation: pulse 1200ms ease-in-out infinite alternate; }
-
-@keyframes pulse {
-    from { color: var(--danger); }
-    to { color: #f3a49c; }
+.goal-count {
+    width: auto;
+    height: 18px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
 }
 
 /* A meter is a well with its fill in the flow, the full width: Decay sets
    how much of it draws, from the left. */
 .meter {
     width: 100%;
-    height: 8px;
+    height: 6px;
     display: flex;
     direction: row;
     align-items: center;
     background: var(--well);
-    border-radius: 4px;
+    border-radius: 3px;
 }
 
 .meter-fill {
     width: 100%;
-    height: 8px;
+    height: 6px;
     tint: var(--accent);
-}
-
-.meter.warn .meter-fill { tint: var(--warn); }
-.meter.danger .meter-fill { tint: var(--danger); }
-
-/* Half: where the vote is won or lost. */
-.meter-mark {
-    position: absolute;
-    x: 0px;
-    y: 0px;
-    width: 2px;
-    height: 14px;
-    background: var(--ink);
 }
 
 /* --- Toast ------------------------------------------------------------------- */
@@ -273,6 +296,7 @@
 .toast-icon {
     width: 18px;
     height: 18px;
+    flex-shrink: 0;
     tint: #ffd166;
 }
 
@@ -285,16 +309,16 @@
 }
 
 .toast-icon.good { tint: #8bd3a8; }
-.toast.warn { background: #5a2e1b; border-color: #5a2e1b; }
+.toast.warn { background: #5a3a1b; border-color: #5a3a1b; }
 
-/* --- Council report ----------------------------------------------------------- */
+/* --- Borough report ----------------------------------------------------------- */
 
 .report {
     anchor: top_right;
     width: 370px;
-    height: 318px;
+    height: 372px;
     x: -197px;
-    y: -245px;
+    y: -272px;
     padding: 14px 18px;
     display: flex;
     direction: column;
@@ -319,6 +343,15 @@
     font-weight: bold;
 }
 
+.report-level {
+    width: auto;
+    height: 18px;
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: bold;
+    color: #8a5d00;
+}
+
 .report-lede {
     width: auto;
     height: 24px;
@@ -333,7 +366,7 @@
     margin: 0px 0px 4px 0px;
     font-size: 13px;
     line-height: 20px;
-    color: var(--danger);
+    color: #b26d0c;
 }
 
 .report-row {
@@ -366,13 +399,15 @@
 .report-value.bad { color: var(--danger); }
 .report-value.good { color: var(--accent); }
 
+/* Two lines: the words wrap in the card's width. */
 .report-foot {
-    width: auto;
-    height: 18px;
+    width: 334px;
+    height: 34px;
     margin: 4px 0px 0px 0px;
     font-size: 11px;
-    line-height: 18px;
+    line-height: 16px;
     color: var(--muted);
+    text-wrap: word;
 }
 
 /* --- Inspector --------------------------------------------------------------- */
@@ -380,14 +415,14 @@
 .inspector {
     anchor: bottom_left;
     width: 300px;
-    height: 118px;
+    height: 132px;
     x: 162px;
-    y: 175px;
+    y: 182px;
     padding: 14px 16px;
     display: flex;
     direction: column;
     align-items: start;
-    gap: 6px;
+    gap: 4px;
 }
 
 .insp-head {
@@ -399,7 +434,7 @@
     gap: 8px;
 }
 
-/* What kind of place: a dot in its zone's colour. */
+/* What kind of place: a dot in its colour. */
 .insp-dot {
     width: 14px;
     height: 14px;
@@ -414,6 +449,8 @@
 .insp-dot.works { background: var(--works); }
 .insp-dot.park { background: var(--park); }
 .insp-dot.power { background: var(--power); }
+.insp-dot.water { background: var(--water); }
+.insp-dot.service { background: var(--service); }
 
 /* A text is sized to its words and the row puts it at the start: a single
    line's text-align does not move it within a wider box yet. */
@@ -449,14 +486,16 @@
     text-align: start;
 }
 
+/* Up to two lines, wrapped in the card's width. */
 .insp-status {
-    width: auto;
-    height: 24px;
+    width: 268px;
+    height: 40px;
     font-size: 13px;
-    line-height: 24px;
+    line-height: 19px;
     font-weight: bold;
     color: var(--accent);
     text-align: start;
+    text-wrap: word;
 }
 
 .insp-status.warn { color: #b26d0c; }
@@ -467,8 +506,8 @@
 .dock {
     anchor: bottom;
     width: auto;
-    height: 88px;
-    y: 56px;
+    height: 84px;
+    y: 54px;
     padding: 8px;
     display: flex;
     direction: row;
@@ -477,14 +516,14 @@
 }
 
 .tool {
-    width: 72px;
-    height: 72px;
-    padding: 8px 0px 6px 0px;
+    width: 76px;
+    height: 68px;
+    padding: 9px 0px 6px 0px;
     display: flex;
     direction: column;
     align-items: center;
     justify-content: start;
-    gap: 3px;
+    gap: 4px;
     background: transparent;
     border-color: transparent;
     border-width: 2px;
@@ -503,44 +542,38 @@
 }
 
 .tool-label {
-    width: 72px;
+    width: 76px;
     height: 16px;
     font-size: 12px;
     line-height: 16px;
     font-weight: bold;
 }
 
-.tool-cost {
-    width: 72px;
-    height: 13px;
-    font-size: 10px;
-    line-height: 13px;
-    color: var(--muted);
-}
-
-.tool.selected {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-}
-
-.tool.selected .tool-icon { tint: var(--accent); }
 .tool.look .tool-icon { tint: var(--ink); }
-.tool.homes .tool-icon { tint: var(--homes); }
-.tool.shops .tool-icon { tint: var(--shops); }
-.tool.works .tool-icon { tint: var(--works); }
+.tool.road .tool-icon { tint: #4b4f58; }
+.tool.zones .tool-icon { tint: var(--homes); }
+.tool.utilities .tool-icon { tint: var(--power); }
+.tool.services .tool-icon { tint: var(--service); }
+.tool.leisure .tool-icon { tint: var(--leisure); }
 .tool.clear .tool-icon { tint: var(--clear); }
-.tool.park .tool-icon { tint: var(--park); }
-.tool.power .tool-icon { tint: var(--power); }
-.tool.homes.selected { background: #e2f2df; border-color: var(--homes); }
-.tool.shops.selected { background: #dfebf7; border-color: var(--shops); }
-.tool.works.selected { background: #faefd9; border-color: var(--works); }
+.tool.selected { background: var(--accent-soft); border-color: var(--accent); }
 .tool.clear.selected { background: #f9e2df; border-color: var(--clear); }
-.tool.park.selected { background: #e0f1dc; border-color: var(--park); }
-.tool.power.selected { background: #fdf1cf; border-color: var(--power); }
+.tool.utilities.selected { background: #fdf1cf; border-color: var(--power); }
+.tool.services.selected { background: #e9e5fa; border-color: var(--service); }
+.tool.locked .tool-icon { tint: #b9b2a4; }
+.tool.locked .tool-label { color: #9a9385; }
 
-/* How much each zone is wanted: a thin meter under its button. */
+/* The three zones' demand under the Zones button: thin meters side by side. */
+.zone-wants {
+    width: 48px;
+    height: 4px;
+    display: flex;
+    direction: row;
+    gap: 3px;
+}
+
 .want {
-    width: 40px;
+    width: 44px;
     height: 4px;
     margin: 2px 0px 0px 0px;
     display: flex;
@@ -549,23 +582,150 @@
     border-radius: 2px;
 }
 
+.want.mini { width: 14px; margin: 0px; }
+
 .want-fill {
     width: 100%;
     height: 4px;
 }
 
-.tool.homes .want-fill { tint: var(--homes); }
-.tool.shops .want-fill { tint: var(--shops); }
-.tool.works .want-fill { tint: var(--works); }
+.homes .want-fill { tint: var(--homes); }
+.shops .want-fill { tint: var(--shops); }
+.works .want-fill { tint: var(--works); }
 
-/* The speed toggle is a chip that presses. */
+/* --- Trays: a category's buildings, just over the dock ------------------------- */
+
+.tray {
+    anchor: bottom;
+    width: auto;
+    height: 92px;
+    y: 154px;
+    padding: 8px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 4px;
+}
+
+.item {
+    width: 84px;
+    height: 76px;
+    padding: 7px 0px 5px 0px;
+    display: flex;
+    direction: column;
+    align-items: center;
+    justify-content: start;
+    gap: 3px;
+    background: transparent;
+    border-color: transparent;
+    border-width: 2px;
+    border-radius: 12px;
+    transition: background 120ms ease-out, border-color 120ms ease-out;
+}
+
+.item:hover { background: #f1ebde; }
+
+.item-icon, .item-lock {
+    width: 24px;
+    height: 24px;
+    tint: var(--muted);
+}
+
+.item-lock { tint: #b9b2a4; }
+
+.item-label {
+    width: 84px;
+    height: 15px;
+    font-size: 11px;
+    line-height: 15px;
+    font-weight: bold;
+}
+
+.item-cost {
+    width: 84px;
+    height: 13px;
+    font-size: 10px;
+    line-height: 13px;
+    color: var(--muted);
+}
+
+.item.homes .item-icon { tint: var(--homes); }
+.item.shops .item-icon { tint: var(--shops); }
+.item.works .item-icon { tint: var(--works); }
+.item.power .item-icon, .item.wind .item-icon { tint: var(--power); }
+.item.tower .item-icon { tint: var(--water); }
+.item.clinic .item-icon { tint: var(--danger); }
+.item.school .item-icon { tint: #2f7d5b; }
+.item.police .item-icon { tint: #3b5f9e; }
+.item.fire .item-icon { tint: #d0603f; }
+.item.park .item-icon, .item.playground .item-icon, .item.plaza .item-icon, .item.tree .item-icon { tint: var(--leisure); }
+.item.selected { background: var(--accent-soft); border-color: var(--accent); }
+.item.locked .item-label { color: #9a9385; }
+.item-cost.needs { color: #8a5d00; font-weight: bold; }
+
+/* --- Actions: Cancel and Build a waiting plan, or Undo ------------------------- */
+
+.actions {
+    anchor: bottom;
+    width: auto;
+    height: 56px;
+    y: 136px;
+    padding: 8px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Over an open tray instead of over the dock. */
+.actions.raised { y: 236px; }
+
+.action {
+    width: auto;
+    height: 40px;
+    padding: 0px 16px 0px 12px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 8px;
+    background: #f1ebde;
+    border-radius: 20px;
+    transition: background 120ms ease-out;
+}
+
+.action:hover { background: #e6dece; }
+
+.action-icon {
+    width: 18px;
+    height: 18px;
+    tint: var(--ink);
+}
+
+.action-label {
+    width: auto;
+    height: 20px;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: bold;
+}
+
+.action.cancel .action-icon { tint: var(--muted); }
+.action.undo .action-icon { tint: var(--accent); }
+.action.build { background: var(--accent); }
+.action.build:hover { background: #276a4d; }
+.action.build .action-icon { tint: #ffffff; }
+.action.build .action-label { color: #ffffff; }
+.action.build.short { background: #b9b2a4; }
+
+/* The speed chip presses: normal, fast, paused. */
 .speed { transition: background 120ms ease-out; }
 .speed:hover { background: #ece5d6; }
 .speed .stat-icon { tint: var(--muted); }
 .speed.fast { background: #fff0c9; }
 .speed.fast .stat-icon { tint: var(--warn); }
+.speed.paused { background: #e3e9f2; }
 
-/* --- The vote -------------------------------------------------------------------- */
+/* --- Dialog: a level reached ---------------------------------------------------- */
 
 .scrim {
     width: 100vw;
@@ -577,8 +737,8 @@
 }
 
 .dialog {
-    width: min(calc(100vw - 32px), 380px);
-    height: 250px;
+    width: min(calc(100vw - 32px), 400px);
+    height: 290px;
     padding: 24px;
     display: flex;
     direction: column;
@@ -595,12 +755,10 @@
 }
 
 .dialog-icon {
-    width: 44px;
-    height: 44px;
-    tint: var(--accent);
+    width: 48px;
+    height: 48px;
+    tint: #e0a21c;
 }
-
-.dialog.lost .dialog-icon { tint: var(--danger); }
 
 .dialog-title {
     width: 100%;
@@ -610,12 +768,14 @@
     color: var(--ink);
 }
 
+/* Three lines at most, wrapped in the dialog. */
 .dialog-text {
     width: 100%;
-    height: 42px;
+    height: 66px;
     font-size: 15px;
-    line-height: 21px;
+    line-height: 22px;
     color: var(--muted);
+    text-wrap: word;
 }
 
 .dialog-button {
@@ -628,7 +788,6 @@
 }
 
 .dialog-button:hover { background: #276a4d; }
-.dialog.lost .dialog-button { background: var(--danger); }
 
 .dialog-button-label {
     width: 180px;
@@ -641,62 +800,87 @@
 
 /* --- Phones --------------------------------------------------------------------- */
 
-/* Narrow: the date tucks under the name, stats lose their padding, the
-   approval card shrinks, and the dock buttons drop to a thumb's width. */
 @media (max-width: 760px) {
-    /* Upright phones: three rows that never depend on text widths. Name
-       and date; approval across the whole card; the numbers. Each row has
-       its own fixed height, so the card is exactly as tall as it says and
-       what sits below it can be placed exactly. */
-    .topbar { height: 146px; y: -85px; padding: 10px 14px; direction: column; align-items: stretch;
+    /* Upright phones: three rows that never depend on text widths. Name,
+       level and date; the numbers; happiness and the goal across the whole
+       card. Each row has its own fixed height, so the card is exactly as
+       tall as it says and what sits below it can be placed exactly. */
+    .topbar { height: 146px; y: -85px; padding: 10px 12px; direction: column; align-items: stretch;
               justify-content: start; gap: 8px; }
-    .brand { width: 100%; height: 32px; gap: 8px; justify-content: start; }
+    .brand { width: 100%; height: 32px; gap: 6px; justify-content: start; }
     .brand-name { font-size: 22px; line-height: 26px; height: 26px; }
+    .level-chip { padding: 0px 8px 0px 6px; }
+    .date-chip { padding: 0px 8px; }
     .civic { width: 100%; height: 40px; padding: 0px 4px; }
-    .stats { width: 100%; height: 36px; justify-content: space-between; gap: 6px; }
-    .stat { height: 32px; padding: 0px 8px; gap: 5px; flex-grow: 1; justify-content: center; }
-    .stat-value { font-size: 15px; }
-    .stat-trend { font-size: 10px; }
-    .speed { flex-grow: 0; }
+    .stats { width: 100%; height: 34px; justify-content: space-between; gap: 4px; }
+    .stat { height: 32px; padding: 0px 7px; gap: 4px; flex-grow: 1; justify-content: center; }
+    .stat-icon { width: 16px; height: 16px; }
+    .stat-value { font-size: 14px; }
+    .stat-trend { font-size: 9px; }
+    .speed { flex-grow: 0; padding: 0px 8px; }
 
-    /* Messages sit just under the top bar, smaller, and over everything. */
-    .toast { y: -186px; height: 34px; padding: 0px 12px 0px 10px; }
-    .toast-text { font-size: 12px; }
+    /* Messages sit just under the top bar, over everything, and wrap onto
+       a second line rather than run off the screen. */
+    .toast { width: calc(100vw - 24px); y: -192px; height: 46px; padding: 0px 12px 0px 10px; }
+    .toast-text { width: calc(100vw - 74px); height: 40px; font-size: 12px; line-height: 17px;
+                  text-wrap: word; text-align: start; }
 
-    /* The dock keeps clear of the page's build stamp in the corner. */
-    .dock { height: 74px; y: 59px; padding: 6px; gap: 2px; }
-    .tool { width: 42px; height: 62px; padding: 7px 0px 4px 0px; gap: 2px; border-radius: 10px; }
+    /* A thumb's width per button, the dock clear of the build stamp. */
+    .dock { height: 72px; y: 57px; padding: 5px; gap: 1px; }
+    .tool { width: 48px; height: 60px; padding: 8px 0px 4px 0px; gap: 3px; border-radius: 10px; }
     .tool-icon { width: 22px; height: 22px; }
-    .tool-label { width: 42px; height: 14px; font-size: 9px; line-height: 14px; }
-    .tool-cost { width: 42px; height: 12px; font-size: 9px; line-height: 12px; }
-    .want { width: 30px; margin: 1px 0px 0px 0px; }
+    .tool-label { width: 50px; height: 14px; font-size: 9px; line-height: 14px; }
+    .zone-wants { width: 42px; gap: 2px; }
+    .want.mini { width: 12px; }
 
-    .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 170px; height: 112px; }
+    .tray { height: 82px; y: 140px; padding: 5px; gap: 2px; }
+    .item { width: 74px; height: 70px; padding: 6px 0px 4px 0px; }
+    .item-label { width: 74px; font-size: 10px; }
+    .item-cost { width: 74px; }
+    .actions { y: 126px; height: 52px; padding: 6px; }
+    .actions.raised { y: 214px; }
+    .action { height: 38px; padding: 0px 14px 0px 10px; }
+    .action-label { font-size: 14px; }
+
+    .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 170px; height: 126px; }
     .insp-head { width: calc(100vw - 56px); }
-    .report { anchor: top; width: calc(100vw - 24px); x: 0px; y: -325px; }
-    .report-head, .report-row { width: calc(100vw - 60px); }
+    .insp-status { width: calc(100vw - 56px); }
+    .report { anchor: top; width: calc(100vw - 24px); x: 0px; y: -352px; }
+    .report-head, .report-row, .report-foot { width: calc(100vw - 60px); }
 }
 
 /* Short landscape phones: everything slimmer so the board keeps its middle. */
 @media (max-height: 460px) {
     /* A small phone on its side matches the upright rules too (it is
        narrow), so everything they changed is put back to one row here. */
-    .topbar { height: 52px; y: -34px; padding: 0px 14px; direction: row; align-items: center;
-              justify-content: space-between; gap: 12px; }
-    .brand { width: auto; height: 40px; }
-    .stats { width: auto; height: 36px; justify-content: start; }
-    .stat { height: 30px; flex-grow: 0; }
-    .civic { width: 160px; height: 40px; padding: 0px 6px; }
-    .vote { font-size: 10px; }
-    .stat-trend { font-size: 9px; }
-    .toast { y: -86px; }
-    .dock { height: 70px; y: 43px; }
-    .tool { width: 58px; height: 58px; padding: 5px 0px 3px 0px; }
-    .tool-label { width: 58px; }
-    .tool-cost { width: 58px; }
+    .topbar { height: 52px; y: -34px; padding: 0px 12px; direction: row; align-items: center;
+              justify-content: space-between; gap: 10px; }
+    .brand { width: auto; height: 40px; gap: 5px; }
+    .brand-name { font-size: 19px; line-height: 24px; height: 24px; }
+    .level-chip { padding: 0px 7px 0px 5px; gap: 3px; }
+    .date-chip { padding: 0px 6px; }
+    .level, .date { font-size: 11px; }
+    .stats { width: auto; height: 36px; justify-content: start; gap: 4px; }
+    .stat { height: 30px; flex-grow: 0; padding: 0px 7px; gap: 4px; }
+    .stat-icon { width: 15px; height: 15px; }
+    .stat-value { font-size: 14px; }
+    .civic { width: 190px; height: 40px; padding: 0px 4px; gap: 4px; }
+    .civic-head { gap: 4px; }
+    .happy-value { width: 38px; font-size: 14px; }
+    .goal-text, .goal-count { font-size: 10px; }
+    .toast { width: auto; y: -86px; height: 34px; }
+    .toast-text { width: auto; height: 18px; text-wrap: none; }
+    .dock { height: 66px; y: 41px; }
+    .tool { width: 56px; height: 56px; padding: 6px 0px 3px 0px; }
+    .tool-label { width: 56px; }
+    .tray { height: 74px; y: 120px; }
+    .item { height: 64px; }
+    .actions { y: 108px; }
+    .actions.raised { y: 190px; }
     .inspector { anchor: bottom_left; width: 270px; x: 147px; y: 150px; }
-    .report { anchor: top_right; width: 360px; x: -192px; y: -190px; height: 272px; gap: 1px; padding: 8px 18px; }
+    .insp-status { width: 238px; }
+    .report { anchor: top_right; width: 360px; x: -192px; y: -200px; height: 300px; gap: 1px; padding: 8px 18px; }
+    .report-head, .report-row, .report-foot { width: 324px; }
     .report-row { height: 24px; }
-    .report-head, .report-row { width: 324px; }
-    .report-row { height: 26px; }
+    .report-foot { height: 18px; }
 }

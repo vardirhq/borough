@@ -1,14 +1,9 @@
-# One finger paints: a tap builds one road where it lands, a drag builds a
-# straight line of them. With the Look tool a drag pans and builds nothing.
+# One finger plans: a drag lays out a line of road, framed on the land, and
+# nothing is built until Build is pressed. While the plan waits its end can
+# be dragged to resize it and its middle to move it. Undo takes a build
+# back. With the Look tool a drag pans and builds nothing.
 # The screen's centre looks at the middle of the land, cell (12, 12).
 wait:0.2
-move:640,360
-down
-up
-wait:0.1
-expect:roads=1
-expect:cursor_x=12
-expect:cursor_z=12
 move:560,420
 down
 move:600,450
@@ -16,11 +11,27 @@ move:660,480
 move:720,510
 expect:painting=1
 expect:preview>=3
-shot:painting
 up
 wait:0.1
 expect:painting=0
-expect:roads>=4
+expect:planned>=3
+expect:roads=0
+shot:planned
+click:plan-cancel
+expect:planned=0
+move:640,360
+down
+up
+wait:0.1
+expect:planned=1
+click:plan-build
+wait:0.1
+expect:roads=1
+expect:can_undo=1
+click:undo
+wait:0.1
+expect:roads=0
+expect:money=600
 click:tool-look
 move:400,300
 down
@@ -31,3 +42,4 @@ up
 wait:0.1
 expect:camera.x<9
 expect:painting=0
+expect:roads=0
