@@ -88,6 +88,15 @@ jobs:
         run: tools-bin/sindri project check borough
       - name: Play the scripted runs
         run: borough/tests/play.sh "$PWD/tools-bin/sindri" "$PWD/shots"
+      - name: Check multi-tile controls on phone layouts
+        run: |
+          for size in 390x844 844x390; do
+            for name in hospital lot-size multi-square; do
+              steps="$(sed 's/#.*//' "borough/tests/play/$name.steps" | tr '\n' ' ')"
+              tools-bin/sindri play run borough --steps "$steps" --size "$size" \
+                --shots "$PWD/shots/$name-$size" --format json >"$PWD/shots/$name-$size.json"
+            done
+          done
       - name: Picture the building review sheet and the stress scene
         if: always()
         run: |

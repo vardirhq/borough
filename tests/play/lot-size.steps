@@ -3,6 +3,7 @@ wait:0.2
 click:menu-zones
 click:lot-size
 expect:lot_size=2
+shot:lot-size
 click:lot-size
 expect:lot_size=4
 key:Digit2

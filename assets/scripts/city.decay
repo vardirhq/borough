@@ -410,7 +410,8 @@ script City {
             else { tell("Welcome back to your borough.", MOOD_GOOD); }
         } else {
             make_land();
-            tell("Drag to plan a road, then tap Build.", MOOD_FINE);
+            if save_locked { tell("Saved city needs repair. Changes will not be saved.", MOOD_DANGER); }
+            else { tell("Drag to plan a road, then tap Build.", MOOD_FINE); }
         }
         show_goal();
         print("Borough opened");
@@ -2004,6 +2005,7 @@ script City {
         if lv == 1.0 { return "Water towers, wind turbines and playgrounds are ready to build."; }
         if lv == 2.0 { return "Clinics, schools and plazas are ready to build."; }
         if lv == 3.0 { return "Police and fire stations are ready to build."; }
+        if lv == 4.0 { return "A hospital is ready to build."; }
         return "The county is proud of you.";
     }
 
@@ -2259,8 +2261,17 @@ script City {
             land = land + KIND_CHARS.slice(kind[c], kind[c] + 1.0) + level[c].fixed(0);
             shapes = shapes + footprint[c].fixed(0);
         }
-        // Retain the pre-migration city as a recovery copy.
-        if !Save.has(SAVE_KEY) { Save.set_text(SAVE_KEY, land); }
+        // Retain the pre-migration city and its accompanying numbers as a
+        // recovery copy. Do this once, before overwriting the current values.
+        if !Save.has("borough.land.v2") {
+            if !Save.has(SAVE_KEY) { Save.set_text(SAVE_KEY, land); }
+            Save.set_number("borough.recovery.money", Save.number("borough.money", Game.money));
+            Save.set_number("borough.recovery.happiness", Save.number("borough.happiness", Game.happiness));
+            Save.set_number("borough.recovery.month", Save.number("borough.month", Game.month));
+            Save.set_number("borough.recovery.year", Save.number("borough.year", Game.year));
+            Save.set_number("borough.recovery.level", Save.number("borough.level", Game.level));
+            Save.set_number("borough.recovery.goal", Save.number("borough.goal", Game.goal));
+        }
         Save.set_text("borough.land.v2", "2" + land + shapes);
         Save.set_number("borough.money", Game.money);
         Save.set_number("borough.happiness", Game.happiness);
@@ -2347,10 +2358,18 @@ script City {
         Game.month = Save.number("borough.month", 1.0);
         Game.year = Save.number("borough.year", 1.0);
         Game.goal = Save.number("borough.goal", 0.0);
+        if save_locked {
+            Game.money = Save.number("borough.recovery.money", Game.money);
+            Game.happiness = Save.number("borough.recovery.happiness", Game.happiness);
+            Game.month = Save.number("borough.recovery.month", Game.month);
+            Game.year = Save.number("borough.recovery.year", Game.year);
+            Game.goal = Save.number("borough.recovery.goal", Game.goal);
+        }
         Game.restored = 1.0;
         // A borough from before levels takes the level its size has earned,
         // without a dialog or a grant for each.
         Game.level = Save.number("borough.level", -1.0);
+        if save_locked { Game.level = Save.number("borough.recovery.level", Game.level); }
         let previous_level = Game.level;
         count();
         if Game.level < 0.0 {

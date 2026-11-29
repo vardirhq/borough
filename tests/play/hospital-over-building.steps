@@ -1,0 +1,40 @@
+# Two vacant residential zones can develop as one property; clearing a part,
+# undo and reload operate on the complete building.
+wait:0.2
+key:P
+key:Digit2
+key:Enter
+key:ArrowRight
+key:Enter
+key:Digit3
+key:ArrowUp
+key:Enter
+key:ArrowLeft
+key:Enter
+key:Digit4
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:Enter
+key:B
+key:P
+wait:2
+expect:multi_buildings=1
+expect:buildings=1
+expect:lots=2
+# A larger service may replace the entire developed zoned building.
+set:level=4
+click:menu-services
+click:item-hospital
+key:ArrowLeft
+key:ArrowLeft
+key:ArrowLeft
+key:ArrowUp
+key:Enter
+expect:services=1
+expect:multi_buildings=1
+expect:lots=0
+key:U
+expect:services=0
+expect:multi_buildings=1
+expect:lots=2
