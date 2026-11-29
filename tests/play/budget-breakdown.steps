@@ -1,0 +1,20 @@
+# The budget report separates taxes from upkeep and follows edits and undo.
+wait:0.2
+key:P
+expect:tax_income=0
+expect:expenses=0
+key:Digit2
+key:Enter
+expect:expenses=0.5
+key:R
+shot:budget
+key:R
+key:Digit3
+key:ArrowRight
+key:Enter
+expect:expenses=0.7
+key:U
+expect:expenses=0.5
+key:L
+wait:0.3
+expect:expenses=0.5

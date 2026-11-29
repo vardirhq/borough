@@ -221,6 +221,8 @@
             "lot_works": "prefabs/lot-works.prefab",
             "cursor": "prefabs/cursor.prefab",
             "cursor_bad": "prefabs/cursor-bad.prefab",
+            "map_covered": "prefabs/map-covered.prefab",
+            "map_new": "prefabs/map-new.prefab",
             "mark_road": "prefabs/mark-road.prefab",
             "mark_smoke": "prefabs/mark-smoke.prefab",
             "mark_power": "prefabs/mark-power.prefab",
@@ -1332,6 +1334,68 @@
       "parent": "toast"
     },
     {
+      "id": "map-status",
+      "name": "map-status",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 235,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-status",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "map-status-text",
+      "name": "map-status-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Map \u00b7 Green covered \u00b7 Red missing",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 246,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-status-text"
+          ]
+        }
+      },
+      "parent": "map-status"
+    },
+    {
       "id": "inspector",
       "name": "inspector",
       "components": {
@@ -1536,6 +1600,35 @@
         "weave.style": {
           "classes": [
             "insp-detail"
+          ]
+        }
+      },
+      "parent": "inspector"
+    },
+    {
+      "id": "insp-coverage",
+      "name": "insp-coverage",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Road: yes \u00b7 Power: yes \u00b7 Water: no",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-coverage"
           ]
         }
       },
@@ -5217,6 +5310,666 @@
       "parent": "lot-size"
     },
     {
+      "id": "map-panel",
+      "name": "map-panel",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 230,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-panel",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "map-legend",
+      "name": "map-legend",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Green: covered \u00b7 Red: missing \u00b7 Blue: new",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 241,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-legend"
+          ]
+        }
+      },
+      "parent": "map-panel"
+    },
+    {
+      "id": "map-row",
+      "name": "map-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 240,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-row"
+          ]
+        }
+      },
+      "parent": "map-panel"
+    },
+    {
+      "id": "map-off",
+      "name": "map-off",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Off"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-off-label",
+      "name": "map-off-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Off",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-off"
+    },
+    {
+      "id": "map-road",
+      "name": "map-road",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Road"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-road-label",
+      "name": "map-road-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Road",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-road"
+    },
+    {
+      "id": "map-power",
+      "name": "map-power",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Power"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-power-label",
+      "name": "map-power-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Power",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-power"
+    },
+    {
+      "id": "map-water",
+      "name": "map-water",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Water"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-water-label",
+      "name": "map-water-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Water",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-water"
+    },
+    {
+      "id": "map-health",
+      "name": "map-health",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Health"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-health-label",
+      "name": "map-health-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Health",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-health"
+    },
+    {
+      "id": "map-school",
+      "name": "map-school",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "School"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-school-label",
+      "name": "map-school-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "School",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-school"
+    },
+    {
+      "id": "map-police",
+      "name": "map-police",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Police"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-police-label",
+      "name": "map-police-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Police",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-police"
+    },
+    {
+      "id": "map-fire",
+      "name": "map-fire",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Fire"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-fire-label",
+      "name": "map-fire-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Fire",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-fire"
+    },
+    {
+      "id": "map-green",
+      "name": "map-green",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Green"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-green-label",
+      "name": "map-green-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Green",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-green"
+    },
+    {
       "id": "actions",
       "name": "actions",
       "components": {
@@ -6361,6 +7114,93 @@
         }
       },
       "parent": "tool-clear"
+    },
+    {
+      "id": "menu-map",
+      "name": "menu-map",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Map"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "map"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "menu-map-icon",
+      "name": "menu-map-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/look.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "menu-map"
+    },
+    {
+      "id": "menu-map-label",
+      "name": "menu-map-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Map",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "menu-map"
     },
     {
       "id": "scrim",

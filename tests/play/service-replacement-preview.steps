@@ -1,0 +1,18 @@
+# Replacing the only power plant with a turbine must not count the removed
+# plant's coverage as existing coverage in the preview.
+wait:0.2
+key:P
+key:Digit4
+key:Enter
+expect:plants=1
+set:level=1
+key:Digit1
+key:Digit4
+key:Digit4
+move:640,360
+down
+up
+wait:0.1
+expect:planned=1
+expect:overlay_existing=0
+expect:overlay_new>0

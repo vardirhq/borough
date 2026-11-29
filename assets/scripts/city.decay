@@ -100,6 +100,8 @@ shared const MOOD_DANGER: number = 3.0;
 
 state Game {
     var money: number = 600.0;
+    var tax_income: number = 0.0;
+    var expenses: number = 0.0;
     var population: number = 0.0;
     var jobs: number = 0.0;
     var month: number = 1.0;
@@ -109,6 +111,17 @@ state Game {
     var buildings: number = 0.0;
     var multi_buildings: number = 0.0;
     var lot_size: number = 1.0;
+    // Map view: 0 off, 1 road, then power/water/services/green.
+    var overlay: number = 0.0;
+    var map_menu: number = 0.0;
+    var overlay_total: number = 0.0;
+    var overlay_open: number = 0.0;
+    var overlay_served: number = 0.0;
+    var overlay_new: number = 0.0;
+    var overlay_existing: number = 0.0;
+    var highlighted_tiles: number = 0.0;
+    var insp_power: number = 0.0;
+    var insp_water: number = 0.0;
     var tallest: number = 0.0;
     var tool: number = 1.0;
     var menu: number = 0.0;
@@ -189,6 +202,8 @@ state Game {
 }
 
 script City {
+    @export let map_covered: Prefab;
+    @export let map_new: Prefab;
     @export let hospital_square: Prefab;
     @export let homes_wide: Prefab;
     @export let homes_square: Prefab;
@@ -287,6 +302,11 @@ script City {
     var models: Map<number, Entity> = [:];
     var marker: Entity = null;
     var good_marks: List<Entity> = [];
+    var map_cells: Map<number, Entity> = [:];
+    var map_styles: List<number> = [];
+    var map_buttons: List<Entity> = [];
+    var map_button: Entity = null;
+    var map_dirty: bool = true;
     var bad_marks: List<Entity> = [];
     var month_clock: number = 0.0;
     var grow_clock: number = 0.0;
@@ -340,6 +360,7 @@ script City {
             level.push(0.0);
             variant.push(1.0);
             footprint.push(0.0);
+            map_styles.push(0.0);
             cover.push(0.0);
         }
         for k in 0..19 { counts.push(0.0); }
@@ -366,6 +387,10 @@ script City {
         }
         for name in ["menu-zones", "menu-utilities", "menu-services", "menu-leisure"] {
             menu_buttons.push(World.find(name));
+        }
+        map_button = World.find("menu-map");
+        for name in ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school", "map-police", "map-fire", "map-green"] {
+            map_buttons.push(World.find(name));
         }
         speed_button = World.find("speed");
         close_button = World.find("insp-close");
@@ -428,6 +453,7 @@ script City {
         handle_keys();
         handle_pointer();
         simulate(dt * Game.speed);
+        if map_dirty { update_map(); }
         show_cursor();
         clock += dt;
         bob_marks();
@@ -438,6 +464,17 @@ script City {
     // --- Buttons and keys -------------------------------------------------------
 
     fn handle_buttons() {
+        if map_button != null && Ui.is_pressed(map_button) {
+            if Game.map_menu > 0.0 { Game.map_menu = 0.0; }
+            else { Game.map_menu = 1.0; Game.menu = MENU_NONE; }
+        }
+        for i in 0..map_buttons.length {
+            if map_buttons[i] != null && Ui.is_pressed(map_buttons[i]) {
+                Game.overlay = i;
+                Game.map_menu = 0.0;
+                map_dirty = true;
+            }
+        }
         for i in 0..tool_buttons.length {
             if Ui.is_pressed(tool_buttons[i]) { choose(tool_numbers[i]); }
         }
@@ -445,7 +482,7 @@ script City {
             if menu_buttons[i] != null && Ui.is_pressed(menu_buttons[i]) { open_menu(i + 1.0); }
         }
         if speed_button != null && Ui.is_pressed(speed_button) { cycle_speed(); }
-        if close_button != null && Ui.is_pressed(close_button) { Game.inspected = -1.0; }
+        if close_button != null && Ui.is_pressed(close_button) { Game.inspected = -1.0; map_dirty = true; }
         if dialog_button != null && Ui.is_pressed(dialog_button) { Game.dialog = 0.0; }
         if civic_button != null && Ui.is_pressed(civic_button) { Game.report = 1.0 - Game.report; }
         if report_close != null && Ui.is_pressed(report_close) { Game.report = 0.0; }
@@ -484,7 +521,7 @@ script City {
             }
         }
         if Input.Keyboard.just_pressed("Escape") {
-            if Game.planned > 0.0 { cancel_paint(); } else { Game.inspected = -1.0; Game.menu = MENU_NONE; }
+            if Game.planned > 0.0 { cancel_paint(); } else { Game.inspected = -1.0; Game.menu = MENU_NONE; map_dirty = true; }
         }
         if Input.Keyboard.just_pressed("B") { cycle_lot_size(); }
         if Input.Keyboard.just_pressed("F") { toggle_fast(); }
@@ -498,6 +535,7 @@ script City {
     // Picks a tool. Look, Road and Clear close any open tray; a tool from a
     // tray keeps its tray open, so a neighbour is one tap away.
     fn choose(tool: number) {
+        Game.map_menu = 0.0;
         if tool > TOOL_LOOK && unlock_level(tool) > Game.level {
             tell(tool_name(tool) + " opens at " + level_name(unlock_level(tool)) + " ("
                 + level_pop(unlock_level(tool)).fixed(0) + " residents).", MOOD_FINE);
@@ -511,6 +549,7 @@ script City {
     // A category button opens its tray and takes up its first tool; pressed
     // again, it closes the tray.
     fn open_menu(m: number) {
+        Game.map_menu = 0.0;
         if Game.menu == m {
             Game.menu = MENU_NONE;
             return;
@@ -636,7 +675,10 @@ script City {
             let last = plan_end;
             plan();
             show_preview();
-            if line.length != before || line_start != first || plan_end != last || single(Game.tool) { tell_plan(); }
+            if line.length != before || line_start != first || plan_end != last || single(Game.tool) {
+                tell_plan();
+                map_dirty = true;
+            }
             if !Pointer.is_down("Left") {
                 Game.painting = 0.0;
                 // The end is where the plan ends, not where the finger went
@@ -698,6 +740,7 @@ script City {
         Game.planned = 0.0;
         Game.plan_cost = 0.0;
         Game.plan_roadless = 0.0;
+        map_dirty = true;
         start_cell = -1.0;
         end_cell = -1.0;
         grab = 0.0;
@@ -1394,6 +1437,9 @@ script City {
     fn inspect(cell: number) {
         let c = owner(cell);
         Game.inspected = c;
+        map_dirty = true;
+        Game.insp_power = 0.0;
+        Game.insp_water = 0.0;
         let k = kind[c];
         let lv = level[c];
         Game.insp_kind = k;
@@ -1413,7 +1459,7 @@ script City {
         if k == WATER {
             write("insp-title", "The lake");
             write("insp-detail", "Nothing is built on water.");
-            write("insp-status", "Homes within two streets enjoy it, as they would a park.");
+            write("insp-status", "Homes within two tiles enjoy it, as they would a park.");
             Game.insp_mood = MOOD_GOOD;
             return;
         }
@@ -1434,6 +1480,19 @@ script City {
             Game.insp_mood = MOOD_GOOD;
             return;
         }
+        var covered = "Road: no";
+        if access_mask(c) > 0.0 { covered = "Road: yes"; }
+        if has(c, HAS_POWER) { Game.insp_power = 1.0; covered = covered + " · Power: yes"; }
+        else { covered = covered + " · Power: no"; }
+        if has(c, HAS_WATER) { Game.insp_water = 1.0; covered = covered + " · Water: yes"; }
+        else { covered = covered + " · Water: no"; }
+        if has(c, HAS_HEALTH) { covered = covered + "\nHealth: yes"; }
+        else { covered = covered + "\nHealth: no"; }
+        if has(c, HAS_SCHOOL) { covered = covered + " · School: yes"; }
+        else { covered = covered + " · School: no"; }
+        if has(c, HAS_POLICE) || has(c, HAS_FIRE) { covered = covered + " · Safety: yes"; }
+        else { covered = covered + " · Safety: no"; }
+        write("insp-coverage", covered);
         var title = zone_name(k) + " · " + size_name(k, lv);
         if footprint[c] > 0.0 { title = zone_name(k) + " · " + property_cells(c).length.fixed(0) + "-tile building"; }
         write("insp-title", title);
@@ -1528,14 +1587,14 @@ script City {
     }
 
     fn place_does(k: number) -> String {
-        if k == PARK || k == PLAYGROUND || k == PLAZA { return "Green space for homes within " + reach_of(k).fixed(0) + " streets."; }
-        if k == POWER { return "Powers lots within " + reach_of(k).fixed(0) + " streets."; }
-        if k == WIND { return "Clean power for lots within " + reach_of(k).fixed(0) + " streets."; }
-        if k == TOWER { return "Water for lots within " + reach_of(k).fixed(0) + " streets."; }
-        if k == CLINIC || k == HOSPITAL { return "Health care within " + reach_of(k).fixed(0) + " streets."; }
-        if k == SCHOOL { return "Schooling within " + reach_of(k).fixed(0) + " streets."; }
-        if k == POLICE { return "Safe streets within " + reach_of(k).fixed(0) + " streets."; }
-        if k == FIRE { return "Fire cover within " + reach_of(k).fixed(0) + " streets."; }
+        if k == PARK || k == PLAYGROUND || k == PLAZA { return "Green space for homes within " + reach_of(k).fixed(0) + " tiles."; }
+        if k == POWER { return "Powers lots within " + reach_of(k).fixed(0) + " tiles."; }
+        if k == WIND { return "Clean power for lots within " + reach_of(k).fixed(0) + " tiles."; }
+        if k == TOWER { return "Water for lots within " + reach_of(k).fixed(0) + " tiles."; }
+        if k == CLINIC || k == HOSPITAL { return "Health care within " + reach_of(k).fixed(0) + " tiles."; }
+        if k == SCHOOL { return "Schooling within " + reach_of(k).fixed(0) + " tiles."; }
+        if k == POLICE { return "Safe streets within " + reach_of(k).fixed(0) + " tiles."; }
+        if k == FIRE { return "Fire cover within " + reach_of(k).fixed(0) + " tiles."; }
         return "A little green for the homes beside it.";
     }
 
@@ -1662,10 +1721,133 @@ script City {
         }
     }
 
+    // Maps use precisely the flags in spread_cover. Road access is the
+    // same predicate that blocks growth. Preview coverage uses the same
+    // square reach as spread_cover, including each hospital footprint cell.
+    // An empty tile is accessible immediately beside a road or behind one
+    // existing zoned tile, using the same two-row rule as developed lots.
+    fn road_potential(c: number) -> bool {
+        if road_mask(c) > 0.0 { return true; }
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        if z > 1.0 && is_zone(kind[c - SIZE]) && kind[c - SIZE * 2.0] == ROAD { return true; }
+        if x < SIZE - 2.0 && is_zone(kind[c + 1.0]) && kind[c + 2.0] == ROAD { return true; }
+        if z < SIZE - 2.0 && is_zone(kind[c + SIZE]) && kind[c + SIZE * 2.0] == ROAD { return true; }
+        if x > 1.0 && is_zone(kind[c - 1.0]) && kind[c - 2.0] == ROAD { return true; }
+        return false;
+    }
+
+    fn overlay_flag(view: number) -> number {
+        if view == 2.0 { return HAS_POWER; }
+        if view == 3.0 { return HAS_WATER; }
+        if view == 4.0 { return HAS_HEALTH; }
+        if view == 5.0 { return HAS_SCHOOL; }
+        if view == 6.0 { return HAS_POLICE; }
+        if view == 7.0 { return HAS_FIRE; }
+        if view == 8.0 { return HAS_GREEN; }
+        return 0.0;
+    }
+
+    fn planned_cover(c: number, k: number) -> bool {
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        let reach = reach_of(k);
+        for p in line {
+            if abs(x - p % SIZE) <= reach && abs(z - floor(p / SIZE)) <= reach { return true; }
+        }
+        return false;
+    }
+
+    fn covered_by_sources(c: number, sources: List<number>) -> bool {
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        for p in sources {
+            let reach = reach_of(kind[p]);
+            let px = p % SIZE;
+            let pz = floor(p / SIZE);
+            var extra_x = 0.0;
+            var extra_z = 0.0;
+            if footprint[p] == 1.0 || footprint[p] == 3.0 { extra_x = 1.0; }
+            if footprint[p] == 2.0 || footprint[p] == 3.0 { extra_z = 1.0; }
+            if x >= px - reach && x <= px + reach + extra_x && z >= pz - reach && z <= pz + reach + extra_z { return true; }
+        }
+        return false;
+    }
+
+    fn update_map() {
+        map_dirty = false;
+        Game.overlay_total = 0.0;
+        Game.overlay_open = 0.0;
+        Game.overlay_served = 0.0;
+        Game.overlay_new = 0.0;
+        Game.overlay_existing = 0.0;
+        Game.highlighted_tiles = 0.0;
+        var preview_flag = 0.0;
+        let k = kind_of(Game.tool);
+        if (Game.painting > 0.0 || Game.planned > 0.0) && single(Game.tool) && line.length > 0.0 {
+            if refusal(line[0], Game.tool) == "" {
+                if Game.tool != TOOL_HOSPITAL || hospital_problem() == "" { preview_flag = flag_of(k); }
+            }
+        }
+        let flag = overlay_flag(Game.overlay);
+        var subtract_source = false;
+        var sources: List<number> = [];
+        if preview_flag > 0.0 {
+            let replaced = owner(line[0]);
+            subtract_source = flag_of(kind[replaced]) == preview_flag;
+            if subtract_source {
+                for p in 0..(SIZE * SIZE) {
+                    if p != replaced && owner(p) == p && flag_of(kind[p]) == preview_flag { sources.push(p); }
+                }
+            }
+        }
+        for c in 0..(SIZE * SIZE) {
+            var style = 0.0;
+            if preview_flag > 0.0 {
+                let proposed = planned_cover(c, k);
+                var existing = has(c, preview_flag);
+                if existing && subtract_source { existing = covered_by_sources(c, sources); }
+                if proposed && !existing { style = 3.0; Game.overlay_new += 1.0; }
+                else if existing && (proposed || is_zone(kind[c])) { style = 1.0; Game.overlay_existing += 1.0; }
+            } else if Game.overlay > 0.0 {
+                let zoned = is_zone(kind[c]);
+                var served = false;
+                if Game.overlay == 1.0 {
+                    if zoned { served = access_mask(c) > 0.0; }
+                    else if kind[c] == EMPTY { served = road_potential(c); }
+                } else if kind[c] != WATER { served = has(c, flag); }
+                if zoned {
+                    Game.overlay_total += 1.0;
+                    if served { Game.overlay_served += 1.0; } else { style = 2.0; }
+                } else if served { Game.overlay_open += 1.0; }
+                if served { style = 1.0; }
+            }
+            if Game.inspected >= 0.0 && footprint[Game.inspected] > 0.0 && owner(c) == Game.inspected {
+                style = 4.0;
+                Game.highlighted_tiles += 1.0;
+            }
+            if style != map_styles[c] {
+                if map_cells.contains(c) { World.despawn(map_cells[c]); map_cells.remove(c); }
+                if style > 0.0 {
+                    var marker: Entity = null;
+                    if style == 1.0 { marker = World.spawn(this.map_covered); }
+                    else if style == 2.0 { marker = World.spawn(this.cursor_bad); }
+                    else if style == 3.0 { marker = World.spawn(this.map_new); }
+                    else { marker = World.spawn(this.cursor); }
+                    marker.transform.position = cell_position(c);
+                    marker.transform.position.y = 0.03;
+                    map_cells[c] = marker;
+                }
+                map_styles[c] = style;
+            }
+        }
+    }
+
     // Recounts the borough from its cells: who lives here, who works, what
     // each zone wants, how residents feel, and whether a level or a goal
     // has been reached.
     fn count() {
+        map_dirty = true;
         var population = 0.0;
         var shop = 0.0;
         var works = 0.0;
@@ -1738,7 +1920,9 @@ script City {
         Game.want_shops = population * 0.3 - shop;
         Game.want_works = population * 0.5 + 6.0 - works - service_jobs * 0.5;
         // Taxes from residents and jobs, less upkeep on everything built.
-        Game.income = round(population * TAX_RESIDENT + Game.jobs * TAX_JOB - upkeep);
+        Game.tax_income = population * TAX_RESIDENT + Game.jobs * TAX_JOB;
+        Game.expenses = upkeep;
+        Game.income = round(Game.tax_income - Game.expenses);
         mark_trouble();
         check_level();
         check_goal();
