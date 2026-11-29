@@ -24,6 +24,7 @@ key:B
 key:P
 wait:2
 expect:multi_buildings=1
+shot:multi-square
 expect:buildings=1
 expect:lots=4
 key:L
