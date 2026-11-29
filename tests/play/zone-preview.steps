@@ -7,6 +7,9 @@ up
 wait:0.1
 expect:planned=1
 expect:plan_roadless=1
+expect:plan_direct=0
+expect:plan_second_row=0
+shot:zone-without-road
 click:plan-cancel
 expect:planned=0
 expect:plan_roadless=0
@@ -24,6 +27,9 @@ up
 wait:0.1
 expect:planned=1
 expect:plan_roadless=0
+expect:plan_direct=0
+expect:plan_second_row=1
+shot:zone-second-row
 click:plan-build
 expect:lots=2
 expect:roadless=0

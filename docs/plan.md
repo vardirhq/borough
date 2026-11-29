@@ -73,6 +73,11 @@ the Look tool's card says what would help, in words.
 
 ### Planning views and budget
 
+While painting a zone, green outlines show tiles beside a road, blue outlines
+show tiles served through the first row, and a pin marks tiles that still need
+a road. A first row in the same plan can serve the second row before you build.
+You can zone land without access and add roads later.
+
 Use Map to see road access or power, water, health, school, police, fire and
 green coverage. Green outlines show accessible or covered tiles and red marks
 zoned lots missing the selected service; the view name and legend stay on screen. While planning a utility,

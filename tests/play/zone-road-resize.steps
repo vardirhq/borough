@@ -1,0 +1,35 @@
+# A planned first row serves a second row before Build. Resizing can add a
+# third row, which is still valid zoning but will have to wait for a road.
+wait:0.2
+key:P
+key:Digit2
+key:ArrowRight
+key:ArrowRight
+key:Enter
+key:Digit3
+move:676,418
+down
+move:640,388
+up
+wait:0.1
+expect:planned=2
+expect:plan_direct=1
+expect:plan_second_row=1
+expect:plan_roadless=0
+move:640,388
+down
+move:605,360
+up
+wait:0.1
+expect:planned=3
+expect:plan_direct=1
+expect:plan_second_row=1
+expect:plan_roadless=1
+expect:lots=0
+shot:three-zone-rows
+click:plan-build
+expect:lots=3
+expect:roadless=1
+expect:plan_direct=0
+expect:plan_second_row=0
+expect:plan_roadless=0

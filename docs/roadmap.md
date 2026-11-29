@@ -38,7 +38,7 @@ wondering why land does not grow.
   it stops further growth and explains why. Existing saves remain readable.
 - [ ] Test all four directions, map edges, disconnected roads, ties, blocked
   intermediates, changes and undo, first/second/third rows, saving and reload.
-- [ ] Show served and unserved planned zones before confirming, with a legend;
+- [x] Show served and unserved planned zones before confirming, with a legend;
   allow zone-first construction and show reasons instead of silently refusing.
 - [ ] Improve road and zone drawing, resizing, cancellation, costs, undo and
   replacement on desktop and touch. Review occlusion and accidental taps on
