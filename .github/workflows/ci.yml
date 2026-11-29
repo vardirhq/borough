@@ -88,6 +88,8 @@ jobs:
         run: tools-bin/sindri project check borough
       - name: Play the scripted runs
         run: borough/tests/play.sh "$PWD/tools-bin/sindri" "$PWD/shots"
+      - name: Check HUD spacing and hit areas
+        run: python3 borough/tests/check_hud_layout.py "$PWD/tools-bin/sindri"
       - name: Check planning controls on phone layouts
         run: |
           for size in 390x844 844x390; do

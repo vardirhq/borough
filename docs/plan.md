@@ -183,8 +183,7 @@ Sindri; this list is the short form.
 7. **Weave cannot change an image's picture**, so an icon that depends on
    state is two elements, one shown at a time.
 8. **Text did not wrap unless the scene wrote a `bounds`.** Fixed in the
-   engine (vardirhq/sindri-engine#710); Borough writes one until its pin
-   moves past the fix.
+   engine (vardirhq/sindri-engine#710).
 9. **An animation that moves `y` replaces the element's own `y`**, and a
    press restarts it, so a bar that rose into place moved out from under the
    finger and its buttons never saw the press. Borough animates nothing that

@@ -51,10 +51,8 @@ def box(fill=(0, 0, 0, 0)):
 
 
 def text(words, font=UI_FONT):
-    # `bounds` is written so the stylesheet's width becomes the box words
-    # wrap in: the pinned engine only fills a bounds the scene already has.
     return {"sindri.ui.text": {"text": words, "font": font, "font_size": 0.04,
-                               "color": [1, 1, 1, 1], "bounds": [0.0, 0.0]}}
+                               "color": [1, 1, 1, 1]}}
 
 
 def image(name):

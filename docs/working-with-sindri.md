@@ -183,8 +183,8 @@ together at 1280×720, 390×844 and 844×390.
    the scene had written a `bounds` on the text.** The stylesheet only
    updated a `bounds` array the scene already had; a text that left it to
    its default never got a box to wrap in, so a long message ran off both
-   edges of a phone. Fixed in vardirhq/sindri-engine#710; until Borough's
-   pin moves past it, `tools/ui.py` writes `"bounds": [0, 0]` on every text.
+   edges of a phone. Fixed in vardirhq/sindri-engine#710. Borough now lets the
+   stylesheet provide the text box.
 6. *Observed.* **On a portrait screen (390×844), a label sized to its words is
    placed a little left of where it should be, by up to about 18px, and by
    different amounts for labels of the same length.** The same layout at
