@@ -1,0 +1,12 @@
+# Zone-first planning remains allowed, but the plan says it lacks road access.
+wait:0.2
+key:Digit3
+move:640,360
+down
+up
+wait:0.1
+expect:planned=1
+expect:plan_roadless=1
+click:plan-cancel
+expect:planned=0
+expect:plan_roadless=0
