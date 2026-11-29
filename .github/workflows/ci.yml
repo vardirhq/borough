@@ -91,7 +91,7 @@ jobs:
       - name: Check planning controls on phone layouts
         run: |
           for size in 390x844 844x390; do
-            for name in hospital lot-size multi-square map-overlays inspect-footprint budget-breakdown inspect-coverage zone-road-resize; do
+            for name in hospital lot-size multi-square map-overlays inspect-footprint budget-breakdown inspect-coverage zone-road-resize growth-pollution-maps; do
               if [ "$name" = zone-road-resize ]; then
                 # The camera uses a vertical field of view. Scale the fixture's
                 # pointer offsets from screen center by the viewport height.

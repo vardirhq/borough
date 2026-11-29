@@ -210,13 +210,17 @@ def hud():
 
     # Compact, named map controls work without relying on color alone.
     map_panel = t.add("map-panel", ["map-panel", "card"], box(), root, 1, disabled=True, lift=120)
-    t.add("map-legend", ["map-legend"], text("Green: covered · Red: missing · Blue: new"), map_panel, 2)
-    map_row = t.add("map-row", ["map-row"], box(), map_panel, 2)
-    for key, label in (("off", "Off"), ("road", "Road"), ("power", "Power"), ("water", "Water"),
-                       ("health", "Health"), ("school", "School"), ("police", "Police"),
-                       ("fire", "Fire"), ("green", "Green")):
-        button = t.add(f"map-{key}", ["map-option"], with_button(box(), label), map_row, 3)
-        t.add(f"map-{key}-label", ["map-label"], text(label), button, 4)
+    map_groups = (
+        (("off", "Off"), ("road", "Road"), ("power", "Power"), ("water", "Water"),
+         ("health", "Health"), ("school", "School")),
+        (("police", "Police"), ("fire", "Fire"), ("green", "Green"),
+         ("pollution", "Pollution"), ("growth", "Growth")),
+    )
+    for row, options in zip(("map-row", "map-row-extra"), map_groups):
+        map_row = t.add(row, ["map-row"], box(), map_panel, 2)
+        for key, label in options:
+            button = t.add(f"map-{key}", ["map-option"], with_button(box(), label), map_row, 3)
+            t.add(f"map-{key}-label", ["map-label"], text(label), button, 4)
 
     # --- Actions: build or drop a waiting plan, or undo the last build -----------
     actions = t.add("actions", ["actions", "card"], box(), root, 1, disabled=True, lift=150)
