@@ -5,39 +5,206 @@
 // (`ui/borough.weave`) turns classes into looks. Layout is entirely the
 // stylesheet's: nothing here places or sizes an element.
 
-const TOAST_SECONDS: number = 4.0;
+const TOAST_SECONDS: number = 4.5;
+const UNDO_SECONDS: number = 8.0;
 
 script Hud {
-    var tools: List<Entity> = [];
     var toast: Entity = null;
     var toast_left: number = 0.0;
     var seen_serial: number = -1.0;
     var inspector: Entity = null;
     var scrim: Entity = null;
-    var dialog: Entity = null;
+    // Undo shows for a while after each build, not for ever.
+    var seen_painted: number = 0.0;
+    var undo_left: number = 0.0;
 
     fn start() {
-        for name in ["tool-look", "tool-road", "tool-homes", "tool-shops", "tool-works", "tool-park", "tool-power", "tool-clear"] {
-            let found = World.find(name);
-            if found != null { tools.push(found); }
-        }
         toast = World.find("toast");
         inspector = World.find("inspector");
         scrim = World.find("scrim");
-        dialog = World.find("dialog");
     }
 
     fn update(dt: number) {
         show_stats();
-        show_approval();
-        show_tools();
+        show_mood();
+        show_dock();
+        show_trays();
+        show_actions(dt);
         show_toast(dt);
         show_inspector();
         show_dialog();
         show_report();
     }
 
-    // Each factor as signed points, red when it costs votes.
+    // --- Top bar ----------------------------------------------------------------
+
+    fn show_stats() {
+        var money = "$" + Game.money.fixed(0);
+        if Game.money < 0.0 { money = "-$" + (-Game.money).fixed(0); }
+        text("stat-money-value", money);
+        mark("stat-money", "danger", Game.money < 0.0);
+        text("stat-pop-value", Game.population.fixed(0));
+        text("stat-jobs-value", Game.jobs.fixed(0));
+        var flow = "+$" + Game.income.fixed(0) + "/mo";
+        if Game.income < 0.0 { flow = "-$" + (-Game.income).fixed(0) + "/mo"; }
+        text("stat-money-trend", flow);
+        mark("stat-money-trend", "down", Game.income < 0.0);
+        text("date", month_name(Game.month) + " · Year " + Game.year.fixed(0));
+        text("level", level_name(Game.level));
+        let paused = Game.speed == 0.0;
+        mark("speed", "fast", Game.speed > 1.0);
+        mark("speed", "paused", paused);
+        show("speed-icon", !paused);
+        show("pause-icon", paused);
+        if paused { text("speed-cost", "Paused"); }
+        else if Game.speed > 1.0 { text("speed-cost", "4x"); }
+        else { text("speed-cost", "1x"); }
+    }
+
+    fn show_mood() {
+        text("happy-value", round(Game.happiness).fixed(0) + "%");
+        var arrow = "";
+        if Game.trend > 0.0 { arrow = "▲"; }
+        if Game.trend < 0.0 { arrow = "▼"; }
+        text("happy-trend", arrow);
+        mark("happy-trend", "up", Game.trend > 0.0);
+        mark("happy-trend", "down", Game.trend < 0.0);
+        mark("happy-value", "low", Game.happiness < 45.0);
+        text("goal-count", Game.goal_now.fixed(0) + "/" + Game.goal_target.fixed(0));
+        fill("goal-fill", Game.goal_now / max(Game.goal_target, 1.0));
+        show("goal-count", Game.goal < 19.0);
+    }
+
+    // --- Dock, trays and actions ------------------------------------------------
+
+    fn show_dock() {
+        let bare = Game.menu == MENU_NONE;
+        mark("tool-look", "selected", bare && Game.tool == TOOL_LOOK);
+        mark("tool-road", "selected", bare && Game.tool == TOOL_ROAD);
+        mark("tool-clear", "selected", bare && Game.tool == TOOL_CLEAR);
+        // One button is lit: the open tray's category, or else whichever
+        // holds the tool in hand.
+        var lit = Game.menu;
+        if lit == MENU_NONE { lit = in_menu(Game.tool); }
+        mark("menu-zones", "selected", lit == MENU_ZONES);
+        mark("menu-utilities", "selected", lit == MENU_UTILITIES);
+        mark("menu-services", "selected", lit == MENU_SERVICES);
+        mark("menu-leisure", "selected", lit == MENU_LEISURE);
+        mark("menu-services", "locked", Game.level < 2.0);
+        fill("want-homes-fill", Game.want_homes / 20.0);
+        fill("want-shops-fill", Game.want_shops / 20.0);
+        fill("want-works-fill", Game.want_works / 20.0);
+    }
+
+    fn in_menu(tool: number) -> number {
+        if tool >= TOOL_HOMES && tool <= TOOL_WORKS { return MENU_ZONES; }
+        if tool == TOOL_POWER || tool == TOOL_WIND || tool == TOOL_TOWER { return MENU_UTILITIES; }
+        if tool >= TOOL_CLINIC && tool <= TOOL_FIRE { return MENU_SERVICES; }
+        if tool == TOOL_PARK || tool >= TOOL_PLAYGROUND { return MENU_LEISURE; }
+        return MENU_NONE;
+    }
+
+    // The open category's tray, hidden while a plan waits for Build so the
+    // Build bar has the room.
+    fn show_trays() {
+        let quiet = Game.planned > 0.0 || Game.painting > 0.0 || Game.dialog > 0.0;
+        show("tray-zones", Game.menu == MENU_ZONES && !quiet);
+        show("tray-utilities", Game.menu == MENU_UTILITIES && !quiet);
+        show("tray-services", Game.menu == MENU_SERVICES && !quiet);
+        show("tray-leisure", Game.menu == MENU_LEISURE && !quiet);
+        item("homes", TOOL_HOMES, 0.0);
+        item("shops", TOOL_SHOPS, 0.0);
+        item("works", TOOL_WORKS, 0.0);
+        item("power", TOOL_POWER, 0.0);
+        item("wind", TOOL_WIND, 1.0);
+        item("tower", TOOL_TOWER, 1.0);
+        item("clinic", TOOL_CLINIC, 2.0);
+        item("school", TOOL_SCHOOL, 2.0);
+        item("police", TOOL_POLICE, 3.0);
+        item("fire", TOOL_FIRE, 3.0);
+        item("park", TOOL_PARK, 0.0);
+        item("playground", TOOL_PLAYGROUND, 1.0);
+        item("plaza", TOOL_PLAZA, 2.0);
+        item("tree", TOOL_TREE, 0.0);
+        fill("item-homes-want-fill", Game.want_homes / 20.0);
+        fill("item-shops-want-fill", Game.want_shops / 20.0);
+        fill("item-works-want-fill", Game.want_works / 20.0);
+    }
+
+    // One tray button: chosen, or locked until the borough is big enough,
+    // when its price gives way to the level that opens it.
+    fn item(key: String, tool: number, opens: number) {
+        let id = "item-" + key;
+        let locked = Game.level < opens;
+        mark(id, "selected", Game.tool == tool);
+        mark(id, "locked", locked);
+        show(id + "-lock", locked);
+        show(id + "-needs", locked);
+        show(id + "-cost", !locked);
+        show(id + "-icon", !locked);
+    }
+
+    // Cancel and Build while a plan waits; Undo after a build.
+    fn show_actions(dt: number) {
+        if Game.painted != seen_painted {
+            seen_painted = Game.painted;
+            undo_left = UNDO_SECONDS;
+        }
+        if undo_left > 0.0 { undo_left -= dt; }
+        let planning = Game.planned > 0.0 && Game.painting == 0.0;
+        let undoing = !planning && Game.can_undo > 0.0 && Game.painting == 0.0 && undo_left > 0.0;
+        show("actions", (planning || undoing) && Game.dialog == 0.0);
+        show("plan-cancel", planning);
+        show("plan-build", planning);
+        show("undo", undoing);
+        mark("plan-build", "short", Game.plan_cost > Game.money);
+        // Above the tray when one is open, above the dock when not.
+        mark("actions", "raised", Game.menu != MENU_NONE && !planning);
+    }
+
+    // --- Messages and cards -------------------------------------------------------
+
+    // A message shows for a few seconds; a new one, even with the same words,
+    // shows afresh and replays the toast's flash.
+    fn show_toast(dt: number) {
+        if toast == null { return; }
+        if Game.toast_serial != seen_serial {
+            seen_serial = Game.toast_serial;
+            toast_left = TOAST_SECONDS;
+            World.set_active(toast, false);
+            Ui.set_class(toast, "warn", Game.toast_mood == MOOD_WARN);
+            // A tick for things done, a triangle for everything else.
+            show("toast-good", Game.toast_mood == MOOD_GOOD);
+            show("toast-icon", Game.toast_mood != MOOD_GOOD);
+        }
+        if toast_left > 0.0 { toast_left -= dt; }
+        World.set_active(toast, toast_left > 0.0);
+    }
+
+    fn show_inspector() {
+        if inspector == null { return; }
+        let open = Game.inspected >= 0.0 && Game.dialog == 0.0;
+        World.set_active(inspector, open);
+        if !open { return; }
+        let k = Game.insp_kind;
+        mark("insp-dot", "road", k == 1.0);
+        mark("insp-dot", "homes", k == 2.0);
+        mark("insp-dot", "shops", k == 3.0);
+        mark("insp-dot", "works", k == 4.0);
+        mark("insp-dot", "park", k == 5.0 || k == 15.0 || k == 16.0 || k == 17.0);
+        mark("insp-dot", "power", k == 6.0 || k == 9.0);
+        mark("insp-dot", "water", k == 8.0 || k == 10.0);
+        mark("insp-dot", "service", k >= 11.0 && k <= 14.0);
+        mark("insp-status", "warn", Game.insp_mood == MOOD_WARN);
+        mark("insp-status", "danger", Game.insp_mood == MOOD_DANGER);
+    }
+
+    fn show_dialog() {
+        if scrim == null { return; }
+        World.set_active(scrim, Game.dialog > 0.0);
+    }
+
+    // The level, where happiness is heading, and each factor as signed points.
     fn show_report() {
         let report = World.find("report");
         if report == null { return; }
@@ -45,40 +212,33 @@ script Hud {
         World.set_active(report, open);
         mark("civic", "open", open);
         if !open { return; }
-        text("report-lede", "Heading for " + Game.ap_target.fixed(0) + "%");
+        var next = "the biggest borough there is";
+        if Game.level < 5.0 {
+            next = Game.population.fixed(0) + " of " + Game.next_at.fixed(0) + " residents to "
+                + level_name(Game.level + 1.0);
+        }
+        text("report-level", level_name(Game.level) + " · " + next);
+        text("report-lede", "Happiness heading for " + Game.hp_target.fixed(0) + "%");
         text("report-worry", biggest_worry());
-        factor("work", Game.ap_work);
-        factor("filled", Game.ap_filled);
-        factor("air", Game.ap_air);
-        factor("credit", Game.ap_credit);
-        factor("parks", Game.ap_parks);
-        factor("growth", Game.ap_growth);
+        factor("work", Game.hp_work);
+        factor("air", Game.hp_air);
+        factor("green", Game.hp_green);
+        factor("health", Game.hp_health);
+        factor("schools", Game.hp_schools);
+        factor("safety", Game.hp_safety);
     }
 
-    // The factor costing the most, in words.
+    // What would help most, in words.
     fn biggest_worry() -> String {
-        var worst = 0.0;
-        var words = "Residents are content.";
-        if Game.ap_work < worst {
-            worst = Game.ap_work;
-            words = Game.jobless.fixed(0) + " residents have no work";
-        }
-        if Game.ap_air < worst {
-            worst = Game.ap_air;
-            words = Game.smoky_homes.fixed(0) + " homes are under smoke";
-        }
-        if Game.ap_credit < worst {
-            worst = Game.ap_credit;
-            words = "The council is in debt";
-        }
-        if Game.ap_filled < worst {
-            worst = Game.ap_filled;
-            words = "Jobs are going unfilled";
-        }
-        return words;
+        if Game.hp_work < -4.0 { return Game.jobless.fixed(0) + " residents have no work"; }
+        if Game.hp_air < -4.0 { return Game.smoky_homes.fixed(0) + " homes are under smoke"; }
+        if Game.population > 0.0 && Game.hp_green < 6.0 { return "More homes would like a park nearby"; }
+        if Game.level >= 2.0 && Game.hp_health < 4.0 { return "A clinic would help"; }
+        if Game.level >= 2.0 && Game.hp_schools < 4.0 { return "A school would help"; }
+        if Game.level >= 3.0 && Game.hp_safety < 5.0 { return "Police and fire cover would help"; }
+        return "Residents are content.";
     }
 
-    // A factor's points, red when it costs votes.
     fn factor(key: String, points: number) {
         var value = "±0";
         if points > 0.0 { value = "+" + points.fixed(0); }
@@ -90,9 +250,7 @@ script Hud {
         mark("report-" + key + "-value", "good", points > 0.0);
     }
 
-    fn element(id: String) -> Entity {
-        return World.find(id);
-    }
+    // --- Helpers --------------------------------------------------------------------
 
     fn text(id: String, words: String) {
         let e = World.find(id);
@@ -109,95 +267,14 @@ script Hud {
         if e != null { Ui.set_class(e, class_name, on); }
     }
 
-    fn show_stats() {
-        var money = "$" + Game.money.fixed(0);
-        if Game.money < 0.0 { money = "-$" + (-Game.money).fixed(0); }
-        text("stat-money-value", money);
-        mark("stat-money", "danger", Game.money < 0.0);
-        text("stat-pop-value", Game.population.fixed(0));
-        text("stat-jobs-value", Game.jobs.fixed(0));
-        var flow = "+$" + Game.income.fixed(0) + "/mo";
-        if Game.income < 0.0 { flow = "-$" + (-Game.income).fixed(0) + "/mo"; }
-        text("stat-money-trend", flow);
-        mark("stat-money-trend", "down", Game.income < 0.0);
-        text("date", month_name(Game.month) + " · Year " + Game.year.fixed(0));
+    fn show(id: String, on: bool) {
+        let e = World.find(id);
+        if e != null { World.set_active(e, on); }
     }
 
-    fn show_approval() {
-        text("approval-value", Game.approval.fixed(0) + "%");
-        var arrow = "";
-        if Game.trend > 0.0 { arrow = "▲"; }
-        if Game.trend < 0.0 { arrow = "▼"; }
-        text("approval-trend", arrow);
-        mark("approval-trend", "up", Game.trend > 0.0);
-        mark("approval-trend", "down", Game.trend < 0.0);
-        fill("approval-fill", Game.approval / 100.0);
-        mark("approval-meter", "warn", Game.approval < 60.0 && Game.approval >= 50.0);
-        mark("approval-meter", "danger", Game.approval < 50.0);
-        let left = 13.0 - Game.month;
-        var vote = "Vote in " + left.fixed(0) + " months";
-        if left <= 1.0 { vote = "Vote this month"; }
-        if left == 2.0 { vote = "Vote next month"; }
-        if Game.voted_out > 0.0 { vote = "Voted out"; }
-        text("vote", vote);
-        mark("vote", "soon", left <= 2.0 && Game.voted_out == 0.0);
-    }
-
-    fn show_tools() {
-        var index = 0.0;
-        for tool in tools {
-            Ui.set_class(tool, "selected", index == Game.tool);
-            index += 1.0;
-        }
-        fill("tool-homes-want-fill", Game.want_homes / 20.0);
-        fill("tool-shops-want-fill", Game.want_shops / 20.0);
-        fill("tool-works-want-fill", Game.want_works / 20.0);
-        let fast = Game.speed > 1.0;
-        mark("speed", "fast", fast);
-        if fast { text("speed-cost", "4x"); } else { text("speed-cost", "1x"); }
-    }
-
-    // A message shows for a few seconds; a new one, even with the same words,
-    // shows afresh and replays the toast's flash.
-    fn show_toast(dt: number) {
-        if toast == null { return; }
-        if Game.toast_serial != seen_serial {
-            seen_serial = Game.toast_serial;
-            toast_left = TOAST_SECONDS;
-            World.set_active(toast, false);
-            Ui.set_class(toast, "warn", Game.toast_mood == MOOD_WARN);
-            // A tick for things done, a triangle for everything else.
-            let good = World.find("toast-good");
-            let alert = World.find("toast-icon");
-            if good != null { World.set_active(good, Game.toast_mood == MOOD_GOOD); }
-            if alert != null { World.set_active(alert, Game.toast_mood != MOOD_GOOD); }
-        }
-        if toast_left > 0.0 { toast_left -= dt; }
-        World.set_active(toast, toast_left > 0.0);
-    }
-
-    fn show_inspector() {
-        if inspector == null { return; }
-        let open = Game.inspected >= 0.0 && Game.dialog == 0.0;
-        World.set_active(inspector, open);
-        if !open { return; }
-        let dot = World.find("insp-dot");
-        if dot != null {
-            Ui.set_class(dot, "road", Game.insp_kind == 1.0);
-            Ui.set_class(dot, "homes", Game.insp_kind == 2.0);
-            Ui.set_class(dot, "shops", Game.insp_kind == 3.0);
-            Ui.set_class(dot, "works", Game.insp_kind == 4.0);
-            Ui.set_class(dot, "park", Game.insp_kind == 5.0);
-            Ui.set_class(dot, "power", Game.insp_kind == 6.0);
-        }
-        mark("insp-status", "warn", Game.insp_mood == MOOD_WARN);
-        mark("insp-status", "danger", Game.insp_mood == MOOD_DANGER);
-    }
-
-    fn show_dialog() {
-        if scrim == null { return; }
-        World.set_active(scrim, Game.dialog > 0.0);
-        if dialog != null { Ui.set_class(dialog, "lost", Game.dialog == 2.0); }
+    fn level_name(lv: number) -> String {
+        let names = ["Hamlet", "Village", "Small town", "Town", "City", "Big city"];
+        return names[clamp(lv, 0.0, 5.0)];
     }
 
     fn month_name(m: number) -> String {

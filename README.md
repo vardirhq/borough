@@ -4,8 +4,10 @@ A small city builder for phones and desktops, made with the
 [Sindri](https://github.com/vardirhq/sindri-engine) engine.
 
 Lay roads, zone land for homes, shops and works, and watch the borough grow
-where it is wanted. Every winter the council votes: keep residents in work and
-out of the smoke, or be voted out.
+where it is wanted. Bring power and water, open clinics, schools, police and
+fire stations, plant parks and trees: a happier borough draws more neighbours
+and grows taller. It is a calm builder: nothing is lost, the borough levels
+up from hamlet to big city as it grows, and goals suggest what to try next.
 
 Play it in a browser at <https://vardirhq.github.io/borough/> once `main` has
 deployed (WebGPU: a recent Chrome, Edge or Safari).

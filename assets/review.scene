@@ -1165,9 +1165,9 @@
       "name": "park",
       "transform_3d": {
         "position": [
-          3.9600000000000004,
+          -5.5,
           0,
-          -0.6
+          -2.6
         ],
         "rotation": [
           0,
@@ -1193,9 +1193,9 @@
       "name": "power-plant",
       "transform_3d": {
         "position": [
-          3.9600000000000004,
+          -4.4,
           0,
-          0.7000000000000001
+          -2.6
         ],
         "rotation": [
           0,
@@ -1212,6 +1212,258 @@
       "components": {
         "sindri.model": {
           "asset": "models/buildings/power-plant.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "wind-turbine",
+      "name": "wind-turbine",
+      "transform_3d": {
+        "position": [
+          -3.3000000000000003,
+          0,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/wind-turbine.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "water-tower",
+      "name": "water-tower",
+      "transform_3d": {
+        "position": [
+          -2.2,
+          0,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/water-tower.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "clinic",
+      "name": "clinic",
+      "transform_3d": {
+        "position": [
+          -1.1,
+          0,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/clinic.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "school",
+      "name": "school",
+      "transform_3d": {
+        "position": [
+          0.0,
+          0,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/school.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "police",
+      "name": "police",
+      "transform_3d": {
+        "position": [
+          1.1,
+          0,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/police.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "fire-station",
+      "name": "fire-station",
+      "transform_3d": {
+        "position": [
+          2.2,
+          0,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/fire-station.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "playground",
+      "name": "playground",
+      "transform_3d": {
+        "position": [
+          3.3000000000000003,
+          0,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/playground.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "plaza",
+      "name": "plaza",
+      "transform_3d": {
+        "position": [
+          4.4,
+          0,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/plaza.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "tree",
+      "name": "tree",
+      "transform_3d": {
+        "position": [
+          5.5,
+          0,
+          -2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/tree.glb",
           "layer": 0
         }
       }

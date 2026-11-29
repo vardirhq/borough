@@ -176,11 +176,151 @@ def trend_up(d):
     poly(d, [(15, 5), (22, 5), (22, 12)])
 
 
+T = (0, 0, 0, 0)
+
+
+def zones(d):
+    # Four plots on a grid: the zoning category.
+    for x0, y0 in ((3, 3), (13, 3), (3, 13), (13, 13)):
+        box(d, x0, y0, x0 + 8, y0 + 8, 1.6)
+
+
+def utilities(d):
+    # A bolt and a drop side by side: power and water.
+    poly(d, [(8, 2), (3, 13), (7.5, 13), (5, 22), (12, 9.5), (7.5, 9.5), (10.5, 2)])
+    poly(d, [(17, 7), (21.5, 15), (12.5, 15)])
+    circle(d, 17, 16.5, 4.5)
+
+
+def services(d):
+    # A civic building: pediment, columns, steps.
+    poly(d, [(12, 2.5), (22, 8), (2, 8)])
+    for x in (4.5, 9, 13.5, 18):
+        box(d, x, 9.5, x + 1.8, 18, 0.3)
+    box(d, 2.5, 19, 21.5, 21.5, 0.5)
+
+
+def leisure(d):
+    # A bench under a tree.
+    circle(d, 12, 8, 6)
+    box(d, 11, 10, 13, 15, 0.3)
+    box(d, 3, 15.5, 21, 17.5, 0.6)
+    box(d, 5, 17.5, 6.8, 21.5, 0.3)
+    box(d, 17.2, 17.5, 19, 21.5, 0.3)
+
+
+def wind(d):
+    box(d, 11, 10, 13, 22, 0.5)
+    circle(d, 12, 9, 2)
+    poly(d, [(11.2, 8.5), (12.8, 8.5), (13.2, 1.5), (10.8, 1.5)])
+    poly(d, [(12.8, 9.6), (13.6, 8.2), (20, 12.8), (18.8, 14.8)])
+    poly(d, [(11.2, 9.6), (10.4, 8.2), (4, 12.8), (5.2, 14.8)])
+
+
+def tower(d):
+    box(d, 5, 3, 19, 12, 3)
+    for x in (6.5, 16):
+        line(d, [(x + 0.7, 12), (x + 0.7 + (1.5 if x < 10 else -1.5) * -1, 21.5)], 1.8)
+    line(d, [(8, 17), (16, 17)], 1.6)
+
+
+def clinic(d):
+    box(d, 3, 3, 21, 21, 4)
+    box(d, 10, 6.5, 14, 17.5, 0.6, fill=T)
+    box(d, 6.5, 10, 17.5, 14, 0.6, fill=T)
+
+
+def school(d):
+    # A mortarboard.
+    poly(d, [(12, 4), (23, 9.5), (12, 15), (1, 9.5)])
+    poly(d, [(6, 12), (18, 12), (18, 18), (12, 20.5), (6, 18)])
+    line(d, [(20.5, 10.5), (20.5, 17)], 1.4)
+
+
+def police(d):
+    # A shield with a star.
+    poly(d, [(12, 2), (21, 5.5), (20, 14), (12, 22), (4, 14), (3, 5.5)])
+    star = []
+    for i in range(10):
+        a = -math.pi / 2 + i * math.pi / 5
+        r = 4.2 if i % 2 == 0 else 1.8
+        star.append((12 + r * math.cos(a), 11.5 + r * math.sin(a)))
+    poly(d, star, fill=T)
+
+
+def fire(d):
+    # A flame.
+    poly(d, [(12, 2), (17.5, 9), (19, 14), (17, 19.5), (12, 22), (7, 19.5), (5, 14), (7, 9.5), (9, 12)])
+    poly(d, [(12, 11), (15, 15.5), (14.5, 19), (12, 20.5), (9.5, 19), (9, 16)], fill=T)
+
+
+def playground(d):
+    # A swing: frame, ropes and a seat.
+    line(d, [(3, 21), (7, 4), (17, 4), (21, 21)], 2.2)
+    line(d, [(10, 4), (10, 15)], 1.3)
+    line(d, [(14, 4), (14, 15)], 1.3)
+    box(d, 8.5, 15, 15.5, 17.2, 0.6)
+
+
+def plaza(d):
+    # A fountain: a basin and a rising jet.
+    box(d, 2.5, 16, 21.5, 21, 2)
+    box(d, 6, 12.5, 18, 15, 1)
+    box(d, 10.8, 7, 13.2, 13, 0.5)
+    for cx, cy in ((12, 4.5), (6.5, 8.5), (17.5, 8.5)):
+        circle(d, cx, cy, 1.9)
+
+
+def tree(d):
+    poly(d, [(12, 1.5), (19.5, 12), (15.5, 12), (21, 18.5), (3, 18.5), (8.5, 12), (4.5, 12)])
+    box(d, 10.5, 18.5, 13.5, 22.5, 0.4)
+
+
+def lock(d):
+    circle(d, 12, 8.5, 5, fill=None, outline=W, width=2.2)
+    box(d, 5, 10, 19, 21.5, 2)
+    circle(d, 12, 15, 1.8, fill=T)
+
+
+def pause(d):
+    box(d, 6, 4, 10, 20, 1)
+    box(d, 14, 4, 18, 20, 1)
+
+
+def star(d):
+    points = []
+    for i in range(10):
+        a = -math.pi / 2 + i * math.pi / 5
+        r = 10.5 if i % 2 == 0 else 4.4
+        points.append((12 + r * math.cos(a), 12.8 + r * math.sin(a)))
+    poly(d, points)
+
+
+def flag(d):
+    box(d, 4, 2.5, 6.4, 22, 0.6)
+    poly(d, [(6.4, 3.5), (20.5, 3.5), (16.5, 8.5), (20.5, 13.5), (6.4, 13.5)])
+
+
+def undo(d):
+    # A curved arrow turning back to the left.
+    d.arc([p(5, 6), p(21, 21)], start=180, end=360 + 90, fill=W, width=int(2.6 * U))
+    poly(d, [(1.5, 13.5), (9, 13.5), (5.2, 7.5)])
+
+
+def water(d):
+    poly(d, [(12, 2), (18.5, 12.5), (5.5, 12.5)])
+    circle(d, 12, 14.5, 6.5)
+
+
 ICONS = {
     "look": look, "road": road, "homes": homes, "shops": shops, "works": works,
     "clear": clear, "park": park, "power": power, "fast": fast, "play": play,
     "coin": coin, "people": people, "jobs": jobs, "heart": heart, "ballot": ballot,
     "smoke": smoke, "alert": alert, "close": close, "trend-up": trend_up, "check": check,
+    "zones": zones, "utilities": utilities, "services": services, "leisure": leisure,
+    "wind": wind, "tower": tower, "clinic": clinic, "school": school, "police": police,
+    "fire": fire, "playground": playground, "plaza": plaza, "tree": tree, "lock": lock,
+    "pause": pause, "star": star, "flag": flag, "water": water, "undo": undo,
 }
 
 

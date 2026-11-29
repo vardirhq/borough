@@ -7,10 +7,11 @@ anything remembered from earlier sessions.
 ## What this is
 
 Borough is a small city builder for the Sindri engine, made to be played on a
-phone as much as at a desk: tap to build, drag to pan, pinch to zoom. You lay
-roads, zone land for homes, shops and works, and the borough grows where its
-zones are wanted. Every winter the council votes, and approval under half puts
-you out. `docs/plan.md` is the design and the order of work; read it before
+phone as much as at a desk: plan with a finger, confirm with Build, pan with
+two. You lay roads, zone land for homes, shops and works, and the borough
+grows where its zones are wanted; utilities, services and leisure decide how
+happy residents are and how tall it grows. It is a calm builder: there is no
+way to lose. Levels open new buildings, and goals suggest what to try next. `docs/plan.md` is the design and the order of work; read it before
 changing how the game plays.
 
 It is an **external project**: nothing in the engine depends on it. CI builds
@@ -24,7 +25,8 @@ here in its own pull request.
 - `assets/` is the asset root. Asset paths in scenes, prefabs and scripts are
   relative to it (`models/buildings/homes-1-1.glb`).
 - `assets/scripts/*.decay`: `city.decay` is the model and controller (land,
-  tools, painting, growth, money, approval, the vote, the inspector's words);
+  tools and the build menu, plans and Undo, coverage, growth, money,
+  happiness, levels, goals, the inspector's words);
   `hud.decay` is the view, drawing the board into the interface; `camera.decay`
   the camera.
 - `assets/ui/borough.weave` is the interface's stylesheet; `tools/ui.py` is
@@ -74,7 +76,7 @@ ids, classes and placeholder words. `assets/ui/borough.weave` is the CSS:
 every size, colour, gap and layout, design tokens as `--variables` on `.hud`,
 and the phone layouts as `@media` rules at the end. Decay never places or
 sizes an element; it sets words (`Ui.set_text`), meters (`Ui.set_fill`),
-state classes (`Ui.set_class`: `.selected`, `.warn`, `.danger`, `.soon`) and
+state classes (`Ui.set_class`: `.selected`, `.locked`, `.warn`, `.danger`) and
 shows or hides whole elements (`World.set_active`).
 
 - Read `sindri capabilities weave-guide` before writing Weave; it is close to

@@ -62,10 +62,14 @@ state), and no 3D instancing for a genre whose whole point is many buildings.
 
 - `sindri play run --steps "…"` with `expect:` is the single most useful tool
   here. A failed expectation exits 1 and reports what was there instead, so a
-  play run is a test. Borough has six: toolbar, painting a line, panning with
-  the Look tool, the inspector, a first year that is re-elected, a lost vote,
-  and the stakes report. They caught real regressions while rebuilding the
-  interface.
+  play run is a test. Borough has twelve, from the toolbar and its trays to
+  planning, resizing and moving a road before building it, a first year that
+  levels up, services, goals and saves. They caught real regressions while
+  rebuilding the interface and the rules.
+- `probe:<x>,<y>` says which element a pixel shows and which one a press
+  there would reach. It settled in one run that a button was laid out where
+  the test pressed, which pointed the search for why it never saw the press
+  at the stylesheet's animation (see Weave, 10).
 - `click:<id>` presses a laid-out UI element by id, so interface tests do not
   depend on pixel positions. `move`, `down` and `up` drive the world.
 - `shot:` and `render capture` work in CI on software Vulkan (Mesa lavapipe),
@@ -74,7 +78,7 @@ state), and no 3D instancing for a genre whose whole point is many buildings.
 **Friction**
 
 - *Confirmed.* A board value that no script has written yet is reported as
-  "nothing", so `expect:voted_out=0` fails until a script writes it. Borough
+  "nothing", so `expect:planned=0` fails until a script writes it. Borough
   writes every value once at start. Reporting a `state` field's declared
   starting value would remove the boilerplate.
 - *Confirmed.* `click:` takes an entity **id**, while `World.find` in Decay
@@ -103,6 +107,12 @@ state), and no 3D instancing for a genre whose whole point is many buildings.
   script (`hud.decay`) that only renders the board worked cleanly.
 
 **Gaps**
+
+- *Confirmed.* **A function cannot change a `List` or `Map` passed to it**:
+  parameters are `let`, and the checker says so clearly ("`marks` is a
+  `let`, so it cannot change"). Borough's five maps of floating signs became
+  one map keyed by cell and sign, so one function can keep them. Fine once
+  known; the guide could say it next to collections.
 
 1. *Confirmed.* **A script reaches a prefab only through an exported field.**
    Borough's City script declares 44 `@export let …: Prefab` fields (one per model) and long
@@ -169,9 +179,12 @@ together at 1280×720, 390×844 and 844×390.
    parent's size. Borough keeps meter fills in the flow instead.
 4. *Confirmed.* **No way to change an image's picture**, from Weave or Decay.
    An icon that depends on state is two elements, one shown at a time.
-5. *Observed.* **`text-wrap: word` on a fixed-width text whose words a script
-   sets did not wrap**; the line ran past both edges. Borough keeps runtime
-   text to one short line.
+5. *Confirmed, fixed in the engine.* **`text-wrap: word` did nothing unless
+   the scene had written a `bounds` on the text.** The stylesheet only
+   updated a `bounds` array the scene already had; a text that left it to
+   its default never got a box to wrap in, so a long message ran off both
+   edges of a phone. Fixed in vardirhq/sindri-engine#710; until Borough's
+   pin moves past it, `tools/ui.py` writes `"bounds": [0, 0]` on every text.
 6. *Observed.* **On a portrait screen (390×844), a label sized to its words is
    placed a little left of where it should be, by up to about 18px, and by
    different amounts for labels of the same length.** The same layout at
@@ -197,6 +210,18 @@ together at 1280×720, 390×844 and 844×390.
 9. *Opinion.* There is no `display: none`; hiding is `World.set_active` from
    Decay. That is workable, but a class-driven `hidden` would let the
    stylesheet own visibility the way it owns everything else.
+10. *Confirmed.* **An animation that moves `y` replaces the element's own
+    `y`, and pressing a child restarts it.** The Build bar rose into place
+    with `@keyframes` from one `y` to another; a press on its button
+    restarted the animation, the bar jumped away from under the pointer, and
+    the release landed on the land, so `Ui.is_pressed` never fired. Borough
+    no longer animates anything with a button in it. An animation that
+    offsets from the element's place (like CSS `transform: translateY`)
+    rather than replacing it, and one that does not restart on `:active`,
+    would make entrance animations safe.
+11. *Observed.* `@keyframes` inside `@media` passed `project check`, but
+    whether they replace the outer ones on a phone was not confirmed, so
+    Borough no longer relies on it.
 
 ## Assets and rendering
 
@@ -248,3 +273,5 @@ together at 1280×720, 390×844 and 844×390.
    writes it.
 8. **Stacking for UI**: a `z-index` that lifts an element and its subtree, so
    overlays are the stylesheet's to order.
+9. **Entrance animations that offset rather than replace** an element's
+   position, and that a press does not restart.
