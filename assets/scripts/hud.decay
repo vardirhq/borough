@@ -178,7 +178,7 @@ script Hud {
             show("toast-icon", Game.toast_mood != MOOD_GOOD);
         }
         if toast_left > 0.0 { toast_left -= dt; }
-        World.set_active(toast, toast_left > 0.0);
+        World.set_active(toast, toast_left > 0.0 || (Game.planned > 0.0 && Game.plan_roadless > 0.0));
     }
 
     fn show_inspector() {
