@@ -74,8 +74,8 @@ the Look tool's card says what would help, in words.
 ### Planning views and budget
 
 Use Map to see road access or power, water, health, school, police, fire and
-green coverage for zoned tiles. Green outlines mean covered and red means
-missing; the view name and legend stay on screen. While planning a utility,
+green coverage. Green outlines show accessible or covered tiles and red marks
+zoned lots missing the selected service; the view name and legend stay on screen. While planning a utility,
 service or park, green outlines mark existing coverage and blue outlines mark
 newly covered tiles. Coverage is the actual square tile radius used by the
 simulation, not a road network. Replacing a service excludes that service's

@@ -115,6 +115,7 @@ state Game {
     var overlay: number = 0.0;
     var map_menu: number = 0.0;
     var overlay_total: number = 0.0;
+    var overlay_open: number = 0.0;
     var overlay_served: number = 0.0;
     var overlay_new: number = 0.0;
     var overlay_existing: number = 0.0;
@@ -1723,6 +1724,19 @@ script City {
     // Maps use precisely the flags in spread_cover. Road access is the
     // same predicate that blocks growth. Preview coverage uses the same
     // square reach as spread_cover, including each hospital footprint cell.
+    // An empty tile is accessible immediately beside a road or behind one
+    // existing zoned tile, using the same two-row rule as developed lots.
+    fn road_potential(c: number) -> bool {
+        if road_mask(c) > 0.0 { return true; }
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        if z > 1.0 && is_zone(kind[c - SIZE]) && kind[c - SIZE * 2.0] == ROAD { return true; }
+        if x < SIZE - 2.0 && is_zone(kind[c + 1.0]) && kind[c + 2.0] == ROAD { return true; }
+        if z < SIZE - 2.0 && is_zone(kind[c + SIZE]) && kind[c + SIZE * 2.0] == ROAD { return true; }
+        if x > 1.0 && is_zone(kind[c - 1.0]) && kind[c - 2.0] == ROAD { return true; }
+        return false;
+    }
+
     fn overlay_flag(view: number) -> number {
         if view == 2.0 { return HAS_POWER; }
         if view == 3.0 { return HAS_WATER; }
@@ -1763,6 +1777,7 @@ script City {
     fn update_map() {
         map_dirty = false;
         Game.overlay_total = 0.0;
+        Game.overlay_open = 0.0;
         Game.overlay_served = 0.0;
         Game.overlay_new = 0.0;
         Game.overlay_existing = 0.0;
@@ -1794,13 +1809,18 @@ script City {
                 if existing && subtract_source { existing = covered_by_sources(c, sources); }
                 if proposed && !existing { style = 3.0; Game.overlay_new += 1.0; }
                 else if existing && (proposed || is_zone(kind[c])) { style = 1.0; Game.overlay_existing += 1.0; }
-            } else if Game.overlay > 0.0 && is_zone(kind[c]) {
-                Game.overlay_total += 1.0;
+            } else if Game.overlay > 0.0 {
+                let zoned = is_zone(kind[c]);
                 var served = false;
-                if Game.overlay == 1.0 { served = access_mask(c) > 0.0; }
-                else { served = has(c, flag); }
-                if served { style = 1.0; Game.overlay_served += 1.0; }
-                else { style = 2.0; }
+                if Game.overlay == 1.0 {
+                    if zoned { served = access_mask(c) > 0.0; }
+                    else if kind[c] == EMPTY { served = road_potential(c); }
+                } else if kind[c] != WATER { served = has(c, flag); }
+                if zoned {
+                    Game.overlay_total += 1.0;
+                    if served { Game.overlay_served += 1.0; } else { style = 2.0; }
+                } else if served { Game.overlay_open += 1.0; }
+                if served { style = 1.0; }
             }
             if Game.inspected >= 0.0 && footprint[Game.inspected] > 0.0 && owner(c) == Game.inspected {
                 style = 4.0;

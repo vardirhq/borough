@@ -5,6 +5,7 @@ key:P
 key:Digit3
 key:Enter
 click:menu-map
+shot:map-menu
 click:map-road
 expect:overlay=1
 expect:overlay_total=1
@@ -15,6 +16,7 @@ key:ArrowDown
 key:Enter
 expect:overlay_total=1
 expect:overlay_served=1
+expect:overlay_open>=3
 click:menu-map
 click:map-power
 expect:overlay=2
