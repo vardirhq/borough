@@ -1,0 +1,65 @@
+// The sky: a day that turns while the borough runs.
+//
+// One day is DAY_SECONDS of game time (fast-forward turns it faster). The
+// sun climbs and sets on a fixed bearing; its light warms at the ends of the
+// day and gives way to a cool moonlight at night. Ambient light and the sky
+// colour follow, and bloom comes up after dark so the windows' faint glow
+// reads as lights left on. Night stays light enough to build by.
+
+const DAY_SECONDS: number = 90.0;
+const BEARING: number = -0.5235988;   // the sun's compass bearing, -30 degrees
+
+script Sky {
+    var clock: number = 0.3;   // the day starts mid-morning
+    fn update(dt: number) {
+        clock = (clock + dt * Game.speed / DAY_SECONDS) % 1.0;
+        Game.hour = clock * 24.0;
+        // Height of the sun: 1 at noon (clock 0.5), 0 at 6:00 and 18:00.
+        let height = sin((clock - 0.25) * 6.2831853);
+        // How much day it is, softened so dawn and dusk take a while.
+        let day = clamp(height * 2.2 + 0.35, 0.0, 1.0);
+        // How golden: strongest just around sunrise and sunset.
+        let golden = clamp(1.0 - abs(height) * 3.0, 0.0, 1.0) * day;
+
+        Game.daylight = day;
+        Game.golden = golden;
+        Game.sun_height = height;
+
+        this.environment.ambient_intensity = 0.4 + 0.15 * day;
+        this.environment.ambient_color.r = mix(0.5, 0.86, day);
+        this.environment.ambient_color.g = mix(0.56, 0.9, day);
+        this.environment.ambient_color.b = mix(0.85, 1.0, day);
+        this.environment.background.r = mix(0.13, mix(0.62, 0.95, golden), day);
+        this.environment.background.g = mix(0.17, mix(0.8, 0.68, golden), day);
+        this.environment.background.b = mix(0.3, mix(0.92, 0.55, golden), day);
+        this.environment.fog.color.r = this.environment.background.r;
+        this.environment.fog.color.g = this.environment.background.g;
+        this.environment.fog.color.b = this.environment.background.b;
+        this.environment.bloom.intensity = 0.15 + 0.5 * (1.0 - day);
+    }
+
+}
+
+// The sun follows the Sky's clock. A script can change only its own
+// entity's light (`this.light`), so this lives on the Sun.
+script Sun {
+    fn update(dt: number) {
+        let height = Game.sun_height;
+        let day = Game.daylight;
+        let golden = Game.golden;
+        let pitch = 0.2 + max(height, 0.0) * 0.85;
+        let a = sin(BEARING / 2.0);
+        let b = cos(BEARING / 2.0);
+        let c = sin(-pitch / 2.0);
+        let d = cos(-pitch / 2.0);
+        this.entity.transform.rotation = Quat(x: b * c, y: a * d, z: -a * c, w: b * d);
+        this.light.intensity = 0.55 + 1.65 * day - 0.5 * golden;
+        this.light.color.r = mix(0.6, 1.0, day);
+        this.light.color.g = mix(0.68, mix(0.95, 0.66, golden), day);
+        this.light.color.b = mix(1.0, mix(0.86, 0.42, golden), day);
+    }
+}
+
+shared fn mix(a: number, b: number, t: number) -> number {
+    return a + (b - a) * t;
+}

@@ -131,7 +131,15 @@ state), and no 3D instancing for a genre whose whole point is many buildings.
    `Scene.restart` is the one that reloads. The docs say so, but only in the
    paragraph after the table; an error or a hint on `go` to the current scene
    would catch it.
-8. *Opinion.* **The save API is right for this.** A flat key/value store with
+8. *Confirmed.* **Two more things the checker accepts and the runtime
+   refuses**, every frame: reading another entity's light
+   (`World.find("Sun").light.intensity`, "unknown path `light`"), and binding
+   a component to a local (`let sky = this.environment; sky.bloom.intensity =
+   …`, "unknown path `this.environment`"). Each fails a script on every frame
+   until fixed, so a test catches it at once, but the checker could too. A
+   script can change only its own entity's light, so Borough's sun has a
+   script of its own fed through the board.
+9. *Opinion.* **The save API is right for this.** A flat key/value store with
    text means a 24×24 borough is one 1,152-character string, and "nothing
    writes to a disk" keeps saving every change cheap.
 
@@ -181,7 +189,19 @@ together at 1280×720, 390×844 and 844×390.
   models import without fuss, and a review scene rendered in CI shows every
   model on every pull request.
 - The environment component (ambient occlusion, shadows, tone mapping, fog)
-  makes plain coloured boxes look finished.
+  makes plain coloured boxes look finished, and every field of it, and of a
+  light, can be animated from Decay, which made a day cycle a 60-line script.
+- *Confirmed.* Embedded base-colour textures in GLBs import and tile as
+  their sampler says. Borough's textures are drawn in code as greyscale
+  detail multiplied by the material colour, so the palette stays in one
+  place.
+- *Confirmed gap.* **Model textures are not mipmapped**, so fine detail
+  shimmers as the camera pulls back. Borough keeps its textures soft and
+  low-contrast because of it.
+- *Confirmed.* A material can glow (emissive) but nothing at runtime can
+  change it, so windows cannot be switched on at dusk. Borough gives windows
+  a faint constant glow that daylight drowns and the night, with bloom,
+  shows.
 - *Confirmed gap.* **3D draws are not instanced or batched** (the engine's own
   parity table says so). A built-up borough is hundreds of model instances,
   and `assets/stress.scene` is the worst case. Borough keeps its catalogue to

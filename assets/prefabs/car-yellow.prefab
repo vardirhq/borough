@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "car-yellow"
+  },
+  "entities": [
+    {
+      "id": "car-yellow",
+      "name": "car-yellow",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/ui/car-yellow.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}

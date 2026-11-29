@@ -29,6 +29,14 @@ here in its own pull request.
   the camera.
 - `assets/ui/borough.weave` is the interface's stylesheet; `tools/ui.py` is
   its element tree; `tools/icons.py` draws its icons.
+- `assets/scripts/sky.decay` holds the day: `Sky` (on the environment) keeps
+  the clock and the sky's colours, `Sun` (on the sun) turns and tints its own
+  light. A script can only change its own entity's light, and environment
+  fields must be written as full `this.environment.…` paths.
+- `tools/textures.py` draws surface textures as greyscale detail; the GLB
+  multiplies them by the material's colour. Keep them soft: the engine does
+  not mipmap model textures, so busy detail shimmers. Their PNGs use stored
+  deflate blocks so the committed models stay byte-identical everywhere.
 - `assets/borough.scene` is the game; `review.scene` shows every model;
   `stress.scene` is the land built up at its densest.
 - `tools/buildings.py` generates every model and its prefab;
@@ -89,8 +97,9 @@ shows or hides whole elements (`World.set_active`).
 
 The borough is saved under `borough.*` keys: `borough.land` is the land as
 one line of text, two digits a cell (kind, then size), and the year's numbers
-sit beside it. A new kind of cell needs a single digit; past nine, change the
-encoding and keep reading the old one. Variants are worked out from the cell,
+sit beside it. Kinds are 0 empty, 1 road, 2 homes, 3 shops, 4 works, 5 park,
+6 power, 7 copse, 8 lake: one more fits, and past nine the encoding must
+change while still reading the old one. Variants are worked out from the cell,
 not saved. In a play run the save lives in memory for the run; key `L`
 restarts the scene, which restores from it, so a test can prove a save.
 

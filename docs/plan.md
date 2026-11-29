@@ -126,10 +126,15 @@ Sindri; this list is the short form.
    of text, two digits a cell) and restored when the game opens; New borough
    clears it. Economy retuned so a careful first year with two plants stays
    in credit. Next services: a water tower, schools.
-5. **Looks and life, and textures.** Buildings that rise as they grow,
-   trees and water on the land, cars on busy roads, light that changes
-   through the day, windows that glow at dusk; textured ground, roads and
-   facades.
+5. **Done: looks, life and textures.** A lake in one corner (nothing is
+   built on it, and homes beside it count as near a park) and copses that
+   building clears; buildings that rise with a little overshoot when they
+   grow; cars that keep left, turn at junctions and double back at dead
+   ends, more as the borough fills; a 90-second day (faster on fast-forward)
+   with a golden hour, cool moonlight, and windows that glow faintly once
+   the sun is down. Generated textures: grass, asphalt, paving, brick,
+   plaster, roof tiles and concrete, as soft greyscale detail under each
+   material's colour. Still to do: streetlights, seasons, sound.
 6. **Instancing in the engine,** measured on the stress scene, then a bigger
    land.
 
