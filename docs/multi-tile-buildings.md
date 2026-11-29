@@ -6,7 +6,8 @@ A zoned area can develop into individual small buildings or combine adjacent
 cells into a single larger building, as in the spirit of Pocket City. Services,
 parks and landmarks can also occupy more than one cell. Both types must be
 understandable, editable, saved reliably and comfortable to place on a phone.
-This is planned work: the current game has one independent building per cell.
+The first playable implementation supports two-cell and four-cell zoned
+buildings, plus a 2 × 2 hospital; further improvements are listed below.
 
 ## Footprints
 
@@ -93,6 +94,23 @@ loaded city. Keep the previous recoverable save until a new write is complete;
 handle corrupt or unsupported saves explicitly rather than silently turning
 unknown data into empty land. Test migration, repeated round trips, interrupted
 or malformed writes, undo followed by save, and all supported footprints.
+
+## Current implementation and remaining work
+
+The Zones tray lets the player choose a maximum of one, two or four cells.
+Compatible vacant zones can develop into a two-cell or 2 × 2 property; the
+first release keeps those buildings at one growth stage. A 2 × 2 hospital is
+available at City. Existing towns retain their single-cell default. Inspecting
+any member resolves to the property, clearing a member clears the footprint,
+and undo and versioned save/reload restore it. Zoning skips occupied non-zone
+cells; roads and other buildings may replace zones, including a developed
+multi-cell property. A replacement preview marks the affected property.
+
+Further work: make larger buildings grow through additional visual stages,
+add more service and landmark footprints (including an asymmetric placed
+building and rotation controls), improve per-property selection highlighting,
+and broaden migration, malformed-save and map-edge testing. Measure model and
+simulation performance on actual phones and expand the visual catalogue.
 
 ## Implementation order
 
