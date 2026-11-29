@@ -34,6 +34,59 @@ script Hud {
         show_toast(dt);
         show_inspector();
         show_dialog();
+        show_report();
+    }
+
+    // Each factor as signed points, red when it costs votes.
+    fn show_report() {
+        let report = World.find("report");
+        if report == null { return; }
+        let open = Game.report > 0.0 && Game.dialog == 0.0;
+        World.set_active(report, open);
+        mark("civic", "open", open);
+        if !open { return; }
+        text("report-lede", "Heading for " + Game.ap_target.fixed(0) + "%");
+        text("report-worry", biggest_worry());
+        factor("work", Game.ap_work);
+        factor("filled", Game.ap_filled);
+        factor("air", Game.ap_air);
+        factor("credit", Game.ap_credit);
+        factor("growth", Game.ap_growth);
+    }
+
+    // The factor costing the most, in words.
+    fn biggest_worry() -> String {
+        var worst = 0.0;
+        var words = "Residents are content.";
+        if Game.ap_work < worst {
+            worst = Game.ap_work;
+            words = Game.jobless.fixed(0) + " residents have no work";
+        }
+        if Game.ap_air < worst {
+            worst = Game.ap_air;
+            words = Game.smoky_homes.fixed(0) + " homes are under smoke";
+        }
+        if Game.ap_credit < worst {
+            worst = Game.ap_credit;
+            words = "The council is in debt";
+        }
+        if Game.ap_filled < worst {
+            worst = Game.ap_filled;
+            words = "Jobs are going unfilled";
+        }
+        return words;
+    }
+
+    // A factor's points, red when it costs votes.
+    fn factor(key: String, points: number) {
+        var value = "±0";
+        if points > 0.0 { value = "+" + points.fixed(0); }
+        if points < 0.0 { value = points.fixed(0); }
+        text("report-" + key + "-value", value);
+        // The value's colour, not the row's: restyling a row whose label
+        // sizes to its words lays it out too wide on a tall screen.
+        mark("report-" + key + "-value", "bad", points < 0.0);
+        mark("report-" + key + "-value", "good", points > 0.0);
     }
 
     fn element(id: String) -> Entity {
@@ -62,11 +115,21 @@ script Hud {
         mark("stat-money", "danger", Game.money < 0.0);
         text("stat-pop-value", Game.population.fixed(0));
         text("stat-jobs-value", Game.jobs.fixed(0));
+        var flow = "+$" + Game.income.fixed(0) + "/mo";
+        if Game.income < 0.0 { flow = "-$" + (-Game.income).fixed(0) + "/mo"; }
+        text("stat-money-trend", flow);
+        mark("stat-money-trend", "down", Game.income < 0.0);
         text("date", month_name(Game.month) + " · Year " + Game.year.fixed(0));
     }
 
     fn show_approval() {
         text("approval-value", Game.approval.fixed(0) + "%");
+        var arrow = "";
+        if Game.trend > 0.0 { arrow = "▲"; }
+        if Game.trend < 0.0 { arrow = "▼"; }
+        text("approval-trend", arrow);
+        mark("approval-trend", "up", Game.trend > 0.0);
+        mark("approval-trend", "down", Game.trend < 0.0);
         fill("approval-fill", Game.approval / 100.0);
         mark("approval-meter", "warn", Game.approval < 60.0 && Game.approval >= 50.0);
         mark("approval-meter", "danger", Game.approval < 50.0);

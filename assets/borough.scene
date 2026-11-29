@@ -198,7 +198,9 @@
             "lot_shops": "prefabs/lot-shops.prefab",
             "lot_works": "prefabs/lot-works.prefab",
             "cursor": "prefabs/cursor.prefab",
-            "cursor_bad": "prefabs/cursor-bad.prefab"
+            "cursor_bad": "prefabs/cursor-bad.prefab",
+            "mark_road": "prefabs/mark-road.prefab",
+            "mark_smoke": "prefabs/mark-smoke.prefab"
           }
         }
       }
@@ -474,6 +476,31 @@
       "parent": "stat-money"
     },
     {
+      "id": "stat-money-trend",
+      "name": "stat-money-trend",
+      "components": {
+        "sindri.ui.text": {
+          "text": "+0/mo",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-trend"
+          ]
+        }
+      },
+      "parent": "stat-money"
+    },
+    {
       "id": "stat-pop",
       "name": "stat-pop",
       "components": {
@@ -656,6 +683,9 @@
           "layer": 120,
           "anchor": "center"
         },
+        "sindri.ui.button": {
+          "label": "Council report"
+        },
         "weave.style": {
           "classes": [
             "civic"
@@ -739,6 +769,31 @@
         "weave.style": {
           "classes": [
             "approval-value"
+          ]
+        }
+      },
+      "parent": "civic-head"
+    },
+    {
+      "id": "approval-trend",
+      "name": "approval-trend",
+      "components": {
+        "sindri.ui.text": {
+          "text": "",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "approval-trend"
           ]
         }
       },
@@ -1188,6 +1243,787 @@
         }
       },
       "parent": "inspector"
+    },
+    {
+      "id": "report",
+      "name": "report",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 110,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "report-head",
+      "name": "report-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-head"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-title",
+      "name": "report-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Council report",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-title"
+          ]
+        }
+      },
+      "parent": "report-head"
+    },
+    {
+      "id": "report-spacer",
+      "name": "report-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-head"
+    },
+    {
+      "id": "report-close",
+      "name": "report-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "report-head"
+    },
+    {
+      "id": "report-lede",
+      "name": "report-lede",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Heading for 70%",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 121,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-lede"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-worry",
+      "name": "report-worry",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Residents are content.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 121,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-worry"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-work",
+      "name": "report-work",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-work-label",
+      "name": "report-work-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Work for everyone",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-work"
+    },
+    {
+      "id": "report-work-spacer",
+      "name": "report-work-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-work"
+    },
+    {
+      "id": "report-work-value",
+      "name": "report-work-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-work"
+    },
+    {
+      "id": "report-filled",
+      "name": "report-filled",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-filled-label",
+      "name": "report-filled-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Jobs filled",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-filled"
+    },
+    {
+      "id": "report-filled-spacer",
+      "name": "report-filled-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-filled"
+    },
+    {
+      "id": "report-filled-value",
+      "name": "report-filled-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-filled"
+    },
+    {
+      "id": "report-air",
+      "name": "report-air",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-air-label",
+      "name": "report-air-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Clean air",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-air"
+    },
+    {
+      "id": "report-air-spacer",
+      "name": "report-air-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-air"
+    },
+    {
+      "id": "report-air-value",
+      "name": "report-air-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-air"
+    },
+    {
+      "id": "report-credit",
+      "name": "report-credit",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-credit-label",
+      "name": "report-credit-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Council in credit",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-credit"
+    },
+    {
+      "id": "report-credit-spacer",
+      "name": "report-credit-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-credit"
+    },
+    {
+      "id": "report-credit-value",
+      "name": "report-credit-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-credit"
+    },
+    {
+      "id": "report-growth",
+      "name": "report-growth",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-growth-label",
+      "name": "report-growth-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "A growing town",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-growth"
+    },
+    {
+      "id": "report-growth-spacer",
+      "name": "report-growth-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-growth"
+    },
+    {
+      "id": "report-growth-value",
+      "name": "report-growth-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-growth"
+    },
+    {
+      "id": "report-foot",
+      "name": "report-foot",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Approval moves a third of the way there each month.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 121,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-foot"
+          ]
+        }
+      },
+      "parent": "report"
     },
     {
       "id": "dock",

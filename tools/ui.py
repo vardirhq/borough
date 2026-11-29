@@ -94,11 +94,15 @@ def hud():
         chip = t.add(f"stat-{key}", ["stat", key], box(), stats, 3)
         t.add(f"stat-{key}-icon", ["stat-icon"], image(icon), chip, 4)
         t.add(f"stat-{key}-value", ["stat-value"], text(value), chip, 4)
+        if key == "money":
+            t.add("stat-money-trend", ["stat-trend"], text("+0/mo"), chip, 4)
 
-    civic = t.add("civic", ["civic"], box(), top, 2)
+    # The approval card is a button: it opens the council report.
+    civic = t.add("civic", ["civic"], with_button(box(), "Council report"), top, 2)
     head = t.add("civic-head", ["civic-head"], box(), civic, 3)
     t.add("approval-icon", ["stat-icon", "heart"], image("heart"), head, 4)
     t.add("approval-value", ["approval-value"], text("65%"), head, 4)
+    t.add("approval-trend", ["approval-trend"], text(""), head, 4)
     t.add("vote", ["vote"], text("Vote in 12 months"), head, 4)
     meter = t.add("approval-meter", ["meter"], box(), civic, 3)
     t.add("approval-fill", ["meter-fill"], bar(), meter, 4)
@@ -119,6 +123,22 @@ def hud():
     t.add("insp-close", ["insp-close"], with_button(image("close"), "Close"), head, 3)
     t.add("insp-detail", ["insp-detail"], text("4 residents"), card, 2)
     t.add("insp-status", ["insp-status"], text("Growing: homes are wanted"), card, 2)
+
+    # --- Council report: why approval is moving ---------------------------------
+    report = t.add("report", ["report", "card"], box(), root, 1, disabled=True)
+    head = t.add("report-head", ["report-head"], box(), report, 2)
+    t.add("report-title", ["report-title"], text("Council report"), head, 3)
+    t.add("report-spacer", ["spacer"], box(), head, 3)
+    t.add("report-close", ["insp-close"], with_button(image("close"), "Close"), head, 3)
+    t.add("report-lede", ["report-lede"], text("Heading for 70%"), report, 2)
+    t.add("report-worry", ["report-worry"], text("Residents are content."), report, 2)
+    for key, label in (("work", "Work for everyone"), ("filled", "Jobs filled"), ("air", "Clean air"),
+                       ("credit", "Council in credit"), ("growth", "A growing town")):
+        row = t.add(f"report-{key}", ["report-row"], box(), report, 2)
+        t.add(f"report-{key}-label", ["report-label"], text(label), row, 3)
+        t.add(f"report-{key}-spacer", ["spacer"], box(), row, 3)
+        t.add(f"report-{key}-value", ["report-value"], text("0"), row, 3)
+    t.add("report-foot", ["report-foot"], text("Approval moves a third of the way there each month."), report, 2)
 
     # --- Dock: the tools ---------------------------------------------------------
     dock = t.add("dock", ["dock", "card"], box(), root, 1)

@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "mark-smoke"
+  },
+  "entities": [
+    {
+      "id": "mark-smoke",
+      "name": "mark-smoke",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/ui/mark-smoke.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}

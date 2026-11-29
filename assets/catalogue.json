@@ -665,6 +665,40 @@
       "triangles": 48
     },
     {
+      "name": "mark-road",
+      "kind": "ui",
+      "model": "models/ui/mark-road.glb",
+      "prefab": "prefabs/mark-road.prefab",
+      "min": [
+        -0.1046,
+        0.0,
+        -0.1046
+      ],
+      "max": [
+        0.1046,
+        0.39,
+        0.1046
+      ],
+      "triangles": 130
+    },
+    {
+      "name": "mark-smoke",
+      "kind": "ui",
+      "model": "models/ui/mark-smoke.glb",
+      "prefab": "prefabs/mark-smoke.prefab",
+      "min": [
+        -0.2,
+        -0.03,
+        -0.13
+      ],
+      "max": [
+        0.26,
+        0.3,
+        0.13
+      ],
+      "triangles": 192
+    },
+    {
       "name": "ground",
       "kind": "land",
       "model": "models/land/ground.glb",
