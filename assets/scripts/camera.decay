@@ -1,5 +1,7 @@
 // The borough camera: a three-quarter view looking down on a point of the
-// ground. Drag pans, pinch zooms; on a keyboard WASD pans and Q/E zoom.
+// ground. Two fingers (or the right mouse button, or a drag with the Look
+// tool) pan, pinch zooms; on a keyboard WASD pans and Q/E zoom. One finger
+// with a building tool belongs to City, which paints with it.
 //
 // Panning moves the point looked at along the ground, in screen directions,
 // scaled by how far away the camera is so a drag keeps the ground under the
@@ -15,6 +17,9 @@ script CityCamera {
     @export var distance: number = 26.0;
     var target_x: number = 0.0;
     var target_z: number = 0.0;
+    var two_fingers: bool = false;
+    var last_x: number = 0.0;
+    var last_y: number = 0.0;
 
     fn update(dt: number) {
         // Screen right and screen up, as directions on the ground.
@@ -24,10 +29,36 @@ script CityCamera {
         let up_z = -cos(YAW);
         let scale = distance * 0.0016;
 
-        if Gesture.dragging && !Pointer.over_ui {
-            target_x -= (right_x * Gesture.drag_x - up_x * Gesture.drag_y) * scale;
-            target_z -= (right_z * Gesture.drag_x - up_z * Gesture.drag_y) * scale;
+        // How far the hands moved the view this step, in screen pixels.
+        var dx = 0.0;
+        var dy = 0.0;
+        // One finger pans only with the Look tool; with a building tool it
+        // paints. Two fingers always pan (their midpoint), and so does the
+        // right mouse button.
+        if Game.tool == TOOL_LOOK && Game.painting == 0.0 && Input.Touch.count < 2.0
+            && Gesture.dragging && !Pointer.over_ui {
+            dx = Gesture.drag_x;
+            dy = Gesture.drag_y;
         }
+        if Input.Touch.count >= 2.0 {
+            let mx = (Input.Touch.x(0.0) + Input.Touch.x(1.0)) / 2.0;
+            let my = (Input.Touch.y(0.0) + Input.Touch.y(1.0)) / 2.0;
+            if two_fingers {
+                dx = mx - last_x;
+                dy = my - last_y;
+            }
+            last_x = mx;
+            last_y = my;
+            two_fingers = true;
+        } else {
+            two_fingers = false;
+        }
+        if Pointer.is_down("Right") || Pointer.is_down("Middle") {
+            dx = Pointer.delta.x;
+            dy = Pointer.delta.y;
+        }
+        target_x -= (right_x * dx - up_x * dy) * scale;
+        target_z -= (right_z * dx - up_z * dy) * scale;
         if Gesture.pinching && Gesture.pinch > 0.0 {
             distance = distance / Gesture.pinch;
         }

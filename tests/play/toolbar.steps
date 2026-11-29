@@ -1,10 +1,12 @@
-# The toolbar answers clicks, and the speed button toggles fast-forward.
+# The dock answers clicks, and the speed button toggles fast-forward.
 wait:0.2
-expect:tool=0
-click:tool-homes   expect:tool=1
-click:tool-shops   expect:tool=2
-click:tool-works   expect:tool=3
-click:tool-clear   expect:tool=4
-click:tool-road    expect:tool=0
-click:speed   expect:speed=4
-click:speed   expect:speed=1
+expect:tool=1
+click:tool-look    expect:tool=0
+click:tool-homes   expect:tool=2
+click:tool-shops   expect:tool=3
+click:tool-works   expect:tool=4
+click:tool-clear   expect:tool=5
+click:tool-road    expect:tool=1
+click:speed        expect:speed=4
+click:speed        expect:speed=1
+shot:dock

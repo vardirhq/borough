@@ -75,6 +75,7 @@ MATERIALS = {
     "tree": Material("#4f8f4a", 0.95),
     "trunk": Material("#7a5a3e", 0.95),
     "cursor": Material("#ffffff", 0.5, 0.0, "#ffffff", 1.2),
+    "cursor-bad": Material("#e05a4f", 0.5, 0.0, "#e05a4f", 1.2),
     "smoke": Material("#d9d6d0", 0.95),
     "tank": Material("#d9dde0", 0.45, 0.3),
 }
@@ -315,10 +316,11 @@ def lot(mesh, zone):
         mesh.box("paint", (0, 0.014, sx * 0.45), (0.9, 0.004, 0.02))
 
 
-def cursor(mesh):
+def cursor(mesh, material="cursor"):
+    """A frame round one cell: where a tool will land, or (red) where it cannot."""
     for sx in (-1, 1):
-        mesh.box("cursor", (sx * 0.48, 0.04, 0), (0.04, 0.04, 1.0))
-        mesh.box("cursor", (0, 0.04, sx * 0.48), (1.0, 0.04, 0.04))
+        mesh.box(material, (sx * 0.46, 0.04, 0), (0.06, 0.05, 0.98))
+        mesh.box(material, (0, 0.04, sx * 0.46), (0.98, 0.05, 0.06))
 
 
 def ground(mesh, size):
@@ -347,6 +349,7 @@ def catalogue():
     for zone in ZONES:
         items.append((f"lot-{zone}", "lots", lambda m, z=zone: lot(m, z)))
     items.append(("cursor", "ui", cursor))
+    items.append(("cursor-bad", "ui", lambda m: cursor(m, "cursor-bad")))
     items.append(("ground", "land", lambda m: ground(m, GROUND_SIZE)))
     return items
 

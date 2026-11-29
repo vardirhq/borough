@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Writes the long keyboard-driven play runs, which are tedious by hand.
+
+    python3 tests/play/make_steps.py
+
+The cursor starts on cell (12, 12). Keys: Digit1 Look, Digit2 Road, Digit3
+Homes, Digit4 Shops, Digit5 Works, Digit6 Clear; arrows move the cursor and
+Enter uses the tool on its cell.
+"""
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TOOLS = {"look": 1, "road": 2, "homes": 3, "shops": 4, "works": 5, "clear": 6}
+
+
+class Run:
+    def __init__(self, *comment):
+        self.steps = [f"# {line}" for line in comment] + ["wait:0.2"]
+        self.x, self.z = 12, 12
+
+    def go(self, x, z):
+        while self.z < z: self.steps.append("key:ArrowDown"); self.z += 1
+        while self.z > z: self.steps.append("key:ArrowUp"); self.z -= 1
+        while self.x < x: self.steps.append("key:ArrowRight"); self.x += 1
+        while self.x > x: self.steps.append("key:ArrowLeft"); self.x -= 1
+
+    def row(self, tool, x0, x1, z):
+        self.steps.append(f"key:Digit{TOOLS[tool]}")
+        self.go(x0, z)
+        for x in range(x0, x1 + 1):
+            self.steps.append("key:Enter")
+            if x < x1:
+                self.go(x + 1, z)
+        return self
+
+    def then(self, *steps):
+        self.steps += steps
+        return self
+
+    def write(self, name):
+        (HERE / f"{name}.steps").write_text("\n".join(self.steps) + "\n")
+
+
+Run("A sensible first year: homes and shops on one side of a high street,",
+    "works at the far end, out of smoke range. The council re-elects,",
+    "the dialog holds the year until it is answered.") \
+    .row("road", 3, 20, 12).row("homes", 3, 9, 11).row("shops", 3, 6, 13).row("works", 16, 20, 13) \
+    .then("expect:roads=18", "expect:lots=16", "key:F", "wait:12",
+          "expect:terms>=1", "expect:dialog=1", "expect:voted_out=0", "expect:population>=16",
+          "expect:jobs>=8", "expect:printed=re-elected", "shot:vote-won",
+          "wait:2", "expect:month=1",
+          "click:dialog-button", "expect:dialog=0", "wait:4", "expect:month>=2") \
+    .write("first-year")
+
+Run("Works beside every home: smoke over the washing lines, and the vote is lost.",
+    "The dialog's New borough starts again from the beginning.") \
+    .row("road", 6, 14, 12).row("homes", 6, 14, 11).row("works", 6, 14, 13) \
+    .then("key:F", "wait:12", "expect:voted_out=1", "expect:dialog=2", "expect:printed=voted",
+          "shot:vote-lost", "click:dialog-button", "expect:dialog=0", "expect:voted_out=0",
+          "expect:money=600", "expect:roads=0", "expect:month=1") \
+    .write("voted-out")
+
+Run("The Look tool explains a place: an empty lot with no road says so,",
+    "and the same lot beside a new road says it is waiting or growing.") \
+    .row("homes", 12, 12, 12) \
+    .then("key:Digit1", "key:Enter", "expect:inspected=300", "expect:insp_kind=2",
+          "expect:insp_mood=3", "shot:inspect-no-road") \
+    .row("road", 12, 12, 13) \
+    .then("key:Digit1", "key:ArrowUp", "key:Enter", "expect:inspected=300", "expect:insp_mood<3",
+          "key:Escape", "expect:inspected=-1") \
+    .write("inspect")

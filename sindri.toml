@@ -4,3 +4,6 @@ format_version = 1
 name = "Borough"
 main_scene = "assets/borough.scene"
 scenes = ["assets/review.scene", "assets/stress.scene"]
+
+[assets]
+include = ["ui/borough.weave"]

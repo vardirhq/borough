@@ -1,4 +1,4 @@
-// Borough: the borough itself.
+// Borough: the borough itself, its land, its tools and its year.
 //
 // The land is a SIZE x SIZE grid. A cell is empty, road, or zoned for homes,
 // shops or works. A zoned cell beside a road grows a building when its zone is
@@ -6,11 +6,14 @@
 // residents, works want workers. Money comes in every month and roads cost
 // upkeep. Every winter the council votes; approval under half and you are out.
 //
-// Everything a test or a HUD needs to read is on the shared board (`Game`).
+// This script is the model and the controller: it owns the land, reads the
+// player's hands and runs the year. Everything the interface shows, and every
+// test reads, it writes to the shared board (`Game`); `hud.decay` draws that.
 
 const SIZE: number = 24.0;
 const MONTH_SECONDS: number = 3.0;
 const GROW_SECONDS: number = 0.5;
+const LONGEST: number = 24.0;      // the longest painted line, in cells
 
 const EMPTY: number = 0.0;
 const ROAD: number = 1.0;
@@ -18,12 +21,13 @@ const HOMES: number = 2.0;
 const SHOPS: number = 3.0;
 const WORKS: number = 4.0;
 
-// Tools, in toolbar order. Also the keys 1 to 5.
-const TOOL_ROAD: number = 0.0;
-const TOOL_HOMES: number = 1.0;
-const TOOL_SHOPS: number = 2.0;
-const TOOL_WORKS: number = 3.0;
-const TOOL_CLEAR: number = 4.0;
+// Tools, in dock order. Also the keys 1 to 6.
+shared const TOOL_LOOK: number = 0.0;
+shared const TOOL_ROAD: number = 1.0;
+shared const TOOL_HOMES: number = 2.0;
+shared const TOOL_SHOPS: number = 3.0;
+shared const TOOL_WORKS: number = 4.0;
+shared const TOOL_CLEAR: number = 5.0;
 
 const ROAD_COST: number = 10.0;
 const ZONE_COST: number = 5.0;
@@ -41,7 +45,7 @@ state Game {
     var lots: number = 0.0;
     var buildings: number = 0.0;
     var tallest: number = 0.0;
-    var tool: number = 0.0;
+    var tool: number = 1.0;
     var cursor_x: number = 12.0;
     var cursor_z: number = 12.0;
     var want_homes: number = 0.0;
@@ -51,7 +55,26 @@ state Game {
     var terms: number = 0.0;
     var voted_out: number = 0.0;
     var speed: number = 1.0;
+    // Hands: whether a line is being painted, and how long it is.
+    var painting: number = 0.0;
+    var preview: number = 0.0;
+    var painted: number = 0.0;
+    // What the interface shows. Words go straight into their text elements;
+    // the board carries what the HUD styles by. `toast_serial` counts
+    // messages, so the HUD knows a new one arrived even when its words match.
+    // A mood is 0 fine, 1 good, 2 warn, 3 danger.
+    var toast_mood: number = 0.0;
+    var toast_serial: number = 0.0;
+    var inspected: number = -1.0;
+    var insp_kind: number = 0.0;
+    var insp_mood: number = 0.0;
+    var dialog: number = 0.0;
 }
+
+shared const MOOD_FINE: number = 0.0;
+shared const MOOD_GOOD: number = 1.0;
+shared const MOOD_WARN: number = 2.0;
+shared const MOOD_DANGER: number = 3.0;
 
 script City {
     @export let homes_1_1: Prefab;
@@ -92,24 +115,26 @@ script City {
     @export let lot_shops: Prefab;
     @export let lot_works: Prefab;
     @export let cursor: Prefab;
+    @export let cursor_bad: Prefab;
 
     var kind: List<number> = [];
     var level: List<number> = [];
     var variant: List<number> = [];
     var models: Map<number, Entity> = [:];
     var marker: Entity = null;
+    var good_marks: List<Entity> = [];
+    var bad_marks: List<Entity> = [];
     var month_clock: number = 0.0;
     var grow_clock: number = 0.0;
-    var message_left: number = 0.0;
     var over: bool = false;
+    var start_cell: number = -1.0;
+    var end_cell: number = -1.0;
+    var line: List<number> = [];
 
-    var stats: Entity = null;
-    var date: Entity = null;
-    var wants: Entity = null;
-    var message: Entity = null;
-    var restart: Entity = null;
     var tool_buttons: List<Entity> = [];
     var speed_button: Entity = null;
+    var close_button: Entity = null;
+    var dialog_button: Entity = null;
 
     fn start() {
         for c in 0..(SIZE * SIZE) {
@@ -118,17 +143,21 @@ script City {
             variant.push(1.0);
         }
         marker = World.spawn(this.cursor);
-        stats = World.find("Stats");
-        date = World.find("Date");
-        wants = World.find("Wants");
-        message = World.find("Message");
-        restart = World.find("Restart");
-        speed_button = World.find("Speed");
-        for name in ["Road", "Homes", "Shops", "Works", "Clear"] {
+        for i in 0..LONGEST {
+            let good = World.spawn(this.cursor);
+            World.set_active(good, false);
+            good_marks.push(good);
+            let bad = World.spawn(this.cursor_bad);
+            World.set_active(bad, false);
+            bad_marks.push(bad);
+        }
+        for name in ["tool-look", "tool-road", "tool-homes", "tool-shops", "tool-works", "tool-clear"] {
             let button = World.find(name);
             if button != null { tool_buttons.push(button); }
         }
-        if restart != null { World.set_active(restart, false); }
+        speed_button = World.find("speed");
+        close_button = World.find("insp-close");
+        dialog_button = World.find("dialog-button");
         // Write every board value once, so a run reports it from the start.
         Game.money = START_MONEY;
         Game.approval = 65.0;
@@ -136,23 +165,31 @@ script City {
         Game.voted_out = 0.0;
         Game.speed = 1.0;
         Game.tool = TOOL_ROAD;
+        Game.painting = 0.0;
+        Game.preview = 0.0;
+        Game.painted = 0.0;
+        Game.dialog = 0.0;
+        Game.inspected = -1.0;
         count();
-        say("Lay a road, then zone beside it. The council votes every winter.");
+        tell("Drag along the ground to lay a road, then zone beside it.", MOOD_FINE);
         print("Borough opened");
     }
 
     fn update(dt: number) {
         handle_buttons();
+        if Game.dialog > 0.0 {
+            // The vote's dialog holds everything until it is answered.
+            if Input.Keyboard.just_pressed("Enter") || Input.Keyboard.just_pressed("Space") { answer_dialog(); }
+            hide_preview();
+            return;
+        }
         handle_keys();
         handle_pointer();
-        if !over {
-            simulate(dt * Game.speed);
-        }
+        if !over { simulate(dt * Game.speed); }
         show_cursor();
-        show_hud(dt);
     }
 
-    // --- Input ---------------------------------------------------------------
+    // --- Buttons and keys -------------------------------------------------------
 
     fn handle_buttons() {
         var index = 0.0;
@@ -161,15 +198,17 @@ script City {
             index += 1.0;
         }
         if speed_button != null && Ui.is_pressed(speed_button) { toggle_speed(); }
-        if restart != null && Ui.is_pressed(restart) { reset(); }
+        if close_button != null && Ui.is_pressed(close_button) { Game.inspected = -1.0; }
+        if dialog_button != null && Ui.is_pressed(dialog_button) { answer_dialog(); }
     }
 
     fn handle_keys() {
-        if Input.Keyboard.just_pressed("Digit1") { choose(TOOL_ROAD); }
-        if Input.Keyboard.just_pressed("Digit2") { choose(TOOL_HOMES); }
-        if Input.Keyboard.just_pressed("Digit3") { choose(TOOL_SHOPS); }
-        if Input.Keyboard.just_pressed("Digit4") { choose(TOOL_WORKS); }
-        if Input.Keyboard.just_pressed("Digit5") { choose(TOOL_CLEAR); }
+        if Input.Keyboard.just_pressed("Digit1") { choose(TOOL_LOOK); }
+        if Input.Keyboard.just_pressed("Digit2") { choose(TOOL_ROAD); }
+        if Input.Keyboard.just_pressed("Digit3") { choose(TOOL_HOMES); }
+        if Input.Keyboard.just_pressed("Digit4") { choose(TOOL_SHOPS); }
+        if Input.Keyboard.just_pressed("Digit5") { choose(TOOL_WORKS); }
+        if Input.Keyboard.just_pressed("Digit6") { choose(TOOL_CLEAR); }
         if Input.Keyboard.just_pressed("ArrowLeft") { Game.cursor_x -= 1.0; }
         if Input.Keyboard.just_pressed("ArrowRight") { Game.cursor_x += 1.0; }
         if Input.Keyboard.just_pressed("ArrowUp") { Game.cursor_z -= 1.0; }
@@ -177,24 +216,141 @@ script City {
         Game.cursor_x = clamp(Game.cursor_x, 0.0, SIZE - 1.0);
         Game.cursor_z = clamp(Game.cursor_z, 0.0, SIZE - 1.0);
         if Input.Keyboard.just_pressed("Enter") || Input.Keyboard.just_pressed("Space") {
-            use_tool(cell_of(Game.cursor_x, Game.cursor_z));
+            let c = cell_of(Game.cursor_x, Game.cursor_z);
+            if Game.tool == TOOL_LOOK {
+                inspect(c);
+            } else {
+                line = [c];
+                commit();
+            }
         }
+        if Input.Keyboard.just_pressed("Escape") { Game.inspected = -1.0; }
         if Input.Keyboard.just_pressed("F") { toggle_speed(); }
-        if over && Input.Keyboard.just_pressed("R") { reset(); }
     }
 
-    // A tap builds where it lands; a drag belongs to the camera and builds
-    // nothing, because a tap is only reported for a press that stayed put.
+    fn choose(tool: number) {
+        Game.tool = tool;
+        cancel_paint();
+    }
+
+    fn toggle_speed() {
+        if Game.speed > 1.0 { Game.speed = 1.0; } else { Game.speed = 4.0; }
+    }
+
+    // --- Hands on the land ----------------------------------------------------------
+    //
+    // One finger (or the left button) paints: press where a line starts, drag
+    // to where it ends, lift to build it. A line runs along whichever axis the
+    // drag went further in, like a ruler. Two fingers, or the right button,
+    // move the camera instead, and a second finger landing mid-line cancels it.
+    // With the Look tool a tap asks what is there and a drag pans.
+
     fn handle_pointer() {
         let pointed = pointed_cell();
-        if pointed >= 0.0 && Pointer.delta.length > 0.0 {
+        if pointed >= 0.0 && Game.painting == 0.0 && Pointer.delta.length > 0.0 {
             Game.cursor_x = pointed % SIZE;
             Game.cursor_z = floor(pointed / SIZE);
         }
-        if Gesture.tapped && !Pointer.over_ui && pointed >= 0.0 {
-            Game.cursor_x = pointed % SIZE;
-            Game.cursor_z = floor(pointed / SIZE);
-            use_tool(pointed);
+
+        if Game.tool == TOOL_LOOK {
+            if Gesture.tapped && !Pointer.over_ui && pointed >= 0.0 {
+                Game.cursor_x = pointed % SIZE;
+                Game.cursor_z = floor(pointed / SIZE);
+                inspect(pointed);
+            }
+            return;
+        }
+
+        if Input.Touch.count >= 2.0 {
+            cancel_paint();
+            return;
+        }
+        if Pointer.just_pressed("Left") && !Pointer.over_ui && pointed >= 0.0 {
+            start_cell = pointed;
+            end_cell = pointed;
+            Game.painting = 1.0;
+        }
+        if Game.painting > 0.0 {
+            if pointed >= 0.0 { end_cell = pointed; }
+            let before = line.length;
+            plan_line();
+            show_preview();
+            if line.length != before { tell_plan(); }
+            if !Pointer.is_down("Left") {
+                commit();
+                cancel_paint();
+            }
+        }
+    }
+
+    fn cancel_paint() {
+        Game.painting = 0.0;
+        Game.preview = 0.0;
+        start_cell = -1.0;
+        line = [];
+        hide_preview();
+    }
+
+    // The cells from where the press began to where it is now, along the
+    // longer axis.
+    fn plan_line() {
+        line = [];
+        if start_cell < 0.0 || end_cell < 0.0 { return; }
+        let sx = start_cell % SIZE;
+        let sz = floor(start_cell / SIZE);
+        let ex = end_cell % SIZE;
+        let ez = floor(end_cell / SIZE);
+        if abs(ex - sx) >= abs(ez - sz) {
+            var step = 1.0;
+            if ex < sx { step = -1.0; }
+            var x = sx;
+            for i in 0..(abs(ex - sx) + 1.0) {
+                if line.length < LONGEST { line.push(cell_of(x, sz)); }
+                x += step;
+            }
+        } else {
+            var step = 1.0;
+            if ez < sz { step = -1.0; }
+            var z = sz;
+            for i in 0..(abs(ez - sz) + 1.0) {
+                if line.length < LONGEST { line.push(cell_of(sx, z)); }
+                z += step;
+            }
+        }
+        Game.preview = line.length;
+    }
+
+    // Frames each cell of the line: white where the tool will work, red where
+    // it cannot or where the money has run out by then.
+    fn show_preview() {
+        var budget = Game.money;
+        var i = 0.0;
+        for c in line {
+            let reason = refusal(c, Game.tool);
+            var ok = reason == "" || reason == "same" || reason == "nothing";
+            if reason == "" {
+                let cost = cost_of(Game.tool);
+                if budget < cost { ok = false; } else { budget -= cost; }
+            }
+            let good = good_marks[i];
+            let bad = bad_marks[i];
+            World.set_active(good, ok);
+            World.set_active(bad, !ok);
+            good.transform.position = cell_position(c);
+            bad.transform.position = cell_position(c);
+            i += 1.0;
+        }
+        while i < LONGEST {
+            World.set_active(good_marks[i], false);
+            World.set_active(bad_marks[i], false);
+            i += 1.0;
+        }
+    }
+
+    fn hide_preview() {
+        for i in 0..LONGEST {
+            World.set_active(good_marks[i], false);
+            World.set_active(bad_marks[i], false);
         }
     }
 
@@ -211,50 +367,92 @@ script City {
         return cell_of(x, z);
     }
 
-    fn choose(tool: number) {
-        Game.tool = tool;
+    // --- Building -------------------------------------------------------------------
+
+    fn cost_of(tool: number) -> number {
+        if tool == TOOL_ROAD { return ROAD_COST; }
+        if tool == TOOL_CLEAR { return CLEAR_COST; }
+        if tool == TOOL_LOOK { return 0.0; }
+        return ZONE_COST;
     }
 
-    fn toggle_speed() {
-        if Game.speed > 1.0 { Game.speed = 1.0; } else { Game.speed = 4.0; }
+    fn zone_of(tool: number) -> number {
+        if tool == TOOL_ROAD { return ROAD; }
+        if tool == TOOL_HOMES { return HOMES; }
+        if tool == TOOL_SHOPS { return SHOPS; }
+        if tool == TOOL_WORKS { return WORKS; }
+        return EMPTY;
     }
 
-    // --- Building --------------------------------------------------------------
-
-    fn use_tool(c: number) {
-        if over || c < 0.0 { return; }
-        let tool = Game.tool;
+    // Why a tool cannot be used on a cell, or "" when it can. "same" and
+    // "nothing" are harmless: the cell is already as asked.
+    fn refusal(c: number, tool: number) -> String {
         if tool == TOOL_CLEAR {
-            if kind[c] == EMPTY { return; }
-            if !spend(CLEAR_COST) { return; }
-            set_cell(c, EMPTY);
-            return;
+            if kind[c] == EMPTY { return "nothing"; }
+            return "";
         }
-        if tool == TOOL_ROAD {
-            if kind[c] == ROAD { return; }
-            if !spend(ROAD_COST) { return; }
-            set_cell(c, ROAD);
-            return;
-        }
-        var zone = HOMES;
-        if tool == TOOL_SHOPS { zone = SHOPS; }
-        if tool == TOOL_WORKS { zone = WORKS; }
-        if kind[c] == zone { return; }
-        if kind[c] == ROAD {
-            say("That's a road. Clear it first.");
-            return;
-        }
-        if !spend(ZONE_COST) { return; }
-        set_cell(c, zone);
+        let k = zone_of(tool);
+        if kind[c] == k { return "same"; }
+        if k != ROAD && kind[c] == ROAD { return "road"; }
+        return "";
     }
 
-    fn spend(amount: number) -> bool {
-        if Game.money < amount {
-            say("Not enough money. Wait for taxes to come in.");
-            return false;
+    // Builds the planned line, cell by cell, until the money runs out, and
+    // says what happened.
+    fn commit() {
+        if line.length == 0.0 { return; }
+        let tool = Game.tool;
+        let cost = cost_of(tool);
+        var done = 0.0;
+        var spent = 0.0;
+        var broke = false;
+        var on_road = 0.0;
+        for c in line {
+            let reason = refusal(c, tool);
+            if reason == "road" { on_road += 1.0; continue; }
+            if reason != "" { continue; }
+            if Game.money < cost { broke = true; break; }
+            Game.money -= cost;
+            spent += cost;
+            done += 1.0;
+            if tool == TOOL_CLEAR { set_cell(c, EMPTY); } else { set_cell(c, zone_of(tool)); }
         }
-        Game.money -= amount;
-        return true;
+        Game.painted += done;
+        if done > 0.0 {
+            var words = "Built " + plural(done, noun(tool)) + " for $" + spent.fixed(0);
+            if tool == TOOL_CLEAR { words = "Cleared " + plural(done, "lot") + " for $" + spent.fixed(0); }
+            if broke { tell(words + ". Out of money for the rest.", MOOD_WARN); }
+            else if on_road > 0.0 { tell(words + ". Roads were left alone.", MOOD_FINE); }
+            else { tell(words + ".", MOOD_GOOD); }
+            return;
+        }
+        if broke { tell("Not enough money: that costs $" + cost.fixed(0) + ", you have $" + Game.money.fixed(0) + ".", MOOD_WARN); return; }
+        if on_road > 0.0 { tell("That's road. Clear it first to zone there.", MOOD_WARN); return; }
+    }
+
+    // What the line being painted will cost, while it is being painted.
+    fn tell_plan() {
+        var cells = 0.0;
+        for c in line {
+            if refusal(c, Game.tool) == "" { cells += 1.0; }
+        }
+        let cost = cells * cost_of(Game.tool);
+        var words = plural(cells, noun(Game.tool)) + " · $" + cost.fixed(0);
+        if Game.tool == TOOL_CLEAR { words = "Clear " + plural(cells, "lot") + " · $" + cost.fixed(0); }
+        if cost > Game.money { tell(words + " (you have $" + Game.money.fixed(0) + ")", MOOD_WARN); }
+        else { tell(words, MOOD_FINE); }
+    }
+
+    fn noun(tool: number) -> String {
+        if tool == TOOL_ROAD { return "road"; }
+        if tool == TOOL_HOMES { return "home lot"; }
+        if tool == TOOL_SHOPS { return "shop lot"; }
+        return "works lot";
+    }
+
+    fn plural(n: number, word: String) -> String {
+        if n == 1.0 { return "1 " + word; }
+        return n.fixed(0) + " " + word + "s";
     }
 
     fn set_cell(c: number, k: number) {
@@ -270,6 +468,7 @@ script City {
         if x > 0.0 { remodel(c - 1.0); }
         if x < SIZE - 1.0 { remodel(c + 1.0); }
         count();
+        if Game.inspected == c { inspect(c); }
     }
 
     // Puts the right model on a cell for what it holds now.
@@ -328,6 +527,101 @@ script City {
         return Vec3(x - SIZE / 2.0 + 0.5, 0.0, z - SIZE / 2.0 + 0.5);
     }
 
+    // --- Looking ----------------------------------------------------------------------
+    //
+    // What a place is, what it holds, and the one thing that matters about it
+    // next: why it is not growing, or what it is doing to the vote.
+
+    fn inspect(c: number) {
+        Game.inspected = c;
+        let k = kind[c];
+        let lv = level[c];
+        Game.insp_kind = k;
+        Game.insp_mood = MOOD_FINE;
+        if k == EMPTY {
+            write("insp-title", "Open land");
+            write("insp-detail", "Nothing here yet.");
+            write("insp-status", "Lay a road, or zone it beside one.");
+            return;
+        }
+        if k == ROAD {
+            write("insp-title", "Road");
+            write("insp-detail", "Upkeep $0.60 a month.");
+            let joins = bits(road_mask(c));
+            write("insp-status", "Joins " + plural(joins, "neighbour") + ".");
+            return;
+        }
+        write("insp-title", zone_name(k) + " · " + size_name(k, lv));
+        if lv <= 0.0 { write("insp-detail", "Zoned, nothing built yet."); }
+        else if k == HOMES { write("insp-detail", plural(residents(lv), "resident") + "."); }
+        else if k == SHOPS { write("insp-detail", plural(shop_jobs(lv), "job") + "."); }
+        else { write("insp-detail", plural(works_jobs(lv), "job") + ", and smoke for two streets."); }
+
+        if road_mask(c) == 0.0 {
+            write("insp-status", "No road: nothing grows without one beside it.");
+            Game.insp_mood = MOOD_DANGER;
+            return;
+        }
+        if k == HOMES && lv > 0.0 && near_works(c) {
+            write("insp-status", "Smoke from works nearby: residents are unhappy.");
+            Game.insp_mood = MOOD_DANGER;
+            return;
+        }
+        if lv >= 3.0 {
+            write("insp-status", "Fully grown.");
+            return;
+        }
+        if wanted(k) <= 0.0 {
+            write("insp-status", "Waiting: " + need_of(k) + ".");
+            Game.insp_mood = MOOD_WARN;
+            return;
+        }
+        if lv == 1.0 && Game.population < 40.0 {
+            write("insp-status", "Grows again at 40 residents.");
+            Game.insp_mood = MOOD_WARN;
+            return;
+        }
+        if lv == 2.0 && Game.population < 160.0 {
+            write("insp-status", "Grows again at 160 residents.");
+            Game.insp_mood = MOOD_WARN;
+            return;
+        }
+        write("insp-status", "Growing: " + zone_name(k).lowercase + " are wanted.");
+    }
+
+    fn bits(mask: number) -> number {
+        return mask % 2.0 + floor(mask / 2.0) % 2.0 + floor(mask / 4.0) % 2.0 + floor(mask / 8.0) % 2.0;
+    }
+
+    fn zone_name(k: number) -> String {
+        if k == HOMES { return "Homes"; }
+        if k == SHOPS { return "Shops"; }
+        return "Works";
+    }
+
+    fn size_name(k: number, lv: number) -> String {
+        if lv <= 0.0 { return "Empty lot"; }
+        if k == HOMES {
+            if lv == 1.0 { return "Cottage"; }
+            if lv == 2.0 { return "Terrace"; }
+            return "Flats";
+        }
+        if k == SHOPS {
+            if lv == 1.0 { return "Corner shop"; }
+            if lv == 2.0 { return "Parade"; }
+            return "Office tower";
+        }
+        if lv == 1.0 { return "Workshop"; }
+        if lv == 2.0 { return "Factory"; }
+        return "Plant";
+    }
+
+    fn need_of(k: number) -> String {
+        if k == HOMES { return "homes need jobs nearby to move in"; }
+        if k == SHOPS { return "shops need more residents to serve"; }
+        return "works need more workers";
+    }
+
     // --- The simulation ----------------------------------------------------------
 
     fn simulate(dt: number) {
@@ -337,7 +631,7 @@ script City {
             grow();
         }
         month_clock += dt;
-        while month_clock >= MONTH_SECONDS && !over {
+        while month_clock >= MONTH_SECONDS && !over && Game.dialog == 0.0 {
             month_clock -= MONTH_SECONDS;
             end_month();
         }
@@ -448,6 +742,7 @@ script City {
         level[c] += 1.0;
         remodel(c);
         count();
+        if Game.inspected == c { inspect(c); }
     }
 
     fn end_month() {
@@ -469,25 +764,41 @@ script City {
         Game.approval = clamp(Game.approval + (target - Game.approval) * 0.3, 0.0, 100.0);
 
         Game.month += 1.0;
+        if Game.month == 11.0 && Game.approval < 55.0 {
+            tell("The vote is in two months and approval is " + round(Game.approval).fixed(0) + "%.", MOOD_WARN);
+        }
         if Game.month > 12.0 { election(); }
+        if Game.inspected >= 0.0 { inspect(Game.inspected); }
     }
 
     fn election() {
         let share = round(Game.approval);
+        cancel_paint();
         if Game.approval >= 50.0 {
             Game.terms += 1.0;
             Game.year += 1.0;
             Game.month = 1.0;
-            say("Re-elected with " + share + "%. Another year.");
+            Game.dialog = 1.0;
+            write("dialog-title", "Re-elected");
+            write("dialog-text", share.fixed(0) + "% voted for you. Year " + Game.year.fixed(0) + " begins.");
+            write("dialog-button-label", "Carry on");
             print("Borough re-elected " + share);
             return;
         }
         over = true;
         Game.voted_out = 1.0;
         Game.month = 12.0;
-        say("Voted out with " + share + "%. Press New borough to try again.");
+        Game.dialog = 2.0;
+        write("dialog-title", "Voted out");
+        write("dialog-text", "Only " + share.fixed(0) + "% voted for you. The borough starts again.");
+        write("dialog-button-label", "New borough");
         print("Borough voted out " + share);
-        if restart != null { World.set_active(restart, true); }
+    }
+
+    fn answer_dialog() {
+        let lost = Game.dialog == 2.0;
+        Game.dialog = 0.0;
+        if lost { reset(); }
     }
 
     fn reset() {
@@ -503,62 +814,31 @@ script City {
         Game.year = 1.0;
         Game.terms = 0.0;
         Game.voted_out = 0.0;
+        Game.inspected = -1.0;
         month_clock = 0.0;
         grow_clock = 0.0;
         over = false;
         count();
-        if restart != null { World.set_active(restart, false); }
-        say("A fresh borough. Lay a road to begin.");
+        tell("A fresh borough. Drag to lay a road.", MOOD_FINE);
     }
 
-    // --- Showing it ----------------------------------------------------------------
+    // --- Telling ---------------------------------------------------------------------
 
-    fn say(text: String) {
-        if message != null {
-            Ui.set_text(message, text);
-            World.set_active(message, true);
-        }
-        message_left = 5.0;
+    fn tell(words: String, mood: number) {
+        write("toast-text", words);
+        Game.toast_mood = mood;
+        Game.toast_serial += 1.0;
+    }
+
+    fn write(id: String, words: String) {
+        let element = World.find(id);
+        if element != null { Ui.set_text(element, words); }
     }
 
     fn show_cursor() {
         if marker == null { return; }
+        World.set_active(marker, Game.painting == 0.0);
         marker.transform.position = cell_position(cell_of(Game.cursor_x, Game.cursor_z));
-    }
-
-    fn month_name(m: number) -> String {
-        let names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        return names[clamp(m - 1.0, 0.0, 11.0)];
-    }
-
-    fn arrow(want: number) -> String {
-        if want > 8.0 { return "++"; }
-        if want > 0.0 { return "+"; }
-        return "-";
-    }
-
-    fn show_hud(dt: number) {
-        if stats != null {
-            Ui.set_text(stats, "$" + Game.money.fixed(0) + "    Pop " + Game.population.fixed(0)
-                + "    Jobs " + Game.jobs.fixed(0) + "    Approval " + Game.approval.fixed(0) + "%");
-        }
-        if date != null {
-            let left = 13.0 - Game.month;
-            var vote = "Vote in " + left.fixed(0) + " months";
-            if left <= 1.0 { vote = "Vote this month"; }
-            if over { vote = "Voted out"; }
-            var pace = "";
-            if Game.speed > 1.0 { pace = "   >>"; }
-            Ui.set_text(date, month_name(Game.month) + ", year " + Game.year.fixed(0) + "    " + vote + pace);
-        }
-        if wants != null {
-            Ui.set_text(wants, "Wanted:  homes " + arrow(Game.want_homes) + "   shops " + arrow(Game.want_shops)
-                + "   works " + arrow(Game.want_works));
-        }
-        if message_left > 0.0 && !over {
-            message_left -= dt;
-            if message_left <= 0.0 && message != null { World.set_active(message, false); }
-        }
     }
 
     // --- Catalogue ---------------------------------------------------------------

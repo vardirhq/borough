@@ -1,0 +1,557 @@
+/* Borough's interface.
+ *
+ * Written like a small web app: design tokens on the root, components as
+ * classes, state as classes Decay toggles (.selected, .warn, .danger, .soon),
+ * and the phone layouts as media queries at the end. The board is the
+ * content; the interface frames it in cards that keep to the edges.
+ *
+ * Positioning: a card is anchored to a corner or edge of the screen and
+ * placed by its middle, so `y: -44px` on a 64px top bar is 12px of margin
+ * plus half its height.
+ */
+
+.hud {
+    width: 100vw;
+    height: 100vh;
+
+    --paper: #fffdf8f0;
+    --paper-solid: #fffdf8;
+    --ink: #1d2733;
+    --muted: #697586;
+    --line: #e4ddcf;
+    --well: #ece6d9;
+    --accent: #2f7d5b;
+    --accent-soft: #dff0e6;
+    --homes: #4e9f4a;
+    --shops: #3a7fc0;
+    --works: #d2902a;
+    --clear: #c8554d;
+    --warn: #e09a2d;
+    --danger: #d04a3f;
+    --radius: 16px;
+    --gap: 12px;
+
+    color: var(--ink);
+    font-size: 15px;
+}
+
+/* --- Cards ------------------------------------------------------------------ */
+
+.card {
+    background: var(--paper);
+    border-color: var(--line);
+    border-width: 1px;
+    border-radius: var(--radius);
+    box-shadow: 0px 6px 18px 0px #1d273333;
+}
+
+/* --- Top bar -------------------------------------------------------------- */
+
+.topbar {
+    anchor: top;
+    width: min(calc(100vw - 24px), 1040px);
+    height: 64px;
+    y: -44px;
+    padding: 0px 18px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.brand {
+    width: auto;
+    height: 40px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand-name {
+    width: auto;
+    height: 30px;
+    font-size: 26px;
+    line-height: 30px;
+    color: var(--accent);
+}
+
+.date-chip {
+    width: auto;
+    height: 26px;
+    padding: 0px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-soft);
+    border-radius: 13px;
+}
+
+.date {
+    width: auto;
+    height: 16px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: bold;
+    color: var(--accent);
+}
+
+.stats {
+    width: auto;
+    height: 40px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+.stat {
+    width: auto;
+    height: 36px;
+    padding: 0px 12px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 8px;
+    background: #f4efe4;
+    border-radius: 18px;
+}
+
+.stat-icon {
+    width: 18px;
+    height: 18px;
+    tint: var(--muted);
+}
+
+.stat.money .stat-icon { tint: #c08a1e; }
+.stat.pop .stat-icon { tint: var(--homes); }
+.stat.jobs .stat-icon { tint: var(--shops); }
+
+.stat-value {
+    width: auto;
+    height: 20px;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: bold;
+}
+
+.stat.money.danger { background: #fbe3df; }
+.stat.money.danger .stat-value { color: var(--danger); }
+
+.civic {
+    width: 230px;
+    height: 46px;
+    display: flex;
+    direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 6px;
+}
+
+.civic-head {
+    width: 100%;
+    height: 20px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+.heart { tint: var(--danger); }
+
+.approval-value {
+    width: 44px;
+    height: 20px;
+    font-size: 16px;
+    line-height: 20px;
+    font-weight: bold;
+    text-align: start;
+}
+
+.vote {
+    width: auto;
+    height: 18px;
+    flex-grow: 1;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+    text-align: end;
+}
+
+.vote.soon { color: var(--danger); animation: pulse 1200ms ease-in-out infinite alternate; }
+
+@keyframes pulse {
+    from { color: var(--danger); }
+    to { color: #f3a49c; }
+}
+
+/* A meter is a well with its fill in the flow, the full width: Decay sets
+   how much of it draws, from the left. */
+.meter {
+    width: 100%;
+    height: 8px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    background: var(--well);
+    border-radius: 4px;
+}
+
+.meter-fill {
+    width: 100%;
+    height: 8px;
+    tint: var(--accent);
+}
+
+.meter.warn .meter-fill { tint: var(--warn); }
+.meter.danger .meter-fill { tint: var(--danger); }
+
+/* Half: where the vote is won or lost. */
+.meter-mark {
+    position: absolute;
+    x: 0px;
+    y: 0px;
+    width: 2px;
+    height: 14px;
+    background: var(--ink);
+}
+
+/* --- Toast ------------------------------------------------------------------- */
+
+.toast {
+    anchor: top;
+    width: auto;
+    height: 40px;
+    y: -110px;
+    padding: 0px 16px 0px 12px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 8px;
+    background: var(--ink);
+    border-color: var(--ink);
+    animation: flash 400ms ease-out;
+}
+
+/* A new message flashes the toast's edge. */
+@keyframes flash {
+    from { border-color: #ffd166; }
+}
+
+.toast-icon {
+    width: 18px;
+    height: 18px;
+    tint: #ffd166;
+}
+
+.toast-text {
+    width: auto;
+    height: 20px;
+    font-size: 14px;
+    line-height: 20px;
+    color: #f7f3ea;
+}
+
+.toast-icon.good { tint: #8bd3a8; }
+.toast.warn { background: #5a2e1b; border-color: #5a2e1b; }
+
+/* --- Inspector --------------------------------------------------------------- */
+
+.inspector {
+    anchor: bottom_left;
+    width: 300px;
+    height: 118px;
+    x: 162px;
+    y: 175px;
+    padding: 14px 16px;
+    display: flex;
+    direction: column;
+    align-items: start;
+    gap: 6px;
+}
+
+.insp-head {
+    width: 268px;
+    height: 26px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+/* What kind of place: a dot in its zone's colour. */
+.insp-dot {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    background: #9aa5b1;
+}
+
+.insp-dot.road { background: #4b4f58; }
+.insp-dot.homes { background: var(--homes); }
+.insp-dot.shops { background: var(--shops); }
+.insp-dot.works { background: var(--works); }
+
+/* A text is sized to its words and the row puts it at the start: a single
+   line's text-align does not move it within a wider box yet. */
+.insp-title {
+    width: auto;
+    height: 24px;
+    font-size: 17px;
+    line-height: 24px;
+    font-weight: bold;
+    text-align: start;
+}
+
+.insp-close {
+    width: 22px;
+    height: 22px;
+    tint: var(--muted);
+}
+
+.insp-close:hover { tint: var(--ink); }
+
+.spacer {
+    width: 0px;
+    height: 1px;
+    flex-grow: 1;
+}
+
+.insp-detail {
+    width: auto;
+    height: 20px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--muted);
+    text-align: start;
+}
+
+.insp-status {
+    width: auto;
+    height: 24px;
+    font-size: 13px;
+    line-height: 24px;
+    font-weight: bold;
+    color: var(--accent);
+    text-align: start;
+}
+
+.insp-status.warn { color: #b26d0c; }
+.insp-status.danger { color: var(--danger); }
+
+/* --- Dock -------------------------------------------------------------------- */
+
+.dock {
+    anchor: bottom;
+    width: auto;
+    height: 88px;
+    y: 56px;
+    padding: 8px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 4px;
+}
+
+.tool {
+    width: 72px;
+    height: 72px;
+    padding: 8px 0px 6px 0px;
+    display: flex;
+    direction: column;
+    align-items: center;
+    justify-content: start;
+    gap: 3px;
+    background: transparent;
+    border-color: transparent;
+    border-width: 2px;
+    border-radius: 12px;
+    transition: background 120ms ease-out, border-color 120ms ease-out;
+}
+
+.tool:hover { background: #f1ebde; }
+.tool:active { background: #e6dece; }
+
+.tool-icon {
+    width: 26px;
+    height: 26px;
+    tint: var(--muted);
+    transition: tint 120ms ease-out;
+}
+
+.tool-label {
+    width: 72px;
+    height: 16px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: bold;
+}
+
+.tool-cost {
+    width: 72px;
+    height: 13px;
+    font-size: 10px;
+    line-height: 13px;
+    color: var(--muted);
+}
+
+.tool.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+
+.tool.selected .tool-icon { tint: var(--accent); }
+.tool.look .tool-icon { tint: var(--ink); }
+.tool.homes .tool-icon { tint: var(--homes); }
+.tool.shops .tool-icon { tint: var(--shops); }
+.tool.works .tool-icon { tint: var(--works); }
+.tool.clear .tool-icon { tint: var(--clear); }
+.tool.homes.selected { background: #e2f2df; border-color: var(--homes); }
+.tool.shops.selected { background: #dfebf7; border-color: var(--shops); }
+.tool.works.selected { background: #faefd9; border-color: var(--works); }
+.tool.clear.selected { background: #f9e2df; border-color: var(--clear); }
+
+/* How much each zone is wanted: a thin meter under its button. */
+.want {
+    width: 40px;
+    height: 4px;
+    margin: 2px 0px 0px 0px;
+    display: flex;
+    direction: row;
+    background: var(--well);
+    border-radius: 2px;
+}
+
+.want-fill {
+    width: 100%;
+    height: 4px;
+}
+
+.tool.homes .want-fill { tint: var(--homes); }
+.tool.shops .want-fill { tint: var(--shops); }
+.tool.works .want-fill { tint: var(--works); }
+
+.dock-rule {
+    width: 1px;
+    height: 52px;
+    margin: 0px 4px;
+    background: var(--line);
+}
+
+.speed.fast { background: #fff3d6; border-color: var(--warn); }
+.speed.fast .tool-icon { tint: var(--warn); }
+
+/* --- The vote -------------------------------------------------------------------- */
+
+.scrim {
+    width: 100vw;
+    height: 100vh;
+    background: #1d27338c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dialog {
+    width: min(calc(100vw - 32px), 380px);
+    height: 250px;
+    padding: 24px;
+    display: flex;
+    direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--paper-solid);
+    animation: rise 260ms ease-out;
+}
+
+@keyframes rise {
+    from { y: -30px; }
+    to { y: 0px; }
+}
+
+.dialog-icon {
+    width: 44px;
+    height: 44px;
+    tint: var(--accent);
+}
+
+.dialog.lost .dialog-icon { tint: var(--danger); }
+
+.dialog-title {
+    width: 100%;
+    height: 36px;
+    font-size: 30px;
+    line-height: 36px;
+    color: var(--ink);
+}
+
+.dialog-text {
+    width: 100%;
+    height: 42px;
+    font-size: 15px;
+    line-height: 21px;
+    color: var(--muted);
+}
+
+.dialog-button {
+    width: 180px;
+    height: 46px;
+    margin: 6px 0px 0px 0px;
+    background: var(--accent);
+    border-radius: 23px;
+    transition: background 120ms ease-out;
+}
+
+.dialog-button:hover { background: #276a4d; }
+.dialog.lost .dialog-button { background: var(--danger); }
+
+.dialog-button-label {
+    width: 180px;
+    height: 22px;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: bold;
+    color: #ffffff;
+}
+
+/* --- Phones --------------------------------------------------------------------- */
+
+/* Narrow: the date tucks under the name, stats lose their padding, the
+   approval card shrinks, and the dock buttons drop to a thumb's width. */
+@media (max-width: 760px) {
+    .topbar { height: 104px; y: -64px; padding: 10px 14px; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .brand { height: 36px; gap: 6px; }
+    .brand-name { font-size: 22px; line-height: 26px; height: 26px; }
+    .civic { width: 150px; height: 40px; flex-grow: 1; }
+    .stats { width: 100%; height: 36px; justify-content: space-between; order: 3; gap: 6px; }
+    .stat { height: 32px; padding: 0px 10px; flex-grow: 1; justify-content: center; }
+    .toast { y: -144px; }
+
+    .dock { height: 74px; y: 47px; padding: 6px; gap: 2px; }
+    .tool { width: 50px; height: 62px; padding: 7px 0px 4px 0px; gap: 2px; border-radius: 10px; }
+    .tool-icon { width: 24px; height: 24px; }
+    .tool-label { width: 50px; height: 14px; font-size: 10px; line-height: 14px; }
+    .tool-cost { width: 50px; height: 12px; font-size: 9px; line-height: 12px; }
+    .want { width: 30px; margin: 1px 0px 0px 0px; }
+    .dock-rule { height: 40px; margin: 0px 2px; }
+
+    .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 158px; height: 112px; }
+    .insp-head { width: calc(100vw - 56px); }
+}
+
+/* Short landscape phones: everything slimmer so the board keeps its middle. */
+@media (max-height: 460px) {
+    .topbar { height: 52px; y: -34px; padding: 0px 14px; flex-wrap: nowrap; }
+    .stats { width: auto; order: 0; }
+    .stat { height: 30px; flex-grow: 0; }
+    .civic { width: 200px; height: 40px; }
+    .toast { y: -86px; }
+    .dock { height: 70px; y: 43px; }
+    .tool { width: 58px; height: 58px; padding: 5px 0px 3px 0px; }
+    .tool-label { width: 58px; }
+    .tool-cost { width: 58px; }
+    .inspector { anchor: bottom_left; width: 270px; x: 147px; y: 150px; }
+}
