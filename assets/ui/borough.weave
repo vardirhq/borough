@@ -871,6 +871,11 @@
     .report { anchor: top; width: calc(100vw - 24px); x: 0px; y: -352px; }
 }
 
+/* The portrait inspector stretches across the Undo button's usual spot. */
+@media (max-width: 760px) and (min-height: 461px) {
+    .actions.inspect-raised { y: 312px; }
+}
+
 /* Short landscape phones: everything slimmer so the board keeps its middle. */
 @media (max-height: 460px) {
     /* A small phone on its side matches the upright rules too (it is

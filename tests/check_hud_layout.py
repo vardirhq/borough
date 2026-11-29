@@ -53,6 +53,11 @@ def check(sindri, size):
         assert contains(report["report"], report[name]), f"{size}: {name} spills outside the report"
 
     if size == "390x844":
+        inspected = boxes(sindri, size, built + " key:Digit1 key:Enter wait:0.1", "inspector", "undo")
+        assert inspected["undo"]["y"] + inspected["undo"]["height"] <= inspected["inspector"]["y"] + TOLERANCE, (
+            f"{size}: Undo overlaps the inspector"
+        )
+
         toast = boxes(sindri, size, built + " wait:0.1", "toast", "toast-good", "toast-text")
         assert contains(toast["toast"], toast["toast-text"]), f"{size}: toast text spills outside its card"
         icon_edge = toast["toast-good"]["x"] + toast["toast-good"]["width"]

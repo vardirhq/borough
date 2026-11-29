@@ -176,6 +176,7 @@ script Hud {
         // Keep Undo above any open tray, including the map controls.
         mark("actions", "raised", Game.menu != MENU_NONE && !planning);
         mark("actions", "map-raised", Game.map_menu > 0.0 && !planning);
+        mark("actions", "inspect-raised", undoing && Game.inspected >= 0.0 && Game.map_menu == 0.0);
     }
 
     // --- Messages and cards -------------------------------------------------------
