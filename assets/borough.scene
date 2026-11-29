@@ -5343,35 +5343,6 @@
       "disabled": true
     },
     {
-      "id": "map-legend",
-      "name": "map-legend",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Green: covered \u00b7 Red: missing \u00b7 Blue: new",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "bounds": [
-            0.0,
-            0.0
-          ],
-          "layer": 241,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "map-legend"
-          ]
-        }
-      },
-      "parent": "map-panel"
-    },
-    {
       "id": "map-row",
       "name": "map-row",
       "components": {
@@ -5781,6 +5752,37 @@
       "parent": "map-school"
     },
     {
+      "id": "map-row-extra",
+      "name": "map-row-extra",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 240,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-row"
+          ]
+        }
+      },
+      "parent": "map-panel"
+    },
+    {
       "id": "map-police",
       "name": "map-police",
       "components": {
@@ -5812,7 +5814,7 @@
           ]
         }
       },
-      "parent": "map-row"
+      "parent": "map-row-extra"
     },
     {
       "id": "map-police-label",
@@ -5875,7 +5877,7 @@
           ]
         }
       },
-      "parent": "map-row"
+      "parent": "map-row-extra"
     },
     {
       "id": "map-fire-label",
@@ -5938,7 +5940,7 @@
           ]
         }
       },
-      "parent": "map-row"
+      "parent": "map-row-extra"
     },
     {
       "id": "map-green-label",
@@ -5968,6 +5970,132 @@
         }
       },
       "parent": "map-green"
+    },
+    {
+      "id": "map-pollution",
+      "name": "map-pollution",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Pollution"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row-extra"
+    },
+    {
+      "id": "map-pollution-label",
+      "name": "map-pollution-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Pollution",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-pollution"
+    },
+    {
+      "id": "map-growth",
+      "name": "map-growth",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Growth"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row-extra"
+    },
+    {
+      "id": "map-growth-label",
+      "name": "map-growth-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Growth",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-growth"
     },
     {
       "id": "actions",

@@ -73,6 +73,10 @@ const HAS_SCHOOL: number = 8.0;
 const HAS_POLICE: number = 16.0;
 const HAS_FIRE: number = 32.0;
 const HAS_GREEN: number = 64.0;
+const HAS_SMOKE: number = 128.0;
+
+shared const MAP_POLLUTION: number = 9.0;
+shared const MAP_GROWTH: number = 10.0;
 
 // The signs that float over lots.
 const MARK_ROAD: number = 0.0;
@@ -120,6 +124,9 @@ state Game {
     var overlay_served: number = 0.0;
     var overlay_new: number = 0.0;
     var overlay_existing: number = 0.0;
+    var map_smoke_tiles: number = 0.0;
+    var map_growth_waiting: number = 0.0;
+    var map_growth_ready: number = 0.0;
     var highlighted_tiles: number = 0.0;
     var insp_power: number = 0.0;
     var insp_water: number = 0.0;
@@ -394,7 +401,7 @@ script City {
             menu_buttons.push(World.find(name));
         }
         map_button = World.find("menu-map");
-        for name in ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school", "map-police", "map-fire", "map-green"] {
+        for name in ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school", "map-police", "map-fire", "map-green", "map-pollution", "map-growth"] {
             map_buttons.push(World.find(name));
         }
         speed_button = World.find("speed");
@@ -1526,7 +1533,11 @@ script City {
         write("insp-title", title);
         let cells = property_cells(c).length;
         if lv <= 0.0 { write("insp-detail", "Zoned, nothing built yet."); }
-        else if k == HOMES { write("insp-detail", plural(residents(lv) * cells, "resident") + "."); }
+        else if k == HOMES {
+            var detail = plural(residents(lv) * cells, "resident") + ".";
+            if has(c, HAS_SMOKE) { detail = detail + " Smoke exposure."; }
+            write("insp-detail", detail);
+        }
         else if k == SHOPS { write("insp-detail", plural(shop_jobs(lv) * cells, "job") + "."); }
         else { write("insp-detail", plural(works_jobs(lv) * cells, "job") + ", and smoke for two streets."); }
         let why = blocked(c);
@@ -1534,10 +1545,7 @@ script City {
         if why == "road" || why == "power" { Game.insp_mood = MOOD_DANGER; }
         else if why == "full" || why == "" { Game.insp_mood = MOOD_FINE; }
         else { Game.insp_mood = MOOD_WARN; }
-        if k == HOMES && lv > 0.0 && near_works(c) {
-            write("insp-status", "Smoke from works nearby: residents are unhappy.");
-            Game.insp_mood = MOOD_DANGER;
-        }
+
     }
 
     // Why a zoned lot is not growing, as one word, or "" when it is free to.
@@ -1728,23 +1736,30 @@ script City {
         for c in 0..(SIZE * SIZE) { cover[c] = 0.0; }
         for p in 0..(SIZE * SIZE) {
             if owner(p) != p { continue; }
-            let flag = flag_of(kind[p]);
+            let k = kind[p];
+            if k == POWER || (k == WORKS && level[p] > 0.0) {
+                spread_flag(p, HAS_SMOKE, 2.0, 0.0, 0.0);
+            }
+            let flag = flag_of(k);
             if flag == 0.0 { continue; }
-            let reach = reach_of(kind[p]);
-            let px = p % SIZE;
-            let pz = floor(p / SIZE);
             var extra_x = 0.0;
             var extra_z = 0.0;
             if footprint[p] == 1.0 || footprint[p] == 3.0 { extra_x = 1.0; }
             if footprint[p] == 2.0 || footprint[p] == 3.0 { extra_z = 1.0; }
-            for dz in -reach..(reach + 1.0 + extra_z) {
-                for dx in -reach..(reach + 1.0 + extra_x) {
-                    let nx = px + dx;
-                    let nz = pz + dz;
-                    if nx < 0.0 || nz < 0.0 || nx >= SIZE || nz >= SIZE { continue; }
-                    let n = cell_of(nx, nz);
-                    if !has(n, flag) { cover[n] += flag; }
-                }
+            spread_flag(p, flag, reach_of(k), extra_x, extra_z);
+        }
+    }
+
+    fn spread_flag(p: number, flag: number, reach: number, extra_x: number, extra_z: number) {
+        let px = p % SIZE;
+        let pz = floor(p / SIZE);
+        for dz in -reach..(reach + 1.0 + extra_z) {
+            for dx in -reach..(reach + 1.0 + extra_x) {
+                let nx = px + dx;
+                let nz = pz + dz;
+                if nx < 0.0 || nz < 0.0 || nx >= SIZE || nz >= SIZE { continue; }
+                let n = cell_of(nx, nz);
+                if !has(n, flag) { cover[n] += flag; }
             }
         }
     }
@@ -1809,6 +1824,9 @@ script City {
         Game.overlay_served = 0.0;
         Game.overlay_new = 0.0;
         Game.overlay_existing = 0.0;
+        Game.map_smoke_tiles = 0.0;
+        Game.map_growth_waiting = 0.0;
+        Game.map_growth_ready = 0.0;
         Game.highlighted_tiles = 0.0;
         var preview_flag = 0.0;
         let k = kind_of(Game.tool);
@@ -1840,6 +1858,23 @@ script City {
                 if existing && subtract_source { existing = covered_by_sources(c, sources); }
                 if proposed && !existing { style = 3.0; Game.overlay_new += 1.0; }
                 else if existing && (proposed || is_zone(kind[c])) { style = 1.0; Game.overlay_existing += 1.0; }
+            } else if Game.overlay == MAP_POLLUTION {
+                if kind[c] != WATER && has(c, HAS_SMOKE) {
+                    style = 2.0;
+                    Game.map_smoke_tiles += 1.0;
+                }
+            } else if Game.overlay == MAP_GROWTH {
+                if is_zone(kind[c]) {
+                    let anchor = owner(c);
+                    let why = blocked(anchor);
+                    if why == "" {
+                        style = 1.0;
+                        if c == anchor { Game.map_growth_ready += 1.0; }
+                    } else if why != "full" {
+                        style = 2.0;
+                        if c == anchor { Game.map_growth_waiting += 1.0; }
+                    }
+                }
             } else if Game.overlay > 0.0 {
                 let zoned = is_zone(kind[c]);
                 var served = false;
@@ -1916,7 +1951,7 @@ script City {
             if k == HOMES && lv > 0.0 {
                 population += residents(lv) * property_cells(c).length;
                 homes_built += 1.0;
-                if near_works(c) { polluted += 1.0; }
+                if has(c, HAS_SMOKE) { polluted += 1.0; }
                 if has(c, HAS_GREEN) { green += 1.0; }
                 if has(c, HAS_HEALTH) { health += 1.0; }
                 if has(c, HAS_SCHOOL) { schooled += 1.0; }
@@ -2014,7 +2049,7 @@ script City {
             float_mark(MARK_POWER, c, why == "power", this.mark_power);
             float_mark(MARK_ROAD, c, why == "road", this.mark_road);
             float_mark(MARK_WATER, c, thirsty, this.mark_water);
-            float_mark(MARK_SMOKE, c, k == HOMES && level[c] > 0.0 && near_works(c), this.mark_smoke);
+            float_mark(MARK_SMOKE, c, k == HOMES && level[c] > 0.0 && has(c, HAS_SMOKE), this.mark_smoke);
         }
         Game.roadless = roadless;
         Game.unpowered = unpowered;
@@ -2060,22 +2095,6 @@ script City {
         if lv == 1.0 { return 0.55; }
         if lv == 2.0 { return 0.8; }
         return 1.7;
-    }
-
-    // Works or a coal plant within two cells of a home: smoke over the washing.
-    fn near_works(c: number) -> bool {
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
-        for dz in -2..3 {
-            for dx in -2..3 {
-                let nx = x + dx;
-                let nz = z + dz;
-                if nx < 0.0 || nz < 0.0 || nx >= SIZE || nz >= SIZE { continue; }
-                let n = cell_of(nx, nz);
-                if (kind[n] == WORKS && level[n] > 0.0) || kind[n] == POWER { return true; }
-            }
-        }
-        return false;
     }
 
     fn is_zone(k: number) -> bool {

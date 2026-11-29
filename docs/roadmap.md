@@ -54,8 +54,9 @@ wondering why land does not grow.
 
 **Outcome:** a player can understand a stalled lot and choose a response.
 
-- [ ] Build accessible map overlays for road access, power, water, services,
-  pollution, greenery and zoning/growth blockers, using simulation data.
+- [x] Show map overlays for road access, power, water, services, greenery,
+  pollution and growth eligibility, using simulation data.
+- [ ] Improve map contrast and add non-color cues across views.
 - [x] Show existing and proposed coverage distinctly while placing a service;
   describe actual square-radius coverage, not road-network coverage.
 - [ ] Make the chosen tool's footprint, cost and unmet requirements clear.

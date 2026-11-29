@@ -86,6 +86,11 @@ newly covered tiles. Coverage is the actual square tile radius used by the
 simulation, not a road network. Replacing a service excludes that service's
 old coverage from the preview. The inspector shows road and utility status,
 health, schooling and safety, and highlights a selected multi-tile property.
+**Pollution** outlines land within smoke range of coal plants or operating
+works, using the same reach as the happiness calculation. **Growth** outlines
+zoned properties in green when eligible to grow and red when waiting on a
+requirement. Finished properties with their basic services in place are left
+unmarked. Use Look on a waiting property to see its current blocker.
 The borough report shows monthly tax income and upkeep alongside net cash flow.
 
 ### Larger lots
