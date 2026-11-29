@@ -197,6 +197,12 @@ def hud():
                 well = t.add(f"item-{key}-want", ["want"], box(), item, 3)
                 t.add(f"item-{key}-want-fill", ["want-fill"], bar(), well, 4)
 
+    # A lot-size preference sits beside the zone types, reachable by touch.
+    lot = t.add("lot-size", ["item"], with_button(box(), "Lot size"), "tray-zones", 2)
+    t.add("lot-size-icon", ["item-icon"], image("zones"), lot, 3)
+    t.add("lot-size-label", ["item-label"], text("Lot size"), lot, 3)
+    t.add("lot-size-value", ["item-cost"], text("1 tile"), lot, 3)
+
     # --- Actions: build or drop a waiting plan, or undo the last build -----------
     actions = t.add("actions", ["actions", "card"], box(), root, 1, disabled=True, lift=150)
     cancel = t.add("plan-cancel", ["action", "cancel"], with_button(box(), "Cancel"), actions, 2)

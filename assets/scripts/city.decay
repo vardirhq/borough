@@ -12,7 +12,7 @@
 const SIZE: number = 24.0;
 const MONTH_SECONDS: number = 3.0;
 const GROW_SECONDS: number = 0.5;
-const MOST: number = 64.0;     // the most cells one plan can hold
+const MOST: number = 100.0;    // an 8 x 8 plan plus complete neighboring footprints
 const LINE_MOST: number = 24.0;
 
 // Kinds of cell. Saved as one character each, so they may go past 9.
@@ -105,6 +105,8 @@ state Game {
     var roads: number = 0.0;
     var lots: number = 0.0;
     var buildings: number = 0.0;
+    var multi_buildings: number = 0.0;
+    var lot_size: number = 1.0;
     var tallest: number = 0.0;
     var tool: number = 1.0;
     var menu: number = 0.0;
@@ -185,6 +187,12 @@ state Game {
 }
 
 script City {
+    @export let homes_wide: Prefab;
+    @export let homes_square: Prefab;
+    @export let shops_wide: Prefab;
+    @export let shops_square: Prefab;
+    @export let works_wide: Prefab;
+    @export let works_square: Prefab;
     @export let homes_1_1: Prefab;
     @export let homes_1_2: Prefab;
     @export let homes_2_1: Prefab;
@@ -266,6 +274,11 @@ script City {
     var kind: List<number> = [];
     var level: List<number> = [];
     var variant: List<number> = [];
+    // 0 single; 1/2/3 anchor horizontal/vertical/square;
+    // 4/5/6 member whose anchor is west/north/northwest.
+    var footprint: List<number> = [];
+    var undo_footprint: List<number> = [];
+    var save_locked: bool = false;
     var cover: List<number> = [];
     var counts: List<number> = [];
     var models: Map<number, Entity> = [:];
@@ -295,6 +308,7 @@ script City {
     var civic_button: Entity = null;
     var report_close: Entity = null;
     var build_button: Entity = null;
+    var lot_size_button: Entity = null;
     var cancel_button: Entity = null;
     var undo_button: Entity = null;
     // Signs floating over lots, keyed by cell * 8 + which sign (MARK_*).
@@ -322,6 +336,7 @@ script City {
             kind.push(EMPTY);
             level.push(0.0);
             variant.push(1.0);
+            footprint.push(0.0);
             cover.push(0.0);
         }
         for k in 0..18 { counts.push(0.0); }
@@ -355,6 +370,7 @@ script City {
         civic_button = World.find("civic");
         report_close = World.find("report-close");
         build_button = World.find("plan-build");
+        lot_size_button = World.find("lot-size");
         cancel_button = World.find("plan-cancel");
         undo_button = World.find("undo");
         // Write every board value once, so a run reports it from the start.
@@ -387,7 +403,8 @@ script City {
             car_along.push(0.0);
         }
         if restore() {
-            tell("Welcome back to your borough.", MOOD_GOOD);
+            if save_locked { tell("Saved city needs repair. Changes will not be saved.", MOOD_DANGER); }
+            else { tell("Welcome back to your borough.", MOOD_GOOD); }
         } else {
             make_land();
             tell("Drag to plan a road, then tap Build.", MOOD_FINE);
@@ -428,6 +445,7 @@ script City {
         if dialog_button != null && Ui.is_pressed(dialog_button) { Game.dialog = 0.0; }
         if civic_button != null && Ui.is_pressed(civic_button) { Game.report = 1.0 - Game.report; }
         if report_close != null && Ui.is_pressed(report_close) { Game.report = 0.0; }
+        if lot_size_button != null && Ui.is_pressed(lot_size_button) { cycle_lot_size(); }
         if build_button != null && Ui.is_pressed(build_button) { confirm_plan(); }
         if cancel_button != null && Ui.is_pressed(cancel_button) { cancel_paint(); }
         if undo_button != null && Ui.is_pressed(undo_button) { undo(); }
@@ -464,6 +482,7 @@ script City {
         if Input.Keyboard.just_pressed("Escape") {
             if Game.planned > 0.0 { cancel_paint(); } else { Game.inspected = -1.0; Game.menu = MENU_NONE; }
         }
+        if Input.Keyboard.just_pressed("B") { cycle_lot_size(); }
         if Input.Keyboard.just_pressed("F") { toggle_fast(); }
         if Input.Keyboard.just_pressed("P") { toggle_pause(); }
         if Input.Keyboard.just_pressed("U") { undo(); }
@@ -510,6 +529,15 @@ script City {
         }
         Game.tool = t;
         cancel_paint();
+    }
+
+    fn cycle_lot_size() {
+        if Game.lot_size == 1.0 { Game.lot_size = 2.0; }
+        else if Game.lot_size == 2.0 { Game.lot_size = 4.0; }
+        else { Game.lot_size = 1.0; }
+        write("lot-size-value", Game.lot_size.fixed(0) + " tiles");
+        tell("Maximum zoned building: " + Game.lot_size.fixed(0) + " tiles.", MOOD_FINE);
+        Save.set_number("borough.lot_size", Game.lot_size);
     }
 
     fn toggle_fast() {
@@ -739,8 +767,20 @@ script City {
             }
         }
         if !area(Game.tool) && line.length > 0.0 { plan_end = line[line.length - 1.0]; }
+        expand_clear();
         Game.preview = line.length;
         line_start = start_cell;
+    }
+
+    // Clearing any part of a property includes its entire footprint.
+    fn expand_clear() {
+        if Game.tool != TOOL_CLEAR { return; }
+        let requested = line;
+        for c in requested {
+            for member in property_cells(c) {
+                if !in_plan(member) { line.push(member); }
+            }
+        }
     }
 
     // Frames each cell of the plan: white where the tool will work, red where
@@ -900,6 +940,7 @@ script City {
         let k = kind_of(tool);
         if kind[c] == k { return "same"; }
         if k != ROAD && kind[c] == ROAD { return "road"; }
+        if footprint[c] > 0.0 { return "taken"; }
         // Trees go on open land, a copse, or beside what is there; not over
         // a building.
         if k == TREE && kind[c] != EMPTY && kind[c] != TREES { return "taken"; }
@@ -910,6 +951,17 @@ script City {
     // happened, and remembers it for Undo.
     fn commit() {
         if line.length == 0.0 { return; }
+        expand_clear();
+        var complete_cost = 0.0;
+        var touches_large = false;
+        for c in line {
+            if refusal(c, Game.tool) == "" { complete_cost += cost_of(Game.tool); }
+            if footprint[c] > 0.0 { touches_large = true; }
+        }
+        if touches_large && Game.money < complete_cost {
+            tell("Not enough money to clear the whole building.", MOOD_WARN);
+            return;
+        }
         let tool = Game.tool;
         let cost = cost_of(tool);
         var done = 0.0;
@@ -921,6 +973,18 @@ script City {
         var cells: List<number> = [];
         var kinds: List<number> = [];
         var levels: List<number> = [];
+        var shapes: List<number> = [];
+        // Snapshot all affected cells before changing any ownership.
+        var snapshot_budget = Game.money;
+        for c in line {
+            if refusal(c, tool) == "" && snapshot_budget >= cost {
+                snapshot_budget -= cost;
+                cells.push(c);
+                kinds.push(kind[c]);
+                levels.push(level[c]);
+                shapes.push(footprint[c]);
+            }
+        }
         // Count the borough once for the whole plan, not once a cell.
         batching = true;
         for c in line {
@@ -930,9 +994,7 @@ script City {
             if reason == "taken" { taken += 1.0; continue; }
             if reason != "" { continue; }
             if Game.money < cost { broke = true; break; }
-            cells.push(c);
-            kinds.push(kind[c]);
-            levels.push(level[c]);
+            footprint[c] = 0.0;
             Game.money -= cost;
             spent += cost;
             done += 1.0;
@@ -944,6 +1006,7 @@ script City {
             undo_cells = cells;
             undo_kinds = kinds;
             undo_levels = levels;
+            undo_footprint = shapes;
             undo_money = spent;
             Game.can_undo = 1.0;
             save();
@@ -962,7 +1025,7 @@ script City {
         if broke { tell("Costs $" + cost.fixed(0) + ", you have $" + Game.money.fixed(0) + ".", MOOD_WARN); return; }
         if on_road > 0.0 { tell("That's road: clear it first.", MOOD_WARN); return; }
         if on_water > 0.0 { tell("That's the lake. Build on land.", MOOD_WARN); return; }
-        if taken > 0.0 { tell("Trees go on open land.", MOOD_WARN); return; }
+        if taken > 0.0 { tell("Clear the whole building first.", MOOD_WARN); return; }
     }
 
     // Puts the last build back as it was, and gives its money back.
@@ -978,6 +1041,10 @@ script City {
             level[c] = undo_levels[i];
             remodel(c);
         }
+        for i in 0..undo_cells.length {
+            footprint[undo_cells[i]] = undo_footprint[i];
+        }
+        for c in undo_cells { remodel(c); }
         batching = false;
         Game.money += undo_money;
         Game.can_undo = 0.0;
@@ -1045,6 +1112,7 @@ script City {
             if reason == "water" { tell("That's the lake. Build on land.", MOOD_WARN); return; }
             if reason == "road" { tell("That's road: clear it first.", MOOD_WARN); return; }
             if reason == "same" { tell("Already built.", MOOD_FINE); return; }
+            if reason == "taken" { tell("Clear the whole building first.", MOOD_WARN); return; }
         }
         if cost > Game.money { tell(words + " (you have $" + Game.money.fixed(0) + ")", MOOD_WARN); }
         else if Game.plan_roadless > 0.0 { tell(words, MOOD_WARN); }
@@ -1072,6 +1140,30 @@ script City {
         if Game.inspected == c { inspect(c); }
     }
 
+    // Each member points to an anchor at the top-left of its rectangle.
+    fn owner(c: number) -> number {
+        if footprint[c] == 4.0 { return c - 1.0; }
+        if footprint[c] == 5.0 { return c - SIZE; }
+        if footprint[c] == 6.0 { return c - SIZE - 1.0; }
+        return c;
+    }
+
+    fn property_cells(c: number) -> List<number> {
+        let a = owner(c);
+        var cells: List<number> = [a];
+        if footprint[a] == 1.0 || footprint[a] == 3.0 { cells.push(a + 1.0); }
+        if footprint[a] == 2.0 || footprint[a] == 3.0 { cells.push(a + SIZE); }
+        if footprint[a] == 3.0 { cells.push(a + SIZE + 1.0); }
+        return cells;
+    }
+
+    fn large_prefab(k: number, shape: number) -> Prefab {
+        if k == HOMES { if shape == 3.0 { return this.homes_square; } return this.homes_wide; }
+        if k == SHOPS { if shape == 3.0 { return this.shops_square; } return this.shops_wide; }
+        if shape == 3.0 { return this.works_square; }
+        return this.works_wide;
+    }
+
     // Puts the right model on a cell for what it holds now.
     fn remodel(c: number) {
         if models.contains(c) {
@@ -1079,7 +1171,7 @@ script City {
             models.remove(c);
         }
         let k = kind[c];
-        if k == EMPTY { return; }
+        if k == EMPTY || owner(c) != c { return; }
         var made: Entity = null;
         if k == ROAD {
             made = World.spawn(road_prefab(road_mask(c)));
@@ -1088,17 +1180,41 @@ script City {
         } else if k == WATER {
             made = World.spawn(water_prefab(water_mask(c)));
         } else if is_zone(k) {
-            if level[c] <= 0.0 { made = World.spawn(lot_prefab(k)); }
+            if footprint[c] > 0.0 { made = World.spawn(large_prefab(k, footprint[c])); }
+            else if level[c] <= 0.0 { made = World.spawn(lot_prefab(k)); }
             else { made = World.spawn(building_prefab(k, level[c], variant[c])); }
         } else {
             made = World.spawn(place_prefab(k));
         }
         made.transform.position = cell_position(c);
+        if footprint[c] == 1.0 || footprint[c] == 3.0 { made.transform.position.x += 0.5; }
+        if footprint[c] == 2.0 || footprint[c] == 3.0 { made.transform.position.z += 0.5; }
         if k != ROAD && k != WATER {
-            let yaw = facing(c);
+            var yaw = facing(c);
+            if footprint[c] > 0.0 { yaw = large_facing(c); }
             made.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
         }
         models[c] = made;
+    }
+
+    fn large_facing(c: number) -> number {
+        var north = false;
+        var east = false;
+        var south = false;
+        var west = false;
+        for cell in property_cells(c) {
+            let mask = road_mask(cell);
+            if mask % 2.0 == 1.0 { north = true; }
+            if floor(mask / 2.0) % 2.0 == 1.0 { east = true; }
+            if floor(mask / 4.0) % 2.0 == 1.0 { south = true; }
+            if floor(mask / 8.0) % 2.0 == 1.0 { west = true; }
+        }
+        if footprint[c] != 2.0 && north { return 0.0; }
+        if footprint[c] != 1.0 && east { return -1.5707963; }
+        if footprint[c] != 2.0 && south { return 3.1415927; }
+        if footprint[c] != 1.0 && west { return 1.5707963; }
+        if footprint[c] == 2.0 { return 1.5707963; }
+        return 0.0;
     }
 
     // Which neighbours are road, as N=1 E=2 S=4 W=8.
@@ -1154,7 +1270,8 @@ script City {
     // What a place is, what it holds, and the one thing that matters about it
     // next: why it is not growing, or what it does for the borough.
 
-    fn inspect(c: number) {
+    fn inspect(cell: number) {
+        let c = owner(cell);
         Game.inspected = c;
         let k = kind[c];
         let lv = level[c];
@@ -1218,7 +1335,7 @@ script City {
         let lv = level[c];
         if access_mask(c) == 0.0 { return "road"; }
         if !has(c, HAS_POWER) { return "power"; }
-        if lv >= 3.0 { return "full"; }
+        if lv >= 3.0 || footprint[c] > 0.0 { return "full"; }
         if wanted(k) <= 0.0 { return "wanted"; }
         if lv >= 1.0 && !has(c, HAS_WATER) { return "water"; }
         if lv == 1.0 && Game.population < SIZE_2_AT { return "size2"; }
@@ -1423,6 +1540,7 @@ script City {
         var service_jobs = 0.0;
         var lots = 0.0;
         var buildings = 0.0;
+        var multi_buildings = 0.0;
         var tallest = 0.0;
         var homes_built = 0.0;
         var polluted = 0.0;
@@ -1443,12 +1561,14 @@ script City {
             service_jobs += place_jobs(k);
             if k == ROAD { cells_of_road.push(c); }
             if is_zone(k) { lots += 1.0; }
+            if owner(c) != c { continue; }
+            if footprint[c] > 0.0 { multi_buildings += 1.0; }
             if is_zone(k) && lv > 0.0 {
                 buildings += 1.0;
                 tallest = max(tallest, lv);
             }
             if k == HOMES && lv > 0.0 {
-                population += residents(lv);
+                population += residents(lv) * property_cells(c).length;
                 homes_built += 1.0;
                 if near_works(c) { polluted += 1.0; }
                 if has(c, HAS_GREEN) { green += 1.0; }
@@ -1457,14 +1577,15 @@ script City {
                 if has(c, HAS_POLICE) { safe += 1.0; }
                 if has(c, HAS_FIRE) { fire += 1.0; }
             }
-            if k == SHOPS { shop += shop_jobs(lv); }
-            if k == WORKS { works += works_jobs(lv); }
+            if k == SHOPS { shop += shop_jobs(lv) * property_cells(c).length; }
+            if k == WORKS { works += works_jobs(lv) * property_cells(c).length; }
         }
         Game.population = population;
         Game.jobs = shop + works + service_jobs;
         Game.roads = counts[ROAD];
         Game.lots = lots;
         Game.buildings = buildings;
+        Game.multi_buildings = multi_buildings;
         Game.tallest = tallest;
         Game.polluted = 0.0;
         if homes_built > 0.0 { Game.polluted = polluted / homes_built; }
@@ -1531,7 +1652,7 @@ script City {
         for c in 0..(SIZE * SIZE) {
             let k = kind[c];
             var why = "";
-            if is_zone(k) { why = blocked(c); }
+            if is_zone(k) && owner(c) == c { why = blocked(c); }
             let waits = why == "wanted" && level[c] == 0.0;
             if waits && k == HOMES { waiting_homes += 1.0; }
             if waits && k == SHOPS { waiting_shops += 1.0; }
@@ -1619,15 +1740,80 @@ script City {
         return Game.want_works;
     }
 
+    fn free_zone(c: number, k: number) -> bool {
+        return kind[c] == k && level[c] == 0.0 && footprint[c] == 0.0 && blocked(c) == "";
+    }
+
+    // Grow only across compatible vacant cells; the building never consumes
+    // an occupied neighbor. Road-facing width is parallel to the street.
+    fn combine(a: number, shape: number) -> bool {
+        let x = a % SIZE;
+        let z = floor(a / SIZE);
+        let k = kind[a];
+        if !free_zone(a, k) { return false; }
+        if shape == 1.0 || shape == 3.0 {
+            if x >= SIZE - 1.0 { return false; }
+            if !free_zone(a + 1.0, k) { return false; }
+        }
+        if shape == 2.0 || shape == 3.0 {
+            if z >= SIZE - 1.0 { return false; }
+            if !free_zone(a + SIZE, k) { return false; }
+        }
+        if shape == 3.0 && !free_zone(a + SIZE + 1.0, k) { return false; }
+        var north = false;
+        var east = false;
+        var south = false;
+        var west = false;
+        var cells: List<number> = [a];
+        if shape == 1.0 || shape == 3.0 { cells.push(a + 1.0); }
+        if shape == 2.0 || shape == 3.0 { cells.push(a + SIZE); }
+        if shape == 3.0 { cells.push(a + SIZE + 1.0); }
+        for cell in cells {
+            let roads = road_mask(cell);
+            if roads % 2.0 == 1.0 { north = true; }
+            if floor(roads / 2.0) % 2.0 == 1.0 { east = true; }
+            if floor(roads / 4.0) % 2.0 == 1.0 { south = true; }
+            if floor(roads / 8.0) % 2.0 == 1.0 { west = true; }
+        }
+        if shape == 1.0 && !north && !south { return false; }
+        if shape == 2.0 && !east && !west { return false; }
+        if shape == 3.0 && !north && !east && !south && !west { return false; }
+        footprint[a] = shape;
+        if shape == 1.0 || shape == 3.0 { footprint[a + 1.0] = 4.0; }
+        if shape == 2.0 || shape == 3.0 { footprint[a + SIZE] = 5.0; }
+        if shape == 3.0 { footprint[a + SIZE + 1.0] = 6.0; }
+        level[a] = 1.0;
+        for c in property_cells(a) { remodel(c); }
+        return true;
+    }
+
+    fn grow_large(c: number) -> bool {
+        if Game.lot_size <= 1.0 || level[c] != 0.0 { return false; }
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        if Game.lot_size >= 4.0 {
+            if combine(c, 3.0) { return true; }
+            if x > 0.0 && kind[c - 1.0] == kind[c] && combine(c - 1.0, 3.0) { return true; }
+            if z > 0.0 && kind[c - SIZE] == kind[c] && combine(c - SIZE, 3.0) { return true; }
+            if x > 0.0 && z > 0.0 && kind[c - SIZE - 1.0] == kind[c] && combine(c - SIZE - 1.0, 3.0) { return true; }
+        }
+        if combine(c, 1.0) { return true; }
+        if x > 0.0 && kind[c - 1.0] == kind[c] && combine(c - 1.0, 1.0) { return true; }
+        if combine(c, 2.0) { return true; }
+        if z > 0.0 && kind[c - SIZE] == kind[c] && combine(c - SIZE, 2.0) { return true; }
+        return false;
+    }
+
     // One zoned lot that nothing holds back grows a step.
     fn grow() {
         var candidates: List<number> = [];
         for c in 0..(SIZE * SIZE) {
-            if !is_zone(kind[c]) { continue; }
+            if !is_zone(kind[c]) || owner(c) != c { continue; }
             if blocked(c) == "" { candidates.push(c); }
         }
         if candidates.length == 0.0 { return; }
         let c = candidates[Random.int(0.0, candidates.length - 1.0)];
+        if grow_large(c) { count(); save(); return; }
         level[c] += 1.0;
         remodel(c);
         rising[c] = 0.0;
@@ -1931,11 +2117,16 @@ script City {
     // the store is in memory, and the host decides when it reaches a disk.
 
     fn save() {
+        if save_locked { return; }
         var land = "";
+        var shapes = "";
         for c in 0..(SIZE * SIZE) {
             land = land + KIND_CHARS.slice(kind[c], kind[c] + 1.0) + level[c].fixed(0);
+            shapes = shapes + footprint[c].fixed(0);
         }
-        Save.set_text(SAVE_KEY, land);
+        // Retain the pre-migration city as a recovery copy.
+        if !Save.has(SAVE_KEY) { Save.set_text(SAVE_KEY, land); }
+        Save.set_text("borough.land.v2", "2" + land + shapes);
         Save.set_number("borough.money", Game.money);
         Save.set_number("borough.happiness", Game.happiness);
         Save.set_number("borough.month", Game.month);
@@ -1944,16 +2135,76 @@ script City {
         Save.set_number("borough.goal", Game.goal);
     }
 
+    // Validate the complete footprint graph before adopting any v2 data.
+    fn valid_snapshot(land: String, shapes: String) -> bool {
+        if land.length != SIZE * SIZE * 2.0 || shapes.length != SIZE * SIZE { return false; }
+        for c in 0..(SIZE * SIZE) {
+            let x = c % SIZE;
+            let z = floor(c / SIZE);
+            let k = KIND_CHARS.find(land.slice(c * 2.0, c * 2.0 + 1.0));
+            let lv = KIND_CHARS.find(land.slice(c * 2.0 + 1.0, c * 2.0 + 2.0));
+            let sh = KIND_CHARS.find(shapes.slice(c, c + 1.0));
+            if k < 0.0 || k >= 18.0 || lv < 0.0 || lv > 3.0 || sh < 0.0 || sh > 6.0 { return false; }
+            if sh > 0.0 && !is_zone(k) { return false; }
+            if sh >= 1.0 && sh <= 3.0 {
+                if lv == 0.0 { return false; }
+                if sh == 1.0 || sh == 3.0 {
+                    if x >= SIZE - 1.0 { return false; }
+                    if shapes.slice(c + 1.0, c + 2.0) != "4" || land.slice((c + 1.0) * 2.0, (c + 1.0) * 2.0 + 1.0) != land.slice(c * 2.0, c * 2.0 + 1.0) { return false; }
+                }
+                if sh == 2.0 || sh == 3.0 {
+                    if z >= SIZE - 1.0 { return false; }
+                    if shapes.slice(c + SIZE, c + SIZE + 1.0) != "5" || land.slice((c + SIZE) * 2.0, (c + SIZE) * 2.0 + 1.0) != land.slice(c * 2.0, c * 2.0 + 1.0) { return false; }
+                }
+                if sh == 3.0 {
+                    let d = c + SIZE + 1.0;
+                    if shapes.slice(d, d + 1.0) != "6" || land.slice(d * 2.0, d * 2.0 + 1.0) != land.slice(c * 2.0, c * 2.0 + 1.0) { return false; }
+                }
+            }
+            if sh >= 4.0 {
+                if lv != 0.0 { return false; }
+                if sh == 4.0 {
+                    if x == 0.0 { return false; }
+                    let anchor = shapes.slice(c - 1.0, c);
+                    if anchor != "1" && anchor != "3" { return false; }
+                }
+                if sh == 5.0 {
+                    if z == 0.0 { return false; }
+                    let anchor = shapes.slice(c - SIZE, c - SIZE + 1.0);
+                    if anchor != "2" && anchor != "3" { return false; }
+                }
+                if sh == 6.0 {
+                    if x == 0.0 || z == 0.0 { return false; }
+                    if shapes.slice(c - SIZE - 1.0, c - SIZE) != "3" { return false; }
+                }
+            }
+        }
+        return true;
+    }
+
     // Puts a saved borough back, if there is one. Answers whether there was.
     fn restore() -> bool {
         if !Save.has(SAVE_KEY) { return false; }
-        let land = Save.text(SAVE_KEY, "");
+        var land = Save.text(SAVE_KEY, "");
+        var shapes = "";
+        if Save.has("borough.land.v2") {
+            let saved = Save.text("borough.land.v2", "");
+            if saved.length == 1.0 + SIZE * SIZE * 3.0 && saved.slice(0.0, 1.0) == "2" {
+                let candidate_land = saved.slice(1.0, 1.0 + SIZE * SIZE * 2.0);
+                let candidate_shapes = saved.slice(1.0 + SIZE * SIZE * 2.0, saved.length);
+                if valid_snapshot(candidate_land, candidate_shapes) { land = candidate_land; shapes = candidate_shapes; }
+                else { save_locked = true; }
+            } else { save_locked = true; }
+        }
         if land.length != SIZE * SIZE * 2.0 { return false; }
         for c in 0..(SIZE * SIZE) {
             kind[c] = max(KIND_CHARS.find(land.slice(c * 2.0, c * 2.0 + 1.0)), 0.0);
             level[c] = max(KIND_CHARS.find(land.slice(c * 2.0 + 1.0, c * 2.0 + 2.0)), 0.0);
             variant[c] = 1.0 + (c * 7.0 + floor(c / SIZE)) % 2.0;
+            if shapes.length == SIZE * SIZE { footprint[c] = max(KIND_CHARS.find(shapes.slice(c, c + 1.0)), 0.0); }
         }
+        Game.lot_size = Save.number("borough.lot_size", 1.0);
+        write("lot-size-value", Game.lot_size.fixed(0) + " tiles");
         for c in 0..(SIZE * SIZE) { remodel(c); }
         Game.money = Save.number("borough.money", START_MONEY);
         // A borough saved before happiness kept its approval instead.

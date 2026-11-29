@@ -193,6 +193,12 @@
             "works_2_2": "prefabs/works-2-2.prefab",
             "works_3_1": "prefabs/works-3-1.prefab",
             "works_3_2": "prefabs/works-3-2.prefab",
+            "homes_wide": "prefabs/homes-wide.prefab",
+            "homes_square": "prefabs/homes-square.prefab",
+            "shops_wide": "prefabs/shops-wide.prefab",
+            "shops_square": "prefabs/shops-square.prefab",
+            "works_wide": "prefabs/works-wide.prefab",
+            "works_square": "prefabs/works-square.prefab",
             "road_0": "prefabs/road-0.prefab",
             "road_1": "prefabs/road-1.prefab",
             "road_2": "prefabs/road-2.prefab",
@@ -4922,6 +4928,121 @@
         }
       },
       "parent": "item-tree"
+    },
+    {
+      "id": "lot-size",
+      "name": "lot-size",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Lot size"
+        },
+        "weave.style": {
+          "classes": [
+            "item"
+          ]
+        }
+      },
+      "parent": "tray-zones"
+    },
+    {
+      "id": "lot-size-icon",
+      "name": "lot-size-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/zones.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "lot-size"
+    },
+    {
+      "id": "lot-size-label",
+      "name": "lot-size-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Lot size",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "lot-size"
+    },
+    {
+      "id": "lot-size-value",
+      "name": "lot-size-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "1 tile",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "bounds": [
+            0.0,
+            0.0
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "lot-size"
     },
     {
       "id": "actions",
