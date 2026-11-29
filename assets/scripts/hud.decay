@@ -169,8 +169,8 @@ script Hud {
         show("plan-build", planning);
         show("undo", undoing);
         mark("plan-build", "short", Game.plan_cost > Game.money);
-        // Above the tray when one is open, above the dock when not.
-        mark("actions", "raised", Game.menu != MENU_NONE && !planning);
+        // Keep Undo above any open tray, including the map controls.
+        mark("actions", "raised", (Game.menu != MENU_NONE || Game.map_menu > 0.0) && !planning);
     }
 
     // --- Messages and cards -------------------------------------------------------

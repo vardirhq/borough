@@ -596,7 +596,7 @@
 .works .want-fill { tint: var(--works); }
 
 /* Planning views: names and a legend accompany the colored ground outlines. */
-.map-status { anchor: top; width: 300px; height: 30px; y: -103px; padding: 4px 8px;
+.map-status { anchor: top; width: 300px; height: 30px; y: -151px; padding: 4px 8px;
     display: flex; align-items: center; justify-content: center; }
 .map-status-text { width: 284px; height: 18px; font-size: 11px; color: var(--ink); }
 
@@ -850,7 +850,7 @@
     .zone-wants { width: 42px; gap: 2px; }
     .want.mini { width: 12px; }
 
-    .map-status { y: -180px; }
+    .map-status { y: -236px; }
     .map-panel { width: calc(100vw - 16px); height: 88px; y: 140px; padding: 5px; }
     .map-legend { width: calc(100vw - 30px); font-size: 10px; }
     .map-option { width: 38px; height: 42px; }
@@ -896,7 +896,7 @@
     .dock { height: 66px; y: 41px; }
     .tool { width: 56px; height: 56px; padding: 6px 0px 3px 0px; }
     .tool-label { width: 56px; }
-    .map-status { y: -82px; }
+    .map-status { y: -124px; }
     .map-panel { y: 120px; height: 74px; }
     .map-option { height: 36px; }
     .tray { height: 74px; y: 120px; }
