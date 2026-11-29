@@ -23,8 +23,11 @@ for e in report.get("expectations", []):
     if not e["passed"]:
         print(f"  frame {e['frame']}: {e['step']} (was {e['actual']})")
 for kind in ("failures", "problems"):
-    for e in report.get(kind, []):
+    events = report.get(kind, [])
+    for e in events[:5]:
         print(f"  {kind} frame {e['frame']}: {e['message']}")
+    if len(events) > 5:
+        print(f"  ... and {len(events) - 5} more {kind}")
 if report.get("stopped"):
     print(f"  stopped: {report['stopped']}")
 PY

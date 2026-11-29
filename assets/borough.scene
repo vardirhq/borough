@@ -200,7 +200,10 @@
             "cursor": "prefabs/cursor.prefab",
             "cursor_bad": "prefabs/cursor-bad.prefab",
             "mark_road": "prefabs/mark-road.prefab",
-            "mark_smoke": "prefabs/mark-smoke.prefab"
+            "mark_smoke": "prefabs/mark-smoke.prefab",
+            "mark_power": "prefabs/mark-power.prefab",
+            "park": "prefabs/park.prefab",
+            "power_plant": "prefabs/power-plant.prefab"
           }
         }
       }
@@ -659,6 +662,89 @@
         }
       },
       "parent": "stat-jobs"
+    },
+    {
+      "id": "speed",
+      "name": "speed",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Fast forward"
+        },
+        "weave.style": {
+          "classes": [
+            "stat",
+            "speed"
+          ]
+        }
+      },
+      "parent": "stats"
+    },
+    {
+      "id": "speed-icon",
+      "name": "speed-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/fast.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-icon"
+          ]
+        }
+      },
+      "parent": "speed"
+    },
+    {
+      "id": "speed-cost",
+      "name": "speed-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "1x",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-value"
+          ]
+        }
+      },
+      "parent": "speed"
     },
     {
       "id": "civic",
@@ -1889,6 +1975,118 @@
       "parent": "report-credit"
     },
     {
+      "id": "report-parks",
+      "name": "report-parks",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-parks-label",
+      "name": "report-parks-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Parks nearby",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-parks"
+    },
+    {
+      "id": "report-parks-spacer",
+      "name": "report-parks-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-parks"
+    },
+    {
+      "id": "report-parks-value",
+      "name": "report-parks-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-parks"
+    },
+    {
       "id": "report-growth",
       "name": "report-growth",
       "components": {
@@ -2772,6 +2970,222 @@
       "parent": "tool-works-want"
     },
     {
+      "id": "tool-park",
+      "name": "tool-park",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Park"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "park"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "tool-park-icon",
+      "name": "tool-park-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/park.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "tool-park"
+    },
+    {
+      "id": "tool-park-label",
+      "name": "tool-park-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Park",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "tool-park"
+    },
+    {
+      "id": "tool-park-cost",
+      "name": "tool-park-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$30",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-cost"
+          ]
+        }
+      },
+      "parent": "tool-park"
+    },
+    {
+      "id": "tool-power",
+      "name": "tool-power",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Power"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "power"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "tool-power-icon",
+      "name": "tool-power-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/power.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "tool-power"
+    },
+    {
+      "id": "tool-power-label",
+      "name": "tool-power-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Power",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "tool-power"
+    },
+    {
+      "id": "tool-power-cost",
+      "name": "tool-power-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$100",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-cost"
+          ]
+        }
+      },
+      "parent": "tool-power"
+    },
+    {
       "id": "tool-clear",
       "name": "tool-clear",
       "components": {
@@ -2878,145 +3292,6 @@
         }
       },
       "parent": "tool-clear"
-    },
-    {
-      "id": "dock-rule",
-      "name": "dock-rule",
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke_width": 0.0,
-          "corner_radius": 0.0,
-          "layer": 120,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "dock-rule"
-          ]
-        }
-      },
-      "parent": "dock"
-    },
-    {
-      "id": "speed",
-      "name": "speed",
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke_width": 0.0,
-          "corner_radius": 0.0,
-          "layer": 120,
-          "anchor": "center"
-        },
-        "sindri.ui.button": {
-          "label": "Fast forward"
-        },
-        "weave.style": {
-          "classes": [
-            "tool",
-            "speed"
-          ]
-        }
-      },
-      "parent": "dock"
-    },
-    {
-      "id": "speed-icon",
-      "name": "speed-icon",
-      "components": {
-        "sindri.ui.image": {
-          "texture": "textures/icons/fast.png",
-          "tint": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 131,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "tool-icon"
-          ]
-        }
-      },
-      "parent": "speed"
-    },
-    {
-      "id": "speed-label",
-      "name": "speed-label",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Faster",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 131,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "tool-label"
-          ]
-        }
-      },
-      "parent": "speed"
-    },
-    {
-      "id": "speed-cost",
-      "name": "speed-cost",
-      "components": {
-        "sindri.ui.text": {
-          "text": "1x",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 131,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "tool-cost"
-          ]
-        }
-      },
-      "parent": "speed"
     },
     {
       "id": "scrim",

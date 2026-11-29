@@ -26,6 +26,8 @@
     --shops: #3a7fc0;
     --works: #d2902a;
     --clear: #c8554d;
+    --park: #3f9a57;
+    --power: #d9a41c;
     --warn: #e09a2d;
     --danger: #d04a3f;
     --radius: 16px;
@@ -290,9 +292,9 @@
 .report {
     anchor: top_right;
     width: 370px;
-    height: 286px;
+    height: 318px;
     x: -197px;
-    y: -229px;
+    y: -245px;
     padding: 14px 18px;
     display: flex;
     direction: column;
@@ -410,6 +412,8 @@
 .insp-dot.homes { background: var(--homes); }
 .insp-dot.shops { background: var(--shops); }
 .insp-dot.works { background: var(--works); }
+.insp-dot.park { background: var(--park); }
+.insp-dot.power { background: var(--power); }
 
 /* A text is sized to its words and the row puts it at the start: a single
    line's text-align does not move it within a wider box yet. */
@@ -525,10 +529,14 @@
 .tool.shops .tool-icon { tint: var(--shops); }
 .tool.works .tool-icon { tint: var(--works); }
 .tool.clear .tool-icon { tint: var(--clear); }
+.tool.park .tool-icon { tint: var(--park); }
+.tool.power .tool-icon { tint: var(--power); }
 .tool.homes.selected { background: #e2f2df; border-color: var(--homes); }
 .tool.shops.selected { background: #dfebf7; border-color: var(--shops); }
 .tool.works.selected { background: #faefd9; border-color: var(--works); }
 .tool.clear.selected { background: #f9e2df; border-color: var(--clear); }
+.tool.park.selected { background: #e0f1dc; border-color: var(--park); }
+.tool.power.selected { background: #fdf1cf; border-color: var(--power); }
 
 /* How much each zone is wanted: a thin meter under its button. */
 .want {
@@ -550,15 +558,12 @@
 .tool.shops .want-fill { tint: var(--shops); }
 .tool.works .want-fill { tint: var(--works); }
 
-.dock-rule {
-    width: 1px;
-    height: 52px;
-    margin: 0px 4px;
-    background: var(--line);
-}
-
-.speed.fast { background: #fff3d6; border-color: var(--warn); }
-.speed.fast .tool-icon { tint: var(--warn); }
+/* The speed toggle is a chip that presses. */
+.speed { transition: background 120ms ease-out; }
+.speed:hover { background: #ece5d6; }
+.speed .stat-icon { tint: var(--muted); }
+.speed.fast { background: #fff0c9; }
+.speed.fast .stat-icon { tint: var(--warn); }
 
 /* --- The vote -------------------------------------------------------------------- */
 
@@ -644,20 +649,22 @@
     .brand-name { font-size: 22px; line-height: 26px; height: 26px; }
     .civic { width: 150px; height: 40px; flex-grow: 1; }
     .stats { width: 100%; height: 36px; justify-content: space-between; order: 3; gap: 6px; }
-    .stat { height: 32px; padding: 0px 10px; flex-grow: 1; justify-content: center; }
+    .stat { height: 32px; padding: 0px 8px; gap: 5px; flex-grow: 1; justify-content: center; }
+    .stat-value { font-size: 15px; }
+    .stat-trend { font-size: 10px; }
+    .speed { flex-grow: 0; }
     .toast { y: -144px; }
 
     .dock { height: 74px; y: 47px; padding: 6px; gap: 2px; }
-    .tool { width: 50px; height: 62px; padding: 7px 0px 4px 0px; gap: 2px; border-radius: 10px; }
-    .tool-icon { width: 24px; height: 24px; }
-    .tool-label { width: 50px; height: 14px; font-size: 10px; line-height: 14px; }
-    .tool-cost { width: 50px; height: 12px; font-size: 9px; line-height: 12px; }
+    .tool { width: 42px; height: 62px; padding: 7px 0px 4px 0px; gap: 2px; border-radius: 10px; }
+    .tool-icon { width: 22px; height: 22px; }
+    .tool-label { width: 42px; height: 14px; font-size: 9px; line-height: 14px; }
+    .tool-cost { width: 42px; height: 12px; font-size: 9px; line-height: 12px; }
     .want { width: 30px; margin: 1px 0px 0px 0px; }
-    .dock-rule { height: 40px; margin: 0px 2px; }
 
     .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 158px; height: 112px; }
     .insp-head { width: calc(100vw - 56px); }
-    .report { anchor: top; width: calc(100vw - 24px); x: 0px; y: -271px; }
+    .report { anchor: top; width: calc(100vw - 24px); x: 0px; y: -287px; }
     .report-head, .report-row { width: calc(100vw - 60px); }
 }
 
@@ -673,7 +680,8 @@
     .tool-label { width: 58px; }
     .tool-cost { width: 58px; }
     .inspector { anchor: bottom_left; width: 270px; x: 147px; y: 150px; }
-    .report { anchor: top_right; width: 360px; x: -192px; y: -197px; height: 250px; gap: 1px; padding: 10px 18px; }
+    .report { anchor: top_right; width: 360px; x: -192px; y: -190px; height: 272px; gap: 1px; padding: 8px 18px; }
+    .report-row { height: 24px; }
     .report-head, .report-row { width: 324px; }
     .report-row { height: 26px; }
 }

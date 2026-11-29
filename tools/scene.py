@@ -142,7 +142,9 @@ def review_scene(catalogue):
     roads = 0
     for item in catalogue["items"]:
         name, kind = item["name"], item["kind"]
-        if kind == "buildings":
+        if kind == "buildings" and name.count("-") != 2:
+            x, z = 3.6, ["park", "power-plant"].index(name) * 1.3 - 0.6
+        elif kind == "buildings":
             zone, density, variant = name.split("-")
             x = (int(density) - 1) * 2 + int(variant) - 1 - 2.5
             z = rows[zone] * 1.3 - 1.3
@@ -160,7 +162,8 @@ def review_scene(catalogue):
 def stress_scene(catalogue):
     """The whole land at its densest: every cell road or a tall building."""
     size = catalogue["ground_size"]
-    tall = [i for i in catalogue["items"] if i["kind"] == "buildings" and i["name"].split("-")[1] == "3"]
+    tall = [i for i in catalogue["items"] if i["kind"] == "buildings" and i["name"].count("-") == 2
+            and i["name"].split("-")[1] == "3"]
     entities = [environment(), sun(), camera(distance=34.0, script=False),
                 model("ground", "models/land/ground.glb")]
     for z in range(size):

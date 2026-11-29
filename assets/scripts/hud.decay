@@ -17,7 +17,7 @@ script Hud {
     var dialog: Entity = null;
 
     fn start() {
-        for name in ["tool-look", "tool-road", "tool-homes", "tool-shops", "tool-works", "tool-clear"] {
+        for name in ["tool-look", "tool-road", "tool-homes", "tool-shops", "tool-works", "tool-park", "tool-power", "tool-clear"] {
             let found = World.find(name);
             if found != null { tools.push(found); }
         }
@@ -51,6 +51,7 @@ script Hud {
         factor("filled", Game.ap_filled);
         factor("air", Game.ap_air);
         factor("credit", Game.ap_credit);
+        factor("parks", Game.ap_parks);
         factor("growth", Game.ap_growth);
     }
 
@@ -186,6 +187,8 @@ script Hud {
             Ui.set_class(dot, "homes", Game.insp_kind == 2.0);
             Ui.set_class(dot, "shops", Game.insp_kind == 3.0);
             Ui.set_class(dot, "works", Game.insp_kind == 4.0);
+            Ui.set_class(dot, "park", Game.insp_kind == 5.0);
+            Ui.set_class(dot, "power", Game.insp_kind == 6.0);
         }
         mark("insp-status", "warn", Game.insp_mood == MOOD_WARN);
         mark("insp-status", "danger", Game.insp_mood == MOOD_DANGER);

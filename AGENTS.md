@@ -85,6 +85,15 @@ shows or hides whole elements (`World.set_active`).
 - Shared `state` holds numbers, flags and enums only, so words go straight
   into their element and the board carries what the HUD styles by.
 
+## Saves
+
+The borough is saved under `borough.*` keys: `borough.land` is the land as
+one line of text, two digits a cell (kind, then size), and the year's numbers
+sit beside it. A new kind of cell needs a single digit; past nine, change the
+encoding and keep reading the old one. Variants are worked out from the cell,
+not saved. In a play run the save lives in memory for the run; key `L`
+restarts the scene, which restores from it, so a test can prove a save.
+
 ## Gameplay scripts
 
 - Shared state is the `state Game` block in `city.decay`; every value in it
@@ -97,6 +106,9 @@ shows or hides whole elements (`World.set_active`).
   `tests/play/<name>.steps` file for anything a player can do. `click:` takes
   an entity **ID** (`tool-homes`), not its name. The long keyboard runs are
   written by `tests/play/make_steps.py`; edit that, not their output.
+- A step is split at spaces, so an `expect:printed=` value cannot hold one.
+- Key names are checked only when the key is read: a name the engine does
+  not know (`F9`) fails the script every frame at runtime, not in the checker.
 - Run them all: `tests/play.sh path/to/sindri`.
 
 ## Engine pin

@@ -4,13 +4,14 @@
     python3 tests/play/make_steps.py
 
 The cursor starts on cell (12, 12). Keys: Digit1 Look, Digit2 Road, Digit3
-Homes, Digit4 Shops, Digit5 Works, Digit6 Clear; arrows move the cursor and
+Homes, Digit4 Shops, Digit5 Works, Digit6 Park, Digit7 Power, Digit8 Clear;
+arrows move the cursor and
 Enter uses the tool on its cell.
 """
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TOOLS = {"look": 1, "road": 2, "homes": 3, "shops": 4, "works": 5, "clear": 6}
+TOOLS = {"look": 1, "road": 2, "homes": 3, "shops": 4, "works": 5, "park": 6, "power": 7, "clear": 8}
 
 
 class Run:
@@ -33,6 +34,14 @@ class Run:
                 self.go(x + 1, z)
         return self
 
+    def look(self, x, z, *expects):
+        """Choose Look, move to a cell and ask what is there."""
+        self.steps.append(f"key:Digit{TOOLS['look']}")
+        self.go(x, z)
+        self.steps.append("key:Enter")
+        self.steps += expects
+        return self
+
     def then(self, *steps):
         self.steps += steps
         return self
@@ -45,7 +54,8 @@ Run("A sensible first year: homes and shops on one side of a high street,",
     "works at the far end, out of smoke range. The council re-elects,",
     "the dialog holds the year until it is answered.") \
     .row("road", 3, 20, 12).row("homes", 3, 9, 11).row("shops", 3, 6, 13).row("works", 16, 20, 13) \
-    .then("expect:roads=18", "expect:lots=16", "key:F", "wait:12",
+    .row("power", 6, 6, 14).row("power", 17, 17, 14) \
+    .then("expect:roads=18", "expect:lots=16", "expect:plants=2", "expect:unpowered=0", "key:F", "wait:12",
           "expect:terms>=1", "expect:dialog=1", "expect:voted_out=0", "expect:population>=16",
           "expect:jobs>=8", "expect:printed=re-elected", "shot:vote-won",
           "wait:2", "expect:month=1",
@@ -54,30 +64,44 @@ Run("A sensible first year: homes and shops on one side of a high street,",
 
 Run("Works beside every home: smoke over the washing lines, and the vote is lost.",
     "The dialog's New borough starts again from the beginning.") \
-    .row("road", 6, 14, 12).row("homes", 6, 14, 11).row("works", 6, 14, 13) \
+    .row("road", 6, 14, 12).row("homes", 6, 14, 11).row("works", 6, 14, 13).row("power", 10, 10, 15) \
     .then("key:F", "wait:12", "expect:voted_out=1", "expect:dialog=2", "expect:printed=voted",
           "shot:vote-lost", "click:dialog-button", "expect:dialog=0", "expect:voted_out=0",
           "expect:money=600", "expect:roads=0", "expect:month=1") \
     .write("voted-out")
 
-Run("The Look tool explains a place: an empty lot with no road says so,",
-    "and the same lot beside a new road says it is waiting or growing.") \
+Run("The Look tool explains a place: a lot with no road says so, then one",
+    "with a road but no power, then one with both says it is waiting or growing.") \
     .row("homes", 12, 12, 12) \
-    .then("key:Digit1", "key:Enter", "expect:inspected=300", "expect:insp_kind=2",
-          "expect:insp_mood=3", "shot:inspect-no-road") \
+    .look(12, 12, "expect:inspected=300", "expect:insp_kind=2", "expect:insp_mood=3",
+          "expect:roadless=1", "shot:inspect-no-road") \
     .row("road", 12, 12, 13) \
-    .then("key:Digit1", "key:ArrowUp", "key:Enter", "expect:inspected=300", "expect:insp_mood<3",
-          "key:Escape", "expect:inspected=-1") \
+    .then("expect:roadless=0", "expect:unpowered=1") \
+    .look(12, 12, "expect:inspected=300", "expect:insp_mood=3") \
+    .row("power", 16, 16, 12) \
+    .then("expect:unpowered=0") \
+    .look(12, 12, "expect:inspected=300", "expect:insp_mood<3", "key:Escape", "expect:inspected=-1") \
     .write("inspect")
 
 Run("Readable stakes: works beside homes put clouds over them and the report",
     "says so; a lot with no road gets a pin; debt costs votes; the approval",
     "card opens and closes the report.") \
     .row("road", 6, 14, 12).row("homes", 6, 14, 11).row("works", 6, 14, 13).row("homes", 6, 6, 16) \
-    .then("expect:roadless=1", "key:F", "wait:4",
+    .then("expect:roadless=1", "expect:unpowered=18") \
+    .row("power", 10, 10, 15) \
+    .then("expect:unpowered=0", "key:F", "wait:4",
           "expect:smoky_homes>=3", "expect:ap_air<0", "expect:ap_target<70", "expect:income>0",
           "click:civic", "expect:report=1", "shot:report",
           "click:report-close", "expect:report=0",
           "key:R", "expect:report=1", "key:R", "expect:report=0",
           "set:money=-50", "wait:1", "expect:ap_credit=-25") \
     .write("stakes")
+
+Run("Parks lift the homes near them, and the borough is remembered: reloading",
+    "(L) opens the scene again from the save, as starting the game does.") \
+    .row("road", 6, 14, 12).row("homes", 6, 14, 11).row("shops", 6, 9, 13).row("works", 12, 14, 13) \
+    .row("power", 10, 10, 15).row("park", 8, 10, 10) \
+    .then("expect:parks=3", "key:F", "wait:3", "expect:ap_parks>0",
+          "expect:roads=9", "expect:lots=16", "key:L", "wait:0.3",
+          "expect:restored=1", "expect:roads=9", "expect:parks=3", "expect:plants=1") \
+    .write("parks-and-saves")

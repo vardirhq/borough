@@ -83,6 +83,13 @@ state), and no 3D instancing for a genre whose whole point is many buildings.
 - *Opinion.* There is no step for a second finger, so two-finger pan and
   pinch cannot be tested headless. A `touch:<id>,<x>,<y>` / `lift:<id>` pair
   would cover them.
+- *Confirmed.* Steps are split at whitespace, so `expect:printed=Borough
+  opened` becomes two steps and the second fails to parse, printing the whole
+  usage text. Quoting, or reading steps from a file one per line, would fix
+  it.
+- *Confirmed.* Saves work headless: a run keeps its save in memory, and
+  `Scene.restart` of the current scene restores from it, so Borough's
+  save-and-restore has a play test.
 
 ## Decay
 
@@ -98,7 +105,7 @@ state), and no 3D instancing for a genre whose whole point is many buildings.
 **Gaps**
 
 1. *Confirmed.* **A script reaches a prefab only through an exported field.**
-   Borough's City script declares 41 `@export let …: Prefab` fields (one per model) and long
+   Borough's City script declares 44 `@export let …: Prefab` fields (one per model) and long
    if-chains to choose among them, all of it generated. A `List<Prefab>`
    export or spawning a project prefab by path would make the catalogue data.
 2. *Confirmed.* **Shared `state` holds numbers, flags and enums only.** Every
@@ -116,6 +123,17 @@ state), and no 3D instancing for a genre whose whole point is many buildings.
 5. *Confirmed.* A trailing comma after the last argument of a call
    (`Vec3(a, b, c,)`) is a syntax error. Most languages people come from allow
    it, and generated code produces it.
+6. *Confirmed.* **Key names are not checked at compile time.**
+   `Input.Keyboard.just_pressed("F9")` passes the checker and then fails the
+   script on every frame ("there is no key called `F9`"). The names are a
+   closed set the checker could know; a typo is otherwise a runtime crash.
+7. *Confirmed.* **`Scene.go` to the scene already playing does nothing**;
+   `Scene.restart` is the one that reloads. The docs say so, but only in the
+   paragraph after the table; an error or a hint on `go` to the current scene
+   would catch it.
+8. *Opinion.* **The save API is right for this.** A flat key/value store with
+   text means a 24×24 borough is one 1,152-character string, and "nothing
+   writes to a disk" keeps saving every change cheap.
 
 ## Weave
 

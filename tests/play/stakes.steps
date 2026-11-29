@@ -95,6 +95,15 @@ key:ArrowLeft
 key:ArrowLeft
 key:Enter
 expect:roadless=1
+expect:unpowered=18
+key:Digit7
+key:ArrowUp
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:ArrowRight
+key:Enter
+expect:unpowered=0
 key:F
 wait:4
 expect:smoky_homes>=3

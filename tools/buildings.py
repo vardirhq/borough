@@ -80,6 +80,13 @@ MATERIALS = {
     "mark-white": Material("#ffffff", 0.4, 0.0, "#ffffff", 0.5),
     "mark-smoke": Material("#8a8f96", 0.9),
     "mark-smoke-dark": Material("#5d636b", 0.9),
+    "mark-power": Material("#f5c23a", 0.4, 0.0, "#f5c23a", 0.8),
+    "park-grass": Material("#6fb35a", 0.95),
+    "path": Material("#e6d6b0", 0.95),
+    "bench": Material("#8a5a3a", 0.85),
+    "pond": Material("#5ba3d0", 0.2, 0.1),
+    "plant-wall": Material("#c9c3b8", 0.85),
+    "plant-stripe": Material("#d0503f", 0.8),
     "smoke": Material("#d9d6d0", 0.95),
     "tank": Material("#d9dde0", 0.45, 0.3),
 }
@@ -334,11 +341,54 @@ def mark_road(mesh):
     mesh.sphere("mark-white", (0, 0.29, 0), 0.045, rings=3, segments=8)
 
 
+def mark_power(mesh):
+    """A lightning bolt: these lots need a power plant within reach."""
+    t = 0.03
+    # A bolt is not convex, so it is two convex pieces, each a prism.
+    for piece in ([(-0.02, 0.36), (0.1, 0.36), (0.03, 0.2), (-0.09, 0.2)],
+                  [(-0.09, 0.2), (0.09, 0.2), (-0.03, 0.0), (0.0, 0.17)]):
+        front = [(x, y, t) for x, y in piece]
+        back = [(x, y, -t) for x, y in piece]
+        mesh.polygon("mark-power", front, (0, 0.18, 0))
+        mesh.polygon("mark-power", back, (0, 0.18, 0))
+        for i in range(len(piece)):
+            a, b = piece[i], piece[(i + 1) % len(piece)]
+            mesh.polygon("mark-power", [(a[0], a[1], t), (b[0], b[1], t), (b[0], b[1], -t), (a[0], a[1], -t)],
+                         (sum(x for x, _ in piece) / 4, sum(y for _, y in piece) / 4, 0))
+
+
 def mark_smoke(mesh):
     """A smoke cloud: works nearby are spoiling these homes."""
     for x, y, r, m in ((-0.1, 0.12, 0.1, "mark-smoke"), (0.05, 0.17, 0.13, "mark-smoke"),
                        (0.17, 0.1, 0.09, "mark-smoke-dark"), (0.0, 0.07, 0.1, "mark-smoke-dark")):
         mesh.sphere(m, (x, y, 0), r, rings=4, segments=8)
+
+
+def park(mesh, r):
+    """A small park: lawn, a crossing path, trees, a pond and a bench."""
+    mesh.box("park-grass", (0, 0.015, 0), (0.9, 0.03, 0.9), bevel=0.01)
+    mesh.box("path", (0, 0.034, 0), (0.9, 0.006, 0.12))
+    mesh.box("path", (0, 0.034, 0), (0.12, 0.006, 0.9))
+    mesh.cylinder("pond", (0.24, 0.035, -0.24), 0.14, 0.01, segments=12)
+    for x, z, s in ((-0.26, -0.26, 1.2), (-0.3, 0.27, 1.0), (0.27, 0.29, 1.1), (0.1, -0.36, 0.8)):
+        tree(mesh, x, z, s * r.uniform(0.9, 1.1))
+    mesh.box("bench", (-0.14, 0.06, 0.15), (0.16, 0.03, 0.05))
+    mesh.box("bench", (-0.14, 0.09, 0.175), (0.16, 0.04, 0.01))
+
+
+def power_plant(mesh, r):
+    """A power plant: a turbine hall, a cooling tower with its plume, a stack."""
+    mesh.box("plant-wall", (-0.14, 0.2, 0.1), (0.5, 0.4, 0.5), bevel=0.01)
+    mesh.box("roof-flat", (-0.14, 0.41, 0.1), (0.52, 0.02, 0.52))
+    mesh.box("plant-stripe", (-0.14, 0.33, 0.1), (0.505, 0.05, 0.505))
+    windows(mesh, -0.14, 0.1, 0.5, 0.5, 0.16, 0.08, 4, faces="NE", material="glass-light")
+    # A cooling tower: waisted, wider at the foot.
+    mesh.cylinder("concrete", (0.24, 0.2, -0.2), 0.19, 0.4, top=0.13, segments=14)
+    mesh.cylinder("concrete", (0.24, 0.5, -0.2), 0.13, 0.2, top=0.15, segments=14)
+    mesh.sphere("smoke", (0.24, 0.72, -0.2), 0.13, rings=3, segments=8)
+    mesh.sphere("smoke", (0.3, 0.84, -0.16), 0.1, rings=3, segments=8)
+    mesh.cylinder("wall-brick", (-0.32, 0.55, -0.2), 0.04, 1.1, top=0.03, segments=8)
+    mesh.cylinder("plant-stripe", (-0.32, 1.02, -0.2), 0.034, 0.06, segments=8)
 
 
 def ground(mesh, size):
@@ -370,6 +420,9 @@ def catalogue():
     items.append(("cursor-bad", "ui", lambda m: cursor(m, "cursor-bad")))
     items.append(("mark-road", "ui", mark_road))
     items.append(("mark-smoke", "ui", mark_smoke))
+    items.append(("mark-power", "ui", mark_power))
+    items.append(("park", "buildings", lambda m: park(m, rng_for("park"))))
+    items.append(("power-plant", "buildings", lambda m: power_plant(m, rng_for("power"))))
     items.append(("ground", "land", lambda m: ground(m, GROUND_SIZE)))
     return items
 
