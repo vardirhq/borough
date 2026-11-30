@@ -52,6 +52,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: borough
+          fetch-depth: 2
       - name: Read the engine pin
         id: pin
         run: echo "sha=$(tr -d '\r\n' < borough/.sindri-engine)" >> "$GITHUB_OUTPUT"
@@ -118,6 +119,18 @@ jobs:
         run: |
           tools-bin/sindri render capture borough --scene review.scene --size 1600x1000 --steps "wait:0.1" --out shots/review.png
           tools-bin/sindri render capture borough --scene stress.scene --size 1280x720 --steps "wait:0.1" --out shots/stress.png
+      - name: Capture the crowd fixtures with the native player
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ] &&
+            git -C borough diff --quiet HEAD^1 HEAD -- tools/crowd_scenes.py tools/crowd_benchmark.cjs .sindri-engine; then
+            exit 0
+          fi
+          bench="$RUNNER_TEMP/borough-native-crowd"
+          python3 borough/tools/crowd_scenes.py "$bench"
+          for name in overview-2500 street-2500; do
+            tools-bin/sindri render capture "$bench/$name" --size 1280x720 --steps "wait:0.1" --out "shots/crowd-$name.png"
+          done
       - name: Upload pictures
         if: always()
         uses: actions/upload-artifact@v4
@@ -140,6 +153,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: borough
+          fetch-depth: 2
       - name: Read the engine pin
         id: pin
         run: echo "sha=$(tr -d '\r\n' < borough/.sindri-engine)" >> "$GITHUB_OUTPUT"
@@ -192,6 +206,42 @@ jobs:
         with:
           name: borough-web-${{ github.run_id }}
           path: ${{ runner.temp }}/web
+      - name: Measure Borough's crowd rendering
+        id: crowd
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ] &&
+            git -C borough diff --quiet HEAD^1 HEAD -- tools/crowd_scenes.py tools/crowd_benchmark.cjs .sindri-engine; then
+            exit 0
+          fi
+          bench="$RUNNER_TEMP/borough-crowd"
+          echo "report=$bench/report" >> "$GITHUB_OUTPUT"
+          python3 borough/tools/crowd_scenes.py "$bench/projects"
+          for project in "$bench"/projects/*; do
+            name="$(basename "$project")"
+            web="$bench/web/$name"
+            sindri-engine/cached-player/sindri-export "$project" "$web" --base "/$name/"
+            mkdir -p "$web/pkg"
+            cp sindri-engine/cached-player/sindri_player.js sindri-engine/cached-player/sindri_player_bg.wasm "$web/pkg/"
+          done
+          npm install --prefix "$bench/node" --no-audit --no-fund playwright@1.62.1
+          NODE_PATH="$bench/node/node_modules" CHROMIUM_PATH="$(command -v google-chrome)" BOROUGH_CROWD_SOFTWARE=1 \
+            node borough/tools/crowd_benchmark.cjs "$bench/web" "$bench/report"
+          python3 - "$bench/report/report.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          summary = json.loads(Path(sys.argv[1]).read_text())
+          pairs = summary["comparable_overview_viewports"]
+          if not pairs:
+              print("::warning::Software WebGPU produced no complete overview pair. See the artifact for diagnostics.")
+          PY
+      - name: Upload the crowd benchmark
+        if: always() && steps.crowd.outputs.report != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: borough-crowd-${{ github.run_id }}
+          path: ${{ steps.crowd.outputs.report }}
       - name: Configure Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@v5

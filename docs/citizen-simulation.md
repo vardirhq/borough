@@ -144,7 +144,8 @@ Measure script work, route time, frame time, memory, save size, and
 exported-browser behavior on a small neighborhood, a dense 24 × 24 town,
 and a larger synthetic population. Compare with the current pinned build.
 Publish the measurements before setting a supported population ceiling or
-requiring engine work.
+requiring engine work. The [crowd rendering benchmark](crowd-benchmark.md)
+isolates the renderer before the trip simulation is added.
 
 ## Delivery order
 
