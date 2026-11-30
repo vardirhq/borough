@@ -207,7 +207,8 @@ jobs:
             name="$(basename "$project")"
             web="$bench/web/$name"
             sindri-engine/cached-player/sindri-export "$project" "$web" --base "/$name/"
-            ln -s "$GITHUB_WORKSPACE/sindri-engine/cached-player" "$web/pkg"
+            mkdir -p "$web/pkg"
+            cp sindri-engine/cached-player/sindri_player.js sindri-engine/cached-player/sindri_player_bg.wasm "$web/pkg/"
           done
           npm install --prefix "$bench/node" --no-audit --no-fund playwright@1.62.1
           NODE_PATH="$bench/node/node_modules" CHROMIUM_PATH="$(command -v google-chrome)" BOROUGH_CROWD_SOFTWARE=1 \

@@ -35,7 +35,8 @@ python3 tools/crowd_scenes.py "$bench/projects"
 for project in "$bench"/projects/*; do
   name=$(basename "$project")
   "$SINDRI_EXPORT" "$project" "$bench/web/$name" --base "/$name/"
-  ln -s "$SINDRI_PLAYER" "$bench/web/$name/pkg"
+  mkdir -p "$bench/web/$name/pkg"
+  cp "$SINDRI_PLAYER/sindri_player.js" "$SINDRI_PLAYER/sindri_player_bg.wasm" "$bench/web/$name/pkg/"
 done
 npm install --prefix "$bench/node" --no-audit --no-fund playwright@1.62.1
 NODE_PATH="$bench/node/node_modules" CHROMIUM_PATH="$CHROMIUM_PATH" \
