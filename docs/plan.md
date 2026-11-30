@@ -209,9 +209,9 @@ What it exercises:
 `docs/working-with-sindri.md` is the full report on building Borough with
 Sindri; this list is the short form.
 
-1. **3D draws are not instanced or batched.** A full borough draws every
-   building separately. This is the first engine work Borough asks for, and it
-   would help every 3D game. Measure with `stress.scene` before and after.
+1. **Imported model instancing is in use.** Compatible GLBs share color and
+   shadow draws. The [crowd benchmark](crowd-benchmark.md) tracks draw counts,
+   culling and frame intervals before expanding the map.
 2. **A script reaches a prefab only through an exported field.** The City
    script carries 38 `@export let …: Prefab` fields, one per model, and long
    if-chains to choose among them. A list of prefabs as one export, or
@@ -298,8 +298,8 @@ Sindri; this list is the short form.
    and moved first; Undo; pause. Text wraps on phones. Still open: data
    overlays (a map of coverage while placing a service), traffic, seasons,
    sound, and balance past a few hundred residents.
-8. **Instancing in the engine,** measured on the stress scene, then a bigger
-   land.
+8. **Imported model instancing is in the engine.** Verify the larger scenes
+   on phones before expanding the map.
 
 ## Assets
 

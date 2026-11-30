@@ -24,7 +24,7 @@ works, and the result looks like a real product.
 The costs were in the places where the engine is still young: a few Weave
 layout behaviours that differ from CSS without saying so, Decay limits that
 force verbose workarounds (38 prefab fields, words that cannot live in shared
-state), and no 3D instancing for a genre whose whole point is many buildings.
+state), and a lack of 3D instancing in the original engine pin.
 
 ## Setting up an external project
 
@@ -243,11 +243,11 @@ together at 1280×720, 390×844 and 844×390.
   change it, so windows cannot be switched on at dusk. Borough gives windows
   a faint constant glow that daylight drowns and the night, with bloom,
   shows.
-- *Confirmed gap.* **3D draws are not instanced or batched** (the engine's own
-  parity table says so). A built-up borough is hundreds of model instances,
-  and `assets/stress.scene` is the worst case. Borough keeps its catalogue to
-  a few dozen repeated models so instancing can make them cheap later. Not yet
-  measured on a phone.
+- *Adopted.* [Sindri PR #713](https://github.com/vardirhq/sindri-engine/pull/713)
+  batches compatible imported GLBs in the color and shadow passes. Borough's
+  repeated buildings, roads, walkers and cars use it automatically. See the
+  [crowd benchmark](crowd-benchmark.md) for the draw counts. Physical phone
+  frame rates still need measurement.
 
 ## The exported page
 
@@ -261,8 +261,8 @@ together at 1280×720, 390×844 and 844×390.
 
 ## Recommendations, most useful first
 
-1. **3D instancing for repeated models.** It is the one gap that limits how
-   big Borough, or any city or strategy game, can get.
+1. **Measure town and crowd performance on phones.** Use imported model
+   instancing and the crowd benchmark to decide how far to grow the map.
 2. **Prefabs as data in Decay:** a `List<Prefab>` export or spawn-by-path.
 3. **Strings in shared `state`.**
 4. **Fix or document the Weave differences above**, especially the anchor

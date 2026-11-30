@@ -16,6 +16,8 @@ function installProbe() {
   const samples = [];
   let queued = 0;
   let submitted = 0;
+  let queuedInstances = 0;
+  let submittedInstances = 0;
   let lastFrame = null;
   let warmup = 10;
   let revealed = false;
@@ -23,9 +25,10 @@ function installProbe() {
 
   for (const method of ["draw", "drawIndexed", "drawIndirect", "drawIndexedIndirect"]) {
     const original = GPURenderPassEncoder.prototype[method];
-    GPURenderPassEncoder.prototype[method] = function () {
-      const result = original.apply(this, arguments);
+    GPURenderPassEncoder.prototype[method] = function (...args) {
+      const result = original.apply(this, args);
       queued++;
+      if (method === "draw" || method === "drawIndexed") queuedInstances += args[1] ?? 1;
       return result;
     };
   }
@@ -33,17 +36,24 @@ function installProbe() {
   GPUQueue.prototype.submit = function (...args) {
     const result = originalSubmit.apply(this, args);
     submitted += queued;
+    submittedInstances += queuedInstances;
     queued = 0;
+    queuedInstances = 0;
     return result;
   };
 
   function sample(now) {
     if (revealed && submitted > 0) {
       if (warmup > 0) warmup--;
-      else if (lastFrame !== null) samples.push({ interval_ms: now - lastFrame, draw_calls: submitted });
+      else if (lastFrame !== null) {
+        samples.push({
+          interval_ms: now - lastFrame, draw_calls: submitted, direct_instances: submittedInstances,
+        });
+      }
       lastFrame = now;
     }
     submitted = 0;
+    submittedInstances = 0;
     requestAnimationFrame(sample);
   }
   window.crowdProbe = { samples };
@@ -97,6 +107,7 @@ async function measure(launch, origin, name, width, height, out) {
       p50_interval_ms: percentile(samples.map((f) => f.interval_ms), 0.5),
       p95_interval_ms: percentile(samples.map((f) => f.interval_ms), 0.95),
       p50_draw_calls: percentile(samples.map((f) => f.draw_calls), 0.5),
+      p50_direct_instances: percentile(samples.map((f) => f.direct_instances), 0.5),
     };
     if (process.env.BOROUGH_CROWD_SOFTWARE !== "1") {
       await page.screenshot({ path: join(out, `${name}-${width}x${height}.png`) });
@@ -151,7 +162,7 @@ async function main() {
         if (earlierAttempts.length) r.earlier_attempts = earlierAttempts;
         results.push(r);
         if (r.status === "rendered") {
-          console.log(`${name} ${width}x${height}: ${r.p50_draw_calls} draws, ${r.p50_interval_ms.toFixed(1)} ms median, ${r.p95_interval_ms.toFixed(1)} ms p95`);
+          console.log(`${name} ${width}x${height}: ${r.p50_draw_calls} draws, ${r.p50_direct_instances} direct instances, ${r.p50_interval_ms.toFixed(1)} ms median, ${r.p95_interval_ms.toFixed(1)} ms p95`);
         } else {
           console.log(`${name} ${width}x${height}: ${r.status} (${r.error})`);
         }
@@ -171,16 +182,20 @@ async function main() {
       else throw new Error(message);
     }
     for (const [width, height] of sizes) {
-      const draws = (name) => results.find((r) => r.name === name && r.viewport[0] === width).p50_draw_calls;
-      const base = draws("overview-0");
-      const streetBase = draws("street-0");
-      const full = draws("overview-2500");
-      const streetFull = draws("street-2500");
-      if (base !== undefined && full !== undefined) {
-        assert(full > base, `crowd did not add draws at ${width}x${height}`);
-      }
-      if ([base, full, streetBase, streetFull].every((drawCount) => drawCount !== undefined)) {
-        assert(streetFull - streetBase < full - base, `expected the close camera to cull more crowd draws at ${width}x${height}`);
+      const scene = (name) => results.find((r) => r.name === name && r.viewport[0] === width && r.status === "rendered");
+      const base = scene("overview-0");
+      const full = scene("overview-2500");
+      const streetBase = scene("street-0");
+      const streetFull = scene("street-2500");
+      if (!base || !full) continue;
+      const crowdInstances = full.p50_direct_instances - base.p50_direct_instances;
+      assert(crowdInstances > 0, `crowd did not add direct instances at ${width}x${height}`);
+      assert(full.p50_draw_calls - base.p50_draw_calls < crowdInstances,
+        `expected crowd instancing to reduce submissions at ${width}x${height}`);
+      if (streetBase && streetFull) {
+        const streetInstances = streetFull.p50_direct_instances - streetBase.p50_direct_instances;
+        assert(streetInstances > 0 && streetInstances < crowdInstances,
+          `expected the close camera to cull more crowd instances at ${width}x${height}`);
       }
     }
   } finally {

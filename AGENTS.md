@@ -65,8 +65,8 @@ accident.
 - A new model the game spawns needs an `@export let` field in
   `scripts/city.decay` named like the model (`homes-1-1` → `homes_1_1`);
   `tools/scene.py` fills it from the catalogue.
-- Keep the catalogue small. The engine does not instance 3D draws yet, so a
-  few repeated models are what will get cheap, and unique ones never will.
+- Reuse model assets where it fits the art. Sindri automatically instances
+  compatible opaque draws of the same GLB in the color and shadow passes.
 - Look at the result: `sindri render capture --scene review.scene --size
   1600x1000 --steps "wait:0.1" --out review.png`. CI uploads the same picture.
 

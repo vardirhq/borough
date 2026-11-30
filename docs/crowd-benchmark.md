@@ -45,8 +45,12 @@ NODE_PATH="$bench/node/node_modules" CHROMIUM_PATH="$CHROMIUM_PATH" \
 ```
 
 The runner records submitted WebGPU draw calls across the render passes,
-including shadow work, and the time between browser frames with submitted
-draws. A mapped-buffer allocation or lost device instance triggers up to two
+including shadow work, and the instance counts supplied to direct draws.
+One instanced draw can include many model primitives. The instance total
+counts submissions across primitives and passes, so one actor can contribute
+several instances. The runner checks culling using the crowd's added instances
+and checks batching using its added draws. It also records the time between
+browser frames with submitted draws. A mapped-buffer allocation or lost device instance triggers up to two
 retries in fresh browsers. The raw report preserves the earlier attempts.
 Missing assets and generic timeouts fail the run. Compare a crowd against
 its own successful control. A software run with no complete overview pair
@@ -63,3 +67,16 @@ The same generated projects run in Sindri's native
 script, extraction, and GPU counters to isolate native costs. For a phone
 performance claim, repeat the browser test on physical hardware at its actual
 device scale and record hardware and browser details.
+
+## Imported model instancing baseline
+
+[Sindri PR #713](https://github.com/vardirhq/sindri-engine/pull/713) measured
+these fixtures offscreen at 1280 × 720 using Vulkan and llvmpipe. The values
+are median physical 3D draws per frame, including shadows.
+
+| Camera and actor count | Before | Instanced |
+| --- | ---: | ---: |
+| Overview, 0 actors | 5,569 | 84 |
+| Overview, 250 actors | 7,786 | 122 |
+| Overview, 2,500 actors | 27,684 | 122 |
+| Street, 2,500 actors | 16,116 | 122 |
