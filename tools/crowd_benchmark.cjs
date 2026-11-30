@@ -60,24 +60,24 @@ async function measure(launch, origin, name, width, height, out) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const errors = [];
   const logs = [];
-  let reportAllocationFailure;
-  const allocationFailure = new Promise((done) => { reportAllocationFailure = done; });
-  let allocationMessage = "";
-  function watchAllocation(message) {
-    const match = message.match(/createBuffer failed[^\n]*mappedAtCreation[^\n]*/);
-    if (match) {
-      allocationMessage = match[0];
-      reportAllocationFailure();
-    }
+  let reportDeviceFailure;
+  const deviceFailure = new Promise((done) => { reportDeviceFailure = done; });
+  let failure;
+  function watchDevice(message) {
+    const allocation = message.match(/createBuffer failed[^\n]*mappedAtCreation[^\n]*/);
+    const instance = message.match(/A valid external Instance reference no longer exists\./);
+    if (allocation) failure = { status: "allocation-failed", error: allocation[0] };
+    else if (instance) failure = { status: "device-instance-lost", error: instance[0] };
+    if (failure) reportDeviceFailure();
   }
   page.on("pageerror", (error) => {
     errors.push(error.message);
-    watchAllocation(error.message);
+    watchDevice(error.message);
   });
   page.on("console", (message) => {
     logs.push(message.text());
     if (message.type() === "error") errors.push(message.text());
-    watchAllocation(message.text());
+    watchDevice(message.text());
   });
   try {
     await page.addInitScript(installProbe);
@@ -86,14 +86,9 @@ async function measure(launch, origin, name, width, height, out) {
     await Promise.race([
       page.waitForFunction((count) => window.crowdProbe?.samples.length >= count
         || document.querySelector("#sindri-error[data-visible=true]"), sampleSize, { timeout: 90000 }),
-      allocationFailure,
+      deviceFailure,
     ]);
-    if (allocationMessage) {
-      return {
-        name, viewport: [width, height], browser: browser.version(),
-        status: "allocation-failed", error: allocationMessage,
-      };
-    }
+    if (failure) return { name, viewport: [width, height], browser: browser.version(), ...failure };
     const samples = await page.evaluate((count) => window.crowdProbe.samples.slice(0, count), sampleSize);
     assert.equal(samples.length, sampleSize, errors.join("\n") || `${name}: no rendered frame samples`);
     assert.deepEqual(errors, [], `${name}: browser console errors`);
@@ -145,13 +140,14 @@ async function main() {
     for (const name of cases) {
       for (const [width, height] of sizes) {
         console.log(`Starting ${name} ${width}x${height}`);
-        const first = await measure(launch, origin, name, width, height, out);
-        let r = first;
-        if (first.status === "allocation-failed") {
-          console.log(`${name} ${width}x${height}: mapped-buffer allocation failed, retrying once`);
+        const earlierAttempts = [];
+        let r = await measure(launch, origin, name, width, height, out);
+        while (r.status !== "rendered" && earlierAttempts.length < 2) {
+          console.log(`${name} ${width}x${height}: ${r.status}, retrying in a fresh browser`);
+          earlierAttempts.push({ status: r.status, error: r.error });
           r = await measure(launch, origin, name, width, height, out);
-          r.first_attempt = { status: first.status, error: first.error };
         }
+        if (earlierAttempts.length) r.earlier_attempts = earlierAttempts;
         results.push(r);
         if (r.status === "rendered") {
           console.log(`${name} ${width}x${height}: ${r.p50_draw_calls} draws, ${r.p50_interval_ms.toFixed(1)} ms median, ${r.p95_interval_ms.toFixed(1)} ms p95`);

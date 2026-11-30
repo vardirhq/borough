@@ -45,8 +45,8 @@ NODE_PATH="$bench/node/node_modules" CHROMIUM_PATH="$CHROMIUM_PATH" \
 
 The runner records submitted WebGPU draw calls across the render passes,
 including shadow work, and the time between browser frames with submitted
-draws. A WebGPU mapped-buffer allocation failure triggers one retry in a
-fresh browser. The raw report preserves the first attempt and the retry.
+draws. A mapped-buffer allocation or lost device instance triggers up to two
+retries in fresh browsers. The raw report preserves the earlier attempts.
 Missing assets, generic timeouts, and a run with no successful overview
 control fail the run. Compare a crowd against its own successful control.
 Intermittent allocation failures can affect the control too, so they alone

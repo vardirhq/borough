@@ -202,6 +202,7 @@ jobs:
             exit 0
           fi
           bench="$RUNNER_TEMP/borough-crowd"
+          echo "report=$bench/report" >> "$GITHUB_OUTPUT"
           python3 borough/tools/crowd_scenes.py "$bench/projects"
           for project in "$bench"/projects/*; do
             name="$(basename "$project")"
@@ -213,9 +214,8 @@ jobs:
           npm install --prefix "$bench/node" --no-audit --no-fund playwright@1.62.1
           NODE_PATH="$bench/node/node_modules" CHROMIUM_PATH="$(command -v google-chrome)" BOROUGH_CROWD_SOFTWARE=1 \
             node borough/tools/crowd_benchmark.cjs "$bench/web" "$bench/report"
-          echo "report=$bench/report" >> "$GITHUB_OUTPUT"
       - name: Upload the crowd benchmark
-        if: steps.crowd.outputs.report != ''
+        if: always() && steps.crowd.outputs.report != ''
         uses: actions/upload-artifact@v4
         with:
           name: borough-crowd-${{ github.run_id }}
