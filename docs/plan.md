@@ -97,6 +97,24 @@ requirement. Finished properties with their basic services in place are left
 unmarked. Use Look on a waiting property to see its current blocker.
 The borough report shows monthly tax income and upkeep alongside net cash flow.
 
+### Utility supply
+
+Coal plants burn imported fuel for 144 units of steady power and create
+downwind pollution. Wind turbines provide 40 clean units with a smaller reach.
+Small buildings use their own wells. Larger developments need a municipal
+water tower: inland towers draw 90 units from a well, and towers on land
+directly beside the lake draw 180 through an intake. Units are game values.
+
+Existing buildings draw supply first. For a multi-tile property, a supplier
+must reach its whole footprint; overlapping suppliers can share the load.
+Established demand is allocated in map order, and a growth step needs enough
+local spare capacity for its extra demand. Power and Water maps use red for no
+reach and a bubble for a local shortage. Look on a source for its type, load
+and capacity. Placement shows its output and coverage. Shortages hold back
+upgrades and can reduce the tax paid by affected shops and industry, while
+existing buildings and their residents stay. The square coverage radius
+represents local distribution; there are no separate utility lines or pipes.
+
 ### Neighborhood architecture
 
 Early homes use red and ochre timber, pitched roofs, cream window frames,

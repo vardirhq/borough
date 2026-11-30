@@ -193,3 +193,30 @@ furniture.then("key:P").row("road", 10, 15, 12) \
                                   "expect:street_lamps=1", "expect:street_seats=1") \
     .then("key:Digit1", "hold:E", "wait:0.7", "release:E", "shot:street-day", "key:F", "wait:12",
           "expect:daylight<0.1", "shot:street-night").write("street-furniture")
+
+
+Run("Coal, wind, wells and a lake intake supply different amounts.",
+    "Removing local supply causes shortages even when distant generators",
+    "or intakes have spare capacity. Undo and reload restore the supply.") \
+    .then("key:P", "key:B", "set:level=2", "set:money=4000") \
+    .row("road", 8, 15, 12).row("homes", 8, 15, 11) \
+    .row("shops", 8, 11, 13).row("works", 12, 15, 13) \
+    .row("power", 12, 12, 10).row("power", 21, 21, 3).row("wind", 12, 12, 14) \
+    .look(12, 14, "expect:insp_supply=40", "expect:power_capacity=328") \
+    .row("tower", 13, 13, 10).look(13, 10, "expect:insp_supply=90", "expect:insp_lake_intake=0") \
+    .row("tower", 1, 1, 19).look(1, 19, "expect:insp_supply=180", "expect:insp_lake_intake=1",
+                                 "expect:water_capacity=270", "shot:lake-intake") \
+    .then("key:Escape", "key:F", "wait:6", "key:P", "expect:power_demand>40",
+          "expect:water_demand>0", "expect:power_delivered>40", "expect:water_delivered>0") \
+    .row("clear", 12, 12, 10) \
+    .then("expect:power_capacity=184", "expect:power_delivered=40", "key:Digit1",
+          "click:menu-map", "click:map-power", "expect:overlay_short>0", "shot:power-shortage") \
+    .then("key:U", "expect:power_capacity=328", "expect:power_delivered>40",
+          "expect:overlay_short=0") \
+    .row("clear", 13, 13, 10) \
+    .then("expect:water_capacity=180", "expect:water_delivered=0", "key:Digit1",
+          "click:menu-map", "click:map-water", "shot:water-no-reach", "key:U",
+          "expect:water_capacity=270", "expect:water_delivered>0", "key:L", "wait:0.3",
+          "expect:restored=1", "expect:power_capacity=328", "expect:water_capacity=270",
+          "expect:power_delivered>40", "expect:water_delivered>0") \
+    .write("utility-capacity")
