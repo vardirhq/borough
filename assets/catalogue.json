@@ -903,6 +903,40 @@
       "triangles": 214
     },
     {
+      "name": "site-foundation",
+      "kind": "construction",
+      "model": "models/construction/site-foundation.glb",
+      "prefab": "prefabs/site-foundation.prefab",
+      "min": [
+        -0.43,
+        0.0,
+        -0.43
+      ],
+      "max": [
+        0.43,
+        0.1585,
+        0.43
+      ],
+      "triangles": 200
+    },
+    {
+      "name": "site-scaffold",
+      "kind": "construction",
+      "model": "models/construction/site-scaffold.glb",
+      "prefab": "prefabs/site-scaffold.prefab",
+      "min": [
+        -0.43,
+        0.0,
+        -0.43
+      ],
+      "max": [
+        0.43,
+        0.525,
+        0.43
+      ],
+      "triangles": 488
+    },
+    {
       "name": "street-lamp",
       "kind": "street",
       "model": "models/street/street-lamp.glb",

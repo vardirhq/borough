@@ -127,7 +127,7 @@ def field(name):
 
 def game_scene(catalogue):
     props = {field(item["name"]): item["prefab"] for item in catalogue["items"]
-             if item["kind"] in ("buildings", "roads", "lots", "ui", "land", "large", "street") and item["name"] != "ground"}
+             if item["kind"] in ("buildings", "roads", "lots", "ui", "land", "large", "street", "construction") and item["name"] != "ground"}
     entities = [
         environment(sky=True),
         sun(sky=True),
@@ -164,6 +164,8 @@ def review_scene(catalogue):
         elif kind == "roads":
             x, z = roads % 8 - 3.5, 2.6 + roads // 8
             roads += 1
+        elif kind == "construction":
+            x, z = 4.45, (1.3 if name == "site-foundation" else 2.6)
         elif kind == "street":
             x, z = -4.45, (2.7 if name == "street-lamp" else 3.45)
         elif kind == "lots":

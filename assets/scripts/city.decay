@@ -12,6 +12,8 @@
 const SIZE: number = 24.0;
 const MONTH_SECONDS: number = 3.0;
 const GROW_SECONDS: number = 0.5;
+const FOUNDATION_SECONDS: number = 0.55;
+const CONSTRUCTION_SECONDS: number = 1.35;
 const AUTO_LOT_SIZE: number = 4.0;
 const MOST: number = 100.0;    // an 8 x 8 plan plus complete neighboring footprints
 const LINE_MOST: number = 24.0;
@@ -134,6 +136,8 @@ state Game {
     var overlay_existing: number = 0.0;
     var map_smoke_tiles: number = 0.0;
     var smoke_emitters: number = 0.0;
+    var construction_foundations: number = 0.0;
+    var construction_scaffolds: number = 0.0;
     var street_lamps: number = 0.0;
     var street_seats: number = 0.0;
     var camera_target_x: number = 0.0;
@@ -279,6 +283,8 @@ script City {
     @export let mark_road: Prefab;
     @export let mark_smoke: Prefab;
     @export let smoke_puff: Prefab;
+    @export let site_foundation: Prefab;
+    @export let site_scaffold: Prefab;
     @export let street_lamp: Prefab;
     @export let street_seat: Prefab;
     @export let mark_power: Prefab;
@@ -374,8 +380,8 @@ script City {
     var undo_kinds: List<number> = [];
     var undo_levels: List<number> = [];
     var undo_money: number = 0.0;
-    // Buildings rising into place: cell to how far up, 0 to 1.
-    var rising: Map<number, number> = [:];
+    // Visual construction time by property anchor. Growth is already committed.
+    var construction: Map<number, number> = [:];
     var smoke_sources: List<number> = [];
     var visible_stacks: List<number> = [];
     var smoke_puffs: List<Entity> = [];
@@ -496,7 +502,7 @@ script City {
         show_cursor();
         clock += dt;
         bob_marks();
-        raise_buildings(dt);
+        update_construction(dt);
         animate_smoke(dt);
         drive(dt);
     }
@@ -1401,9 +1407,19 @@ script City {
             models.remove(c);
         }
         let k = kind[c];
-        if k == EMPTY || owner(c) != c { return; }
+        let anchor = owner(c) == c;
+        if construction.contains(c) && (!anchor || !is_zone(k) || level[c] <= 0.0) {
+            construction.remove(c);
+        }
+        if k == EMPTY || !anchor { return; }
         var made: Entity = null;
-        if k == HOSPITAL { made = World.spawn(this.hospital_square); }
+        if construction.contains(c) {
+            if construction[c] < FOUNDATION_SECONDS { made = World.spawn(this.site_foundation); }
+            else { made = World.spawn(this.site_scaffold); }
+            // Wide sites are rotated by large_facing for a north-south footprint.
+            if footprint[c] > 0.0 { made.transform.scale.x = 2.0; }
+            if footprint[c] == 3.0 { made.transform.scale.z = 2.0; }
+        } else if k == HOSPITAL { made = World.spawn(this.hospital_square); }
         else if k == ROAD {
             made = World.spawn(road_prefab(road_mask(c)));
         } else if k == TREES {
@@ -1578,6 +1594,11 @@ script City {
         }
         else if k == SHOPS { write("insp-detail", plural(shop_jobs(lv) * cells, "job") + "."); }
         else { write("insp-detail", plural(works_jobs(lv) * cells, "job") + ". Smoke drifts east."); }
+        if construction.contains(c) {
+            if construction[c] < FOUNDATION_SECONDS { write("insp-status", "Laying the foundation."); }
+            else { write("insp-status", "Scaffolding is up."); }
+            return;
+        }
         let why = blocked(c);
         write("insp-status", why_words(c, why));
         if why == "road" || why == "power" { Game.insp_mood = MOOD_DANGER; }
@@ -2263,6 +2284,7 @@ script City {
         var priorities: List<number> = [];
         let aspect = max(0.1, Viewport.aspect);
         for c in smoke_sources {
+            if construction.contains(c) { continue; }
             let score = plume_priority(c, aspect);
             if score < 0.0 { continue; }
             if visible_stacks.length < SMOKE_PUFF_LIMIT {
@@ -2387,6 +2409,7 @@ script City {
         if shape == 2.0 || shape == 3.0 { footprint[a + SIZE] = 5.0; }
         if shape == 3.0 { footprint[a + SIZE + 1.0] = 6.0; }
         level[a] = 1.0;
+        construction[a] = 0.0;
         for c in property_cells(a) { remodel(c); }
         return true;
     }
@@ -2424,9 +2447,8 @@ script City {
             return;
         }
         level[c] += 1.0;
+        construction[c] = 0.0;
         remodel(c);
-        rising[c] = 0.0;
-        if models.contains(c) { models[c].transform.scale.y = 0.05; }
         count();
         if Game.inspected == c { inspect(c); }
     }
@@ -2641,20 +2663,32 @@ script City {
     }
 
     // A building that just grew rises from the ground, with a little overshoot.
-    fn raise_buildings(dt: number) {
-        var done: List<number> = [];
-        for c in rising.keys() {
-            let t = min(1.0, rising[c] + dt * 2.5);
-            rising[c] = t;
-            if !models.contains(c) { done.push(c); continue; }
-            let up = 1.0 + sin(t * 3.1415927) * 0.08 * t;
-            models[c].transform.scale.y = max(0.05, t * up);
-            if t >= 1.0 {
-                models[c].transform.scale.y = 1.0;
-                done.push(c);
+    fn update_construction(dt: number) {
+        var foundations = 0.0;
+        var scaffolds = 0.0;
+        for c in construction.keys() {
+            let before = construction[c];
+            let elapsed = before + dt;
+            if elapsed >= CONSTRUCTION_SECONDS {
+                construction.remove(c);
+                remodel(c);
+                smoke_refresh = 0.0;
+                if Game.inspected == c { inspect(c); }
+                continue;
+            }
+            construction[c] = elapsed;
+            if elapsed < FOUNDATION_SECONDS {
+                foundations += 1.0;
+            } else {
+                scaffolds += 1.0;
+                if before < FOUNDATION_SECONDS {
+                    remodel(c);
+                    if Game.inspected == c { inspect(c); }
+                }
             }
         }
-        for c in done { rising.remove(c); }
+        Game.construction_foundations = foundations;
+        Game.construction_scaffolds = scaffolds;
     }
 
     // Cars: as many as the borough has buildings to visit, up to the pool,
