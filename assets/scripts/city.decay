@@ -102,6 +102,10 @@ const MARK_SMOKE: number = 4.0;
 
 const SAVE_KEY: String = "borough.land";
 const KIND_CHARS: String = "0123456789abcdefghijklmnopqrstuvwxyz";
+const RESTORE_MODELS: number = 1.0;
+const RECOUNT_COVERAGE: number = 2.0;
+const RECOUNT_UTILITIES: number = 3.0;
+const RECOUNT_TOTALS: number = 4.0;
 const START_MONEY: number = 600.0;
 // A home lot grows to a terrace once the borough has this many residents,
 // and to flats at the second; the bigger sizes also want water and, for
@@ -370,6 +374,11 @@ script City {
     var footprint: List<number> = [];
     var undo_footprint: List<number> = [];
     var save_locked: bool = false;
+    var save_pending: bool = false;
+    var restoring: bool = false;
+    var chunked_recount: bool = false;
+    var recount_phase: number = 0.0;
+    var recount_cursor: number = 0.0;
     var cover: List<number> = [];
     var counts: List<number> = [];
     var models: Map<number, Entity> = [:];
@@ -427,6 +436,7 @@ script City {
     var construction: Map<number, number> = [:];
     var smoke_sources: List<number> = [];
     var zone_anchors: List<number> = [];
+    var utility_consumers: List<number> = [];
     var power_sources: List<number> = [];
     var water_sources: List<number> = [];
     var utility_stock: Map<number, number> = [:];
@@ -538,8 +548,11 @@ script City {
             car_along.push(0.0);
         }
         if restore() {
-            if save_locked { tell("Saved city needs repair. Changes will not be saved.", MOOD_DANGER); }
-            else { tell("Welcome back to your borough.", MOOD_GOOD); }
+            restoring = true;
+            chunked_recount = needs_chunked_recount();
+            recount_phase = RESTORE_MODELS;
+            tell("Restoring your borough…", MOOD_FINE);
+            return;
         } else {
             Game.month = 1.0;
             sync_season();
@@ -553,7 +566,12 @@ script City {
     }
 
     fn update(dt: number) {
+        if recount_phase > 0.0 {
+            continue_recount();
+            return;
+        }
         handle_buttons();
+        if recount_phase > 0.0 { return; }
         if Game.dialog > 0.0 {
             // A dialog holds the borough until it is answered.
             if Input.Keyboard.just_pressed("Enter") || Input.Keyboard.just_pressed("Space") { Game.dialog = 0.0; }
@@ -561,8 +579,11 @@ script City {
             return;
         }
         handle_keys();
+        if recount_phase > 0.0 { return; }
         handle_pointer();
+        if recount_phase > 0.0 { return; }
         simulate(dt * Game.speed);
+        if recount_phase > 0.0 { return; }
         sync_season();
         if Game.planned > 0.0 && Game.money != preview_money { tell_plan(); }
         if map_dirty { update_map(); }
@@ -1270,8 +1291,8 @@ script City {
             set_cell(c, kind_of(tool));
         }
         batching = false;
-        count();
         if done > 0.0 {
+            count();
             undo_cells = cells;
             undo_kinds = kinds;
             undo_levels = levels;
@@ -1601,6 +1622,7 @@ script City {
     fn inspect(cell: number) {
         let c = owner(cell);
         Game.inspected = c;
+        if recount_phase > 0.0 { return; }
         map_dirty = true;
         Game.insp_power = 0.0;
         Game.insp_power_short = 0.0;
@@ -1839,11 +1861,12 @@ script City {
 
     fn simulate(dt: number) {
         grow_clock += dt;
+        month_clock += dt;
         while grow_clock >= GROW_SECONDS {
             grow_clock -= GROW_SECONDS;
             grow();
+            if recount_phase > 0.0 { return; }
         }
-        month_clock += dt;
         while month_clock >= MONTH_SECONDS && Game.dialog == 0.0 {
             month_clock -= MONTH_SECONDS;
             end_month();
@@ -1910,18 +1933,29 @@ script City {
 
     // Works out what every cell is within reach of: each building that
     // serves lights a square around it with its flag.
-    fn spread_cover() {
+    fn begin_coverage() {
         smoke_sources = [];
         smoke_refresh = 0.0;
         zone_anchors = [];
+        utility_consumers = [];
         power_sources = [];
         water_sources = [];
         utility_stock = [:];
-        var consumers: List<number> = [];
+        power_short = [:];
+        water_short = [:];
+        Game.power_capacity = 0.0;
+        Game.water_capacity = 0.0;
+        Game.power_demand = 0.0;
+        Game.water_demand = 0.0;
+        Game.power_delivered = 0.0;
+        Game.water_delivered = 0.0;
+        for c in 0..(SIZE * SIZE) { cover[c] = 0.0; }
+    }
+
+    fn spread_cover(first: number, last: number) {
         var power_capacity = 0.0;
         var water_capacity = 0.0;
-        for c in 0..(SIZE * SIZE) { cover[c] = 0.0; }
-        for p in 0..(SIZE * SIZE) {
+        for p in first..last {
             if owner(p) != p { continue; }
             let k = kind[p];
             if k == POWER || (k == WORKS && level[p] > 0.0) {
@@ -1930,7 +1964,7 @@ script City {
             }
             if is_zone(k) {
                 zone_anchors.push(p);
-                if level[p] > 0.0 { consumers.push(p); }
+                if level[p] > 0.0 { utility_consumers.push(p); }
             }
             let flag = flag_of(k);
             if flag == 0.0 { continue; }
@@ -1951,9 +1985,8 @@ script City {
             if footprint[p] == 2.0 || footprint[p] == 3.0 { extra_z = 1.0; }
             spread_flag(p, flag, reach_of(k), extra_x, extra_z);
         }
-        Game.power_capacity = power_capacity;
-        Game.water_capacity = water_capacity;
-        distribute_utilities(consumers);
+        Game.power_capacity += power_capacity;
+        Game.water_capacity += water_capacity;
     }
 
     fn utility_output(k: number, c: number) -> number {
@@ -2014,14 +2047,13 @@ script City {
         return need - remaining;
     }
 
-    fn distribute_utilities(consumers: List<number>) {
-        power_short = [:];
-        water_short = [:];
+    fn distribute_utilities(first: number, last: number) {
         var power_demand = 0.0;
         var water_demand = 0.0;
         var power_delivered = 0.0;
         var water_delivered = 0.0;
-        for c in consumers {
+        for i in first..last {
+            let c = utility_consumers[i];
             let k = kind[c];
             let lv = level[c];
             let tiles = property_cells(c).length;
@@ -2036,10 +2068,10 @@ script City {
             power_delivered += fed_power;
             water_delivered += fed_water;
         }
-        Game.power_demand = power_demand;
-        Game.water_demand = water_demand;
-        Game.power_delivered = power_delivered;
-        Game.water_delivered = water_delivered;
+        Game.power_demand += power_demand;
+        Game.water_demand += water_demand;
+        Game.power_delivered += power_delivered;
+        Game.water_delivered += water_delivered;
     }
 
     // The map distinguishes a reachable but overloaded supply from no reach.
@@ -2276,6 +2308,32 @@ script City {
     // each zone wants, how residents feel, and whether a level or a goal
     // has been reached.
     fn count() {
+        begin_coverage();
+        if needs_chunked_recount() {
+            chunked_recount = true;
+            recount_cursor = 0.0;
+            recount_phase = RECOUNT_COVERAGE;
+            return;
+        }
+        spread_cover(0.0, SIZE * SIZE);
+        distribute_utilities(0.0, utility_consumers.length);
+        count_covered();
+        finish_count();
+    }
+
+    // Small edits report immediately. Built-up cities can exhaust the
+    // script budget when scanning every coverage source in the same update.
+    fn needs_chunked_recount() -> bool {
+        var built = 0.0;
+        for k in kind {
+            if k == EMPTY || k == WATER || k == TREES { continue; }
+            built += 1.0;
+            if built >= 72.0 { return true; }
+        }
+        return false;
+    }
+
+    fn count_covered() {
         map_dirty = true;
         var population = 0.0;
         var shop = 0.0;
@@ -2296,7 +2354,6 @@ script City {
         var fire = 0.0;
         var upkeep = 0.0;
         for k in 0..19 { counts[k] = 0.0; }
-        spread_cover();
         for c in 0..(SIZE * SIZE) {
             let k = kind[c];
             let lv = level[c];
@@ -2359,6 +2416,9 @@ script City {
         Game.tax_income = population * TAX_RESIDENT + (taxable_business_jobs + service_jobs) * TAX_JOB;
         Game.expenses = upkeep;
         Game.income = round(Game.tax_income - Game.expenses);
+    }
+
+    fn finish_count() {
         mark_trouble();
         check_level();
         check_goal();
@@ -3184,6 +3244,7 @@ script City {
 
     fn save() {
         if save_locked { return; }
+        if recount_phase > 0.0 { save_pending = true; return; }
         var land = "";
         var shapes = "";
         for c in 0..(SIZE * SIZE) {
@@ -3294,21 +3355,66 @@ script City {
             Game.goal = Save.number("borough.recovery.goal", Game.goal);
         }
         sync_season();
-        for c in 0..(SIZE * SIZE) { remodel(c); }
-        Game.restored = 1.0;
-        // A borough from before levels takes the level its size has earned,
-        // without a dialog or a grant for each.
         Game.level = Save.number("borough.level", -1.0);
         if save_locked { Game.level = Save.number("borough.recovery.level", Game.level); }
-        let previous_level = Game.level;
-        count();
-        if Game.level < 0.0 {
+        return true;
+    }
+
+    // Give each chunk its own script budget. Input, simulation and autosave
+    // wait until coverage and the city totals belong to the current map.
+    fn recount_end(limit: number, chunk: number) -> number {
+        if chunked_recount { return min(recount_cursor + chunk, limit); }
+        return limit;
+    }
+
+    fn continue_recount() {
+        if recount_phase == RESTORE_MODELS {
+            let last = recount_end(SIZE * SIZE, 144.0);
+            for c in recount_cursor..last { remodel(c); }
+            recount_cursor = last;
+            if last == SIZE * SIZE {
+                begin_coverage();
+                recount_cursor = 0.0;
+                recount_phase = RECOUNT_COVERAGE;
+            }
+            return;
+        }
+        if recount_phase == RECOUNT_COVERAGE {
+            let last = recount_end(SIZE * SIZE, 72.0);
+            spread_cover(recount_cursor, last);
+            recount_cursor = last;
+            if last == SIZE * SIZE {
+                recount_cursor = 0.0;
+                recount_phase = RECOUNT_UTILITIES;
+            }
+            return;
+        }
+        if recount_phase == RECOUNT_UTILITIES {
+            let last = recount_end(utility_consumers.length, 24.0);
+            distribute_utilities(recount_cursor, last);
+            recount_cursor = last;
+            if last == utility_consumers.length { recount_phase = RECOUNT_TOTALS; }
+            return;
+        }
+        count_covered();
+        // A save from before levels takes the milestone its population earned.
+        if restoring && Game.level < 0.0 {
             Game.level = 0.0;
             while Game.level < 5.0 && Game.population >= level_pop(Game.level + 1.0) { Game.level += 1.0; }
         }
-        Game.dialog = 0.0;
-        if Game.level != previous_level { count(); }
-        return true;
+        finish_count();
+        recount_phase = 0.0;
+        if restoring {
+            Game.dialog = 0.0;
+            Game.restored = 1.0;
+            restoring = false;
+            if save_locked { tell("Saved city needs repair. Changes will not be saved.", MOOD_DANGER); }
+            else { tell("Welcome back to your borough.", MOOD_GOOD); }
+            show_goal();
+            print("Borough opened");
+        }
+        if Game.inspected >= 0.0 { inspect(Game.inspected); }
+        if save_pending { save_pending = false; save(); }
     }
 
     // --- Telling ---------------------------------------------------------------------
