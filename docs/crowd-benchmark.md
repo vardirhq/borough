@@ -55,7 +55,8 @@ include browser overhead and display scheduling. Keep the browser, viewport,
 device scale, and shadow settings fixed when comparing changes. Subtract
 each camera's own zero-actor scene to isolate the cost of the crowd.
 
-The same generated projects also run in Sindri's native
+CI also captures the two largest workloads with the native player.
+The same generated projects run in Sindri's native
 `project-benchmark <project> <report.json> [frames] [settle]` harness. Use its
 script, extraction, and GPU counters to isolate native costs. For a phone
 performance claim, repeat the browser test on physical hardware at its actual

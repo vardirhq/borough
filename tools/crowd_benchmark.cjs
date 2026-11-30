@@ -128,8 +128,7 @@ async function main() {
   try {
     const software = process.env.BOROUGH_CROWD_SOFTWARE === "1";
     const args = ["--enable-unsafe-webgpu"];
-    if (software) args.push("--enable-features=Vulkan", "--use-angle=vulkan",
-      "--use-vulkan=swiftshader", "--enable-gpu", "--ignore-gpu-blocklist");
+    if (software) args.push("--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist");
     const launch = { executablePath: process.env.CHROMIUM_PATH || undefined, args };
     const origin = `http://127.0.0.1:${server.address().port}`;
     const cases = (await readdir(root))
