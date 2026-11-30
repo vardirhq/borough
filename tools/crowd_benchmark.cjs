@@ -14,12 +14,10 @@ const sampleSize = 30;
 
 function installProbe() {
   const samples = [];
-  let ready = false;
   let queued = 0;
   let submitted = 0;
   let lastFrame = null;
   let warmup = 10;
-  addEventListener("sindri:ready", () => { ready = true; }, { once: true });
 
   for (const method of ["draw", "drawIndexed", "drawIndirect", "drawIndexedIndirect"]) {
     const original = GPURenderPassEncoder.prototype[method];
@@ -38,7 +36,7 @@ function installProbe() {
   };
 
   function sample(now) {
-    if (ready && submitted > 0) {
+    if (submitted > 0) {
       if (warmup > 0) warmup--;
       else if (lastFrame !== null) samples.push({ interval_ms: now - lastFrame, draw_calls: submitted });
       lastFrame = now;
@@ -55,31 +53,38 @@ function percentile(values, fraction) {
   return sorted[Math.ceil(fraction * sorted.length) - 1];
 }
 
-async function measure(browser, origin, name, width, height, out) {
+async function measure(launch, origin, name, width, height, out) {
+  const browser = await chromium.launch(launch);
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const errors = [];
+  const logs = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
+    logs.push(message.text());
     if (message.type() === "error") errors.push(message.text());
   });
   try {
     await page.addInitScript(installProbe);
     await page.goto(`${origin}/${name}/`);
+    await page.bringToFront();
     await page.waitForFunction((count) => window.crowdProbe?.samples.length >= count
       || document.querySelector("#sindri-error[data-visible=true]"), sampleSize, { timeout: 90000 });
     const samples = await page.evaluate((count) => window.crowdProbe.samples.slice(0, count), sampleSize);
     assert.equal(samples.length, sampleSize, errors.join("\n") || `${name}: no rendered frame samples`);
     assert.deepEqual(errors, [], `${name}: browser console errors`);
     const result = {
-      name, viewport: [width, height], samples,
+      name, viewport: [width, height], browser: browser.version(), samples,
       p50_interval_ms: percentile(samples.map((f) => f.interval_ms), 0.5),
       p95_interval_ms: percentile(samples.map((f) => f.interval_ms), 0.95),
       p50_draw_calls: percentile(samples.map((f) => f.draw_calls), 0.5),
     };
     await page.screenshot({ path: join(out, `${name}-${width}x${height}.png`) });
     return result;
+  } catch (error) {
+    console.error(`${name} ${width}x${height}: ${logs.slice(-12).join(" | ")}`);
+    throw error;
   } finally {
-    await page.close();
+    await browser.close();
   }
 }
 
@@ -100,20 +105,20 @@ async function main() {
     } catch { response.writeHead(404).end(); }
   });
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  let browser;
   try {
     const software = process.env.BOROUGH_CROWD_SOFTWARE === "1";
     const args = ["--enable-unsafe-webgpu"];
     if (software) args.push("--enable-features=Vulkan", "--use-angle=vulkan",
       "--use-vulkan=swiftshader", "--enable-gpu", "--ignore-gpu-blocklist");
-    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args });
+    const launch = { executablePath: process.env.CHROMIUM_PATH || undefined, args };
     const origin = `http://127.0.0.1:${server.address().port}`;
     const cases = (await readdir(root)).filter((name) => /^(overview|street)-\d+$/.test(name));
     assert.equal(cases.length, 6, "Expected six exported benchmark scenes");
     const results = [];
     for (const name of cases) {
       for (const [width, height] of sizes) {
-        const r = await measure(browser, origin, name, width, height, out);
+        console.log(`Starting ${name} ${width}x${height}`);
+        const r = await measure(launch, origin, name, width, height, out);
         results.push(r);
         console.log(`${name} ${width}x${height}: ${r.p50_draw_calls} draws, ${r.p50_interval_ms.toFixed(1)} ms median, ${r.p95_interval_ms.toFixed(1)} ms p95`);
       }
@@ -125,10 +130,9 @@ async function main() {
         `expected the close camera to cull more crowd draws at ${width}x${height}`);
     }
     await writeFile(join(out, "report.json"), JSON.stringify({
-      browser: browser.version(), software_requested: software, device_scale_factor: 1, results,
+      browser: results[0].browser, software_requested: software, device_scale_factor: 1, results,
     }, null, 2) + "\n");
   } finally {
-    await browser?.close();
     server.close();
   }
 }
