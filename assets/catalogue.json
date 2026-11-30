@@ -1598,6 +1598,261 @@
         12.01
       ],
       "triangles": 68
+    },
+    {
+      "name": "park-spring",
+      "kind": "seasonal",
+      "model": "models/seasonal/park-spring.glb",
+      "prefab": "prefabs/park-spring.prefab",
+      "min": [
+        -0.45,
+        0.0,
+        -0.45
+      ],
+      "max": [
+        0.45,
+        0.4272,
+        0.45
+      ],
+      "triangles": 540
+    },
+    {
+      "name": "woods-1-spring",
+      "kind": "seasonal",
+      "model": "models/seasonal/woods-1-spring.glb",
+      "prefab": "prefabs/woods-1-spring.prefab",
+      "min": [
+        -0.3136,
+        0.0,
+        -0.3177
+      ],
+      "max": [
+        0.36,
+        0.4084,
+        0.2531
+      ],
+      "triangles": 240
+    },
+    {
+      "name": "woods-2-spring",
+      "kind": "seasonal",
+      "model": "models/seasonal/woods-2-spring.glb",
+      "prefab": "prefabs/woods-2-spring.prefab",
+      "min": [
+        -0.382,
+        0.0,
+        -0.1955
+      ],
+      "max": [
+        0.2131,
+        0.4462,
+        0.2634
+      ],
+      "triangles": 200
+    },
+    {
+      "name": "tree-spring",
+      "kind": "seasonal",
+      "model": "models/seasonal/tree-spring.glb",
+      "prefab": "prefabs/tree-spring.prefab",
+      "min": [
+        -0.1182,
+        0.0,
+        -0.1859
+      ],
+      "max": [
+        0.1662,
+        0.5619,
+        0.0985
+      ],
+      "triangles": 40
+    },
+    {
+      "name": "ground-spring",
+      "kind": "seasonal",
+      "model": "models/seasonal/ground-spring.glb",
+      "prefab": "prefabs/ground-spring.prefab",
+      "min": [
+        -12.01,
+        -0.65,
+        -12.01
+      ],
+      "max": [
+        12.01,
+        0.0,
+        12.01
+      ],
+      "triangles": 68
+    },
+    {
+      "name": "park-autumn",
+      "kind": "seasonal",
+      "model": "models/seasonal/park-autumn.glb",
+      "prefab": "prefabs/park-autumn.prefab",
+      "min": [
+        -0.45,
+        0.0,
+        -0.45
+      ],
+      "max": [
+        0.45,
+        0.4272,
+        0.45
+      ],
+      "triangles": 540
+    },
+    {
+      "name": "woods-1-autumn",
+      "kind": "seasonal",
+      "model": "models/seasonal/woods-1-autumn.glb",
+      "prefab": "prefabs/woods-1-autumn.prefab",
+      "min": [
+        -0.3136,
+        0.0,
+        -0.3177
+      ],
+      "max": [
+        0.36,
+        0.4084,
+        0.2531
+      ],
+      "triangles": 240
+    },
+    {
+      "name": "woods-2-autumn",
+      "kind": "seasonal",
+      "model": "models/seasonal/woods-2-autumn.glb",
+      "prefab": "prefabs/woods-2-autumn.prefab",
+      "min": [
+        -0.382,
+        0.0,
+        -0.1955
+      ],
+      "max": [
+        0.2131,
+        0.4462,
+        0.2634
+      ],
+      "triangles": 200
+    },
+    {
+      "name": "tree-autumn",
+      "kind": "seasonal",
+      "model": "models/seasonal/tree-autumn.glb",
+      "prefab": "prefabs/tree-autumn.prefab",
+      "min": [
+        -0.1182,
+        0.0,
+        -0.1859
+      ],
+      "max": [
+        0.1662,
+        0.5619,
+        0.0985
+      ],
+      "triangles": 40
+    },
+    {
+      "name": "ground-autumn",
+      "kind": "seasonal",
+      "model": "models/seasonal/ground-autumn.glb",
+      "prefab": "prefabs/ground-autumn.prefab",
+      "min": [
+        -12.01,
+        -0.65,
+        -12.01
+      ],
+      "max": [
+        12.01,
+        0.0,
+        12.01
+      ],
+      "triangles": 68
+    },
+    {
+      "name": "park-winter",
+      "kind": "seasonal",
+      "model": "models/seasonal/park-winter.glb",
+      "prefab": "prefabs/park-winter.prefab",
+      "min": [
+        -0.45,
+        0.0,
+        -0.45
+      ],
+      "max": [
+        0.45,
+        0.4272,
+        0.45
+      ],
+      "triangles": 540
+    },
+    {
+      "name": "woods-1-winter",
+      "kind": "seasonal",
+      "model": "models/seasonal/woods-1-winter.glb",
+      "prefab": "prefabs/woods-1-winter.prefab",
+      "min": [
+        -0.3136,
+        0.0,
+        -0.3177
+      ],
+      "max": [
+        0.36,
+        0.4084,
+        0.2531
+      ],
+      "triangles": 240
+    },
+    {
+      "name": "woods-2-winter",
+      "kind": "seasonal",
+      "model": "models/seasonal/woods-2-winter.glb",
+      "prefab": "prefabs/woods-2-winter.prefab",
+      "min": [
+        -0.382,
+        0.0,
+        -0.1955
+      ],
+      "max": [
+        0.2131,
+        0.4462,
+        0.2634
+      ],
+      "triangles": 200
+    },
+    {
+      "name": "tree-winter",
+      "kind": "seasonal",
+      "model": "models/seasonal/tree-winter.glb",
+      "prefab": "prefabs/tree-winter.prefab",
+      "min": [
+        -0.1182,
+        0.0,
+        -0.1859
+      ],
+      "max": [
+        0.1662,
+        0.5619,
+        0.0985
+      ],
+      "triangles": 40
+    },
+    {
+      "name": "ground-winter",
+      "kind": "seasonal",
+      "model": "models/seasonal/ground-winter.glb",
+      "prefab": "prefabs/ground-winter.prefab",
+      "min": [
+        -12.01,
+        -0.65,
+        -12.01
+      ],
+      "max": [
+        12.01,
+        0.0,
+        12.01
+      ],
+      "triangles": 68
     }
   ]
 }

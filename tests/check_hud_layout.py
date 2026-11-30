@@ -47,10 +47,14 @@ def check(sindri, size):
         f"{size}: Undo overlaps the Map menu"
     )
 
-    report = boxes(sindri, size, built + " key:R wait:0.1",
-                   "report", "report-close", "report-foot", "pedestrians-toggle")
-    for name in ("report-close", "report-foot", "pedestrians-toggle"):
+    report_header = ("report-title", "pedestrians-toggle", "seasons-toggle", "report-close")
+    report = boxes(sindri, size, built + " key:R wait:0.1", "report", "report-foot", *report_header)
+    for name in (*report_header, "report-foot"):
         assert contains(report["report"], report[name]), f"{size}: {name} spills outside the report"
+    for left, right in zip(report_header, report_header[1:]):
+        assert report[left]["x"] + report[left]["width"] <= report[right]["x"] + TOLERANCE, (
+            f"{size}: {left} overlaps {right}"
+        )
 
     if size == "390x844":
         inspected = boxes(sindri, size, built + " key:Digit1 key:Enter wait:0.1", "inspector", "undo")

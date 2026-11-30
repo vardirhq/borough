@@ -12,6 +12,10 @@
 const SIZE: number = 24.0;
 const MONTH_SECONDS: number = 3.0;
 const GROW_SECONDS: number = 0.5;
+const SPRING: number = 0.0;
+const SUMMER: number = 1.0;
+const AUTUMN: number = 2.0;
+const WINTER: number = 3.0;
 const PEDESTRIAN_LIMIT: number = 8.0;
 const FOUNDATION_SECONDS: number = 0.55;
 const CONSTRUCTION_SECONDS: number = 1.35;
@@ -139,6 +143,8 @@ state Game {
     var smoke_emitters: number = 0.0;
     var construction_foundations: number = 0.0;
     var construction_scaffolds: number = 0.0;
+    var seasons_enabled: number = 1.0;
+    var season: number = 3.0;
     var pedestrians_enabled: number = 1.0;
     var pedestrians: number = 0.0;
     var pedestrian_routes: number = 0.0;
@@ -308,6 +314,18 @@ script City {
     @export let playground: Prefab;
     @export let plaza: Prefab;
     @export let tree: Prefab;
+    @export let park_spring: Prefab;
+    @export let park_autumn: Prefab;
+    @export let park_winter: Prefab;
+    @export let tree_spring: Prefab;
+    @export let tree_autumn: Prefab;
+    @export let tree_winter: Prefab;
+    @export let woods_1_spring: Prefab;
+    @export let woods_2_spring: Prefab;
+    @export let woods_1_autumn: Prefab;
+    @export let woods_2_autumn: Prefab;
+    @export let woods_1_winter: Prefab;
+    @export let woods_2_winter: Prefab;
     @export let woods_1: Prefab;
     @export let woods_2: Prefab;
     @export let water_0: Prefab;
@@ -374,6 +392,9 @@ script City {
     var civic_button: Entity = null;
     var report_close: Entity = null;
     var pedestrians_button: Entity = null;
+    var seasons_button: Entity = null;
+    var seasonal_ground: List<Entity> = [];
+    var rendered_season: number = -1.0;
     var build_button: Entity = null;
     var lot_size_button: Entity = null;
     var cancel_button: Entity = null;
@@ -455,6 +476,10 @@ script City {
         civic_button = World.find("civic");
         report_close = World.find("report-close");
         pedestrians_button = World.find("pedestrians-toggle");
+        seasons_button = World.find("seasons-toggle");
+        Game.seasons_enabled = Save.number("borough.seasons", 1.0);
+        seasonal_ground = [World.find("ground-spring"), World.find("ground"),
+            World.find("ground-autumn"), World.find("ground-winter")];
         Game.pedestrians_enabled = Save.number("borough.pedestrians", 1.0);
         build_button = World.find("plan-build");
         lot_size_button = World.find("lot-size");
@@ -493,6 +518,8 @@ script City {
             if save_locked { tell("Saved city needs repair. Changes will not be saved.", MOOD_DANGER); }
             else { tell("Welcome back to your borough.", MOOD_GOOD); }
         } else {
+            Game.month = 1.0;
+            sync_season();
             make_land();
             if save_locked { tell("Saved city needs repair. Changes will not be saved.", MOOD_DANGER); }
             else { tell("Drag to plan a road, then tap Build.", MOOD_FINE); }
@@ -512,6 +539,7 @@ script City {
         handle_keys();
         handle_pointer();
         simulate(dt * Game.speed);
+        sync_season();
         if Game.planned > 0.0 && Game.money != preview_money { tell_plan(); }
         if map_dirty { update_map(); }
         show_cursor();
@@ -551,6 +579,10 @@ script City {
         if Game.report > 0.0 && pedestrians_button != null && Ui.is_pressed(pedestrians_button) {
             Game.pedestrians_enabled = 1.0 - Game.pedestrians_enabled;
             Save.set_number("borough.pedestrians", Game.pedestrians_enabled);
+        }
+        if Game.report > 0.0 && seasons_button != null && Ui.is_pressed(seasons_button) {
+            Game.seasons_enabled = 1.0 - Game.seasons_enabled;
+            Save.set_number("borough.seasons", Game.seasons_enabled);
         }
         if lot_size_button != null && Ui.is_pressed(lot_size_button) { cycle_lot_size(); }
         if build_button != null && Ui.is_pressed(build_button) { confirm_plan(); }
@@ -1443,7 +1475,7 @@ script City {
         else if k == ROAD {
             made = World.spawn(road_prefab(road_mask(c)));
         } else if k == TREES {
-            if variant[c] >= 2.0 { made = World.spawn(this.woods_2); } else { made = World.spawn(this.woods_1); }
+            made = World.spawn(woods_prefab(variant[c] >= 2.0));
         } else if k == WATER {
             made = World.spawn(water_prefab(water_mask(c)));
         } else if is_zone(k) {
@@ -2695,6 +2727,43 @@ script City {
     // a few overlapping waves, the same every time. Buildings rise as they
     // grow; cars drive the roads, more of them as the borough fills.
 
+    // The calendar changes scenery only. A season switch never changes
+    // a tile's kind, footprint, coverage, or any saved town data.
+    fn sync_season() {
+        var season = SUMMER;
+        if Game.seasons_enabled > 0.0 {
+            if Game.month <= 2.0 || Game.month == 12.0 { season = WINTER; }
+            else if Game.month <= 5.0 { season = SPRING; }
+            else if Game.month >= 9.0 { season = AUTUMN; }
+        }
+        if season == rendered_season { return; }
+        for i in 0..seasonal_ground.length {
+            World.set_active(seasonal_ground[i], i == season);
+        }
+        rendered_season = season;
+        Game.season = season;
+        for c in models.keys() {
+            if kind[c] == TREES || kind[c] == TREE || kind[c] == PARK { remodel(c); }
+        }
+    }
+
+    fn woods_prefab(second: bool) -> Prefab {
+        if rendered_season == SPRING {
+            if second { return this.woods_2_spring; }
+            return this.woods_1_spring;
+        }
+        if rendered_season == AUTUMN {
+            if second { return this.woods_2_autumn; }
+            return this.woods_1_autumn;
+        }
+        if rendered_season == WINTER {
+            if second { return this.woods_2_winter; }
+            return this.woods_1_winter;
+        }
+        if second { return this.woods_2; }
+        return this.woods_1;
+    }
+
     fn make_land() {
         for c in 0..(SIZE * SIZE) {
             let x = c % SIZE;
@@ -2970,7 +3039,6 @@ script City {
         }
         Game.lot_size = Save.number("borough.lot_size", AUTO_LOT_SIZE);
         show_lot_size();
-        for c in 0..(SIZE * SIZE) { remodel(c); }
         Game.money = Save.number("borough.money", START_MONEY);
         // A borough saved before happiness kept its approval instead.
         Game.happiness = Save.number("borough.happiness", Save.number("borough.approval", HAPPY_BASE));
@@ -2984,6 +3052,8 @@ script City {
             Game.year = Save.number("borough.recovery.year", Game.year);
             Game.goal = Save.number("borough.recovery.goal", Game.goal);
         }
+        sync_season();
+        for c in 0..(SIZE * SIZE) { remodel(c); }
         Game.restored = 1.0;
         // A borough from before levels takes the level its size has earned,
         // without a dialog or a grant for each.
@@ -3030,7 +3100,12 @@ script City {
     }
 
     fn place_prefab(k: number) -> Prefab {
-        if k == PARK { return this.park; }
+        if k == PARK {
+            if rendered_season == SPRING { return this.park_spring; }
+            if rendered_season == AUTUMN { return this.park_autumn; }
+            if rendered_season == WINTER { return this.park_winter; }
+            return this.park;
+        }
         if k == POWER { return this.power_plant; }
         if k == WIND { return this.wind_turbine; }
         if k == TOWER { return this.water_tower; }
@@ -3040,6 +3115,9 @@ script City {
         if k == FIRE { return this.fire_station; }
         if k == PLAYGROUND { return this.playground; }
         if k == PLAZA { return this.plaza; }
+        if rendered_season == SPRING { return this.tree_spring; }
+        if rendered_season == AUTUMN { return this.tree_autumn; }
+        if rendered_season == WINTER { return this.tree_winter; }
         return this.tree;
     }
 

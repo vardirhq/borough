@@ -118,6 +118,11 @@ Once residents move in, a few pedestrians walk straight sidewalks along homes,
 shops and public spaces. Street activity quiets after dark and can be turned off
 in the borough report. These walks are ambient and do not affect the economy.
 
+The calendar changes the landscape every three months. Spring brings pale
+grass and blossom, summer greens deepen, autumn turns foliage copper and gold,
+and winter brings snow to open ground, parks, and trees. Turning off Seasons in
+the report keeps the summer landscape. Seasonal changes are visual.
+
 ### Larger lots
 
 Lots size themselves as zones grow. Borough tries a 2 × 2 property first,
