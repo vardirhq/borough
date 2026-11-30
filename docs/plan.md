@@ -114,6 +114,10 @@ As zones grow, foundations and scaffolding appear briefly before the
 finished building. The inspector shows the current stage. Population and jobs
 update as soon as growth occurs.
 
+Once residents move in, a few pedestrians walk straight sidewalks along homes,
+shops and public spaces. Street activity quiets after dark and can be turned off
+in the borough report. These walks are ambient and do not affect the economy.
+
 ### Larger lots
 
 Lots size themselves as zones grow. Borough tries a 2 × 2 property first,

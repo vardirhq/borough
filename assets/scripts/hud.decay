@@ -239,6 +239,8 @@ script Hud {
         text("report-level", level_name(Game.level) + " · " + next);
         text("report-lede", "Happiness heading for " + Game.hp_target.fixed(0) + "%");
         text("report-worry", biggest_worry());
+        if Game.pedestrians_enabled > 0.0 { text("pedestrians-label", "Pedestrians on"); }
+        else { text("pedestrians-label", "Pedestrians off"); }
         text("report-foot", "Monthly tax $" + Game.tax_income.fixed(1) + " · upkeep $" + Game.expenses.fixed(1));
         factor("work", Game.hp_work);
         factor("air", Game.hp_air);

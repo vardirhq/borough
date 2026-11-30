@@ -83,9 +83,10 @@ wondering why land does not grow.
 - [x] Show foundations and scaffolding as zoned buildings grow.
 - [ ] Offer greenery, plazas, landscaping, building-style choice and control
   over unwanted redevelopment, so a village can remain a village.
-- [ ] Add representative pedestrians and daily activity, location-aware ambient
-  sound, and seasons/weather as independently switchable, measured additions.
-  The day/night cycle, vehicles and construction animation already exist.
+- [x] Add representative pedestrians on developed sidewalks, with quieter
+  nights and a separate visibility toggle.
+- [ ] Add richer daily activity, location-aware ambient sound, and seasons and
+  weather as independently switchable, measured additions.
 
 ## 4. Connected, understandable systems
 

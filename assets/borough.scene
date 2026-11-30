@@ -232,6 +232,8 @@
             "site_scaffold": "prefabs/site-scaffold.prefab",
             "street_lamp": "prefabs/street-lamp.prefab",
             "street_seat": "prefabs/street-seat.prefab",
+            "walker_left": "prefabs/walker-left.prefab",
+            "walker_right": "prefabs/walker-right.prefab",
             "park": "prefabs/park.prefab",
             "woods_1": "prefabs/woods-1.prefab",
             "woods_2": "prefabs/woods-2.prefab",
@@ -1715,6 +1717,65 @@
         }
       },
       "parent": "report-head"
+    },
+    {
+      "id": "pedestrians-toggle",
+      "name": "pedestrians-toggle",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Toggle pedestrians"
+        },
+        "weave.style": {
+          "classes": [
+            "pedestrians-toggle"
+          ]
+        }
+      },
+      "parent": "report-head"
+    },
+    {
+      "id": "pedestrians-label",
+      "name": "pedestrians-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Pedestrians on",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "pedestrians-label"
+          ]
+        }
+      },
+      "parent": "pedestrians-toggle"
     },
     {
       "id": "report-close",

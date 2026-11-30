@@ -167,7 +167,8 @@ def review_scene(catalogue):
         elif kind == "construction":
             x, z = 4.45, (1.3 if name == "site-foundation" else 2.6)
         elif kind == "street":
-            x, z = -4.45, (2.7 if name == "street-lamp" else 3.45)
+            x, z = -4.45, {"street-lamp": 2.7, "street-seat": 3.45,
+                            "walker-left": 4.15, "walker-right": 4.55}[name]
         elif kind == "lots":
             x, z = -4.5, ["lot-homes", "lot-shops", "lot-works"].index(name) * 1.3 - 1.3
         else:

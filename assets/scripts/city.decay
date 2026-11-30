@@ -12,6 +12,7 @@
 const SIZE: number = 24.0;
 const MONTH_SECONDS: number = 3.0;
 const GROW_SECONDS: number = 0.5;
+const PEDESTRIAN_LIMIT: number = 8.0;
 const FOUNDATION_SECONDS: number = 0.55;
 const CONSTRUCTION_SECONDS: number = 1.35;
 const AUTO_LOT_SIZE: number = 4.0;
@@ -138,6 +139,9 @@ state Game {
     var smoke_emitters: number = 0.0;
     var construction_foundations: number = 0.0;
     var construction_scaffolds: number = 0.0;
+    var pedestrians_enabled: number = 1.0;
+    var pedestrians: number = 0.0;
+    var pedestrian_routes: number = 0.0;
     var street_lamps: number = 0.0;
     var street_seats: number = 0.0;
     var camera_target_x: number = 0.0;
@@ -285,6 +289,8 @@ script City {
     @export let smoke_puff: Prefab;
     @export let site_foundation: Prefab;
     @export let site_scaffold: Prefab;
+    @export let walker_left: Prefab;
+    @export let walker_right: Prefab;
     @export let street_lamp: Prefab;
     @export let street_seat: Prefab;
     @export let mark_power: Prefab;
@@ -367,6 +373,7 @@ script City {
     var dialog_button: Entity = null;
     var civic_button: Entity = null;
     var report_close: Entity = null;
+    var pedestrians_button: Entity = null;
     var build_button: Entity = null;
     var lot_size_button: Entity = null;
     var cancel_button: Entity = null;
@@ -393,6 +400,12 @@ script City {
     var car_to: List<number> = [];
     var car_along: List<number> = [];
     var road_cells: List<number> = [];
+    var walk_starts: List<Vec3> = [];
+    var walk_ends: List<Vec3> = [];
+    var walkers_left: List<Entity> = [];
+    var walkers_right: List<Entity> = [];
+    var walker_poses: List<number> = [];
+    var walk_clock: number = 0.0;
     var street_props: Map<number, Entity> = [:];
     var street_styles: Map<number, number> = [:];
     var clock: number = 0.0;
@@ -441,6 +454,8 @@ script City {
         dialog_button = World.find("dialog-button");
         civic_button = World.find("civic");
         report_close = World.find("report-close");
+        pedestrians_button = World.find("pedestrians-toggle");
+        Game.pedestrians_enabled = Save.number("borough.pedestrians", 1.0);
         build_button = World.find("plan-build");
         lot_size_button = World.find("lot-size");
         cancel_button = World.find("plan-cancel");
@@ -505,6 +520,7 @@ script City {
         update_construction(dt);
         animate_smoke(dt);
         drive(dt);
+        walk(dt);
     }
 
     // --- Buttons and keys -------------------------------------------------------
@@ -532,6 +548,10 @@ script City {
         if dialog_button != null && Ui.is_pressed(dialog_button) { Game.dialog = 0.0; }
         if civic_button != null && Ui.is_pressed(civic_button) { Game.report = 1.0 - Game.report; }
         if report_close != null && Ui.is_pressed(report_close) { Game.report = 0.0; }
+        if Game.report > 0.0 && pedestrians_button != null && Ui.is_pressed(pedestrians_button) {
+            Game.pedestrians_enabled = 1.0 - Game.pedestrians_enabled;
+            Save.set_number("borough.pedestrians", Game.pedestrians_enabled);
+        }
         if lot_size_button != null && Ui.is_pressed(lot_size_button) { cycle_lot_size(); }
         if build_button != null && Ui.is_pressed(build_button) { confirm_plan(); }
         if cancel_button != null && Ui.is_pressed(cancel_button) { cancel_paint(); }
@@ -2065,6 +2085,7 @@ script City {
         if homes_built > 0.0 { Game.polluted = polluted / homes_built; }
         road_cells = cells_of_road;
         sync_street_furniture();
+        rebuild_sidewalk_routes();
         Game.smoky_homes = polluted;
         Game.green_homes = green;
         Game.parks = counts[PARK] + counts[PLAYGROUND] + counts[PLAZA];
@@ -2162,6 +2183,47 @@ script City {
             street_props[c] = prop;
             street_styles[c] = style;
         }
+    }
+
+    // Cache walks along straight sidewalks by occupied or public frontage.
+    // A corner, junction, or break in frontage ends the route.
+    fn walkable(c: number, mask: number, side: number) -> bool {
+        if c < 0.0 || c >= SIZE * SIZE { return false; }
+        if kind[c] != ROAD || road_mask(c) != mask { return false; }
+        if mask == 10.0 {
+            let neighbor = c + side * SIZE;
+            if neighbor < 0.0 || neighbor >= SIZE * SIZE { return false; }
+            return frontage(neighbor) > 0.0;
+        }
+        let x = c % SIZE + side;
+        if x < 0.0 || x >= SIZE { return false; }
+        return frontage(c + side) > 0.0;
+    }
+
+    fn rebuild_sidewalk_routes() {
+        walk_starts = [];
+        walk_ends = [];
+        for c in road_cells {
+            let mask = road_mask(c);
+            if mask != 5.0 && mask != 10.0 { continue; }
+            var step = 1.0;
+            if mask == 5.0 { step = SIZE; }
+            for side in [-1.0, 1.0] {
+                if !walkable(c, mask, side) || walkable(c - step, mask, side) { continue; }
+                var end = c;
+                while walkable(end + step, mask, side) { end += step; }
+                // Keep inside the straight tile and between the carriageway and furniture.
+                var offset = Vec3(0.0, 0.021, side * 0.325);
+                var margin = Vec3(0.32, 0.0, 0.0);
+                if mask == 5.0 {
+                    offset = Vec3(side * 0.325, 0.021, 0.0);
+                    margin = Vec3(0.0, 0.0, 0.32);
+                }
+                walk_starts.push(cell_position(c) + offset - margin);
+                walk_ends.push(cell_position(end) + offset + margin);
+            }
+        }
+        Game.pedestrian_routes = walk_starts.length;
     }
 
     // How residents feel, factor by factor, so the interface can say why.
@@ -2732,6 +2794,56 @@ script City {
                 car.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
             }
         }
+    }
+
+    fn walk(dt: number) {
+        walk_clock += dt * min(Game.speed, 2.0);
+        var daytime = 0.0;
+        if Game.population > 0.0 && Game.pedestrians_enabled > 0.0 {
+            daytime = min(PEDESTRIAN_LIMIT, min(walk_starts.length, 1.0 + floor(Game.population / 12.0)));
+        }
+        var wanted = daytime;
+        if Game.daylight < 0.25 { wanted = floor(daytime / 4.0); }
+        Game.pedestrians = wanted;
+        while walkers_left.length < wanted {
+            let left = World.spawn(this.walker_left);
+            let right = World.spawn(this.walker_right);
+            World.set_active(left, false);
+            World.set_active(right, false);
+            walkers_left.push(left);
+            walkers_right.push(right);
+            walker_poses.push(-1.0);
+        }
+        for i in 0..walkers_left.length {
+            if i >= wanted {
+                show_walk_pose(i, -1.0);
+                continue;
+            }
+            let route = floor(i * walk_starts.length / daytime);
+            let a = walk_starts[route];
+            let b = walk_ends[route];
+            let dx = b.x - a.x;
+            let dz = b.z - a.z;
+            let length = abs(dx) + abs(dz);
+            let distance = (walk_clock * (0.50 + i * 0.013) + i * 0.47) % (2.0 * length);
+            let t = min(distance, 2.0 * length - distance) / length;
+            var yaw = atan2(-dx, -dz);
+            if distance >= length { yaw += 3.1415927; }
+            let pose = floor(distance * 13.0) % 2.0;
+            let walker = show_walk_pose(i, pose);
+            walker.transform.position = Vec3(a.x + dx * t, a.y, a.z + dz * t);
+            walker.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
+        }
+    }
+
+    fn show_walk_pose(i: number, pose: number) -> Entity {
+        if walker_poses[i] != pose {
+            World.set_active(walkers_left[i], pose == 0.0);
+            World.set_active(walkers_right[i], pose == 1.0);
+            walker_poses[i] = pose;
+        }
+        if pose == 0.0 { return walkers_left[i]; }
+        return walkers_right[i];
     }
 
     // A road beside this one to drive to, not the one just left if there is
