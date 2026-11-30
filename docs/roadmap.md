@@ -102,9 +102,9 @@ wondering why land does not grow.
   requiring connections.
 - [ ] Add education and healthcare outcomes, local desirability and economic
   options incrementally; avoid redundant meters and measure player burden.
-- [ ] Prototype aggregate home-to-work/service journeys, road capacity and
-  congestion with representative cars. Congestion affects accessibility and
-  productivity, never ends the game; make routes and causes inspectable.
+- [ ] Route persistent citizens' trips and summarize them in the Traffic view.
+  Add congestion and accessibility once the routes and causes are inspectable.
+  See the [citizen simulation proposal](citizen-simulation.md).
 - [ ] Add road hierarchy, pedestrian/bicycle routes and buses when their effects
   are simulated; evaluate bridges, roundabouts, rail and ferries after terrain
   and network support. Do not imply decorative vehicles are individual agents.
@@ -145,8 +145,9 @@ wondering why land does not grow.
 
 **Outcome:** residents and places become memorable without becoming chores.
 
-- [ ] Prototype persistent households, names, employment and preferences with
-  truthful inspector data; define memory, save migration and simulation cost.
+- [ ] Prototype persistent households, jobs, car ownership and Follow through
+  a resident's ordinary day. Extend it to life events and journals as described
+  in the [citizen simulation proposal](citizen-simulation.md).
 - [ ] Add optional local stories, festivals, neighborhood names and milestones;
   avoid fabricated claims of detailed individual simulation.
 - [ ] Explore tourism, exports, demographics and unique achievement landmarks
