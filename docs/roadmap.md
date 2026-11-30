@@ -96,9 +96,10 @@ wondering why land does not grow.
 - [ ] Improve local jobs, residents, shops and industrial pollution; make the
   reasons for demand and growth visible. Add land value only if it changes
   meaningful choices beyond existing happiness and pleasantness.
-- [ ] Design power and water production/consumption and service capacities,
-  balancing coverage versus capacity; explain shortages and recovery. Decide
-  explicitly whether network connectivity is required before changing rules.
+- [x] Model local power and water capacity, fuel and water sources, property
+  loads, shortages, and recovery using the existing coverage areas.
+- [ ] Design service capacities and evaluate separate utility networks before
+  requiring connections.
 - [ ] Add education and healthcare outcomes, local desirability and economic
   options incrementally; avoid redundant meters and measure player burden.
 - [ ] Prototype aggregate home-to-work/service journeys, road capacity and

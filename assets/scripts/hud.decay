@@ -115,9 +115,22 @@ script Hud {
         show("map-status", (Game.overlay > 0.0 || showing_preview || zoning_preview) && Game.dialog == 0.0 && Game.report == 0.0);
         let labels = ["Off", "Road", "Power", "Water", "Health", "School", "Police", "Fire", "Green", "Pollution", "Growth"];
         var legend = labels[Game.overlay] + " · Green covered · Red missing";
+        if Game.overlay == 2.0 {
+            legend = utility_legend("Power", Game.power_delivered, Game.power_demand, Game.power_capacity);
+        }
+        if Game.overlay == 3.0 {
+            legend = utility_legend("Water", Game.water_delivered, Game.water_demand, Game.water_capacity);
+        }
         if Game.overlay == MAP_POLLUTION { legend = "Wind blows east ↘ · Red shows smoke reach"; }
         if Game.overlay == MAP_GROWTH { legend = "Growth · Green ready · Red waiting"; }
         if showing_preview { legend = "Coverage · Green existing · Blue new"; }
+        if Game.utility_preview > 0.0 {
+            var source = "Coal";
+            if Game.tool == TOOL_WIND { source = "Wind"; }
+            if Game.tool == TOOL_TOWER { source = "Well"; }
+            if Game.preview_lake_intake > 0.0 { source = "Lake intake"; }
+            legend = source + " · " + Game.utility_preview.fixed(0) + " capacity · Blue new reach";
+        }
         if zoning_preview { legend = "Green direct · Blue second row · Pin needs road"; }
         text("map-status-text", legend);
         let map_ids = ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school", "map-police", "map-fire", "map-green", "map-pollution", "map-growth"];
@@ -197,6 +210,13 @@ script Hud {
         if toast_left > 0.0 { toast_left -= dt; }
         let needed = toast_left > 0.0 || (Game.planned > 0.0 && (Game.plan_roadless > 0.0 || Game.plan_smoke > 0.0));
         World.set_active(toast, needed && Game.report == 0.0);
+    }
+
+    fn utility_legend(name: String, delivered: number, demand: number, capacity: number) -> String {
+        if Game.overlay_short > 0.0 {
+            return name + " · " + delivered.fixed(0) + "/" + demand.fixed(0) + " served · Bubble short";
+        }
+        return name + " · " + demand.fixed(0) + "/" + capacity.fixed(0) + " load · Red no reach";
     }
 
     fn show_inspector() {
