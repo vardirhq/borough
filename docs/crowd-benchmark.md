@@ -45,7 +45,9 @@ NODE_PATH="$bench/node/node_modules" CHROMIUM_PATH="$CHROMIUM_PATH" \
 
 The runner records submitted WebGPU draw calls across the render passes,
 including shadow work, and the time between browser frames with submitted
-draws. It discards ten warm-up frames and samples thirty. Frame intervals
+draws. A WebGPU mapped-buffer allocation failure is recorded as an outcome
+for that workload. Missing assets, generic timeouts, and failed zero-actor
+controls fail the run. It discards ten warm-up frames and samples thirty. Frame intervals
 include browser overhead and display scheduling. Keep the browser, viewport,
 device scale, and shadow settings fixed when comparing changes. Subtract
 each camera's own zero-actor scene to isolate the cost of the crowd.

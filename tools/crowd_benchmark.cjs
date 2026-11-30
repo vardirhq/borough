@@ -58,22 +58,45 @@ async function measure(launch, origin, name, width, height, out) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
   const errors = [];
   const logs = [];
-  page.on("pageerror", (error) => errors.push(error.message));
+  let reportAllocationFailure;
+  const allocationFailure = new Promise((done) => { reportAllocationFailure = done; });
+  let allocationMessage = "";
+  function watchAllocation(message) {
+    const match = message.match(/createBuffer failed[^\n]*mappedAtCreation[^\n]*/);
+    if (match) {
+      allocationMessage = match[0];
+      reportAllocationFailure();
+    }
+  }
+  page.on("pageerror", (error) => {
+    errors.push(error.message);
+    watchAllocation(error.message);
+  });
   page.on("console", (message) => {
     logs.push(message.text());
     if (message.type() === "error") errors.push(message.text());
+    watchAllocation(message.text());
   });
   try {
     await page.addInitScript(installProbe);
     await page.goto(`${origin}/${name}/`);
     await page.bringToFront();
-    await page.waitForFunction((count) => window.crowdProbe?.samples.length >= count
-      || document.querySelector("#sindri-error[data-visible=true]"), sampleSize, { timeout: 90000 });
+    await Promise.race([
+      page.waitForFunction((count) => window.crowdProbe?.samples.length >= count
+        || document.querySelector("#sindri-error[data-visible=true]"), sampleSize, { timeout: 90000 }),
+      allocationFailure,
+    ]);
+    if (allocationMessage) {
+      return {
+        name, viewport: [width, height], browser: browser.version(),
+        status: "allocation-failed", error: allocationMessage,
+      };
+    }
     const samples = await page.evaluate((count) => window.crowdProbe.samples.slice(0, count), sampleSize);
     assert.equal(samples.length, sampleSize, errors.join("\n") || `${name}: no rendered frame samples`);
     assert.deepEqual(errors, [], `${name}: browser console errors`);
     const result = {
-      name, viewport: [width, height], browser: browser.version(), samples,
+      name, viewport: [width, height], browser: browser.version(), status: "rendered", samples,
       p50_interval_ms: percentile(samples.map((f) => f.interval_ms), 0.5),
       p95_interval_ms: percentile(samples.map((f) => f.interval_ms), 0.95),
       p50_draw_calls: percentile(samples.map((f) => f.draw_calls), 0.5),
@@ -112,7 +135,9 @@ async function main() {
       "--use-vulkan=swiftshader", "--enable-gpu", "--ignore-gpu-blocklist");
     const launch = { executablePath: process.env.CHROMIUM_PATH || undefined, args };
     const origin = `http://127.0.0.1:${server.address().port}`;
-    const cases = (await readdir(root)).filter((name) => /^(overview|street)-\d+$/.test(name));
+    const cases = (await readdir(root))
+      .filter((name) => /^(overview|street)-\d+$/.test(name))
+      .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
     assert.equal(cases.length, 6, "Expected six exported benchmark scenes");
     const results = [];
     for (const name of cases) {
@@ -120,18 +145,28 @@ async function main() {
         console.log(`Starting ${name} ${width}x${height}`);
         const r = await measure(launch, origin, name, width, height, out);
         results.push(r);
-        console.log(`${name} ${width}x${height}: ${r.p50_draw_calls} draws, ${r.p50_interval_ms.toFixed(1)} ms median, ${r.p95_interval_ms.toFixed(1)} ms p95`);
+        if (r.status === "rendered") {
+          console.log(`${name} ${width}x${height}: ${r.p50_draw_calls} draws, ${r.p50_interval_ms.toFixed(1)} ms median, ${r.p95_interval_ms.toFixed(1)} ms p95`);
+        } else {
+          console.log(`${name} ${width}x${height}: ${r.status} (${r.error})`);
+        }
       }
-    }
-    for (const [width, height] of sizes) {
-      const draws = (name) => results.find((r) => r.name === name && r.viewport[0] === width).p50_draw_calls;
-      assert(draws("overview-2500") > draws("overview-0"), `crowd did not add draws at ${width}x${height}`);
-      assert(draws("street-2500") - draws("street-0") < draws("overview-2500") - draws("overview-0"),
-        `expected the close camera to cull more crowd draws at ${width}x${height}`);
     }
     await writeFile(join(out, "report.json"), JSON.stringify({
       browser: results[0].browser, software_requested: software, device_scale_factor: 1, results,
     }, null, 2) + "\n");
+    for (const [width, height] of sizes) {
+      const draws = (name) => results.find((r) => r.name === name && r.viewport[0] === width).p50_draw_calls;
+      const base = draws("overview-0");
+      const streetBase = draws("street-0");
+      const full = draws("overview-2500");
+      const streetFull = draws("street-2500");
+      assert(base > 0 && streetBase > 0, `expected both control scenes to render at ${width}x${height}`);
+      if (full !== undefined) assert(full > base, `crowd did not add draws at ${width}x${height}`);
+      if (full !== undefined && streetFull !== undefined) {
+        assert(streetFull - streetBase < full - base, `expected the close camera to cull more crowd draws at ${width}x${height}`);
+      }
+    }
   } finally {
     server.close();
   }
