@@ -501,6 +501,21 @@ def lantern(mesh, x, z, base):
     mesh.wedge("lantern-metal", (x, base + 0.271, z), (0.069, 0.036, 0.061))
 
 
+def walker(mesh, stride):
+    """A tiny resident in a rain jacket, facing north."""
+    for side in (-1, 1):
+        swing = side * stride
+        mesh.box("roof-slate", (side * 0.018, 0.047, swing * 0.018),
+                 (0.030, 0.090, 0.027), rotation=(-swing * 23, 0, 0))
+        mesh.box("lantern-metal", (side * 0.018, 0.013, swing * 0.036 - 0.009),
+                 (0.031, 0.024, 0.050))
+        mesh.box("timber-red", (side * 0.037, 0.117, -swing * 0.014),
+                 (0.017, 0.068, 0.021), rotation=(swing * 22, 0, 0))
+    mesh.box("timber-red", (0, 0.124, 0), (0.067, 0.083, 0.046), bevel=0.006)
+    mesh.sphere("wall-sand", (0, 0.189, -0.008), 0.029, rings=4, segments=8)
+    mesh.sphere("school-roof", (0, 0.207, -0.003), 0.030, rings=4, segments=8)
+
+
 def street_lamp(mesh):
     """A warm, self-lit lantern on a tall, slim pole."""
     mesh.cylinder("lantern-metal", (0, 0.023, 0), 0.037, 0.046, segments=8)
@@ -890,6 +905,8 @@ def catalogue():
     items.append(("site-scaffold", "construction", site_scaffold))
     items.append(("street-lamp", "street", street_lamp))
     items.append(("street-seat", "street", street_seat))
+    items.append(("walker-left", "street", lambda m: walker(m, -1)))
+    items.append(("walker-right", "street", lambda m: walker(m, 1)))
     items.append(("park", "buildings", lambda m: park(m, rng_for("park"))))
     for variant in (1, 2):
         items.append((f"woods-{variant}", "land", lambda m, v=variant: woods(m, rng_for(f"woods-{v}"))))

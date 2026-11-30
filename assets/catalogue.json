@@ -971,6 +971,40 @@
       "triangles": 166
     },
     {
+      "name": "walker-left",
+      "kind": "street",
+      "model": "models/street/walker-left.glb",
+      "prefab": "prefabs/walker-left.prefab",
+      "min": [
+        -0.0455,
+        0.0003,
+        -0.07
+      ],
+      "max": [
+        0.0455,
+        0.237,
+        0.052
+      ],
+      "triangles": 212
+    },
+    {
+      "name": "walker-right",
+      "kind": "street",
+      "model": "models/street/walker-right.glb",
+      "prefab": "prefabs/walker-right.prefab",
+      "min": [
+        -0.0455,
+        0.0003,
+        -0.07
+      ],
+      "max": [
+        0.0455,
+        0.237,
+        0.052
+      ],
+      "triangles": 212
+    },
+    {
       "name": "park",
       "kind": "buildings",
       "model": "models/buildings/park.glb",

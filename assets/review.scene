@@ -1469,6 +1469,62 @@
       }
     },
     {
+      "id": "walker-left",
+      "name": "walker-left",
+      "transform_3d": {
+        "position": [
+          -4.8950000000000005,
+          0,
+          4.15
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-left.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "walker-right",
+      "name": "walker-right",
+      "transform_3d": {
+        "position": [
+          -4.8950000000000005,
+          0,
+          4.55
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-right.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "park",
       "name": "park",
       "transform_3d": {

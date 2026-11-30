@@ -48,8 +48,8 @@ def check(sindri, size):
     )
 
     report = boxes(sindri, size, built + " key:R wait:0.1",
-                   "report", "report-close", "report-foot")
-    for name in ("report-close", "report-foot"):
+                   "report", "report-close", "report-foot", "pedestrians-toggle")
+    for name in ("report-close", "report-foot", "pedestrians-toggle"):
         assert contains(report["report"], report[name]), f"{size}: {name} spills outside the report"
 
     if size == "390x844":
