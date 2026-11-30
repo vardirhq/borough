@@ -1,6 +1,6 @@
 # Citizen lives and traffic
 
-**Design proposal**
+**Design and implementation plan**
 
 Every resident has a place in Borough. Selecting a person, a household, or a
 vehicle leads back to the same person and the same life. Traffic comes from
@@ -10,6 +10,14 @@ work, what trips they take, and how their day goes.
 The player shapes those lives by laying out a town. A two-road village with a
 few familiar families should be as satisfying to follow as a dense city. Time
 spent following someone is optional, and individuals make their own decisions.
+
+The first playable resident is Ingrid Andersen. Borough assigns her from an
+occupied home and a shop or factory on the same street network. She walks to
+her 08:00 shift and leaves work at 16:00. Open her card from her home, workplace
+or walking figure to follow her or skip to her next departure or arrival.
+Removing the connection can put a trip on hold. The save keeps her home,
+workplace and position along the active trip. Other walkers and cars still
+provide ambient street activity.
 
 ## A day with a resident
 
@@ -113,8 +121,8 @@ already make.
 **Time.** Borough's saved city clock drives daylight, calendar dates, and
 cash flow. At 1× one real second advances time by one city second. Building
 defaults to 30×, with 120× for fast-forward. Routines and trip progress in the
-first slice will use this clock. The follow card can skip to a resident's next
-scheduled event once these events exist. The clock stays paused while the game
+first slice use this clock. The follow card can skip to Ingrid's next departure
+or arrival. The clock stays paused while the game
 is closed. Existing towns keep their recorded year and month and start on the
 first day at 07:12 when the old save has no time of day.
 
