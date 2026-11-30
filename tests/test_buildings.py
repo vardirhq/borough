@@ -41,6 +41,15 @@ class Generated(unittest.TestCase):
                 self.assertLessEqual(max(-low[2], high[2]), depth / 2 - 0.04, name)
                 self.assertGreater(high[0] - low[0], 0.9, name)
 
+    def test_street_furniture_stays_on_the_sidewalk(self):
+        for name in ("street-lamp", "street-seat"):
+            low, high = self.entries[name]["min"], self.entries[name]["max"]
+            self.assertGreaterEqual(low[1], 0.0, name)
+            # The model sits 0.39 tiles from the road center. Its entire
+            # depth must fit between the 0.28 carriageway and the tile edge.
+            self.assertGreater(0.39 + low[2], buildings.ROAD / 2, name)
+            self.assertLess(0.39 + high[2], 0.5, name)
+
     def test_sixteen_road_masks(self):
         self.assertEqual(sorted(n for n in self.entries if n.startswith("road-")),
                          sorted(f"road-{m}" for m in range(16)))

@@ -228,6 +228,8 @@
             "smoke_puff": "prefabs/smoke-puff.prefab",
             "mark_power": "prefabs/mark-power.prefab",
             "mark_wait": "prefabs/mark-wait.prefab",
+            "street_lamp": "prefabs/street-lamp.prefab",
+            "street_seat": "prefabs/street-seat.prefab",
             "park": "prefabs/park.prefab",
             "woods_1": "prefabs/woods-1.prefab",
             "woods_2": "prefabs/woods-2.prefab",
