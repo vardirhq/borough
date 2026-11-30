@@ -1357,6 +1357,62 @@
       }
     },
     {
+      "id": "street-lamp",
+      "name": "street-lamp",
+      "transform_3d": {
+        "position": [
+          -4.8950000000000005,
+          0,
+          2.7
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/street-lamp.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "street-seat",
+      "name": "street-seat",
+      "transform_3d": {
+        "position": [
+          -4.8950000000000005,
+          0,
+          3.45
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/street-seat.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "park",
       "name": "park",
       "transform_3d": {

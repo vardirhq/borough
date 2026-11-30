@@ -501,6 +501,19 @@ def lantern(mesh, x, z, base):
     mesh.wedge("lantern-metal", (x, base + 0.271, z), (0.069, 0.036, 0.061))
 
 
+def street_lamp(mesh):
+    """A warm, self-lit lantern on a tall, slim pole."""
+    mesh.cylinder("lantern-metal", (0, 0.023, 0), 0.037, 0.046, segments=8)
+    mesh.cylinder("lantern-metal", (0, 0.087, 0), 0.012, 0.126, segments=6)
+    lantern(mesh, 0, 0, 0.148)
+
+
+def street_seat(mesh):
+    """A little resting spot that fits across the width of a sidewalk."""
+    street_bench(mesh, -0.10, 0)
+    garden_box(mesh, 0.097, 0, 0.138)
+
+
 def park(mesh, r):
     """A pocket garden with a pond, flower beds and a bench under trees."""
     mesh.box("park-grass", (0, 0.015, 0), (0.9, 0.03, 0.9), bevel=0.01)
@@ -841,6 +854,8 @@ def catalogue():
     items.append(("smoke-puff", "ui", smoke_puff))
     items.append(("mark-power", "ui", mark_power))
     items.append(("mark-wait", "ui", mark_wait))
+    items.append(("street-lamp", "street", street_lamp))
+    items.append(("street-seat", "street", street_seat))
     items.append(("park", "buildings", lambda m: park(m, rng_for("park"))))
     for variant in (1, 2):
         items.append((f"woods-{variant}", "land", lambda m, v=variant: woods(m, rng_for(f"woods-{v}"))))

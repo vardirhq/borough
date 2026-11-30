@@ -134,6 +134,8 @@ state Game {
     var overlay_existing: number = 0.0;
     var map_smoke_tiles: number = 0.0;
     var smoke_emitters: number = 0.0;
+    var street_lamps: number = 0.0;
+    var street_seats: number = 0.0;
     var camera_target_x: number = 0.0;
     var camera_target_z: number = 0.0;
     var camera_distance: number = 26.0;
@@ -277,6 +279,8 @@ script City {
     @export let mark_road: Prefab;
     @export let mark_smoke: Prefab;
     @export let smoke_puff: Prefab;
+    @export let street_lamp: Prefab;
+    @export let street_seat: Prefab;
     @export let mark_power: Prefab;
     @export let mark_wait: Prefab;
     @export let mark_water: Prefab;
@@ -383,6 +387,8 @@ script City {
     var car_to: List<number> = [];
     var car_along: List<number> = [];
     var road_cells: List<number> = [];
+    var street_props: Map<number, Entity> = [:];
+    var street_styles: Map<number, number> = [:];
     var clock: number = 0.0;
     var batching: bool = false;
 
@@ -2037,6 +2043,7 @@ script City {
         Game.polluted = 0.0;
         if homes_built > 0.0 { Game.polluted = polluted / homes_built; }
         road_cells = cells_of_road;
+        sync_street_furniture();
         Game.smoky_homes = polluted;
         Game.green_homes = green;
         Game.parks = counts[PARK] + counts[PLAYGROUND] + counts[PLAZA];
@@ -2060,6 +2067,80 @@ script City {
         mark_trouble();
         check_level();
         check_goal();
+    }
+
+    // Public spaces and occupied shops get seating as well as lamps.
+    fn frontage(c: number) -> number {
+        let k = kind[c];
+        if k == PARK || k == PLAYGROUND || k == PLAZA { return 2.0; }
+        if k == SHOPS && level[owner(c)] > 0.0 { return 2.0; }
+        if k == HOMES && level[owner(c)] > 0.0 { return 1.0; }
+        return 0.0;
+    }
+
+    // Each straight road has up to one fixture. The tile's station along
+    // the street keeps spacing stable when another segment is added.
+    fn street_style(c: number) -> number {
+        let mask = road_mask(c);
+        if mask != 5.0 && mask != 10.0 { return 0.0; }
+        let x = c % SIZE;
+        let z = floor(c / SIZE);
+        var station = x % 3.0;
+        var first = 0.0;
+        var second = 0.0;
+        var side = 1.0;
+        if mask == 10.0 {
+            if z > 0.0 { first = frontage(c - SIZE); }
+            if z < SIZE - 1.0 { second = frontage(c + SIZE); }
+            if second > first { side = 4.0; }
+        } else {
+            station = z % 3.0;
+            side = 2.0;
+            if x < SIZE - 1.0 { first = frontage(c + 1.0); }
+            if x > 0.0 { second = frontage(c - 1.0); }
+            if second > first { side = 8.0; }
+        }
+        let activity = max(first, second);
+        if station == 0.0 && activity > 0.0 { return side; }
+        if station == 1.0 && activity == 2.0 { return side + 16.0; }
+        return 0.0;
+    }
+
+    fn remove_street_prop(c: number) {
+        World.despawn(street_props[c]);
+        street_props.remove(c);
+        street_styles.remove(c);
+    }
+
+    fn sync_street_furniture() {
+        for c in street_props.keys() {
+            if kind[c] != ROAD { remove_street_prop(c); }
+        }
+        Game.street_lamps = 0.0;
+        Game.street_seats = 0.0;
+        for c in road_cells {
+            let style = street_style(c);
+            if style > 16.0 { Game.street_seats += 1.0; }
+            else if style > 0.0 { Game.street_lamps += 1.0; }
+            if street_props.contains(c) {
+                if street_styles[c] == style { continue; }
+                remove_street_prop(c);
+            }
+            if style == 0.0 { continue; }
+            var prop: Entity = null;
+            if style > 16.0 { prop = World.spawn(this.street_seat); }
+            else { prop = World.spawn(this.street_lamp); }
+            let side = style % 16.0;
+            var offset = Vec3(0.0, 0.02, -0.39);
+            var yaw = 3.1415927;
+            if side == 2.0 { offset = Vec3(0.39, 0.02, 0.0); yaw = 1.5707963; }
+            else if side == 4.0 { offset = Vec3(0.0, 0.02, 0.39); yaw = 0.0; }
+            else if side == 8.0 { offset = Vec3(-0.39, 0.02, 0.0); yaw = -1.5707963; }
+            prop.transform.position = cell_position(c) + offset;
+            prop.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
+            street_props[c] = prop;
+            street_styles[c] = style;
+        }
     }
 
     // How residents feel, factor by factor, so the interface can say why.

@@ -106,7 +106,10 @@ catalogue as before, and the frontage turns to face the serving road.
 Early shops use striped awnings and timber or painted fronts. Larger shop
 lots grow covered markets, with outdoor stalls on the square lots. Parks
 have garden beds and ponds, and plazas have stone fountains and lamps.
-These details come with the buildings and spaces as they are built.
+These details come with the buildings and spaces as they are built. Straight
+sidewalks automatically get spaced lanterns near occupied houses, shops and
+public spaces. Shops and public spaces can also get benches and planters.
+Furniture follows changes to the street and stays clear of junctions.
 
 ### Larger lots
 

@@ -903,6 +903,40 @@
       "triangles": 214
     },
     {
+      "name": "street-lamp",
+      "kind": "street",
+      "model": "models/street/street-lamp.glb",
+      "prefab": "prefabs/street-lamp.prefab",
+      "min": [
+        -0.0345,
+        0.0,
+        -0.0342
+      ],
+      "max": [
+        0.0345,
+        0.437,
+        0.0342
+      ],
+      "triangles": 120
+    },
+    {
+      "name": "street-seat",
+      "kind": "street",
+      "model": "models/street/street-seat.glb",
+      "prefab": "prefabs/street-seat.prefab",
+      "min": [
+        -0.195,
+        0.0,
+        -0.0435
+      ],
+      "max": [
+        0.166,
+        0.1105,
+        0.0435
+      ],
+      "triangles": 166
+    },
+    {
       "name": "park",
       "kind": "buildings",
       "model": "models/buildings/park.glb",

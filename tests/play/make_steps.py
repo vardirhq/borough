@@ -180,3 +180,16 @@ street.go(14, 11)
 street.then("key:Enter", "expect:parks=2", "key:P", "wait:4", "expect:population=16",
             "expect:buildings=6", "expect:jobs=10", "key:Digit1", "hold:E",
             "wait:0.55", "release:E", "shot:high-street").write("timber-high-street")
+
+furniture = Run("Street furniture follows developed frontage, clears a new junction,",
+                "and returns when the junction is undone or the town is reloaded.")
+furniture.then("key:P").row("road", 10, 15, 12) \
+    .then("expect:street_lamps=0", "expect:street_seats=0") \
+    .row("park", 12, 13, 11).then("expect:street_lamps=1", "expect:street_seats=1") \
+    .row("road", 12, 12, 13).then("expect:street_lamps=0", "expect:street_seats=1", "key:U",
+                                 "expect:street_lamps=1", "expect:street_seats=1") \
+    .row("clear", 13, 13, 11).then("expect:street_seats=0", "key:U", "expect:street_seats=1",
+                                  "key:L", "wait:0.3", "expect:restored=1",
+                                  "expect:street_lamps=1", "expect:street_seats=1") \
+    .then("key:Digit1", "hold:E", "wait:0.7", "release:E", "shot:street-day", "key:F", "wait:12",
+          "expect:daylight<0.1", "shot:street-night").write("street-furniture")
