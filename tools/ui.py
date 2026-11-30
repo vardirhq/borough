@@ -140,6 +140,21 @@ def hud():
     t.add("insp-detail", ["insp-detail"], text("4 residents"), card, 2)
     t.add("insp-coverage", ["insp-coverage"], text("Road: yes · Power: yes · Water: no"), card, 2)
     t.add("insp-status", ["insp-status"], text("Growing: homes are wanted"), card, 2)
+    resident = t.add("insp-resident", ["resident-button"],
+                     with_button(box(), "Open resident"), card, 2, disabled=True)
+    t.add("insp-resident-label", ["resident-button-label"], text("Ingrid Andersen"), resident, 3)
+
+    card = t.add("resident-card", ["inspector", "resident-card", "card"], box(), root, 1, disabled=True, lift=200)
+    head = t.add("resident-head", ["insp-head"], box(), card, 2)
+    t.add("resident-name", ["insp-title"], text("Ingrid Andersen"), head, 3)
+    t.add("resident-spacer", ["spacer"], box(), head, 3)
+    t.add("resident-close", ["insp-close"], with_button(image("close"), "Close resident"), head, 3)
+    t.add("resident-job", ["insp-detail"], text("Shop worker"), card, 2)
+    t.add("resident-status", ["insp-status"], text("At home · leaves at 08:00"), card, 2)
+    actions = t.add("resident-actions", ["resident-actions"], box(), card, 2)
+    for key, label in (("follow", "Follow"), ("skip", "Skip to event")):
+        button = t.add(f"resident-{key}", ["resident-button"], with_button(box(), label), actions, 3)
+        t.add(f"resident-{key}-label", ["resident-button-label"], text(label), button, 4)
 
     # --- Borough report: level, happiness and why -------------------------------
     report = t.add("report", ["report", "card"], box(), root, 1, disabled=True, lift=200)

@@ -17,6 +17,14 @@ shared const FAST_SPEED: number = 120.0;
 const GROW_SECONDS: number = 15.0;
 const CHECKPOINT_SECONDS: number = 5.0;
 const ADVICE_SECONDS: number = 900.0;
+const SHIFT_START: number = 28800.0;
+const SHIFT_END: number = 57600.0;
+const WALK_TILE_SECONDS: number = 24.0;
+shared const RESIDENT_NAME: String = "Ingrid Andersen";
+shared const RESIDENT_HOME: number = 0.0;
+shared const RESIDENT_TO_WORK: number = 1.0;
+shared const RESIDENT_WORK: number = 2.0;
+shared const RESIDENT_TO_HOME: number = 3.0;
 const SPRING: number = 0.0;
 const SUMMER: number = 1.0;
 const AUTUMN: number = 2.0;
@@ -168,6 +176,20 @@ state Game {
     var pedestrians_enabled: number = 1.0;
     var pedestrians: number = 0.0;
     var pedestrian_routes: number = 0.0;
+    var resident_home: number = -1.0;
+    var resident_job: number = -1.0;
+    var resident_home_plot: number = -1.0;
+    var resident_job_plot: number = -1.0;
+    var resident_job_kind: number = 0.0;
+    var resident_phase: number = 0.0;
+    var resident_blocked: number = 0.0;
+    var resident_card: number = 0.0;
+    var resident_follow: number = 0.0;
+    var resident_from: number = -1.0;
+    var resident_next: number = -1.0;
+    var resident_edge_seconds: number = 0.0;
+    var resident_x: number = 0.0;
+    var resident_z: number = 0.0;
     var street_lamps: number = 0.0;
     var street_seats: number = 0.0;
     var camera_target_x: number = 0.0;
@@ -421,6 +443,10 @@ script City {
     var menu_buttons: List<Entity> = [];
     var speed_button: Entity = null;
     var close_button: Entity = null;
+    var resident_button: Entity = null;
+    var resident_close: Entity = null;
+    var resident_follow_button: Entity = null;
+    var resident_skip_button: Entity = null;
     var dialog_button: Entity = null;
     var civic_button: Entity = null;
     var browse_build_button: Entity = null;
@@ -462,6 +488,12 @@ script City {
     var car_to: List<number> = [];
     var car_along: List<number> = [];
     var road_cells: List<number> = [];
+    var commute_dirty: bool = true;
+    var commute: List<number> = [];
+    var commute_at: number = 0.0;
+    var commute_links: Map<number, number> = [:];
+    var resident_poses: List<Entity> = [];
+    var resident_pose: number = -1.0;
     var walk_starts: List<Vec3> = [];
     var walk_ends: List<Vec3> = [];
     var walkers_left: List<Entity> = [];
@@ -513,6 +545,10 @@ script City {
         }
         speed_button = World.find("speed");
         close_button = World.find("insp-close");
+        resident_button = World.find("insp-resident");
+        resident_close = World.find("resident-close");
+        resident_follow_button = World.find("resident-follow");
+        resident_skip_button = World.find("resident-skip");
         dialog_button = World.find("dialog-button");
         civic_button = World.find("civic");
         browse_build_button = World.find("browse-build");
@@ -547,6 +583,18 @@ script City {
         Game.dialog = 0.0;
         Game.report = 0.0;
         Game.inspected = -1.0;
+        Game.resident_home = -1.0;
+        Game.resident_job = -1.0;
+        Game.resident_home_plot = -1.0;
+        Game.resident_job_plot = -1.0;
+        Game.resident_job_kind = 0.0;
+        Game.resident_phase = RESIDENT_HOME;
+        Game.resident_blocked = 0.0;
+        Game.resident_from = -1.0;
+        Game.resident_next = -1.0;
+        Game.resident_edge_seconds = 0.0;
+        Game.resident_card = 0.0;
+        Game.resident_follow = 0.0;
         Game.level = 0.0;
         Game.goal = 0.0;
         Game.goals_done = 0.0;
@@ -598,6 +646,7 @@ script City {
         simulate(dt * Game.speed);
         checkpoint_clock += dt;
         if recount_phase > 0.0 { return; }
+        update_resident(dt * Game.speed);
         if checkpoint_clock >= CHECKPOINT_SECONDS || (Game.dialog > 0.0 && land_dirty) { checkpoint(); }
         sync_season();
         if Game.planned > 0.0 && Game.money != preview_money { tell_plan(); }
@@ -639,6 +688,10 @@ script City {
         }
         if speed_button != null && Ui.is_pressed(speed_button) { cycle_speed(); }
         if close_button != null && Ui.is_pressed(close_button) { Game.inspected = -1.0; map_dirty = true; }
+        if resident_button != null && Ui.is_pressed(resident_button) { open_resident(); }
+        if resident_close != null && Ui.is_pressed(resident_close) { close_resident(); }
+        if resident_follow_button != null && Ui.is_pressed(resident_follow_button) { Game.resident_follow = 1.0 - Game.resident_follow; }
+        if resident_skip_button != null && Ui.is_pressed(resident_skip_button) { skip_resident_event(); }
         if dialog_button != null && Ui.is_pressed(dialog_button) { Game.dialog = 0.0; }
         if civic_button != null && Ui.is_pressed(civic_button) { Game.report = 1.0 - Game.report; }
         if report_close != null && Ui.is_pressed(report_close) { Game.report = 0.0; }
@@ -685,7 +738,9 @@ script City {
             }
         }
         if Input.Keyboard.just_pressed("Escape") {
-            if Game.planned > 0.0 { cancel_paint(); } else { Game.inspected = -1.0; Game.menu = MENU_NONE; map_dirty = true; }
+            if Game.resident_card > 0.0 { close_resident(); }
+            else if Game.planned > 0.0 { cancel_paint(); }
+            else { Game.inspected = -1.0; Game.menu = MENU_NONE; map_dirty = true; }
         }
         if Input.Keyboard.just_pressed("B") { cycle_lot_size(); }
         if Input.Keyboard.just_pressed("F") { cycle_running_speed(); }
@@ -703,6 +758,7 @@ script City {
     // tray keeps its tray open, so a neighbour is one tap away.
     fn choose(tool: number) {
         Game.map_menu = 0.0;
+        if tool != TOOL_LOOK { close_resident(); }
         if tool > TOOL_LOOK && unlock_level(tool) > Game.level {
             tell(tool_name(tool) + " opens at " + level_name(unlock_level(tool)) + " ("
                 + level_pop(unlock_level(tool)).fixed(0) + " residents).", MOOD_FINE);
@@ -806,6 +862,8 @@ script City {
 
         if Game.tool == TOOL_LOOK {
             if Gesture.tapped && !Pointer.over_ui && pointed >= 0.0 {
+                if resident_tapped() { open_resident(); return; }
+                close_resident();
                 Game.cursor_x = pointed % SIZE;
                 Game.cursor_z = floor(pointed / SIZE);
                 inspect(pointed);
@@ -2499,6 +2557,7 @@ script City {
     }
 
     fn finish_count() {
+        commute_dirty = true;
         mark_trouble();
         check_level();
         check_goal();
@@ -3187,6 +3246,266 @@ script City {
         Game.construction_scaffolds = scaffolds;
     }
 
+    // One resident is assigned from existing homes and jobs. Both use the
+    // same frontage rule as growth, including second-row entrances.
+    fn resident_worksite(c: number) -> bool {
+        return (kind[c] == SHOPS || kind[c] == WORKS) && level[owner(c)] > 0.0;
+    }
+
+    fn entrances(site: number) -> Map<number, number> {
+        var result: Map<number, number> = [:];
+        let offsets = [-SIZE, 1.0, SIZE, -1.0];
+        let bits = [1.0, 2.0, 4.0, 8.0];
+        for c in property_cells(site) {
+            let direct = road_mask(c);
+            let mask = access_mask(c);
+            var distance = 1.0;
+            if direct == 0.0 { distance = 2.0; }
+            for i in 0..4 {
+                if floor(mask / bits[i]) % 2.0 == 1.0 {
+                    let road = c + offsets[i] * distance;
+                    if !result.contains(road) { result[road] = c; }
+                }
+            }
+        }
+        return result;
+    }
+
+    // Search outward from destination entrances. A root links to its own
+    // tile. Every other link faces one step towards the destination.
+    fn search_commute(targets: Map<number, number>) {
+        commute_links = [:];
+        var frontier: List<number> = targets.keys();
+        for road in frontier { commute_links[road] = road; }
+        let offsets = [-SIZE, 1.0, SIZE, -1.0];
+        let bits = [1.0, 2.0, 4.0, 8.0];
+        var at = 0.0;
+        while at < frontier.length {
+            let road = frontier[at];
+            at += 1.0;
+            let mask = road_mask(road);
+            for i in 0..4 {
+                if floor(mask / bits[i]) % 2.0 == 0.0 { continue; }
+                let next = road + offsets[i];
+                if commute_links.contains(next) { continue; }
+                commute_links[next] = road;
+                frontier.push(next);
+            }
+        }
+    }
+
+    fn assign_resident() {
+        if Game.population <= 0.0 || Game.jobs <= 0.0 { return; }
+        var targets: Map<number, number> = [:];
+        for c in zone_anchors {
+            if !resident_worksite(c) { continue; }
+            let doors = entrances(c);
+            for road in doors.keys() {
+                if !targets.contains(road) { targets[road] = doors[road]; }
+            }
+        }
+        if targets.length == 0.0 { return; }
+        search_commute(targets);
+        for c in zone_anchors {
+            if kind[c] != HOMES || level[c] <= 0.0 { continue; }
+            let doors = entrances(c);
+            for road in doors.keys() {
+                if !commute_links.contains(road) { continue; }
+                var root = road;
+                while commute_links[root] != root { root = commute_links[root]; }
+                Game.resident_home = c;
+                Game.resident_job = owner(targets[root]);
+                Game.resident_job_kind = kind[Game.resident_job];
+                clock_dirty = true;
+                return;
+            }
+        }
+    }
+
+    fn resident_travelling() -> bool {
+        return Game.resident_phase == RESIDENT_TO_WORK || Game.resident_phase == RESIDENT_TO_HOME;
+    }
+
+    fn plan_commute() {
+        commute = [];
+        commute_at = 0.0;
+        Game.resident_blocked = 1.0;
+        let home = Game.resident_home;
+        let job = Game.resident_job;
+        if Game.resident_home_plot < 0.0 || Game.resident_job_plot < 0.0 { return; }
+        var origin = home;
+        var destination = job;
+        if Game.resident_phase == RESIDENT_TO_HOME { origin = job; destination = home; }
+        let targets = entrances(destination);
+        search_commute(targets);
+        let from = Game.resident_from;
+        var starts: Map<number, number> = [:];
+        if from >= 0.0 && kind[from] == ROAD {
+            starts[from] = from;
+        } else if from < 0.0 || owner(from) == owner(origin) {
+            starts = entrances(origin);
+        }
+        for road in starts.keys() {
+            if !commute_links.contains(road) { continue; }
+            let door = starts[road];
+            if door != road { commute.push(door); }
+            var next = road;
+            commute.push(next);
+            while commute_links[next] != next {
+                next = commute_links[next];
+                commute.push(next);
+            }
+            commute.push(targets[next]);
+            if from != commute[0] || Game.resident_next != commute[1] { Game.resident_edge_seconds = 0.0; }
+            Game.resident_from = commute[0];
+            Game.resident_next = commute[1];
+            Game.resident_blocked = 0.0;
+            return;
+        }
+    }
+
+    fn commute_edge_time(from: number, next: number) -> number {
+        let a = cell_position(from);
+        let b = cell_position(next);
+        return (abs(b.x - a.x) + abs(b.z - a.z)) * WALK_TILE_SECONDS;
+    }
+
+    fn walking_position(c: number) -> Vec3 {
+        let center = cell_position(c);
+        // Every leg uses the same sidewalk point at a junction.
+        if kind[c] == ROAD { return center + Vec3(0.35, 0.03, 0.35); }
+        return center + Vec3(0.0, 0.03, 0.0);
+    }
+
+    fn update_resident(dt: number) {
+        if commute_dirty {
+            commute_dirty = false;
+            if Game.resident_home < 0.0 { assign_resident(); }
+            if Game.resident_home >= 0.0 {
+                Game.resident_home_plot = -1.0;
+                Game.resident_job_plot = -1.0;
+                let home = owner(Game.resident_home);
+                let job = owner(Game.resident_job);
+                if kind[home] == HOMES && level[home] > 0.0 { Game.resident_home_plot = home; }
+                if kind[job] == Game.resident_job_kind && resident_worksite(job) { Game.resident_job_plot = job; }
+                if resident_travelling() { plan_commute(); }
+            }
+        }
+        if Game.resident_home < 0.0 { return; }
+        let on_shift = Game.second_of_day >= SHIFT_START && Game.second_of_day < SHIFT_END;
+        if Game.resident_phase == RESIDENT_HOME && on_shift {
+            Game.resident_phase = RESIDENT_TO_WORK;
+            plan_commute();
+        } else if Game.resident_phase == RESIDENT_WORK && !on_shift {
+            Game.resident_phase = RESIDENT_TO_HOME;
+            plan_commute();
+        }
+        if resident_travelling() && Game.resident_blocked == 0.0 {
+            Game.resident_edge_seconds += dt;
+            var duration = commute_edge_time(Game.resident_from, Game.resident_next);
+            while Game.resident_edge_seconds >= duration {
+                Game.resident_edge_seconds -= duration;
+                commute_at += 1.0;
+                if commute_at + 1.0 == commute.length {
+                    if Game.resident_phase == RESIDENT_TO_WORK { Game.resident_phase = RESIDENT_WORK; }
+                    else { Game.resident_phase = RESIDENT_HOME; }
+                    Game.resident_from = -1.0;
+                    Game.resident_next = -1.0;
+                    Game.resident_edge_seconds = 0.0;
+                    break;
+                }
+                Game.resident_from = commute[commute_at];
+                Game.resident_next = commute[commute_at + 1.0];
+                duration = commute_edge_time(Game.resident_from, Game.resident_next);
+            }
+        }
+        show_resident();
+    }
+
+    fn show_resident() {
+        var site = Game.resident_home;
+        if Game.resident_phase == RESIDENT_WORK || Game.resident_phase == RESIDENT_TO_HOME { site = Game.resident_job; }
+        var position = cell_position(site);
+        var yaw = 0.0;
+        var pose = -1.0;
+        if resident_travelling() && Game.resident_from >= 0.0 {
+            let from = Game.resident_from;
+            position = walking_position(from);
+            if kind[from] == ROAD { pose = 0.0; }
+            if Game.resident_blocked == 0.0 {
+                let next = Game.resident_next;
+                let b = walking_position(next);
+                let dx = b.x - position.x;
+                let dz = b.z - position.z;
+                let t = Game.resident_edge_seconds / commute_edge_time(from, next);
+                position = position + (b - position) * t;
+                yaw = atan2(-dx, -dz);
+                pose = floor(t * (abs(dx) + abs(dz)) * 13.0) % 2.0;
+            }
+        }
+        Game.resident_x = position.x;
+        Game.resident_z = position.z;
+        if pose >= 0.0 && resident_poses.length == 0.0 {
+            resident_poses = [World.spawn(this.walker_left), World.spawn(this.walker_right)];
+        }
+        if resident_poses.length == 0.0 { return; }
+        if resident_pose != pose {
+            World.set_active(resident_poses[0], pose == 0.0);
+            World.set_active(resident_poses[1], pose == 1.0);
+            resident_pose = pose;
+        }
+        if pose < 0.0 { return; }
+        let model = resident_poses[pose];
+        model.transform.position = position;
+        model.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
+    }
+
+    fn resident_tapped() -> bool {
+        if resident_pose < 0.0 { return false; }
+        let ray = Pointer.ray_direction;
+        if ray.y >= -0.0001 { return false; }
+        let origin = Pointer.ray_origin;
+        let hit = origin + ray * ((0.12 - origin.y) / ray.y);
+        let reach = clamp(Game.camera_distance * 0.012, 0.16, 0.32);
+        let dx = hit.x - Game.resident_x;
+        let dz = hit.z - Game.resident_z;
+        return dx * dx + dz * dz <= reach * reach;
+    }
+
+    fn open_resident() {
+        if Game.resident_home < 0.0 { return; }
+        Game.resident_card = 1.0;
+        Game.inspected = -1.0;
+        map_dirty = true;
+    }
+
+    fn close_resident() {
+        Game.resident_card = 0.0;
+        Game.resident_follow = 0.0;
+    }
+
+    fn skip_resident_event() {
+        if Game.resident_card == 0.0 || Game.resident_home < 0.0 { return; }
+        if Game.resident_blocked > 0.0 { return; }
+        var seconds = 0.0;
+        if resident_travelling() {
+            seconds = -Game.resident_edge_seconds;
+            for i in commute_at..(commute.length - 1.0) {
+                seconds += commute_edge_time(commute[i], commute[i + 1.0]);
+            }
+            advance_city_clock(seconds);
+            update_resident(seconds);
+        } else {
+            var next = SHIFT_START;
+            if Game.resident_phase == RESIDENT_WORK { next = SHIFT_END; }
+            seconds = next - Game.second_of_day;
+            if seconds < 0.0 { seconds += DAY_SECONDS; }
+            advance_city_clock(seconds);
+            update_resident(0.0);
+        }
+        checkpoint();
+    }
+
     // Cars: as many as the borough has buildings to visit, up to the pool,
     // each driving cell to cell on the left of the road, turning at junctions
     // and doubling back at dead ends.
@@ -3355,6 +3674,7 @@ script City {
         Save.set_number("borough.clock.cash_carry", cash_carry);
         Save.set_number("borough.clock.speed", Game.speed);
         Save.set_number("borough.clock.resume", resume_speed);
+        save_resident();
         Save.set_number("borough.level", Game.level);
         Save.set_number("borough.goal", Game.goal);
     }
@@ -3443,6 +3763,7 @@ script City {
             Game.goal = Save.number("borough.recovery.goal", Game.goal);
         } else {
             restore_clock();
+            restore_resident();
         }
         sync_season();
         Game.level = Save.number("borough.level", -1.0);
@@ -3460,6 +3781,41 @@ script City {
         if resume == 1.0 || resume == BUILD_SPEED || resume == FAST_SPEED { resume_speed = resume; }
         let speed = Save.number("borough.clock.speed", BUILD_SPEED);
         if speed == 0.0 || speed == 1.0 || speed == BUILD_SPEED || speed == FAST_SPEED { Game.speed = speed; }
+    }
+
+    fn save_resident() {
+        if Game.resident_home < 0.0 { return; }
+        Save.set_number("borough.resident.v1.home", Game.resident_home);
+        Save.set_number("borough.resident.v1.job", Game.resident_job);
+        Save.set_number("borough.resident.v1.job_kind", Game.resident_job_kind);
+        Save.set_number("borough.resident.v1.phase", Game.resident_phase);
+        Save.set_number("borough.resident.v1.from", Game.resident_from);
+        Save.set_number("borough.resident.v1.next", Game.resident_next);
+        Save.set_number("borough.resident.v1.edge_seconds", Game.resident_edge_seconds);
+    }
+
+    fn saved_cell(key: String) -> number {
+        let cell = Save.number(key, -1.0);
+        if cell >= 0.0 && cell < SIZE * SIZE && floor(cell) == cell { return cell; }
+        return -1.0;
+    }
+
+    fn restore_resident() {
+        let home = saved_cell("borough.resident.v1.home");
+        let job = saved_cell("borough.resident.v1.job");
+        if home < 0.0 || job < 0.0 { return; }
+        Game.resident_home = home;
+        Game.resident_job = job;
+        Game.resident_job_kind = Save.number("borough.resident.v1.job_kind", kind[job]);
+        let phase = Save.number("borough.resident.v1.phase", RESIDENT_HOME);
+        if phase >= RESIDENT_HOME && phase <= RESIDENT_TO_HOME && floor(phase) == phase { Game.resident_phase = phase; }
+        Game.resident_from = saved_cell("borough.resident.v1.from");
+        Game.resident_next = saved_cell("borough.resident.v1.next");
+        if Game.resident_from >= 0.0 && Game.resident_next >= 0.0 && Game.resident_from != Game.resident_next {
+            let duration = commute_edge_time(Game.resident_from, Game.resident_next);
+            let elapsed = Save.number("borough.resident.v1.edge_seconds", 0.0);
+            if elapsed >= 0.0 && elapsed < duration { Game.resident_edge_seconds = elapsed; }
+        }
     }
 
     // Give each chunk its own script budget. Input, simulation and autosave

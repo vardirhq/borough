@@ -372,6 +372,36 @@
 .insp-status.warn { color: #b26d0c; }
 .insp-status.danger { color: var(--danger); }
 
+.inspector.has-resident { height: 208px; }
+.resident-card .insp-status { min-height: 26px; }
+.resident-actions {
+    width: 100%;
+    height: 32px;
+    display: flex;
+    direction: row;
+    gap: 6px;
+}
+.resident-button {
+    width: 106px;
+    height: 32px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dff0e7;
+    border-radius: 6px;
+}
+.has-resident .resident-button { width: 132px; }
+.resident-button:hover { background: #cbe7d8; }
+.resident-button-label {
+    width: auto;
+    height: 16px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: bold;
+    color: var(--accent);
+}
+
 /* --- Dock -------------------------------------------------------------------- */
 
 .dock {
@@ -714,12 +744,14 @@
     .action-label { font-size: 13px; }
 
     .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 161px; height: 152px; padding: 9px 12px; }
+    .inspector.has-resident { height: 186px; }
     .report { anchor: top; width: calc(100vw - 24px); x: 0px; }
 }
 
 /* A full-width inspector sits between the dock and Undo. */
 @media (max-width: 760px) and (min-height: 461px) {
     .actions.inspect-raised { y: 268px; }
+    .actions.inspect-raised.resident-inspected { y: 288px; }
 }
 
 @media (max-height: 460px) {

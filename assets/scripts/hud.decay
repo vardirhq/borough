@@ -31,6 +31,7 @@ script Hud {
         show_actions(dt);
         show_toast(dt);
         show_inspector();
+        show_resident_card();
         show_dialog();
         show_report();
     }
@@ -186,7 +187,8 @@ script Hud {
         // Keep Undo above any open tray, including the map controls.
         mark("actions", "raised", Game.menu != MENU_NONE && !planning);
         mark("actions", "map-raised", Game.map_menu > 0.0 && !planning);
-        mark("actions", "inspect-raised", undoing && Game.inspected >= 0.0 && Game.map_menu == 0.0);
+        mark("actions", "inspect-raised", undoing && (Game.inspected >= 0.0 || Game.resident_card > 0.0) && Game.map_menu == 0.0);
+        mark("actions", "resident-inspected", inspected_resident());
     }
 
     // --- Messages and cards -------------------------------------------------------
@@ -223,6 +225,9 @@ script Hud {
         let open = Game.inspected >= 0.0 && Game.dialog == 0.0 && Game.report == 0.0;
         World.set_active(inspector, open);
         if !open { return; }
+        let resident = inspected_resident();
+        mark("inspector", "has-resident", resident);
+        show("insp-resident", resident);
         let k = Game.insp_kind;
         show("insp-coverage", k >= 2.0 && k <= 4.0);
         mark("insp-dot", "road", k == 1.0);
@@ -235,6 +240,29 @@ script Hud {
         mark("insp-dot", "service", (k >= 11.0 && k <= 14.0) || k == 18.0);
         mark("insp-status", "warn", Game.insp_mood == MOOD_WARN);
         mark("insp-status", "danger", Game.insp_mood == MOOD_DANGER);
+    }
+
+    fn inspected_resident() -> bool {
+        return Game.inspected >= 0.0 && (Game.inspected == Game.resident_home_plot || Game.inspected == Game.resident_job_plot);
+    }
+
+    fn show_resident_card() {
+        let open = Game.resident_card > 0.0 && Game.dialog == 0.0 && Game.report == 0.0;
+        show("resident-card", open);
+        if !open { return; }
+        text("resident-name", RESIDENT_NAME);
+        var job = "Shop worker";
+        if Game.resident_job_kind == 4.0 { job = "Factory worker"; }
+        text("resident-job", job);
+        var status = "At home · leaves at 08:00";
+        if Game.resident_phase == RESIDENT_TO_WORK { status = "Walking to work"; }
+        if Game.resident_phase == RESIDENT_WORK { status = "At work · leaves at 16:00"; }
+        if Game.resident_phase == RESIDENT_TO_HOME { status = "Walking home"; }
+        if Game.resident_blocked > 0.0 { status = "Waiting for a connected route"; }
+        text("resident-status", status);
+        show("resident-skip", Game.resident_blocked == 0.0);
+        if Game.resident_follow > 0.0 { text("resident-follow-label", "Stop following"); }
+        else { text("resident-follow-label", "Follow"); }
     }
 
     fn show_dialog() {

@@ -20,6 +20,7 @@ script CityCamera {
     var two_fingers: bool = false;
     var last_x: number = 0.0;
     var last_y: number = 0.0;
+    var was_following: bool = false;
 
     fn update(dt: number) {
         // Screen right and screen up, as directions on the ground.
@@ -75,6 +76,14 @@ script CityCamera {
         if Input.Keyboard.is_down("Q") { distance += 12.0 * dt; }
         if Input.Keyboard.is_down("E") { distance -= 12.0 * dt; }
 
+        if dx != 0.0 || dy != 0.0 || kx != 0.0 || ky != 0.0 { Game.resident_follow = 0.0; }
+        let following = Game.resident_follow > 0.0;
+        if following {
+            target_x = Game.resident_x;
+            target_z = Game.resident_z;
+            if !was_following { distance = min(distance, 12.0); }
+        }
+        was_following = following;
         distance = clamp(distance, NEAREST, FARTHEST);
         target_x = clamp(target_x, -HALF_LAND, HALF_LAND);
         target_z = clamp(target_z, -HALF_LAND, HALF_LAND);
