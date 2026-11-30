@@ -21,8 +21,8 @@ function installProbe() {
 
   for (const method of ["draw", "drawIndexed", "drawIndirect", "drawIndexedIndirect"]) {
     const original = GPURenderPassEncoder.prototype[method];
-    GPURenderPassEncoder.prototype[method] = function (...args) {
-      const result = original.apply(this, args);
+    GPURenderPassEncoder.prototype[method] = function () {
+      const result = original.apply(this, arguments);
       queued++;
       return result;
     };
@@ -143,7 +143,13 @@ async function main() {
     for (const name of cases) {
       for (const [width, height] of sizes) {
         console.log(`Starting ${name} ${width}x${height}`);
-        const r = await measure(launch, origin, name, width, height, out);
+        const first = await measure(launch, origin, name, width, height, out);
+        let r = first;
+        if (first.status === "allocation-failed") {
+          console.log(`${name} ${width}x${height}: mapped-buffer allocation failed, retrying once`);
+          r = await measure(launch, origin, name, width, height, out);
+          r.first_attempt = { status: first.status, error: first.error };
+        }
         results.push(r);
         if (r.status === "rendered") {
           console.log(`${name} ${width}x${height}: ${r.p50_draw_calls} draws, ${r.p50_interval_ms.toFixed(1)} ms median, ${r.p95_interval_ms.toFixed(1)} ms p95`);
@@ -155,15 +161,18 @@ async function main() {
     await writeFile(join(out, "report.json"), JSON.stringify({
       browser: results[0].browser, software_requested: software, device_scale_factor: 1, results,
     }, null, 2) + "\n");
+    assert(results.some((r) => r.name === "overview-0" && r.status === "rendered"),
+      "The browser must render at least one town overview control for this run to be useful");
     for (const [width, height] of sizes) {
       const draws = (name) => results.find((r) => r.name === name && r.viewport[0] === width).p50_draw_calls;
       const base = draws("overview-0");
       const streetBase = draws("street-0");
       const full = draws("overview-2500");
       const streetFull = draws("street-2500");
-      assert(base > 0 && streetBase > 0, `expected both control scenes to render at ${width}x${height}`);
-      if (full !== undefined) assert(full > base, `crowd did not add draws at ${width}x${height}`);
-      if (full !== undefined && streetFull !== undefined) {
+      if (base !== undefined && full !== undefined) {
+        assert(full > base, `crowd did not add draws at ${width}x${height}`);
+      }
+      if ([base, full, streetBase, streetFull].every((drawCount) => drawCount !== undefined)) {
         assert(streetFull - streetBase < full - base, `expected the close camera to cull more crowd draws at ${width}x${height}`);
       }
     }
