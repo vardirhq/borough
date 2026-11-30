@@ -33,6 +33,11 @@ script Hud {
         show_inspector();
         show_resident_card();
         show("registry-card", Game.registry_card > 0.0 && Game.dialog == 0.0 && Game.report == 0.0);
+        if Game.registry_card > 0.0 {
+            let school = Game.registry_school_visible > 0.0;
+            show("registry-school", school);
+            mark("registry-card", "with-school", school);
+        }
         show_dialog();
         show_report();
     }
@@ -190,6 +195,7 @@ script Hud {
         mark("actions", "map-raised", Game.map_menu > 0.0 && !planning);
         mark("actions", "inspect-raised", undoing && (Game.inspected >= 0.0 || Game.resident_card > 0.0 || Game.registry_card > 0.0) && Game.map_menu == 0.0);
         mark("actions", "resident-inspected", inspected_resident() || Game.registry_available > 0.0 || Game.registry_card > 0.0);
+        mark("actions", "school-profile", Game.registry_card > 0.0 && Game.registry_school_visible > 0.0);
     }
 
     // --- Messages and cards -------------------------------------------------------
@@ -261,9 +267,11 @@ script Hud {
         if Game.resident_phase == RESIDENT_TO_WORK { status = "Walking to work"; }
         if Game.resident_phase == RESIDENT_WORK { status = "At work · leaves at 16:00"; }
         if Game.resident_phase == RESIDENT_TO_HOME { status = "Walking home"; }
+        if Game.resident_retired > 0.0 && Game.resident_phase == RESIDENT_HOME { status = "Retired · at home"; }
         if Game.resident_blocked > 0.0 { status = "Waiting for a connected route"; }
         text("resident-status", status);
-        show("resident-skip", Game.resident_blocked == 0.0);
+        show("resident-skip", Game.resident_blocked == 0.0
+            && (Game.resident_retired == 0.0 || Game.resident_phase != RESIDENT_HOME));
         if Game.resident_follow > 0.0 { text("resident-follow-label", "Stop following"); }
         else { text("resident-follow-label", "Follow"); }
     }

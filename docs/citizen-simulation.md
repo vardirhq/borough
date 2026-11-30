@@ -38,18 +38,29 @@ the same vacancy accounting.
 Version 1 derives identity from residential tile and slot. A denser or larger
 property retains those identities and opens additional slots. Versioned job
 rows in the save preserve assignments across reload while allowing a closed
-workplace or changed road network to invalidate its claims. Ages and family
-members are generated at this stage. Births, deaths, moves, changes in family
-status, and school attendance will need independent persistent person and
-household records so people can move without changing identity.
+workplace or changed road network to invalidate its claims. Residents start
+with generated families and birth dates. Birthdays advance age and residents
+leave the job market at 67. Births, deaths, moves and changes in family status
+will need independent persistent person and household records so people can
+move without changing identity.
+
+Schools have 48 seats. Pupils aged six and older enroll where their home has
+a connected street route and space is available. Existing pupils keep their
+seats first. From age 16 an enrollment earns credit on city-calendar weekdays.
+At 18, 180 credited weekdays unlock a secondary qualification and 360 unlock
+vocational work. Residents who start as adults retain their existing
+qualifications. A new vocational qualification can move a retail worker into
+a reachable trade vacancy. The household profile and school inspector show
+progress and seat usage. Closing the game or disconnecting the school leaves
+earned credit intact.
 
 ### What the next slices add
 
 | System | Records and rules | Effect in play |
 | --- | --- | --- |
 | Family | Household membership and parent IDs persist independently of home address. A partnership or household move keeps prior family links. | Inspect a home to see who lives there and follow former members after they move. |
-| Education | Enroll children in a reachable school with room. Record attendance, completion, apprenticeships and qualifications. | Schools and transport expand who can fill specialized jobs over time. |
-| Work | Keep job and shift assignments until a vacancy, qualification or persistent access problem changes them. | A road closure can disrupt a commute without immediately replacing a worker. |
+| Education | Add school trips, apprenticeships with actual employers, and pathways to higher education alongside existing enrollments and qualifications. | A disconnected road delays arrival, and completing an apprenticeship opens specific trades. |
+| Work | Give each resident a shift, a career history, and enough time to recover from a temporary access problem. | A road closure can disrupt a commute without immediately replacing a worker. |
 | Vehicles | Give each car an independent ID, registration, owner, parking location, and current driver. Transfers retain the vehicle record. | A car left at work is unavailable at home. Tapping it leads to the driver and active trip. |
 | Daily events | Queue departures, arrivals and activities by time. Reuse routes by entrances and mode and invalidate affected paths when a network changes. | Every citizen can travel, while the renderer creates models for nearby and followed people. |
 
@@ -58,6 +69,10 @@ networks, checks the reachable vacancies, and reopens a household with the same
 records. The first citywide trip benchmark should reuse that save and include
 a commute peak, a road closure and a mid-trip reload. Measure script work
 and routing separately from rendering.
+
+The school fixture follows a 17-year-old through enrollment, a road outage,
+a secondary qualification and retail job, vocational qualification and a
+factory job. It checks reload both while enrolled and after the career change.
 
 ## A day with a resident
 

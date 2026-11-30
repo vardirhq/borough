@@ -8,6 +8,8 @@ expect:registry_households=551
 # Exactly 324 vacancies are on the residents' side of the road divide.
 expect:registry_employed=324
 expect:registry_vehicles=1017
+expect:school_capacity=288
+expect:school_enrolled=288
 key:P
 key:Digit1
 set:cursor_x=2
@@ -36,6 +38,8 @@ expect:registry_households=551
 expect:registry_ready=1
 expect:registry_employed=324
 expect:registry_vehicles=1017
+expect:school_capacity=288
+expect:school_enrolled=288
 key:Digit1
 set:cursor_x=2
 set:cursor_z=1
