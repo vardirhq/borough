@@ -166,6 +166,6 @@ Run("Busy skyline: a plant at the bottom left keeps its plume even with twelve",
     "chimneys nearer the center. The effect shares its pool across them.") \
     .then("key:P", "set:money=4000") \
     .row("power", 9, 12, 9).row("power", 9, 12, 10).row("power", 9, 12, 11) \
-    .row("power", 10, 10, 17) \
+    .row("power", 12, 12, 16) \
     .then("expect:plants=13", "expect:smoke_emitters=13", "shot:edge-plume") \
     .write("smoke-screen-edge")

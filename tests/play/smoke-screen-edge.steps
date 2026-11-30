@@ -51,9 +51,6 @@ key:ArrowDown
 key:ArrowDown
 key:ArrowDown
 key:ArrowDown
-key:ArrowDown
-key:ArrowLeft
-key:ArrowLeft
 key:Enter
 expect:plants=13
 expect:smoke_emitters=13
