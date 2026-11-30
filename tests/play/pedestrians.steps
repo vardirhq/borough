@@ -51,6 +51,16 @@ release:E
 shot:weekday
 wait:0.5
 shot:walking
+key:R
+wait:0.15
+click:pedestrians-toggle
+expect:pedestrians_enabled=0
+expect:pedestrians=0
+click:pedestrians-toggle
+expect:pedestrians_enabled=1
+expect:pedestrians=1
+shot:report-toggle
+click:report-close
 key:Digit7
 key:ArrowLeft
 key:ArrowUp
@@ -74,8 +84,3 @@ wait:0.3
 expect:restored=1
 expect:pedestrians_enabled=0
 expect:pedestrians=0
-key:R
-click:pedestrians-toggle
-expect:pedestrians_enabled=1
-expect:pedestrians=1
-shot:report-toggle
