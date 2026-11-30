@@ -478,7 +478,7 @@ script City {
         pedestrians_button = World.find("pedestrians-toggle");
         seasons_button = World.find("seasons-toggle");
         Game.seasons_enabled = Save.number("borough.seasons", 1.0);
-        seasonal_ground = [World.find("ground-spring"), World.find("ground"),
+        seasonal_ground = [World.find("ground-spring"), World.find("Ground"),
             World.find("ground-autumn"), World.find("ground-winter")];
         Game.pedestrians_enabled = Save.number("borough.pedestrians", 1.0);
         build_button = World.find("plan-build");
