@@ -80,7 +80,7 @@ wondering why land does not grow.
   budgets. Regenerate assets and visually inspect variants and orientations.
 - [x] Add automatic street lanterns, benches and planters to developed
   frontages, with gardens included on appropriate properties.
-- [ ] Add visible construction stages before buildings are finished.
+- [x] Show foundations and scaffolding as zoned buildings grow.
 - [ ] Offer greenery, plazas, landscaping, building-style choice and control
   over unwanted redevelopment, so a village can remain a village.
 - [ ] Add representative pedestrians and daily activity, location-aware ambient

@@ -1357,6 +1357,62 @@
       }
     },
     {
+      "id": "site-foundation",
+      "name": "site-foundation",
+      "transform_3d": {
+        "position": [
+          4.8950000000000005,
+          0,
+          1.3
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/construction/site-foundation.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "site-scaffold",
+      "name": "site-scaffold",
+      "transform_3d": {
+        "position": [
+          4.8950000000000005,
+          0,
+          2.6
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/construction/site-scaffold.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "street-lamp",
       "name": "street-lamp",
       "transform_3d": {

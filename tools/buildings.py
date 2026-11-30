@@ -825,6 +825,38 @@ def large_hospital(mesh):
     door(mesh, 0, 0, 1.50, width=0.22, height=0.26)
 
 
+def site_foundation(mesh):
+    mesh.box("soil", (0, 0.016, 0), (0.86, 0.032, 0.86), bevel=0.015)
+    mesh.box("plaza-border", (0, 0.044, 0.03), (0.67, 0.024, 0.64))
+    mesh.box("concrete", (0, 0.066, 0.03), (0.55, 0.03, 0.50))
+    for x in (-0.31, 0.31):
+        mesh.box("concrete-dark", (x, 0.075, -0.36), (0.04, 0.10, 0.045))
+    mesh.box("paint", (0, 0.126, -0.36), (0.67, 0.065, 0.025))
+    for x in (-0.25, -0.125, 0, 0.125, 0.25):
+        mesh.box("play-red", (x, 0.126, -0.375), (0.054, 0.064, 0.008))
+    for layer in range(3):
+        mesh.box("wall-brick", (0.31, 0.07 + layer * 0.032, 0.28), (0.13, 0.031, 0.12))
+
+
+def site_scaffold(mesh):
+    site_foundation(mesh)
+    mesh.box("wall-brick", (0, 0.18, 0.21), (0.46, 0.20, 0.09))
+    mesh.box("wall-brick", (-0.18, 0.14, 0.02), (0.09, 0.12, 0.30))
+    for x in (-0.29, 0.29):
+        for z in (-0.19, 0.24):
+            mesh.box("tower-legs", (x, 0.28, z), (0.033, 0.49, 0.033))
+    for z in (-0.19, 0.24):
+        mesh.box("tower-legs", (0, 0.50, z), (0.60, 0.025, 0.026))
+        for angle in (-33, 33):
+            mesh.box("tower-legs", (0, 0.25, z), (0.66, 0.019, 0.023), rotation=(0, 0, angle))
+    for z in (-0.14, -0.055, 0.03, 0.115, 0.20):
+        mesh.box("timber-ochre", (0, 0.36, z), (0.61, 0.027, 0.077))
+    for x in (-0.18, -0.065):
+        mesh.box("timber-ochre", (x, 0.25, -0.24), (0.027, 0.41, 0.026), rotation=(12, 0, 0))
+    for y in (0.12, 0.19, 0.26, 0.33, 0.40):
+        mesh.box("timber-ochre", (-0.123, y, -0.24 - (0.25 - y) * 0.21), (0.14, 0.022, 0.023))
+
+
 def catalogue():
     """Every model Borough uses: (name, folder, builder)."""
     items = []
@@ -854,6 +886,8 @@ def catalogue():
     items.append(("smoke-puff", "ui", smoke_puff))
     items.append(("mark-power", "ui", mark_power))
     items.append(("mark-wait", "ui", mark_wait))
+    items.append(("site-foundation", "construction", site_foundation))
+    items.append(("site-scaffold", "construction", site_scaffold))
     items.append(("street-lamp", "street", street_lamp))
     items.append(("street-seat", "street", street_seat))
     items.append(("park", "buildings", lambda m: park(m, rng_for("park"))))

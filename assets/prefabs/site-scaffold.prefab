@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "site-scaffold"
+  },
+  "entities": [
+    {
+      "id": "site-scaffold",
+      "name": "site-scaffold",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/construction/site-scaffold.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}

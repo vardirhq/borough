@@ -110,6 +110,9 @@ These details come with the buildings and spaces as they are built. Straight
 sidewalks automatically get spaced lanterns near occupied houses, shops and
 public spaces. Shops and public spaces can also get benches and planters.
 Furniture follows changes to the street and stays clear of junctions.
+As zones grow, foundations and scaffolding appear briefly before the
+finished building. The inspector shows the current stage. Population and jobs
+update as soon as growth occurs.
 
 ### Larger lots
 
