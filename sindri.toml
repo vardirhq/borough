@@ -6,4 +6,4 @@ main_scene = "assets/borough.scene"
 scenes = ["assets/review.scene", "assets/stress.scene"]
 
 [assets]
-include = ["ui/borough.weave"]
+include = ["ui/borough.weave", "scripts/registry.decay"]

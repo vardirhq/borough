@@ -42,6 +42,14 @@ key:Digit1
 set:cursor_x=10
 set:cursor_z=11
 key:Enter
+click:insp-household
+expect:registry_card=1
+expect:registry_selected=8769
+click:registry-next
+expect:registry_selected=8770
+click:registry-close
+expect:registry_card=0
+key:Enter
 click:insp-resident
 expect:resident_card=1
 click:resident-follow

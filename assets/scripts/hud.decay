@@ -32,6 +32,7 @@ script Hud {
         show_toast(dt);
         show_inspector();
         show_resident_card();
+        show("registry-card", Game.registry_card > 0.0 && Game.dialog == 0.0 && Game.report == 0.0);
         show_dialog();
         show_report();
     }
@@ -187,8 +188,8 @@ script Hud {
         // Keep Undo above any open tray, including the map controls.
         mark("actions", "raised", Game.menu != MENU_NONE && !planning);
         mark("actions", "map-raised", Game.map_menu > 0.0 && !planning);
-        mark("actions", "inspect-raised", undoing && (Game.inspected >= 0.0 || Game.resident_card > 0.0) && Game.map_menu == 0.0);
-        mark("actions", "resident-inspected", inspected_resident());
+        mark("actions", "inspect-raised", undoing && (Game.inspected >= 0.0 || Game.resident_card > 0.0 || Game.registry_card > 0.0) && Game.map_menu == 0.0);
+        mark("actions", "resident-inspected", inspected_resident() || Game.registry_available > 0.0 || Game.registry_card > 0.0);
     }
 
     // --- Messages and cards -------------------------------------------------------
@@ -226,7 +227,10 @@ script Hud {
         World.set_active(inspector, open);
         if !open { return; }
         let resident = inspected_resident();
-        mark("inspector", "has-resident", resident);
+        let household = Game.registry_available > 0.0;
+        mark("inspector", "has-resident", resident || household);
+        show("insp-people", resident || household);
+        show("insp-household", household);
         show("insp-resident", resident);
         let k = Game.insp_kind;
         show("insp-coverage", k >= 2.0 && k <= 4.0);
@@ -250,7 +254,6 @@ script Hud {
         let open = Game.resident_card > 0.0 && Game.dialog == 0.0 && Game.report == 0.0;
         show("resident-card", open);
         if !open { return; }
-        text("resident-name", RESIDENT_NAME);
         var job = "Shop worker";
         if Game.resident_job_kind == 4.0 { job = "Factory worker"; }
         text("resident-job", job);

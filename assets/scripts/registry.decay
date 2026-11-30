@@ -1,0 +1,63 @@
+// Version 1 identity rules. The address and its resident slot determine
+// household membership, names and vehicle ownership without a scene entity.
+shared const REGISTRY_SLOTS: number = 32.0;
+shared const HOUSEHOLD_SIZE: number = 4.0;
+shared const RETIREMENT_AGE: number = 67.0;
+
+shared fn registry_id(cell: number, slot: number) -> number {
+    return cell * REGISTRY_SLOTS + slot + 1.0;
+}
+
+shared fn registry_family(id: number) -> number {
+    return floor((id - 1.0) / HOUSEHOLD_SIZE) * HOUSEHOLD_SIZE + 1.0;
+}
+
+shared fn registry_mix(id: number, salt: number) -> number {
+    let key = id + salt * 271.0;
+    return (key * key * 19.0 + key * 104729.0 + 7919.0) % 99991.0;
+}
+
+shared fn registry_age(id: number) -> number {
+    let family = registry_family(id);
+    let parent = 28.0 + registry_mix(family, 2.0) % 38.0;
+    let member = id - family;
+    if member == 0.0 { return parent; }
+    if member == 1.0 { return parent + registry_mix(family, 3.0) % 7.0 - 3.0; }
+    let oldest = min(27.0, parent - 21.0);
+    let first_child = max(4.0, oldest - registry_mix(family, 4.0) % 9.0);
+    if member == 2.0 { return first_child; }
+    return max(1.0, first_child - 2.0 - registry_mix(family, 5.0) % 5.0);
+}
+
+// 0 school age or too young, 1 secondary, 2 vocational, 3 higher education.
+shared fn registry_education(id: number) -> number {
+    let age = registry_age(id);
+    if age < 18.0 { return 0.0; }
+    let grade = registry_mix(id, 7.0) % 12.0;
+    if grade >= 9.0 && age >= 22.0 { return 3.0; }
+    if grade >= 5.0 && age >= 19.0 { return 2.0; }
+    return 1.0;
+}
+
+// Each eligible owner has at most one vehicle. A plate is town-scoped and
+// allocated from an injective owner ID, even when names happen to match.
+shared fn registry_vehicle(id: number) -> number {
+    if registry_age(id) < 18.0 || registry_mix(id, 8.0) % 10.0 >= 6.0 { return 0.0; }
+    return id;
+}
+
+shared fn registry_first_name(id: number) -> String {
+    let names = ["Ada", "Agnes", "Alma", "Amund", "Astrid", "Aksel", "Edda", "Einar",
+        "Elise", "Emil", "Erik", "Frida", "Hanna", "Henrik", "Ida", "Iver",
+        "Johanne", "Jonas", "Kari", "Kasper", "Liv", "Lukas", "Maja", "Magnus",
+        "Nora", "Oda", "Olav", "Ragnhild", "Selma", "Sindre", "Sofie", "Trygve"];
+    let family = registry_family(id);
+    return names[(registry_mix(family, 11.0) + (id - family) * 7.0) % names.length];
+}
+
+shared fn registry_surname(id: number) -> String {
+    let names = ["Bakke", "Berg", "Dahl", "Eide", "Foss", "Gran", "Hagen", "Haugen",
+        "Holm", "Iversen", "Larsen", "Lien", "Lund", "Moen", "Nilsen", "Olsen",
+        "Rønning", "Solberg", "Strand", "Svendsen", "Vik", "Ås"];
+    return names[registry_mix(registry_family(id), 13.0) % names.length];
+}
