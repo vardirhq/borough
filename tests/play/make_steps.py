@@ -175,7 +175,7 @@ street = Run("A short high street grows both small shop styles beside a park and
 street.then("key:P", "key:B", "set:level=2") \
     .row("road", 10, 14, 12).row("clear", 10, 13, 13).row("homes", 10, 13, 13) \
     .row("clear", 12, 13, 11).row("shops", 12, 13, 11).row("power", 12, 12, 17) \
-    .row("park", 11, 11, 11).then("click:menu-leisure", "click:item-plaza")
+    .row("park", 11, 11, 11).then("click:item-plaza")
 street.go(14, 11)
 street.then("key:Enter", "expect:parks=2", "key:P", "wait:4", "expect:population=16",
             "expect:buildings=6", "expect:jobs=10", "key:Digit1", "hold:E",
