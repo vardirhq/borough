@@ -729,6 +729,11 @@
     .report-worry { margin: 0px; }
 }
 
+/* Keep landscape Undo out of the map and clear of the centered toolbar. */
+@media (min-width: 640px) and (max-height: 460px) {
+    .actions.undoing { anchor: bottom_right; x: -56px; y: 34px; }
+}
+
 @media (max-width: 350px) {
     .stat { padding: 0px 5px; gap: 3px; }
     .report { padding: 10px; }

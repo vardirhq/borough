@@ -56,9 +56,13 @@ def check(sindri, size):
     assert abs(menu["map-off"]["width"] - menu["map-road"]["width"]) <= TOLERANCE, (
         f"{size}: selecting a Map button changes its width"
     )
-    assert menu["undo"]["y"] + menu["undo"]["height"] <= panel["y"] + TOLERANCE, (
-        f"{size}: Undo overlaps the Map menu"
+    undo = menu["undo"]
+    separated = (
+        undo["y"] + undo["height"] <= panel["y"] + TOLERANCE
+        or panel["y"] + panel["height"] <= undo["y"] + TOLERANCE
+        or panel["x"] + panel["width"] <= undo["x"] + TOLERANCE
     )
+    assert separated, f"{size}: Undo overlaps the Map menu"
 
     report_header = ("report-title", "pedestrians-toggle", "seasons-toggle", "report-close")
     report = boxes(sindri, size, built + " key:R wait:0.1", "report", "report-foot", *report_header)

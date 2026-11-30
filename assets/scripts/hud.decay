@@ -179,6 +179,7 @@ script Hud {
         let undoing = !planning && Game.can_undo > 0.0 && Game.painting == 0.0 && undo_left > 0.0;
         show("actions", (planning || undoing) && Game.dialog == 0.0 && Game.report == 0.0);
         mark("actions", "planning", planning);
+        mark("actions", "undoing", undoing);
         show("plan-cancel", planning);
         show("plan-build", planning);
         show("undo", undoing);
