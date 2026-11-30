@@ -26,7 +26,6 @@ script Hud {
 
     fn update(dt: number) {
         show_stats();
-        show_mood();
         show_dock();
         show_trays();
         show_actions(dt);
@@ -38,19 +37,19 @@ script Hud {
 
     // --- Top bar ----------------------------------------------------------------
 
+    fn money_text(compact: bool) -> String {
+        let amount = abs(Game.money);
+        var sign = "$";
+        if Game.money < 0.0 { sign = "-$"; }
+        if compact && amount >= 1000000000.0 { return sign + (amount / 1000000000.0).fixed(1) + "B"; }
+        if compact && amount >= 1000000.0 { return sign + (amount / 1000000.0).fixed(2) + "M"; }
+        return sign + amount.fixed(0);
+    }
+
     fn show_stats() {
-        var money = "$" + Game.money.fixed(0);
-        if Game.money < 0.0 { money = "-$" + (-Game.money).fixed(0); }
-        text("stat-money-value", money);
+        text("stat-money-value", money_text(true));
         mark("stat-money", "danger", Game.money < 0.0);
         text("stat-pop-value", Game.population.fixed(0));
-        text("stat-jobs-value", Game.jobs.fixed(0));
-        var flow = "+$" + Game.income.fixed(0) + "/mo";
-        if Game.income < 0.0 { flow = "-$" + (-Game.income).fixed(0) + "/mo"; }
-        text("stat-money-trend", flow);
-        mark("stat-money-trend", "down", Game.income < 0.0);
-        text("date", month_name(Game.month) + " · Year " + Game.year.fixed(0));
-        text("level", level_name(Game.level));
         let paused = Game.speed == 0.0;
         mark("speed", "fast", Game.speed > 1.0);
         mark("speed", "paused", paused);
@@ -61,23 +60,20 @@ script Hud {
         else { text("speed-cost", "1x"); }
     }
 
-    fn show_mood() {
-        text("happy-value", round(Game.happiness).fixed(0) + "%");
-        var arrow = "";
-        if Game.trend > 0.0 { arrow = "▲"; }
-        if Game.trend < 0.0 { arrow = "▼"; }
-        text("happy-trend", arrow);
-        mark("happy-trend", "up", Game.trend > 0.0);
-        mark("happy-trend", "down", Game.trend < 0.0);
-        mark("happy-value", "low", Game.happiness < 45.0);
-        text("goal-count", Game.goal_now.fixed(0) + "/" + Game.goal_target.fixed(0));
-        fill("goal-fill", Game.goal_now / max(Game.goal_target, 1.0));
-        show("goal-count", Game.goal < 19.0);
-    }
-
     // --- Dock, trays and actions ------------------------------------------------
 
     fn show_dock() {
+        let portrait = Viewport.aspect < 1.0;
+        let browsing = portrait && Game.tool == TOOL_LOOK;
+        let covered = Game.report > 0.0 || Game.planned > 0.0 || Game.painting > 0.0;
+        show("dock", !covered);
+        mark("dock", "browsing", browsing);
+        show("browse-build", browsing);
+        for id in ["tool-look", "tool-road", "menu-zones", "menu-utilities", "menu-services", "menu-leisure", "tool-clear"] {
+            show(id, !browsing);
+        }
+        if portrait { text("tool-look-label", "Done"); }
+        else { text("tool-look-label", "Look"); }
         let bare = Game.menu == MENU_NONE;
         mark("tool-look", "selected", bare && Game.tool == TOOL_LOOK);
         mark("tool-road", "selected", bare && Game.tool == TOOL_ROAD);
@@ -108,7 +104,7 @@ script Hud {
     // The open category's tray, hidden while a plan waits for Build so the
     // Build bar has the room.
     fn show_trays() {
-        let quiet = Game.planned > 0.0 || Game.painting > 0.0 || Game.dialog > 0.0;
+        let quiet = Game.planned > 0.0 || Game.painting > 0.0 || Game.dialog > 0.0 || Game.report > 0.0;
         show("map-panel", Game.map_menu > 0.0 && !quiet);
         let showing_preview = Game.overlay_new > 0.0 || Game.overlay_existing > 0.0;
         let zoning_preview = Game.plan_direct + Game.plan_second_row + Game.plan_roadless > 0.0;
@@ -181,7 +177,9 @@ script Hud {
         if undo_left > 0.0 { undo_left -= dt; }
         let planning = Game.planned > 0.0 && Game.painting == 0.0;
         let undoing = !planning && Game.can_undo > 0.0 && Game.painting == 0.0 && undo_left > 0.0;
-        show("actions", (planning || undoing) && Game.dialog == 0.0);
+        show("actions", (planning || undoing) && Game.dialog == 0.0 && Game.report == 0.0);
+        mark("actions", "planning", planning);
+        mark("actions", "undoing", undoing);
         show("plan-cancel", planning);
         show("plan-build", planning);
         show("undo", undoing);
@@ -201,6 +199,7 @@ script Hud {
         if Game.toast_serial != seen_serial {
             seen_serial = Game.toast_serial;
             toast_left = TOAST_SECONDS;
+            if Game.toast_mood != MOOD_WARN { toast_left = 2.8; }
             World.set_active(toast, false);
             Ui.set_class(toast, "warn", Game.toast_mood == MOOD_WARN);
             // A tick for things done, a triangle for everything else.
@@ -210,6 +209,7 @@ script Hud {
         if toast_left > 0.0 { toast_left -= dt; }
         let needed = toast_left > 0.0 || (Game.planned > 0.0 && (Game.plan_roadless > 0.0 || Game.plan_smoke > 0.0));
         World.set_active(toast, needed && Game.report == 0.0);
+        mark("map-status", "under-toast", needed);
     }
 
     fn utility_legend(name: String, delivered: number, demand: number, capacity: number) -> String {
@@ -221,7 +221,7 @@ script Hud {
 
     fn show_inspector() {
         if inspector == null { return; }
-        let open = Game.inspected >= 0.0 && Game.dialog == 0.0;
+        let open = Game.inspected >= 0.0 && Game.dialog == 0.0 && Game.report == 0.0;
         World.set_active(inspector, open);
         if !open { return; }
         let k = Game.insp_kind;
@@ -251,13 +251,21 @@ script Hud {
         World.set_active(report, open);
         mark("civic", "open", open);
         if !open { return; }
-        var next = "the biggest borough there is";
+        var milestone = level_name(Game.level);
         if Game.level < 5.0 {
-            next = Game.population.fixed(0) + " of " + Game.next_at.fixed(0) + " residents to "
-                + level_name(Game.level + 1.0);
+            milestone = milestone + " · " + Game.population.fixed(0) + "/" + Game.next_at.fixed(0)
+                + " to " + level_name(Game.level + 1.0);
         }
-        text("report-level", level_name(Game.level) + " · " + next);
-        text("report-lede", "Happiness heading for " + Game.hp_target.fixed(0) + "%");
+        text("report-level", milestone);
+        text("report-summary", month_name(Game.month) + " · Year " + Game.year.fixed(0)
+            + " · " + Game.jobs.fixed(0) + " jobs");
+        text("goal-count", Game.goal_now.fixed(0) + "/" + Game.goal_target.fixed(0));
+        show("goal-count", Game.goal < 19.0);
+        text("report-lede", "Happiness " + round(Game.happiness).fixed(0)
+            + "% · Target " + Game.hp_target.fixed(0) + "%");
+        var flow = "+$" + Game.income.fixed(0) + "/mo";
+        if Game.income < 0.0 { flow = "-$" + (-Game.income).fixed(0) + "/mo"; }
+        text("report-budget", "Balance " + money_text(false) + " · " + flow);
         text("report-worry", biggest_worry());
         if Game.pedestrians_enabled > 0.0 { text("pedestrians-label", "Walkers on"); }
         else { text("pedestrians-label", "Walkers off"); }

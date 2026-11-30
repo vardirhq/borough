@@ -34,6 +34,19 @@ def contains(outer, inner):
 
 
 def check(sindri, size):
+    status_ids = ("stat-money", "stat-pop", "speed", "civic")
+    large = "wait:0.2 set:money=1543753 set:population=2264 set:year=81 set:speed=4 wait:0.1"
+    status = boxes(sindri, size, large, "topbar", *status_ids)
+    viewport_width = int(size.split("x")[0])
+    assert status["topbar"]["height"] <= 50, f"{size}: the status strip takes a second row"
+    assert status["topbar"]["width"] <= min(310, viewport_width - 8), f"{size}: the status strip is too wide"
+    for name in status_ids:
+        assert contains(status["topbar"], status[name]), f"{size}: {name} spills out of the status strip"
+    for left, right in zip(status_ids, status_ids[1:]):
+        assert status[left]["x"] + status[left]["width"] <= status[right]["x"] + TOLERANCE, (
+            f"{size}: {left} overlaps {right}"
+        )
+
     built = "wait:0.2 key:P key:Digit2 key:Enter"
     menu = boxes(sindri, size, built + " click:menu-map wait:0.1",
                  "map-panel", "map-off", "map-road", "map-pollution", "map-growth", "undo")
@@ -43,9 +56,13 @@ def check(sindri, size):
     assert abs(menu["map-off"]["width"] - menu["map-road"]["width"]) <= TOLERANCE, (
         f"{size}: selecting a Map button changes its width"
     )
-    assert menu["undo"]["y"] + menu["undo"]["height"] <= panel["y"] + TOLERANCE, (
-        f"{size}: Undo overlaps the Map menu"
+    undo = menu["undo"]
+    separated = (
+        undo["y"] + undo["height"] <= panel["y"] + TOLERANCE
+        or panel["y"] + panel["height"] <= undo["y"] + TOLERANCE
+        or panel["x"] + panel["width"] <= undo["x"] + TOLERANCE
     )
+    assert separated, f"{size}: Undo overlaps the Map menu"
 
     report_header = ("report-title", "pedestrians-toggle", "seasons-toggle", "report-close")
     report = boxes(sindri, size, built + " key:R wait:0.1", "report", "report-foot", *report_header)

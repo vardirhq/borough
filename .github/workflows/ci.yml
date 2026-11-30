@@ -108,6 +108,11 @@ jobs:
                 --shots "$PWD/shots/$name-$size" --format json >"$PWD/shots/$name-$size.json"
             done
           done
+      - name: Check the compact portrait controls
+        run: |
+          steps="$(sed 's/#.*//' borough/tests/play/phone/compact-hud.steps | tr '\n' ' ')"
+          tools-bin/sindri play run borough --steps "$steps" --size 390x844 \
+            --shots "$PWD/shots/compact-hud" --format json >"$PWD/shots/compact-hud.json"
       - name: Picture the building review sheet and the stress scene
         if: always()
         run: |

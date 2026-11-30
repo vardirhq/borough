@@ -1,0 +1,36 @@
+# The portrait view starts in browse mode. Build opens the tool dock, a plan
+# gets its own confirmation, and Done returns to the view of the town.
+wait:0.2
+expect:tool=0
+set:money=1543753
+set:population=2264
+set:level=5
+set:year=81
+set:speed=4
+wait:3
+shot:compact-hud
+click:speed
+expect:speed=0
+click:browse-build
+expect:tool=1
+shot:build-tools
+move:195,422
+down
+up
+wait:0.1
+expect:planned=1
+expect:roads=0
+shot:confirm-road
+click:plan-build
+expect:roads=1
+click:tool-look
+expect:tool=0
+click:menu-map
+expect:map_menu=1
+click:map-power
+expect:overlay=2
+click:civic
+expect:report=1
+shot:report
+click:report-close
+expect:report=0
