@@ -1,19 +1,15 @@
 // The sky: a day that turns while the borough runs.
 //
-// One day is DAY_SECONDS of game time (fast-forward turns it faster). The
-// sun climbs and sets on a fixed bearing; its light warms at the ends of the
+// The sun follows the city clock on a fixed bearing. Its light warms at the ends of the
 // day and gives way to a cool moonlight at night. Ambient light and the sky
 // colour follow, and bloom comes up after dark so the windows' faint glow
 // reads as lights left on. Night stays light enough to build by.
 
-const DAY_SECONDS: number = 90.0;
 const BEARING: number = -0.5235988;   // the sun's compass bearing, -30 degrees
 
 script Sky {
-    var clock: number = 0.3;   // the day starts mid-morning
     fn update(dt: number) {
-        clock = (clock + dt * Game.speed / DAY_SECONDS) % 1.0;
-        Game.hour = clock * 24.0;
+        let clock = Game.second_of_day / DAY_SECONDS;
         // Height of the sun: 1 at noon (clock 0.5), 0 at 6:00 and 18:00.
         let height = sin((clock - 0.25) * 6.2831853);
         // How much day it is, softened so dawn and dusk take a while.
@@ -40,7 +36,7 @@ script Sky {
 
 }
 
-// The sun follows the Sky's clock. A script can change only its own
+// The sun uses the light computed by Sky. A script can change only its own
 // entity's light (`this.light`), so this lives on the Sun.
 script Sun {
     fn update(dt: number) {

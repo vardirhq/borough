@@ -76,7 +76,8 @@ high_street(Run("A first year: a high street grows into a village. The level-up 
                 "the year turns with no vote and nothing to lose.")) \
     .then("expect:roads=18", "expect:lots=16", "expect:plants=2", "expect:unpowered=0", "key:F", "wait:12",
           "expect:level=1", "expect:dialog=1", "expect:printed=level", "shot:level-up",
-          "click:dialog-button", "expect:dialog=0", "wait:16", "expect:year>=2",
+          "click:dialog-button", "expect:dialog=0", "wait:4",
+          "set:month=12", "set:day=31", "set:second_of_day=86399", "wait:0.1", "expect:year=2",
           "expect:population>=20", "expect:goals_done>=3") \
     .write("first-year")
 
@@ -89,11 +90,16 @@ Run("Smoke from a coal plant and works puts clouds over homes and costs happines
     .then("expect:roadless=1", "expect:unpowered=18") \
     .row("power", 8, 8, 10) \
     .then("expect:unpowered=0", "key:F", "wait:6",
+          "# Dismiss the milestone and let the factory model finish before looking for its chimney.",
+          "set:dialog=0", "set:speed=0", "wait:1.4",
+          "expect:construction_foundations=0", "expect:construction_scaffolds=0",
           "expect:smoke_emitters>=2", "expect:smoky_homes>=3", "expect:hp_air<0", "expect:hp_target<60",
-          "set:dialog=0", "shot:factory-smoke", "click:civic", "expect:report=1", "shot:report",
+          "shot:factory-smoke", "click:civic", "expect:report=1", "shot:report",
           "click:report-close", "expect:report=0",
           "key:R", "expect:report=1", "key:R", "expect:report=0",
-          "set:money=-900", "wait:40", "expect:year>=2", "expect:dialog=0") \
+          "set:money=-900", "set:speed=120",
+          "set:month=12", "set:day=31", "set:second_of_day=86399", "wait:0.1",
+          "expect:year=2", "expect:money<0", "expect:dialog=0") \
     .write("smoke")
 
 Run("The Look tool explains a place: a lot with no road says so, then one",
@@ -122,12 +128,12 @@ Run("Parks make homes happier, and the borough is remembered: reloading",
 Run("Life: a new borough has copses and a lake; the lake refuses building,",
     "a road over a copse clears it, cars come once there is somewhere to go,",
     "and the day turns.") \
-    .then("expect:water>10", "expect:trees>3", "expect:hour>6", "expect:hour<9") \
+    .then("expect:water>10", "expect:trees>3", "expect:second_of_day>25920", "expect:second_of_day<25930") \
     .row("road", 3, 3, 20) \
     .then("expect:roads=0", "expect:printed=Borough") \
     .row("road", 6, 18, 12).row("homes", 6, 12, 11).row("shops", 13, 16, 11).row("power", 12, 12, 14) \
     .then("expect:roads=13", "expect:cars>=1", "key:F", "wait:3", "expect:buildings>=3",
-          "expect:cars>=2", "expect:hour>9", "shot:life") \
+          "expect:cars>=2", "expect:second_of_day>26200", "shot:life") \
     .write("life")
 
 Run("Growth explains itself: too many homes for the jobs leaves lots waiting,",

@@ -35,7 +35,7 @@ def contains(outer, inner):
 
 def check(sindri, size):
     status_ids = ("stat-money", "stat-pop", "speed", "civic")
-    large = "wait:0.2 set:money=1543753 set:population=2264 set:year=81 set:speed=4 wait:0.1"
+    large = "wait:0.2 set:money=1543753 set:population=2264 set:year=81 set:speed=120 wait:0.1"
     status = boxes(sindri, size, large, "topbar", *status_ids)
     viewport_width = int(size.split("x")[0])
     assert status["topbar"]["height"] <= 50, f"{size}: the status strip takes a second row"
@@ -65,8 +65,8 @@ def check(sindri, size):
     assert separated, f"{size}: Undo overlaps the Map menu"
 
     report_header = ("report-title", "pedestrians-toggle", "seasons-toggle", "report-close")
-    report = boxes(sindri, size, built + " key:R wait:0.1", "report", "report-foot", *report_header)
-    for name in (*report_header, "report-foot"):
+    report = boxes(sindri, size, built + " key:R wait:0.1", "report", "report-summary", "report-foot", *report_header)
+    for name in (*report_header, "report-summary", "report-foot"):
         assert contains(report["report"], report[name]), f"{size}: {name} spills outside the report"
     for left, right in zip(report_header, report_header[1:]):
         assert report[left]["x"] + report[left]["width"] <= report[right]["x"] + TOLERANCE, (

@@ -15,8 +15,8 @@ and keeps growing, up to three sizes, while it still is:
 - shops are wanted when there are residents to serve;
 - works are wanted when there are workers.
 
-Money comes in every month from residents and jobs; everything built costs a
-little upkeep.
+Residents and jobs pay taxes, and everything built costs a little upkeep.
+Both accrue as the city clock advances. The report estimates the monthly rates.
 
 ### A calm builder
 
@@ -136,7 +136,10 @@ Once residents move in, a few pedestrians walk straight sidewalks along homes,
 shops and public spaces. Street activity quiets after dark and can be turned off
 in the borough report. These walks are ambient and do not affect the economy.
 
-The calendar changes the landscape every three months. Spring brings pale
+The city clock drives the date, daylight, and seasonal scenery. The borough
+opens at 07:12 on its first morning. At 1× a day takes 24 real hours. The
+default 30× speed takes 48 minutes per day, and 120× takes 12. The city
+advances only while it is open and running. Spring brings pale
 grass and blossom, summer greens deepen, autumn turns foliage copper and gold,
 and winter brings snow to open ground, parks, and trees. Turning off Seasons in
 the report keeps the summer landscape. Seasonal changes are visual.
@@ -167,7 +170,7 @@ four land or zoned tiles next to a road and costs $300.
 | Pan | two fingers, drag with Look, or drag away from a waiting plan | right-drag, WASD, drag with Look, or drag away from a waiting plan |
 | Zoom | pinch | Q / E |
 | Choose a tool | dock and trays | dock and trays, or 1 to 7 (a category's key steps through its tray) |
-| Speed: normal, fast, paused | the speed chip | the speed chip, F (fast), P (pause) |
+| 1×, 30×, 120× and pause | the speed chip | F cycles running speeds, P pauses or resumes |
 | Borough report | tap happiness | click it, or R |
 | Planning views | Map, then a named view; Off hides it | the same |
 | Maximum zoned lot size | Lot size in Zones | Lot size in Zones, or B |
@@ -270,7 +273,7 @@ Sindri; this list is the short form.
    built on it, and homes beside it count as near a park) and copses that
    building clears; buildings that rise with a little overshoot when they
    grow; cars that keep left, turn at junctions and double back at dead
-   ends, more as the borough fills; a 90-second day (faster on fast-forward)
+   ends, more as the borough fills; a day that follows the city clock,
    with a golden hour, cool moonlight, and windows that glow faintly once
    the sun is down. Generated textures: grass, asphalt, paving, brick,
    plaster, roof tiles and concrete, as soft greyscale detail under each

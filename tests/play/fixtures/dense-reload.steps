@@ -8,6 +8,10 @@ expect:expenses>0
 expect:income>0
 expect:level=5
 expect:year=94
+expect:month=11
+expect:day=1
+expect:second_of_day>=25920
+expect:second_of_day<25950
 expect:goal=16
 expect:goal_target=10
 expect:money=1543133

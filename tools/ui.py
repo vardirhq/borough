@@ -118,7 +118,7 @@ def hud():
     speed = t.add("speed", ["stat", "speed"], with_button(box(), "Speed"), top, 2)
     t.add("speed-icon", ["stat-icon"], image("fast"), speed, 3)
     t.add("pause-icon", ["stat-icon"], image("pause"), speed, 3, disabled=True)
-    t.add("speed-cost", ["stat-value"], text("1x"), speed, 3)
+    t.add("speed-cost", ["stat-value"], text("30×"), speed, 3)
     civic = t.add("civic", ["stat", "civic"], with_button(box(), "Borough report"), top, 2)
     t.add("civic-label", ["stat-value"], text("Report"), civic, 3)
 
@@ -154,7 +154,7 @@ def hud():
     t.add("seasons-label", ["report-toggle-label"], text("Seasons on"), seasons, 4)
     t.add("report-close", ["insp-close"], with_button(image("close"), "Close"), head, 3)
     t.add("report-level", ["report-level"], text("Hamlet · 0 of 20 residents to Village"), report, 2)
-    t.add("report-summary", ["report-caption"], text("Jan · Year 1 · 0 jobs"), report, 2)
+    t.add("report-summary", ["report-caption"], text("Jan 1 · Year 1 · 07:12 · 0 jobs"), report, 2)
     goal = t.add("report-goal", ["report-goal"], box(), report, 2)
     t.add("goal-icon", ["stat-icon"], image("flag"), goal, 3)
     t.add("goal-text", ["goal-text"], text("Lay 8 roads"), goal, 3)

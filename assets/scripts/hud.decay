@@ -51,13 +51,12 @@ script Hud {
         mark("stat-money", "danger", Game.money < 0.0);
         text("stat-pop-value", Game.population.fixed(0));
         let paused = Game.speed == 0.0;
-        mark("speed", "fast", Game.speed > 1.0);
+        mark("speed", "fast", Game.speed == FAST_SPEED);
         mark("speed", "paused", paused);
         show("speed-icon", !paused);
         show("pause-icon", paused);
         if paused { text("speed-cost", "Paused"); }
-        else if Game.speed > 1.0 { text("speed-cost", "4x"); }
-        else { text("speed-cost", "1x"); }
+        else { text("speed-cost", Game.speed.fixed(0) + "×"); }
     }
 
     // --- Dock, trays and actions ------------------------------------------------
@@ -257,7 +256,10 @@ script Hud {
                 + " to " + level_name(Game.level + 1.0);
         }
         text("report-level", milestone);
-        text("report-summary", month_name(Game.month) + " · Year " + Game.year.fixed(0)
+        let hour = floor(Game.second_of_day / 3600.0);
+        let minute = floor(Game.second_of_day / 60.0) % 60.0;
+        text("report-summary", month_name(Game.month) + " " + Game.day.fixed(0)
+            + " · Year " + Game.year.fixed(0) + " · " + hour.padded(2) + ":" + minute.padded(2)
             + " · " + Game.jobs.fixed(0) + " jobs");
         text("goal-count", Game.goal_now.fixed(0) + "/" + Game.goal_target.fixed(0));
         show("goal-count", Game.goal < 19.0);

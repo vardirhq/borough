@@ -10,8 +10,13 @@
 // for an empty lot, 1 to 3 for a building's size) and a look variant.
 
 const SIZE: number = 24.0;
-const MONTH_SECONDS: number = 3.0;
-const GROW_SECONDS: number = 0.5;
+shared const DAY_SECONDS: number = 86400.0;
+const MORNING_SECONDS: number = 25920.0;
+const BUILD_SPEED: number = 30.0;
+shared const FAST_SPEED: number = 120.0;
+const GROW_SECONDS: number = 15.0;
+const CHECKPOINT_SECONDS: number = 5.0;
+const ADVICE_SECONDS: number = 900.0;
 const SPRING: number = 0.0;
 const SUMMER: number = 1.0;
 const AUTUMN: number = 2.0;
@@ -130,6 +135,8 @@ state Game {
     var jobs: number = 0.0;
     var month: number = 1.0;
     var year: number = 1.0;
+    var day: number = 1.0;
+    var second_of_day: number = 25920.0;
     var roads: number = 0.0;
     var lots: number = 0.0;
     var buildings: number = 0.0;
@@ -186,7 +193,7 @@ state Game {
     var want_shops: number = 0.0;
     var want_works: number = 0.0;
     var polluted: number = 0.0;
-    var speed: number = 1.0;
+    var speed: number = 30.0;
     // Hands: whether a plan is being drawn, how many cells it holds, and
     // whether it waits for the Build button. `painted` counts cells built.
     var painting: number = 0.0;
@@ -246,8 +253,7 @@ state Game {
     var goal_now: number = 0.0;
     var goal_target: number = 1.0;
     var goals_done: number = 0.0;
-    // The time of day, 0 to 24, kept by the Sky.
-    var hour: number = 7.2;
+    // The sky reads the city clock and publishes light for the sun and props.
     var daylight: number = 1.0;
     var golden: number = 0.0;
     var sun_height: number = 0.5;
@@ -392,7 +398,11 @@ script City {
     var zone_preview_styles: Map<number, number> = [:];
     var preview_money: number = -1.0;
     var bad_marks: List<Entity> = [];
-    var month_clock: number = 0.0;
+    var checkpoint_clock: number = 0.0;
+    var clock_dirty: bool = false;
+    var land_dirty: bool = false;
+    var cash_carry: number = 0.0;
+    var resume_speed: number = BUILD_SPEED;
     var grow_clock: number = 0.0;
     var start_cell: number = -1.0;
     var end_cell: number = -1.0;
@@ -425,7 +435,7 @@ script City {
     var undo_button: Entity = null;
     // Signs floating over lots, keyed by cell * 8 + which sign (MARK_*).
     var marks: Map<number, Entity> = [:];
-    var advised_month: number = -12.0;
+    var advice_clock: number = 0.0;
     // The last build, so Undo can put it back: each cell as it was, and
     // what it cost.
     var undo_cells: List<number> = [];
@@ -520,7 +530,11 @@ script City {
         // Write every board value once, so a run reports it from the start.
         Game.money = START_MONEY;
         Game.happiness = HAPPY_BASE;
-        Game.speed = 1.0;
+        Game.speed = BUILD_SPEED;
+        Game.year = 1.0;
+        Game.month = 1.0;
+        Game.day = 1.0;
+        Game.second_of_day = MORNING_SECONDS;
         Game.tool = TOOL_ROAD;
         if Viewport.aspect < 1.0 { Game.tool = TOOL_LOOK; }
         Game.menu = MENU_NONE;
@@ -554,7 +568,6 @@ script City {
             tell("Restoring your borough…", MOOD_FINE);
             return;
         } else {
-            Game.month = 1.0;
             sync_season();
             make_land();
             if save_locked { tell("Saved city needs repair. Changes will not be saved.", MOOD_DANGER); }
@@ -583,7 +596,9 @@ script City {
         handle_pointer();
         if recount_phase > 0.0 { return; }
         simulate(dt * Game.speed);
+        checkpoint_clock += dt;
         if recount_phase > 0.0 { return; }
+        if checkpoint_clock >= CHECKPOINT_SECONDS || (Game.dialog > 0.0 && land_dirty) { checkpoint(); }
         sync_season();
         if Game.planned > 0.0 && Game.money != preview_money { tell_plan(); }
         if map_dirty { update_map(); }
@@ -592,8 +607,10 @@ script City {
         bob_marks();
         update_construction(dt);
         animate_smoke(dt);
-        drive(dt);
-        walk(dt);
+        var street_motion = 0.0;
+        if Game.speed > 0.0 { street_motion = dt * clamp(Game.speed / BUILD_SPEED, 1.0, 2.0); }
+        drive(street_motion);
+        walk(street_motion);
     }
 
     // --- Buttons and keys -------------------------------------------------------
@@ -671,12 +688,15 @@ script City {
             if Game.planned > 0.0 { cancel_paint(); } else { Game.inspected = -1.0; Game.menu = MENU_NONE; map_dirty = true; }
         }
         if Input.Keyboard.just_pressed("B") { cycle_lot_size(); }
-        if Input.Keyboard.just_pressed("F") { toggle_fast(); }
+        if Input.Keyboard.just_pressed("F") { cycle_running_speed(); }
         if Input.Keyboard.just_pressed("P") { toggle_pause(); }
         if Input.Keyboard.just_pressed("U") { undo(); }
         if Input.Keyboard.just_pressed("R") { Game.report = 1.0 - Game.report; }
         // Opens the scene again from the save, as starting the game does.
-        if Input.Keyboard.just_pressed("L") { Scene.restart("borough.scene"); }
+        if Input.Keyboard.just_pressed("L") {
+            checkpoint();
+            Scene.restart("borough.scene");
+        }
     }
 
     // Picks a tool. Look, Road and Clear close any open tray; a tool from a
@@ -738,19 +758,31 @@ script City {
         write("lot-size-value", label);
     }
 
-    fn toggle_fast() {
-        if Game.speed > 1.0 { Game.speed = 1.0; } else { Game.speed = 4.0; }
+    fn set_speed(speed: number) {
+        if Game.speed > 0.0 { resume_speed = Game.speed; }
+        Game.speed = speed;
+        clock_dirty = true;
+        checkpoint();
+    }
+
+    fn cycle_running_speed() {
+        var speed = Game.speed;
+        if speed == 0.0 { speed = resume_speed; }
+        if speed == 1.0 { set_speed(BUILD_SPEED); }
+        else if speed == BUILD_SPEED { set_speed(FAST_SPEED); }
+        else { set_speed(1.0); }
     }
 
     fn toggle_pause() {
-        if Game.speed == 0.0 { Game.speed = 1.0; } else { Game.speed = 0.0; }
+        if Game.speed == 0.0 { set_speed(resume_speed); }
+        else { set_speed(0.0); }
     }
 
-    // The speed chip steps: normal, fast, paused, normal again.
+    // The speed chip steps through the running speeds and pause.
     fn cycle_speed() {
-        if Game.speed == 1.0 { Game.speed = 4.0; }
-        else if Game.speed > 1.0 { Game.speed = 0.0; }
-        else { Game.speed = 1.0; }
+        if Game.speed == 0.0 { set_speed(1.0); }
+        else if Game.speed == FAST_SPEED { set_speed(0.0); }
+        else { cycle_running_speed(); }
     }
 
     // --- Hands on the land ----------------------------------------------------------
@@ -1860,16 +1892,64 @@ script City {
     // --- The simulation ----------------------------------------------------------
 
     fn simulate(dt: number) {
+        if dt <= 0.0 { return; }
+        advance_city_clock(dt);
         grow_clock += dt;
-        month_clock += dt;
+        advice_clock += dt;
         while grow_clock >= GROW_SECONDS {
             grow_clock -= GROW_SECONDS;
             grow();
-            if recount_phase > 0.0 { return; }
+            if recount_phase > 0.0 || Game.dialog > 0.0 { return; }
         }
-        while month_clock >= MONTH_SECONDS && Game.dialog == 0.0 {
-            month_clock -= MONTH_SECONDS;
-            end_month();
+        if advice_clock >= ADVICE_SECONDS {
+            advice_clock = advice_clock % ADVICE_SECONDS;
+            advise();
+        }
+    }
+
+    fn days_in_month() -> number {
+        if Game.month == 2.0 {
+            let leap = Game.year % 4.0 == 0.0 && (Game.year % 100.0 != 0.0 || Game.year % 400.0 == 0.0);
+            if leap { return 29.0; }
+            return 28.0;
+        }
+        if Game.month == 4.0 || Game.month == 6.0 || Game.month == 9.0 || Game.month == 11.0 { return 30.0; }
+        return 31.0;
+    }
+
+    // Settle the elapsed part of each day at its current monthly rate, even
+    // when a step crosses into a month with a different number of days.
+    fn advance_city_clock(dt: number) {
+        clock_dirty = true;
+        var remaining = dt;
+        while remaining > 0.0 {
+            let month_days = days_in_month();
+            let until_midnight = DAY_SECONDS - Game.second_of_day;
+            let elapsed = min(remaining, until_midnight);
+            cash_carry += (Game.tax_income - Game.expenses) * elapsed / (month_days * DAY_SECONDS);
+            let dollars = floor(abs(cash_carry));
+            if dollars > 0.0 {
+                var payment = dollars;
+                if cash_carry < 0.0 { payment = -dollars; }
+                Game.money += payment;
+                cash_carry -= payment;
+            }
+            remaining -= elapsed;
+            Game.second_of_day += elapsed;
+            if elapsed < until_midnight { break; }
+            Game.second_of_day = 0.0;
+            Game.day += 1.0;
+            if Game.day > month_days {
+                Game.day = 1.0;
+                Game.month += 1.0;
+                if Game.month > 12.0 {
+                    Game.month = 1.0;
+                    Game.year += 1.0;
+                    tell("Happy new year! Year " + Game.year.fixed(0) + " begins.", MOOD_GOOD);
+                    advice_clock = 0.0;
+                }
+            }
+            settle_daily_mood();
         }
     }
 
@@ -2837,36 +2917,24 @@ script City {
             return;
         }
         level[c] += 1.0;
+        land_dirty = true;
         construction[c] = 0.0;
         remodel(c);
         count();
         if Game.inspected >= 0.0 { inspect(Game.inspected); }
     }
 
-    fn end_month() {
-        // Edits and growth have already counted the current land. Month-end
-        // changes the economy and mood, so only refresh growth and goals.
-        Game.money = Game.money + Game.income;
-        // Happiness moves a third of the way to how residents feel.
+    fn settle_daily_mood() {
+        // About a third of the gap closes over 30 days.
         let before = Game.happiness;
-        Game.happiness = clamp(Game.happiness + (Game.hp_target - Game.happiness) * 0.3, 0.0, 100.0);
+        Game.happiness = clamp(mix(before, Game.hp_target, 0.012), 0.0, 100.0);
         Game.trend = 0.0;
-        if Game.happiness > before + 0.5 { Game.trend = 1.0; }
-        if Game.happiness < before - 0.5 { Game.trend = -1.0; }
+        if Game.happiness > before + 0.01 { Game.trend = 1.0; }
+        if Game.happiness < before - 0.01 { Game.trend = -1.0; }
         update_home_demand();
         map_dirty = true;
         mark_trouble();
         check_goal();
-        Game.month += 1.0;
-        if Game.month > 12.0 {
-            Game.month = 1.0;
-            Game.year += 1.0;
-            tell("Happy new year! Year " + Game.year.fixed(0) + " begins.", MOOD_GOOD);
-            advised_month = Game.year * 12.0 + Game.month;
-        } else {
-            advise();
-        }
-        save();
         if Game.inspected >= 0.0 { inspect(Game.inspected); }
     }
 
@@ -2983,11 +3051,8 @@ script City {
         write("goal-text", goal_words(Game.goal));
     }
 
-    // When something holds the borough back, say what would help, at most
-    // every four months so it does not nag.
+    // When something holds the borough back, say what would help.
     fn advise() {
-        let now = Game.year * 12.0 + Game.month;
-        if now - advised_month < 4.0 { return; }
         var words = "";
         if Game.money < 0.0 {
             words = "In the red: more homes and jobs bring more taxes.";
@@ -3009,7 +3074,6 @@ script City {
             words = plural(Game.smoky_homes, "home") + " are under smoke: keep works two streets away.";
         }
         if words == "" { return; }
-        advised_month = now;
         tell(words, MOOD_FINE);
     }
 
@@ -3144,7 +3208,7 @@ script City {
                 car_along[i] = Random.range(0.0, 1.0);
                 World.set_active(car, true);
             }
-            car_along[i] += dt * 1.4 * min(Game.speed, 2.0);
+            car_along[i] += dt * 1.4;
             while car_along[i] >= 1.0 {
                 car_along[i] -= 1.0;
                 let came = car_from[i];
@@ -3167,7 +3231,7 @@ script City {
     }
 
     fn walk(dt: number) {
-        walk_clock += dt * min(Game.speed, 2.0);
+        walk_clock += dt;
         var daytime = 0.0;
         if Game.population > 0.0 && Game.pedestrians_enabled > 0.0 {
             daytime = min(PEDESTRIAN_LIMIT, min(walk_starts.length, 1.0 + floor(Game.population / 12.0)));
@@ -3263,10 +3327,34 @@ script City {
             Save.set_number("borough.recovery.goal", Save.number("borough.goal", Game.goal));
         }
         Save.set_text("borough.land.v2", "2" + land + shapes);
+        land_dirty = false;
+        save_clock();
+    }
+
+    fn checkpoint() {
+        checkpoint_clock = 0.0;
+        if save_locked || recount_phase > 0.0 { return; }
+        if land_dirty || !Save.has("borough.land.v2") {
+            save();
+        } else if clock_dirty {
+            save_clock();
+        }
+    }
+
+    // Balance, date and fractional cash share the same save document. Only
+    // edits or uncommitted growth need to re-encode the land snapshot.
+    fn save_clock() {
+        checkpoint_clock = 0.0;
+        clock_dirty = false;
         Save.set_number("borough.money", Game.money);
         Save.set_number("borough.happiness", Game.happiness);
         Save.set_number("borough.month", Game.month);
         Save.set_number("borough.year", Game.year);
+        Save.set_number("borough.clock.day", Game.day);
+        Save.set_number("borough.clock.second", Game.second_of_day);
+        Save.set_number("borough.clock.cash_carry", cash_carry);
+        Save.set_number("borough.clock.speed", Game.speed);
+        Save.set_number("borough.clock.resume", resume_speed);
         Save.set_number("borough.level", Game.level);
         Save.set_number("borough.goal", Game.goal);
     }
@@ -3353,11 +3441,25 @@ script City {
             Game.month = Save.number("borough.recovery.month", Game.month);
             Game.year = Save.number("borough.recovery.year", Game.year);
             Game.goal = Save.number("borough.recovery.goal", Game.goal);
+        } else {
+            restore_clock();
         }
         sync_season();
         Game.level = Save.number("borough.level", -1.0);
         if save_locked { Game.level = Save.number("borough.recovery.level", Game.level); }
         return true;
+    }
+
+    fn restore_clock() {
+        Game.day = clamp(floor(Save.number("borough.clock.day", 1.0)), 1.0, days_in_month());
+        let second = Save.number("borough.clock.second", MORNING_SECONDS);
+        if second >= 0.0 && second < DAY_SECONDS { Game.second_of_day = second; }
+        let carry = Save.number("borough.clock.cash_carry", 0.0);
+        if abs(carry) < 1.0 { cash_carry = carry; }
+        let resume = Save.number("borough.clock.resume", BUILD_SPEED);
+        if resume == 1.0 || resume == BUILD_SPEED || resume == FAST_SPEED { resume_speed = resume; }
+        let speed = Save.number("borough.clock.speed", BUILD_SPEED);
+        if speed == 0.0 || speed == 1.0 || speed == BUILD_SPEED || speed == FAST_SPEED { Game.speed = speed; }
     }
 
     // Give each chunk its own script budget. Input, simulation and autosave
@@ -3414,7 +3516,10 @@ script City {
             print("Borough opened");
         }
         if Game.inspected >= 0.0 { inspect(Game.inspected); }
-        if save_pending { save_pending = false; save(); }
+        if save_pending || (Game.dialog > 0.0 && land_dirty) {
+            save_pending = false;
+            save();
+        }
     }
 
     // --- Telling ---------------------------------------------------------------------

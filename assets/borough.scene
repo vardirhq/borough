@@ -665,7 +665,7 @@
       "name": "speed-cost",
       "components": {
         "sindri.ui.text": {
-          "text": "1x",
+          "text": "30\u00d7",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -1453,7 +1453,7 @@
       "name": "report-summary",
       "components": {
         "sindri.ui.text": {
-          "text": "Jan \u00b7 Year 1 \u00b7 0 jobs",
+          "text": "Jan 1 \u00b7 Year 1 \u00b7 07:12 \u00b7 0 jobs",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [

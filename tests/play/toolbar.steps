@@ -1,7 +1,7 @@
 # The dock answers clicks: Look, Road and Clear act at once; a category opens
 # its tray on its first tool and closes it when pressed again; a tray item
 # picks its tool; a locked one says when it opens. The speed chip steps
-# normal, fast, paused.
+# building, fast, paused, real time, building.
 wait:0.2
 expect:tool=1
 click:tool-look       expect:tool=0  expect:menu=0
@@ -16,7 +16,9 @@ click:menu-leisure    expect:menu=4  expect:tool=5
 click:item-tree       expect:tool=16
 click:tool-clear      expect:tool=7  expect:menu=0
 click:tool-road       expect:tool=1
-click:speed           expect:speed=4
+expect:speed=30
+click:speed           expect:speed=120
 click:speed           expect:speed=0
 click:speed           expect:speed=1
+click:speed           expect:speed=30
 shot:dock

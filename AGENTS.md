@@ -31,8 +31,8 @@ here in its own pull request.
   the camera.
 - `assets/ui/borough.weave` is the interface's stylesheet; `tools/ui.py` is
   its element tree; `tools/icons.py` draws its icons.
-- `assets/scripts/sky.decay` holds the day: `Sky` (on the environment) keeps
-  the clock and the sky's colours, `Sun` (on the sun) turns and tints its own
+- `City` advances the saved clock. `Sky` (on the environment) reads the time
+  and sets the sky's colours. `Sun` (on the sun) turns and tints its own
   light. A script can only change its own entity's light, and environment
   fields must be written as full `this.environment.…` paths.
 - `tools/textures.py` draws surface textures as greyscale detail; the GLB

@@ -60,7 +60,7 @@ hold:E
 wait:0.7
 release:E
 shot:street-day
-key:F
-wait:12
+set:second_of_day=82800
+wait:0.1
 expect:daylight<0.1
 shot:street-night

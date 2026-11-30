@@ -214,7 +214,11 @@ expect:printed=level
 shot:level-up
 click:dialog-button
 expect:dialog=0
-wait:16
-expect:year>=2
+wait:4
+set:month=12
+set:day=31
+set:second_of_day=86399
+wait:0.1
+expect:year=2
 expect:population>=20
 expect:goals_done>=3
