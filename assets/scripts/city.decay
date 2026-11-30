@@ -1903,6 +1903,12 @@ script City {
     fn spread_cover() {
         smoke_sources = [];
         smoke_refresh = 0.0;
+        power_sources = [];
+        water_sources = [];
+        utility_stock = [:];
+        var consumers: List<number> = [];
+        var power_capacity = 0.0;
+        var water_capacity = 0.0;
         for c in 0..(SIZE * SIZE) { cover[c] = 0.0; }
         for p in 0..(SIZE * SIZE) {
             if owner(p) != p { continue; }
@@ -1911,14 +1917,29 @@ script City {
                 smoke_sources.push(p);
                 spread_smoke(p);
             }
+            if is_zone(k) && level[p] > 0.0 { consumers.push(p); }
             let flag = flag_of(k);
             if flag == 0.0 { continue; }
+            if flag == HAS_POWER || flag == HAS_WATER {
+                let output = utility_output(k, p);
+                utility_stock[p] = output;
+                if flag == HAS_WATER {
+                    water_sources.push(p);
+                    water_capacity += output;
+                } else {
+                    power_sources.push(p);
+                    power_capacity += output;
+                }
+            }
             var extra_x = 0.0;
             var extra_z = 0.0;
             if footprint[p] == 1.0 || footprint[p] == 3.0 { extra_x = 1.0; }
             if footprint[p] == 2.0 || footprint[p] == 3.0 { extra_z = 1.0; }
             spread_flag(p, flag, reach_of(k), extra_x, extra_z);
         }
+        Game.power_capacity = power_capacity;
+        Game.water_capacity = water_capacity;
+        distribute_utilities(consumers);
     }
 
     fn utility_output(k: number, c: number) -> number {
@@ -1979,35 +2000,16 @@ script City {
         return need - remaining;
     }
 
-    fn count_utilities() {
-        power_sources = [];
-        water_sources = [];
-        utility_stock = [:];
+    fn distribute_utilities(consumers: List<number>) {
         power_short = [:];
         water_short = [:];
-        var power_capacity = 0.0;
-        var water_capacity = 0.0;
-        for c in 0..(SIZE * SIZE) {
-            let k = kind[c];
-            if k != POWER && k != WIND && k != TOWER { continue; }
-            let output = utility_output(k, c);
-            utility_stock[c] = output;
-            if k == TOWER {
-                water_sources.push(c);
-                water_capacity += output;
-            } else {
-                power_sources.push(c);
-                power_capacity += output;
-            }
-        }
         var power_demand = 0.0;
         var water_demand = 0.0;
         var power_delivered = 0.0;
         var water_delivered = 0.0;
-        for c in 0..(SIZE * SIZE) {
+        for c in consumers {
             let k = kind[c];
             let lv = level[c];
-            if !is_zone(k) || lv == 0.0 || owner(c) != c { continue; }
             let tiles = property_cells(c).length;
             let power = utility_demand(k, lv, HAS_POWER) * tiles;
             let water = utility_demand(k, lv, HAS_WATER) * tiles;
@@ -2020,8 +2022,6 @@ script City {
             power_delivered += fed_power;
             water_delivered += fed_water;
         }
-        Game.power_capacity = power_capacity;
-        Game.water_capacity = water_capacity;
         Game.power_demand = power_demand;
         Game.water_demand = water_demand;
         Game.power_delivered = power_delivered;
@@ -2246,7 +2246,11 @@ script City {
                     else { marker = World.spawn(this.cursor); }
                     marker.transform.position = cell_position(c);
                     marker.transform.position.y = 0.03;
-                    if style == 5.0 || style == 6.0 { marker.transform.position.y = 0.55; }
+                    if style == 5.0 { marker.transform.position.y = 0.55; }
+                    if style == 6.0 {
+                        marker.transform.position.y = roof(level[owner(c)]) + 0.1;
+                        marker.transform.rotation = Quat(x: 0.0, y: 0.3826834, z: 0.0, w: 0.9238795);
+                    }
                     map_cells[c] = marker;
                 }
                 map_styles[c] = style;
@@ -2279,7 +2283,6 @@ script City {
         var upkeep = 0.0;
         for k in 0..19 { counts[k] = 0.0; }
         spread_cover();
-        count_utilities();
         for c in 0..(SIZE * SIZE) {
             let k = kind[c];
             let lv = level[c];
@@ -2335,11 +2338,7 @@ script City {
         Game.services = counts[CLINIC] + counts[SCHOOL] + counts[POLICE] + counts[FIRE] + counts[HOSPITAL];
         Game.jobless = max(0.0, population - Game.jobs);
         feelings(homes_built, green, health, schooled, safe, fire);
-        // Not everyone works (children, the retired), so a borough wants a
-        // quarter more residents than it has jobs, plus a few who would move
-        // in anyway: more where there is green space, and more again, or
-        // fewer, as residents are happy or not.
-        Game.want_homes = Game.jobs * 1.25 + 8.0 + Game.parks * 2.0 + (Game.happiness - 50.0) * 0.3 - population;
+        update_home_demand();
         Game.want_shops = population * 0.3 - shop;
         Game.want_works = population * 0.5 + 6.0 - works - service_jobs * 0.5;
         // Taxes from residents and jobs, less upkeep on everything built.
@@ -2349,6 +2348,13 @@ script City {
         mark_trouble();
         check_level();
         check_goal();
+    }
+
+    fn update_home_demand() {
+        // Children and retired people bring the resident-to-job ratio up.
+        // Green space and happiness also attract households.
+        Game.want_homes = Game.jobs * 1.25 + 8.0 + Game.parks * 2.0
+            + (Game.happiness - 50.0) * 0.3 - Game.population;
     }
 
     // Public spaces and occupied shops get seating as well as lamps.
@@ -2758,7 +2764,8 @@ script City {
     }
 
     fn end_month() {
-        count();
+        // Edits and growth have already counted the current land. Month-end
+        // changes the economy and mood, so only refresh growth and goals.
         Game.money = Game.money + Game.income;
         // Happiness moves a third of the way to how residents feel.
         let before = Game.happiness;
@@ -2766,6 +2773,10 @@ script City {
         Game.trend = 0.0;
         if Game.happiness > before + 0.5 { Game.trend = 1.0; }
         if Game.happiness < before - 0.5 { Game.trend = -1.0; }
+        update_home_demand();
+        map_dirty = true;
+        mark_trouble();
+        check_goal();
         Game.month += 1.0;
         if Game.month > 12.0 {
             Game.month = 1.0;
