@@ -122,6 +122,14 @@ def roof():
     return image(shade, "roof")
 
 
+def timber():
+    # Broad, soft clapboard courses stay legible when a cottage is small.
+    def shade(u, v, r):
+        seam = (v * 5) % 1
+        return 0.88 + min(1, seam * 3) * 0.095 + r.random() * 0.02
+    return image(shade, "timber")
+
+
 def concrete():
     blobs = value_noise(random.Random("concrete"), 5)
 
@@ -149,12 +157,13 @@ def library():
     """Each material that carries a texture: its picture and how it tiles."""
     pictures = {
         "grass": grass(), "asphalt": asphalt(), "paving": paving(), "brick": brick(),
-        "plaster": plaster(), "roof": roof(), "concrete": concrete(),
+        "plaster": plaster(), "roof": roof(), "concrete": concrete(), "timber": timber(),
     }
     uses = {
         "grass": ("grass", 0.5), "park-grass": ("grass", 1.5), "lot-homes": ("grass", 1.5),
         "asphalt": ("asphalt", 2.0), "kerb": ("paving", 2.0), "path": ("paving", 4.0),
         "wall-brick": ("brick", 4.0),
+        **dict.fromkeys(("timber-red", "timber-ochre", "timber-sage"), ("timber", 1.3)),
         "wall-cream": ("plaster", 2.0), "wall-sand": ("plaster", 2.0), "wall-rose": ("plaster", 2.0),
         "wall-white": ("plaster", 2.0), "wall-stone": ("plaster", 2.0), "plant-wall": ("plaster", 2.0),
         "roof-terracotta": ("roof", 5.0), "roof-slate": ("roof", 5.0), "roof-plum": ("roof", 5.0),

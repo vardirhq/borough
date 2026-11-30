@@ -1,0 +1,29 @@
+# Both cottage variants grow next to the same road and face it. Stop at
+# single-cell lots here to capture their details separately from larger homes.
+wait:0.2
+key:P
+key:B
+key:Digit2
+key:Enter
+key:ArrowRight
+key:Enter
+key:Digit3
+key:ArrowUp
+key:Enter
+key:ArrowLeft
+key:Enter
+key:Digit4
+key:ArrowRight
+key:ArrowRight
+key:ArrowDown
+key:ArrowDown
+key:Enter
+key:P
+wait:1.5
+expect:buildings=2
+expect:multi_buildings=0
+key:Digit1
+hold:E
+wait:0.9
+release:E
+shot:timber-street

@@ -7,16 +7,16 @@
       "model": "models/buildings/homes-1-1.glb",
       "prefab": "prefabs/homes-1-1.prefab",
       "min": [
-        -0.2664,
+        -0.2911,
         0.0,
-        -0.2231
+        -0.415
       ],
       "max": [
-        0.3778,
-        0.5171,
-        0.3578
+        0.3735,
+        0.5382,
+        0.3235
       ],
-      "triangles": 164
+      "triangles": 382
     },
     {
       "name": "homes-1-2",
@@ -24,16 +24,16 @@
       "model": "models/buildings/homes-1-2.glb",
       "prefab": "prefabs/homes-1-2.prefab",
       "min": [
-        -0.2003,
+        -0.3849,
         0.0,
-        -0.2402
+        -0.415
       ],
       "max": [
-        0.3696,
-        0.5172,
-        0.3496
+        0.3837,
+        0.4749,
+        0.3359
       ],
-      "triangles": 164
+      "triangles": 382
     },
     {
       "name": "homes-2-1",
@@ -41,16 +41,16 @@
       "model": "models/buildings/homes-2-1.glb",
       "prefab": "prefabs/homes-2-1.prefab",
       "min": [
-        -0.425,
+        -0.4102,
         0.0,
-        -0.44
+        -0.41
       ],
       "max": [
-        0.425,
-        0.7576,
-        0.44
+        0.4094,
+        0.6891,
+        0.345
       ],
-      "triangles": 264
+      "triangles": 718
     },
     {
       "name": "homes-2-2",
@@ -58,16 +58,16 @@
       "model": "models/buildings/homes-2-2.glb",
       "prefab": "prefabs/homes-2-2.prefab",
       "min": [
-        -0.425,
+        -0.4102,
         0.0,
-        -0.44
+        -0.41
       ],
       "max": [
-        0.425,
-        0.747,
-        0.44
+        0.4102,
+        0.7291,
+        0.345
       ],
-      "triangles": 392
+      "triangles": 718
     },
     {
       "name": "homes-3-1",
@@ -313,16 +313,16 @@
       "model": "models/large/homes-wide.glb",
       "prefab": "prefabs/homes-wide.prefab",
       "min": [
-        -0.9,
+        -0.89,
         0.0,
         -0.43
       ],
       "max": [
-        0.9,
-        0.99,
+        0.89,
+        0.8497,
         0.43
       ],
-      "triangles": 584
+      "triangles": 714
     },
     {
       "name": "homes-square",
@@ -330,16 +330,16 @@
       "model": "models/large/homes-square.glb",
       "prefab": "prefabs/homes-square.prefab",
       "min": [
-        -0.9,
+        -0.89,
         0.0,
         -0.89
       ],
       "max": [
-        0.9,
-        0.99,
+        0.89,
+        0.8497,
         0.89
       ],
-      "triangles": 776
+      "triangles": 882
     },
     {
       "name": "shops-wide",
