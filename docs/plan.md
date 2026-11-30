@@ -97,6 +97,13 @@ requirement. Finished properties with their basic services in place are left
 unmarked. Use Look on a waiting property to see its current blocker.
 The borough report shows monthly tax income and upkeep alongside net cash flow.
 
+### Residential architecture
+
+Early homes use red and ochre timber, pitched roofs, cream window frames,
+and small street-facing paths and gardens. Terraces step their rooflines and
+larger homes share garden space. The game chooses from the same deterministic
+catalogue as before, and the frontage turns to face the serving road.
+
 ### Larger lots
 
 Lots size themselves as zones grow. Borough tries a 2 × 2 property first,

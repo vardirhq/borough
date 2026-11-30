@@ -59,6 +59,11 @@ MATERIALS = {
     "wall-brick": Material("#b5654a", 0.9),
     "wall-white": Material("#eef1f3", 0.8),
     "wall-stone": Material("#d5d0c4", 0.85),
+    "timber-red": Material("#ac483d", 0.88),
+    "timber-ochre": Material("#deb166", 0.88),
+    "timber-sage": Material("#729791", 0.88),
+    "timber-trim": Material("#f8eddc", 0.82),
+    "garden-berry": Material("#db7280", 0.88),
     "concrete": Material("#b8b2a6", 0.9),
     "concrete-dark": Material("#8f877b", 0.9),
     "metal": Material("#9aa3ab", 0.5, 0.4),
@@ -167,35 +172,75 @@ def tree(mesh, x, z, scale=1.0):
 
 # --- Homes ------------------------------------------------------------------
 
-def home_1(mesh, r):
-    """A cottage: one room under a pitched roof, a garden tree."""
-    w, d, h = r.uniform(0.42, 0.52), r.uniform(0.36, 0.44), r.uniform(0.26, 0.32)
-    wall, roof = r.choice(WALLS["homes"]), r.choice(ROOFS)
-    cx = r.uniform(-0.06, 0.06)
-    mesh.box(wall, (cx, h / 2, 0.02), (w, h, d), bevel=0.01)
-    mesh.wedge(roof, (cx, h + 0.1, 0.02), (w + 0.06, 0.2, d + 0.06), rotation=(0, 90, 0))
-    if r.random() < 0.6:
-        mesh.box("wall-brick", (cx + w * 0.28, h + 0.17, 0.02), (0.05, 0.14, 0.05))
-    door(mesh, cx, 0.02, d)
-    windows(mesh, cx, 0.02, w, d, h * 0.6, 0.08, 2, faces="NS")
-    tree(mesh, 0.3 * r.choice((-1, 1)), 0.28, r.uniform(0.8, 1.1))
+def timber_gable(mesh, wall, roof, x, z, width, depth, eaves, rise, *, base=0):
+    """Painted boards continue into the gable under two thin roof slopes."""
+    mesh.box(wall, (x, (base + eaves) / 2, z), (width, eaves - base, depth), bevel=0.006)
+    mesh.wedge(wall, (x, eaves + rise / 2, z), (width, rise, depth))
+    run = width / 2
+    extra = 0.024
+    pitch = math.degrees(math.atan2(rise, run))
+    length = (run + extra) / math.cos(math.radians(pitch))
+    for side in (-1, 1):
+        mesh.box(roof, (x + side * (run + extra) / 2,
+                        eaves + rise / 2 - rise * extra / (2 * run) + 0.007, z),
+                 (length + 0.008, 0.025, depth + 0.05), rotation=(0, 0, -side * pitch))
 
 
-def home_2(mesh, r):
-    """A terrace: two or three narrow houses sharing a roof line."""
-    count = r.choice((2, 3))
-    d, h = r.uniform(0.4, 0.48), r.uniform(0.5, 0.6)
-    unit = FOOT / count
-    roof = r.choice(ROOFS)
-    for i in range(count):
-        x = -FOOT / 2 + unit * (i + 0.5)
-        wall = r.choice(WALLS["homes"])
-        hi = h + r.uniform(-0.03, 0.03)
-        mesh.box(wall, (x, hi / 2, 0.0), (unit - 0.01, hi, d), bevel=0.008)
-        door(mesh, x - unit * 0.2, 0.0, d, width=0.08)
-        windows(mesh, x + unit * 0.12, 0.0, unit * 0.5, d, hi * 0.35, 0.09, 1, faces="NS")
-        windows(mesh, x, 0.0, unit, d, hi * 0.75, 0.09, 2, faces="NS")
-    mesh.wedge(roof, (0, h + 0.09, 0.0), (d + 0.06, 0.18, FOOT + 0.02))
+def timber_front(mesh, x, z, width, depth, eaves, *, floors=1):
+    """Cream frames and warm windows give even a small frontage a clear face."""
+    front = z - depth / 2
+    height = 0.155 if floors == 1 else 0.21
+    mesh.box("timber-trim", (x, height / 2, front - 0.008), (0.112, height, 0.016))
+    mesh.box("door", (x, (height - 0.018) / 2, front - 0.018), (0.079, height - 0.018, 0.009))
+    mesh.box("kerb", (x, 0.019, front - 0.038), (0.13, 0.038, 0.061))
+    for side in (-1, 1):
+        wx = x + side * width * 0.29
+        for floor in range(floors):
+            y = eaves * (0.55 if floors == 1 else (0.31 + 0.36 * floor))
+            mesh.box("timber-trim", (wx, y, front - 0.006), (0.094, 0.105, 0.012))
+            mesh.box("glass", (wx, y + 0.003, front - 0.014), (0.070, 0.075, 0.008))
+    windows(mesh, x, z, width, depth, eaves * 0.58, 0.077, 2, faces="ESW", size=0.068)
+
+
+def garden_box(mesh, x, z, width):
+    mesh.box("bench", (x, 0.022, z), (width, 0.044, 0.087))
+    mesh.box("tree-dark", (x, 0.054, z), (width - 0.016, 0.028, 0.067), bevel=0.008)
+    for offset in (-0.26, 0.0, 0.26):
+        mesh.sphere("garden-berry", (x + width * offset, 0.075, z), 0.016, rings=2, segments=5)
+
+
+def home_1(mesh, r, variant):
+    """A steep red cottage or a broader ochre home with a side porch."""
+    if variant == 1:
+        x, z, width, depth, eaves, rise = -0.05, 0.035, 0.41, 0.40, 0.28, 0.24
+        wall, roof = "timber-red", "roof-slate"
+        mesh.box("wall-brick", (0.035, 0.414, 0.115), (0.060, 0.19, 0.06))
+        tree(mesh, 0.31, 0.26, r.uniform(0.8, 1.04))
+    else:
+        x, z, width, depth, eaves, rise = -0.055, 0.03, 0.52, 0.35, 0.32, 0.135
+        wall, roof = "timber-ochre", "roof-terracotta"
+        mesh.box("timber-trim", (0.284, 0.103, 0.011), (0.145, 0.206, 0.22))
+        mesh.box(roof, (0.285, 0.214, 0.011), (0.197, 0.023, 0.27), rotation=(0, 0, -12))
+        mesh.box("glass", (0.284, 0.13, -0.104), (0.079, 0.076, 0.008))
+        tree(mesh, -0.315, 0.266, r.uniform(0.8, 1.04))
+    timber_gable(mesh, wall, roof, x, z, width, depth, eaves, rise)
+    timber_front(mesh, x, z, width, depth, eaves)
+    mesh.box("path", (x, 0.005, -0.29), (0.105, 0.010, 0.25))
+    garden_box(mesh, 0.26, -0.289, 0.19)
+
+
+def home_2(mesh, _r, variant):
+    """Two colorful timber homes, stepped for a broken street roofline."""
+    colors = ("timber-red", "timber-ochre") if variant == 1 else ("timber-sage", "timber-red")
+    heights = (0.52, 0.43) if variant == 1 else (0.44, 0.56)
+    for i, x in enumerate((-0.201, 0.201)):
+        wall = colors[i]
+        roof, rise = ("roof-slate", 0.15) if wall != "timber-ochre" else ("roof-terracotta", 0.12)
+        z = 0.04 + 0.04 * i
+        timber_gable(mesh, wall, roof, x, z, 0.348, 0.48, heights[i], rise)
+        timber_front(mesh, x, z, 0.348, 0.48, heights[i], floors=2)
+        mesh.box("path", (x, 0.006, -0.31), (0.105, 0.012, 0.2))
+    garden_box(mesh, 0.0, -0.27, 0.17)
 
 
 def home_3(mesh, r):
@@ -630,21 +675,42 @@ SERVICES = {
 GROUND_SIZE = 24
 
 
+def large_homes(mesh, square):
+    """A compact pair for two tiles, or a shared courtyard for four tiles."""
+    width, depth = 1.78, 1.78 if square else 0.86
+    mesh.box("park-grass", (0, 0.021, 0), (width, 0.042, depth), bevel=0.016)
+    z = 0.08 if not square else -0.18
+    for x, wall, eaves, rise, roof in (
+        (-0.4, "timber-red", 0.62, 0.21, "roof-slate"),
+        (0.4, "timber-ochre" if square else "timber-sage", 0.53, 0.18, "roof-terracotta"),
+    ):
+        house_depth = 0.75 if square else 0.51
+        timber_gable(mesh, wall, roof, x, z, 0.65, house_depth, eaves, rise, base=0.042)
+        timber_front(mesh, x, z, 0.65, house_depth, eaves, floors=2)
+        front = z - house_depth / 2
+        path_length = depth / 2 + front
+        mesh.box("path", (x, 0.024, front - path_length / 2), (0.13, 0.006, path_length))
+    garden_box(mesh, 0, -depth / 2 + 0.12, 0.36)
+    if square:
+        mesh.box("path", (0, 0.024, 0.49), (0.81, 0.006, 0.40), bevel=0.016)
+        mesh.box("bench", (0, 0.095, 0.58), (0.32, 0.075, 0.088), bevel=0.008)
+        for x in (-0.66, 0.66):
+            tree(mesh, x, 0.61, 1.3)
+
+
 def large_building(mesh, zone, square):
     """A purpose-built two- or four-cell building, centered and facing north."""
+    if zone == "homes":
+        large_homes(mesh, square)
+        return
     width = 1.70
     depth = 1.60 if square else 0.68
-    wall = {"homes": "wall-cream", "shops": "wall-white", "works": "concrete"}[zone]
-    height = {"homes": 0.85, "shops": 0.55, "works": 0.65}[zone]
+    wall = {"shops": "wall-white", "works": "concrete"}[zone]
+    height = {"shops": 0.55, "works": 0.65}[zone]
     mesh.box("grass-edge", (0, 0.035, 0), (1.80, 0.07, 1.78 if square else 0.86))
     mesh.box(wall, (0, 0.07 + height / 2, 0), (width, height, depth), bevel=0.02)
     mesh.box("roof-flat", (0, 0.07 + height + 0.035, 0), (width + 0.04, 0.07, depth + 0.04))
-    if zone == "homes":
-        for floor_no in range(2):
-            windows(mesh, 0, 0, width, depth, 0.29 + floor_no * 0.32, 0.12, 7)
-        for x in (-0.52, 0, 0.52):
-            door(mesh, x, 0, depth, width=0.13, height=0.23)
-    elif zone == "shops":
+    if zone == "shops":
         windows(mesh, 0, 0, width, depth, 0.32, 0.22, 7, faces="N", material="glass-light", size=0.16)
         mesh.box("awning-red", (0, 0.60, -depth / 2 - 0.045), (1.50, 0.05, 0.12))
         door(mesh, 0, 0, depth, width=0.15, height=0.24)
@@ -673,7 +739,10 @@ def catalogue():
             for variant in range(1, VARIANTS + 1):
                 name = f"{zone}-{density}-{variant}"
                 build = BUILDERS[(zone, density)]
-                items.append((name, "buildings", lambda m, n=name, b=build: b(m, rng_for(n))))
+                if zone == "homes" and density < 3:
+                    items.append((name, "buildings", lambda m, n=name, b=build, v=variant: b(m, rng_for(n), v)))
+                else:
+                    items.append((name, "buildings", lambda m, n=name, b=build: b(m, rng_for(n))))
     for zone in ZONES:
         for shape in ("wide", "square"):
             items.append((f"{zone}-{shape}", "large", lambda m, z=zone, q=shape == "square": large_building(m, z, q)))
