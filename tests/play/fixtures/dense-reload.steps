@@ -1,0 +1,31 @@
+# The fixture opens a full 24×24 city from a v2 save.
+wait:0.8
+expect:restored=1
+expect:roads=144
+expect:population=7392
+expect:jobs=2934
+expect:expenses>0
+expect:income>0
+expect:level=5
+expect:year=94
+expect:goal=16
+expect:goal_target=10
+expect:money=1543133
+# Edit a road and verify that the post-edit recount is saved.
+key:Digit7
+set:cursor_x=10
+set:cursor_z=4
+key:Enter
+wait:0.8
+expect:roads=143
+expect:can_undo=1
+expect:money=1543131
+key:L
+wait:0.8
+expect:restored=1
+expect:roads=143
+expect:population=7392
+expect:jobs=2934
+expect:money=1543131
+key:R
+expect:report=1
