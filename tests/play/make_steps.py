@@ -169,3 +169,14 @@ Run("Busy skyline: a plant at the bottom left keeps its plume even with twelve",
     .row("power", 12, 12, 16) \
     .then("expect:plants=13", "expect:smoke_emitters=13", "shot:edge-plume") \
     .write("smoke-screen-edge")
+
+street = Run("A short high street grows both small shop styles beside a park and plaza.",
+             "Switch to Look and zoom in so the frontages and public spaces are visible.")
+street.then("key:P", "key:B", "set:level=2") \
+    .row("road", 10, 14, 12).row("clear", 10, 13, 13).row("homes", 10, 13, 13) \
+    .row("clear", 12, 13, 11).row("shops", 12, 13, 11).row("power", 12, 12, 17) \
+    .row("park", 11, 11, 11).then("click:menu-leisure", "click:item-plaza")
+street.go(14, 11)
+street.then("key:Enter", "expect:parks=2", "key:P", "wait:4", "expect:population=16",
+            "expect:buildings=6", "expect:jobs=10", "key:Digit1", "hold:E",
+            "wait:0.55", "release:E", "shot:high-street").write("timber-high-street")

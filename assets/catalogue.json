@@ -109,16 +109,16 @@
       "model": "models/buildings/shops-1-1.glb",
       "prefab": "prefabs/shops-1-1.prefab",
       "min": [
-        -0.2905,
+        -0.41,
         0.0,
-        -0.2889
+        -0.415
       ],
       "max": [
-        0.2905,
-        0.4356,
-        0.278
+        0.41,
+        0.5644,
+        0.315
       ],
-      "triangles": 92
+      "triangles": 436
     },
     {
       "name": "shops-1-2",
@@ -126,16 +126,16 @@
       "model": "models/buildings/shops-1-2.glb",
       "prefab": "prefabs/shops-1-2.prefab",
       "min": [
-        -0.3079,
+        -0.41,
         0.0,
-        -0.3029
+        -0.415
       ],
       "max": [
-        0.3079,
-        0.4233,
-        0.292
+        0.41,
+        0.5101,
+        0.305
       ],
-      "triangles": 92
+      "triangles": 466
     },
     {
       "name": "shops-2-1",
@@ -143,16 +143,16 @@
       "model": "models/buildings/shops-2-1.glb",
       "prefab": "prefabs/shops-2-1.prefab",
       "min": [
-        -0.4393,
+        -0.43,
         0.0,
-        -0.3727
+        -0.44
       ],
       "max": [
-        0.4393,
-        0.6833,
-        0.2818
+        0.43,
+        0.7691,
+        0.39
       ],
-      "triangles": 248
+      "triangles": 700
     },
     {
       "name": "shops-2-2",
@@ -160,16 +160,16 @@
       "model": "models/buildings/shops-2-2.glb",
       "prefab": "prefabs/shops-2-2.prefab",
       "min": [
-        -0.4238,
+        -0.43,
         0.0,
-        -0.3683
+        -0.44
       ],
       "max": [
-        0.4238,
-        0.6319,
-        0.2774
+        0.43,
+        0.7691,
+        0.39
       ],
-      "triangles": 248
+      "triangles": 700
     },
     {
       "name": "shops-3-1",
@@ -349,14 +349,14 @@
       "min": [
         -0.9,
         0.0,
-        -0.445
+        -0.43
       ],
       "max": [
         0.9,
-        0.69,
+        0.8301,
         0.43
       ],
-      "triangles": 176
+      "triangles": 868
     },
     {
       "name": "shops-square",
@@ -366,14 +366,14 @@
       "min": [
         -0.9,
         0.0,
-        -0.905
+        -0.89
       ],
       "max": [
         0.9,
-        0.69,
+        0.8301,
         0.89
       ],
-      "triangles": 176
+      "triangles": 1130
     },
     {
       "name": "works-wide",
@@ -914,10 +914,10 @@
       ],
       "max": [
         0.45,
-        0.3881,
+        0.4272,
         0.45
       ],
-      "triangles": 296
+      "triangles": 540
     },
     {
       "name": "woods-1",
@@ -1424,10 +1424,10 @@
       ],
       "max": [
         0.45,
-        0.3234,
+        0.329,
         0.45
       ],
-      "triangles": 468
+      "triangles": 992
     },
     {
       "name": "tree",

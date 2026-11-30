@@ -74,7 +74,7 @@ wondering why land does not grow.
 
 - [x] Establish the first Scandinavian residential styles with painted timber,
   pitched roofs, cottage gardens and larger homes with shared yards.
-- [ ] Carry that art direction into shops, greenery and public spaces.
+- [x] Carry that style into early commercial streets, market halls, parks and plazas.
 - [ ] Extend the generated catalogue with distinct, deterministic silhouettes
   and contextual variation; keep the catalogue and draw count within measured
   budgets. Regenerate assets and visually inspect variants and orientations.

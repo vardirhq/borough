@@ -97,12 +97,16 @@ requirement. Finished properties with their basic services in place are left
 unmarked. Use Look on a waiting property to see its current blocker.
 The borough report shows monthly tax income and upkeep alongside net cash flow.
 
-### Residential architecture
+### Neighborhood architecture
 
 Early homes use red and ochre timber, pitched roofs, cream window frames,
 and small street-facing paths and gardens. Terraces step their rooflines and
 larger homes share garden space. The game chooses from the same deterministic
 catalogue as before, and the frontage turns to face the serving road.
+Early shops use striped awnings and timber or painted fronts. Larger shop
+lots grow covered markets, with outdoor stalls on the square lots. Parks
+have garden beds and ponds, and plazas have stone fountains and lamps.
+These details come with the buildings and spaces as they are built.
 
 ### Larger lots
 
