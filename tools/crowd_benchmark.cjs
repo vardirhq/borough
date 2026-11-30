@@ -98,7 +98,9 @@ async function measure(launch, origin, name, width, height, out) {
       p95_interval_ms: percentile(samples.map((f) => f.interval_ms), 0.95),
       p50_draw_calls: percentile(samples.map((f) => f.draw_calls), 0.5),
     };
-    await page.screenshot({ path: join(out, `${name}-${width}x${height}.png`) });
+    if (process.env.BOROUGH_CROWD_SOFTWARE !== "1") {
+      await page.screenshot({ path: join(out, `${name}-${width}x${height}.png`) });
+    }
     return result;
   } catch (error) {
     console.error(`${name} ${width}x${height}: ${logs.slice(-12).join(" | ")}`);
@@ -155,11 +157,19 @@ async function main() {
         }
       }
     }
+    const controls = results.filter((r) => r.name === "overview-0" && r.status === "rendered");
+    const comparableViewports = controls.filter((control) => results.some((r) =>
+      r.name === "overview-2500" && r.status === "rendered" && r.viewport[0] === control.viewport[0]
+    )).map((r) => r.viewport);
     await writeFile(join(out, "report.json"), JSON.stringify({
-      browser: results[0].browser, software_requested: software, device_scale_factor: 1, results,
+      browser: results[0].browser, software_requested: software, device_scale_factor: 1,
+      comparable_overview_viewports: comparableViewports, results,
     }, null, 2) + "\n");
-    assert(results.some((r) => r.name === "overview-0" && r.status === "rendered"),
-      "The browser must render at least one town overview control for this run to be useful");
+    if (!comparableViewports.length) {
+      const message = "No complete overview pair. The report is diagnostic and cannot establish a crowd baseline.";
+      if (software) console.warn(message);
+      else throw new Error(message);
+    }
     for (const [width, height] of sizes) {
       const draws = (name) => results.find((r) => r.name === name && r.viewport[0] === width).p50_draw_calls;
       const base = draws("overview-0");

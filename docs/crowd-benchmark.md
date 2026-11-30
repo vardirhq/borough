@@ -19,9 +19,10 @@ and shadows as the existing stress scene.
 
 The Borough workflow runs this benchmark when a benchmark tool or the engine
 pin changes in a PR. A manual workflow run also produces the
-`borough-crowd-<run-id>` artifact with raw samples and captures at 1280 × 720
-and 390 × 844. CI uses headless Chromium with software WebGPU. Its frame
-intervals describe that runner, and a phone-sized viewport keeps its CSS-pixel
+`borough-crowd-<run-id>` artifact with raw samples at 1280 × 720 and
+390 × 844. Visual proof comes from the native captures in the Borough shots
+artifact. CI uses headless Chromium with software WebGPU. Its frame intervals
+describe the runner, and a phone-sized viewport keeps its CSS-pixel
 dimensions.
 
 To run the same fixtures, use the exporter and browser player from Borough’s
@@ -47,9 +48,10 @@ The runner records submitted WebGPU draw calls across the render passes,
 including shadow work, and the time between browser frames with submitted
 draws. A mapped-buffer allocation or lost device instance triggers up to two
 retries in fresh browsers. The raw report preserves the earlier attempts.
-Missing assets, generic timeouts, and a run with no successful overview
-control fail the run. Compare a crowd against its own successful control.
-Intermittent allocation failures can affect the control too, so they alone
+Missing assets and generic timeouts fail the run. Compare a crowd against
+its own successful control. A software run with no complete overview pair
+records diagnostics and a CI warning. A hardware run requires a complete
+pair. Intermittent device failures can affect the control too, so they
 cannot establish an actor limit. After the loading screen leaves, it discards ten warm-up frames and samples thirty. Frame intervals
 include browser overhead and display scheduling. Keep the browser, viewport,
 device scale, and shadow settings fixed when comparing changes. Subtract
