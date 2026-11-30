@@ -425,6 +425,7 @@ script City {
     // Visual construction time by property anchor. Growth is already committed.
     var construction: Map<number, number> = [:];
     var smoke_sources: List<number> = [];
+    var zone_anchors: List<number> = [];
     var power_sources: List<number> = [];
     var water_sources: List<number> = [];
     var utility_stock: Map<number, number> = [:];
@@ -1903,6 +1904,7 @@ script City {
     fn spread_cover() {
         smoke_sources = [];
         smoke_refresh = 0.0;
+        zone_anchors = [];
         power_sources = [];
         water_sources = [];
         utility_stock = [:];
@@ -1917,7 +1919,10 @@ script City {
                 smoke_sources.push(p);
                 spread_smoke(p);
             }
-            if is_zone(k) && level[p] > 0.0 { consumers.push(p); }
+            if is_zone(k) {
+                zone_anchors.push(p);
+                if level[p] > 0.0 { consumers.push(p); }
+            }
             let flag = flag_of(k);
             if flag == 0.0 { continue; }
             if flag == HAS_POWER || flag == HAS_WATER {
@@ -2508,10 +2513,17 @@ script City {
         var waiting_homes = 0.0;
         var waiting_shops = 0.0;
         var waiting_works = 0.0;
-        for c in 0..(SIZE * SIZE) {
+        // Clear old signs for tiles whose plot was removed or merged, then
+        // evaluate only the zone anchors collected during the last recount.
+        for key in marks.keys() {
+            let c = floor(key / 8.0);
+            if is_zone(kind[c]) && owner(c) == c { continue; }
+            World.despawn(marks[key]);
+            marks.remove(key);
+        }
+        for c in zone_anchors {
             let k = kind[c];
-            var why = "";
-            if is_zone(k) && owner(c) == c { why = blocked(c); }
+            let why = blocked(c);
             let waits = why == "wanted" && level[c] == 0.0;
             if waits && k == HOMES { waiting_homes += 1.0; }
             if waits && k == SHOPS { waiting_shops += 1.0; }
@@ -2744,8 +2756,7 @@ script City {
     // One zoned lot that nothing holds back grows a step.
     fn grow() {
         var candidates: List<number> = [];
-        for c in 0..(SIZE * SIZE) {
-            if !is_zone(kind[c]) || owner(c) != c { continue; }
+        for c in zone_anchors {
             if blocked(c) == "" { candidates.push(c); }
         }
         if candidates.length == 0.0 { return; }
