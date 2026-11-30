@@ -7,8 +7,8 @@
 // scaled by how far away the camera is so a drag keeps the ground under the
 // finger at every zoom.
 
-const YAW: number = 0.7853982;     // 45 degrees: streets run corner to corner
-const PITCH: number = 0.9599311;   // 55 degrees down
+shared const CAMERA_YAW: number = 0.7853982;     // 45 degrees: streets run corner to corner
+shared const CAMERA_PITCH: number = 0.9599311;   // 55 degrees down
 const NEAREST: number = 6.0;
 const FARTHEST: number = 34.0;
 const HALF_LAND: number = 12.0;
@@ -23,10 +23,10 @@ script CityCamera {
 
     fn update(dt: number) {
         // Screen right and screen up, as directions on the ground.
-        let right_x = cos(YAW);
-        let right_z = -sin(YAW);
-        let up_x = -sin(YAW);
-        let up_z = -cos(YAW);
+        let right_x = cos(CAMERA_YAW);
+        let right_z = -sin(CAMERA_YAW);
+        let up_x = -sin(CAMERA_YAW);
+        let up_z = -cos(CAMERA_YAW);
         let scale = distance * 0.0016;
 
         // How far the hands moved the view this step, in screen pixels.
@@ -81,17 +81,18 @@ script CityCamera {
 
         Game.camera_target_x = target_x;
         Game.camera_target_z = target_z;
-        let level = cos(PITCH) * distance;
+        Game.camera_distance = distance;
+        let level = cos(CAMERA_PITCH) * distance;
         this.entity.transform.position = Vec3(
-            target_x + sin(YAW) * level,
-            sin(PITCH) * distance,
-            target_z + cos(YAW) * level
+            target_x + sin(CAMERA_YAW) * level,
+            sin(CAMERA_PITCH) * distance,
+            target_z + cos(CAMERA_YAW) * level
         );
         // Turn about the vertical, then tip down: yaw * pitch.
-        let a = sin(YAW / 2.0);
-        let b = cos(YAW / 2.0);
-        let c = sin(-PITCH / 2.0);
-        let d = cos(-PITCH / 2.0);
+        let a = sin(CAMERA_YAW / 2.0);
+        let b = cos(CAMERA_YAW / 2.0);
+        let c = sin(-CAMERA_PITCH / 2.0);
+        let d = cos(-CAMERA_PITCH / 2.0);
         this.entity.transform.rotation = Quat(x: b * c, y: a * d, z: -a * c, w: b * d);
     }
 }
