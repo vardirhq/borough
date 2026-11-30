@@ -267,10 +267,109 @@
             "plaza": "prefabs/plaza.prefab",
             "tree": "prefabs/tree.prefab",
             "mark_water": "prefabs/mark-water.prefab",
-            "handle": "prefabs/handle.prefab"
+            "handle": "prefabs/handle.prefab",
+            "park_spring": "prefabs/park-spring.prefab",
+            "woods_1_spring": "prefabs/woods-1-spring.prefab",
+            "woods_2_spring": "prefabs/woods-2-spring.prefab",
+            "tree_spring": "prefabs/tree-spring.prefab",
+            "park_autumn": "prefabs/park-autumn.prefab",
+            "woods_1_autumn": "prefabs/woods-1-autumn.prefab",
+            "woods_2_autumn": "prefabs/woods-2-autumn.prefab",
+            "tree_autumn": "prefabs/tree-autumn.prefab",
+            "park_winter": "prefabs/park-winter.prefab",
+            "woods_1_winter": "prefabs/woods-1-winter.prefab",
+            "woods_2_winter": "prefabs/woods-2-winter.prefab",
+            "tree_winter": "prefabs/tree-winter.prefab"
           }
         }
       }
+    },
+    {
+      "id": "ground-spring",
+      "name": "ground-spring",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/seasonal/ground-spring.glb",
+          "layer": 0
+        }
+      },
+      "disabled": true
+    },
+    {
+      "id": "ground-autumn",
+      "name": "ground-autumn",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/seasonal/ground-autumn.glb",
+          "layer": 0
+        }
+      },
+      "disabled": true
+    },
+    {
+      "id": "ground-winter",
+      "name": "ground-winter",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/seasonal/ground-winter.glb",
+          "layer": 0
+        }
+      },
+      "disabled": true
     },
     {
       "id": "hud",
@@ -1746,7 +1845,7 @@
         },
         "weave.style": {
           "classes": [
-            "pedestrians-toggle"
+            "report-toggle"
           ]
         }
       },
@@ -1757,7 +1856,7 @@
       "name": "pedestrians-label",
       "components": {
         "sindri.ui.text": {
-          "text": "Pedestrians on",
+          "text": "Walkers on",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -1771,11 +1870,70 @@
         },
         "weave.style": {
           "classes": [
-            "pedestrians-label"
+            "report-toggle-label"
           ]
         }
       },
       "parent": "pedestrians-toggle"
+    },
+    {
+      "id": "seasons-toggle",
+      "name": "seasons-toggle",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Toggle seasons"
+        },
+        "weave.style": {
+          "classes": [
+            "report-toggle"
+          ]
+        }
+      },
+      "parent": "report-head"
+    },
+    {
+      "id": "seasons-label",
+      "name": "seasons-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Seasons on",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-toggle-label"
+          ]
+        }
+      },
+      "parent": "seasons-toggle"
     },
     {
       "id": "report-close",

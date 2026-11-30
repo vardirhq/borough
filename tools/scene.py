@@ -127,7 +127,8 @@ def field(name):
 
 def game_scene(catalogue):
     props = {field(item["name"]): item["prefab"] for item in catalogue["items"]
-             if item["kind"] in ("buildings", "roads", "lots", "ui", "land", "large", "street", "construction") and item["name"] != "ground"}
+             if item["kind"] in ("buildings", "roads", "lots", "ui", "land", "large", "street", "construction", "seasonal")
+             and not item["name"].startswith("ground")}
     entities = [
         environment(sky=True),
         sun(sky=True),
@@ -136,6 +137,8 @@ def game_scene(catalogue):
         {"id": "city", "name": "City", "components": {"sindri.script": {
             "source": "scripts/city.decay", "script": "City", "properties": props}}},
     ]
+    entities += [model(item["name"], item["model"]) | {"disabled": True}
+                 for item in catalogue["items"] if item["name"].startswith("ground-")]
     entities += ui.hud()
     return scene("Borough", entities)
 

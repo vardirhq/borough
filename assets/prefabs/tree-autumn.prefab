@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "tree-autumn"
+  },
+  "entities": [
+    {
+      "id": "tree-autumn",
+      "name": "tree-autumn",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/seasonal/tree-autumn.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}

@@ -85,8 +85,9 @@ wondering why land does not grow.
   over unwanted redevelopment, so a village can remain a village.
 - [x] Add representative pedestrians on developed sidewalks, with quieter
   nights and a separate visibility toggle.
-- [ ] Add richer daily activity, location-aware ambient sound, and seasons and
-  weather as independently switchable, measured additions.
+- [x] Add calendar-driven seasonal scenery with its own visibility toggle.
+- [ ] Add richer daily activity, location-aware ambient sound, and weather as
+  independently switchable, measured additions.
 
 ## 4. Connected, understandable systems
 

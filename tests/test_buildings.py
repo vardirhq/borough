@@ -50,6 +50,13 @@ class Generated(unittest.TestCase):
             self.assertGreater(0.39 + low[2], buildings.ROAD / 2, name)
             self.assertLess(0.39 + high[2], 0.5, name)
 
+    def test_seasonal_models_keep_the_same_bounds_and_triangle_count(self):
+        for season in buildings.SEASON_COLORS:
+            for original in ("ground", "park", "tree", "woods-1", "woods-2"):
+                variant = f"{original}-{season}"
+                for field in ("min", "max", "triangles"):
+                    self.assertEqual(self.entries[original][field], self.entries[variant][field], variant)
+
     def test_sixteen_road_masks(self):
         self.assertEqual(sorted(n for n in self.entries if n.startswith("road-")),
                          sorted(f"road-{m}" for m in range(16)))

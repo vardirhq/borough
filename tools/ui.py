@@ -169,9 +169,12 @@ def hud():
     head = t.add("report-head", ["report-head"], box(), report, 2)
     t.add("report-title", ["report-title"], text("Borough report"), head, 3)
     t.add("report-spacer", ["spacer"], box(), head, 3)
-    walkers = t.add("pedestrians-toggle", ["pedestrians-toggle"],
+    walkers = t.add("pedestrians-toggle", ["report-toggle"],
                     with_button(box(), "Toggle pedestrians"), head, 3)
-    t.add("pedestrians-label", ["pedestrians-label"], text("Pedestrians on"), walkers, 4)
+    t.add("pedestrians-label", ["report-toggle-label"], text("Walkers on"), walkers, 4)
+    seasons = t.add("seasons-toggle", ["report-toggle"],
+                    with_button(box(), "Toggle seasons"), head, 3)
+    t.add("seasons-label", ["report-toggle-label"], text("Seasons on"), seasons, 4)
     t.add("report-close", ["insp-close"], with_button(image("close"), "Close"), head, 3)
     t.add("report-level", ["report-level"], text("Hamlet · 0 of 20 residents to Village"), report, 2)
     t.add("report-lede", ["report-lede"], text("Happiness heading for 60%"), report, 2)

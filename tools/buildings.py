@@ -129,6 +129,17 @@ MATERIALS = {
     "fountain": Material("#bfc6cc", 0.7),
 }
 
+# Same meshes and surface textures in every season. Only the landscape
+# palette changes, so the silhouettes and occupied space stay identical.
+SEASON_COLORS = {
+    "spring": {"grass": "#a8c87e", "grass-edge": "#7b9c5b", "park-grass": "#97b374",
+               "tree": "#eaa5b1", "tree-dark": "#619d50"},
+    "autumn": {"grass": "#b7a36c", "grass-edge": "#87764b", "park-grass": "#b5a469",
+               "tree": "#c86336", "tree-dark": "#e2a143"},
+    "winter": {"grass": "#e0e8e6", "grass-edge": "#9baeb4", "park-grass": "#dde7e6",
+               "tree": "#d4e1df", "tree-dark": "#567779"},
+}
+
 WALLS = {
     "homes": ["wall-cream", "wall-sand", "wall-rose", "wall-brick"],
     "works": ["concrete", "concrete-dark", "wall-brick"],
@@ -920,6 +931,10 @@ def catalogue():
     items.append(("mark-water", "ui", mark_water))
     items.append(("handle", "ui", handle))
     items.append(("ground", "land", lambda m: ground(m, GROUND_SIZE)))
+    landscape = [(name, make) for name, _, make in items
+                 if name in ("ground", "park", "tree", "woods-1", "woods-2")]
+    for season in SEASON_COLORS:
+        items.extend((f"{name}-{season}", "seasonal", make) for name, make in landscape)
     return items
 
 
@@ -953,7 +968,11 @@ def build(out_dir):
         model = out_dir / "models" / folder / f"{name}.glb"
         model.parent.mkdir(parents=True, exist_ok=True)
         used = {m: t for m, t in TEXTURES.items() if m in mesh.groups and mesh.groups[m][2]}
-        mesh.write(model, MATERIALS, name=name, textures=used)
+        materials = MATERIALS
+        if folder == "seasonal":
+            colors = SEASON_COLORS[name.rsplit("-", 1)[1]]
+            materials = MATERIALS | {key: Material(color, MATERIALS[key].roughness) for key, color in colors.items()}
+        mesh.write(model, materials, name=name, textures=used)
         pre = out_dir / "prefabs" / f"{name}.prefab"
         pre.parent.mkdir(parents=True, exist_ok=True)
         pre.write_text(json.dumps(prefab(name, folder), indent=2) + "\n")

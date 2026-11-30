@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "ground-winter"
+  },
+  "entities": [
+    {
+      "id": "ground-winter",
+      "name": "ground-winter",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/seasonal/ground-winter.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}
