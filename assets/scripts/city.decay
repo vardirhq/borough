@@ -77,8 +77,11 @@ const HAS_SMOKE: number = 128.0;
 // A steady westerly wind carries smoke toward the east (+X).
 const WIND_EAST: number = 1.0;
 const SMOKE_REACH: number = 4.0;
-const SMOKE_EMITTER_LIMIT: number = 12.0;
-const PUFFS_PER_STACK: number = 4.0;
+const SMOKE_PUFF_LIMIT: number = 48.0;
+const MAX_PUFFS_PER_STACK: number = 4.0;
+const SMOKE_LIFETIME: number = 3.8;
+// tan(32° / 2), from the camera's vertical field of view in tools/scene.py.
+const CAMERA_VIEW_SLOPE: number = 0.2867454;
 
 shared const MAP_POLLUTION: number = 9.0;
 shared const MAP_GROWTH: number = 10.0;
@@ -133,6 +136,7 @@ state Game {
     var smoke_emitters: number = 0.0;
     var camera_target_x: number = 0.0;
     var camera_target_z: number = 0.0;
+    var camera_distance: number = 26.0;
     var map_growth_waiting: number = 0.0;
     var map_growth_ready: number = 0.0;
     var highlighted_tiles: number = 0.0;
@@ -371,6 +375,7 @@ script City {
     var smoke_sources: List<number> = [];
     var visible_stacks: List<number> = [];
     var smoke_puffs: List<Entity> = [];
+    var puffs_per_stack: number = MAX_PUFFS_PER_STACK;
     var smoke_refresh: number = 0.0;
     // Cars: each drives from `from` towards `to`, `along` of the way there.
     var cars: List<Entity> = [];
@@ -2151,32 +2156,51 @@ script City {
         }
     }
 
-    // The engine's emitter is 2D. Reuse a small pool of low-poly 3D puffs,
-    // letting the nearest chimneys own it in a large borough.
+    // Conservatively frame the plume, including smoke drifting into view from
+    // a chimney just outside it. The renderer clips the individual puffs.
+    fn plume_priority(c: number, aspect: number) -> number {
+        let p = cell_position(c);
+        let dx = p.x + WIND_EAST * SMOKE_REACH * 0.5 - Game.camera_target_x;
+        let dz = p.z - Game.camera_target_z;
+        let along = dx * sin(CAMERA_YAW) + dz * cos(CAMERA_YAW);
+        let across = dx * cos(CAMERA_YAW) - dz * sin(CAMERA_YAW);
+        let height = 1.5;
+        let depth = Game.camera_distance - along * cos(CAMERA_PITCH) - height * sin(CAMERA_PITCH);
+        let up = height * cos(CAMERA_PITCH) - along * sin(CAMERA_PITCH);
+        let radius = 4.0;
+        let h_slope = CAMERA_VIEW_SLOPE * aspect;
+        if depth < -radius { return -1.0; }
+        if abs(across) > depth * h_slope + radius * (1.0 + h_slope) { return -1.0; }
+        if abs(up) > depth * CAMERA_VIEW_SLOPE + radius * (1.0 + CAMERA_VIEW_SLOPE) { return -1.0; }
+        return ((across / aspect) * (across / aspect) + up * up) / max(depth * depth, 1.0);
+    }
+
+    // Give every visible chimney a share before dropping any of them. Only
+    // if there are more chimneys than puffs do the screen edges lose priority.
     fn select_visible_stacks() {
         visible_stacks = [];
-        var distance: List<number> = [];
+        var priorities: List<number> = [];
+        let aspect = max(0.1, Viewport.aspect);
         for c in smoke_sources {
-            let p = cell_position(c);
-            let dx = p.x - Game.camera_target_x;
-            let dz = p.z - Game.camera_target_z;
-            let score = dx * dx + dz * dz;
-            if visible_stacks.length < SMOKE_EMITTER_LIMIT {
+            let score = plume_priority(c, aspect);
+            if score < 0.0 { continue; }
+            if visible_stacks.length < SMOKE_PUFF_LIMIT {
                 visible_stacks.push(c);
-                distance.push(score);
+                priorities.push(score);
             } else {
                 var farthest = 0.0;
-                for i in 1..distance.length {
-                    if distance[i] > distance[farthest] { farthest = i; }
+                for i in 1..priorities.length {
+                    if priorities[i] > priorities[farthest] { farthest = i; }
                 }
-                if score < distance[farthest] {
+                if score < priorities[farthest] {
                     visible_stacks[farthest] = c;
-                    distance[farthest] = score;
+                    priorities[farthest] = score;
                 }
             }
         }
         Game.smoke_emitters = visible_stacks.length;
-        let needed = visible_stacks.length * PUFFS_PER_STACK;
+        puffs_per_stack = min(MAX_PUFFS_PER_STACK, floor(SMOKE_PUFF_LIMIT / max(1.0, visible_stacks.length)));
+        let needed = visible_stacks.length * puffs_per_stack;
         while smoke_puffs.length < needed { smoke_puffs.push(World.spawn(this.smoke_puff)); }
         for i in 0..smoke_puffs.length { World.set_active(smoke_puffs[i], i < needed); }
     }
@@ -2208,11 +2232,13 @@ script City {
                 tip.y * model.transform.scale.y,
                 tip.z * cos(yaw) - tip.x * sin(yaw)
             );
-            for i in 0..PUFFS_PER_STACK {
-                let age = (clock * 0.5 + (c * 0.173) % 1.0 + i / PUFFS_PER_STACK) % 1.0;
-                let puff = smoke_puffs[slot * PUFFS_PER_STACK + i];
-                let size = (0.38 + 1.15 * age) * min(1.0, (1.0 - age) * 4.0);
-                let drift = SMOKE_REACH * age * age;
+            for i in 0..puffs_per_stack {
+                let age = (clock / SMOKE_LIFETIME + (c * 0.173) % 1.0 + i / puffs_per_stack) % 1.0;
+                let puff = smoke_puffs[slot * puffs_per_stack + i];
+                // Ease in and out without ever giving the model a singular transform.
+                let envelope = min(1.0, min(age * 8.0, (1.0 - age) * 4.0));
+                let size = 0.03 + (0.38 + 1.15 * age) * envelope;
+                let drift = SMOKE_REACH * age * (0.35 + 0.65 * age);
                 puff.transform.position = origin + Vec3(WIND_EAST * drift, 0.05 + age * 1.38,
                     sin(age * 7.0 + c) * age * 0.22);
                 puff.transform.scale = Vec3(size, size, size);
