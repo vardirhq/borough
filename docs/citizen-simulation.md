@@ -110,12 +110,13 @@ already make.
 
 ## Time, saves, and performance
 
-**Time.** Borough currently advances the visible day and economic months at
-different rates. The first slice runs routines on the day clock and keeps
-existing economic pacing. It uses relative times such as “today at 16:00.”
-Before adding aging, adopt a consistent relationship between repeated daily
-routines and the calendar. Keep economic settlement on its own configurable
-cadence, and preserve the recorded date when upgrading existing towns.
+**Time.** Borough's saved city clock drives daylight, calendar dates, and
+cash flow. At 1× one real second advances time by one city second. Building
+defaults to 30×, with 120× for fast-forward. Routines and trip progress in the
+first slice will use this clock. The follow card can skip to a resident's next
+scheduled event once these events exist. The clock stays paused while the game
+is closed. Existing towns keep their recorded year and month and start on the
+first day at 07:12 when the old save has no time of day.
 
 **Saves.** Add a versioned citizen snapshot alongside a compatible land
 snapshot. A one-time migration creates households from occupied residential

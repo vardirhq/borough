@@ -6,7 +6,7 @@ set:money=1543753
 set:population=2264
 set:level=5
 set:year=81
-set:speed=4
+set:speed=120
 wait:3
 shot:compact-hud
 click:speed

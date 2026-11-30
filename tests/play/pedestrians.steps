@@ -71,8 +71,8 @@ key:U
 expect:pedestrian_routes=2
 expect:pedestrians=1
 key:Digit1
-key:F
-wait:12
+set:second_of_day=82800
+wait:0.1
 expect:daylight<0.1
 expect:pedestrians=0
 shot:night

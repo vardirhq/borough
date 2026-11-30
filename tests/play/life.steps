@@ -4,8 +4,8 @@
 wait:0.2
 expect:water>10
 expect:trees>3
-expect:hour>6
-expect:hour<9
+expect:second_of_day>25920
+expect:second_of_day<25930
 key:Digit1
 key:Digit2
 key:ArrowDown
@@ -121,5 +121,5 @@ key:F
 wait:3
 expect:buildings>=3
 expect:cars>=2
-expect:hour>9
+expect:second_of_day>26200
 shot:life

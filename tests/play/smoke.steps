@@ -195,7 +195,11 @@ expect:report=1
 key:R
 expect:report=0
 set:money=-900
-set:speed=4
-wait:40
-expect:year>=2
+set:speed=120
+set:month=12
+set:day=31
+set:second_of_day=86399
+wait:0.1
+expect:year=2
+expect:money<0
 expect:dialog=0

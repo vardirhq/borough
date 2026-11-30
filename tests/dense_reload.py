@@ -41,6 +41,7 @@ def prepare(project):
         Save.set_text("borough.land.v2", "{snapshot}");
         Save.set_number("borough.money", 1543133.0);
         Save.set_number("borough.year", 94.0);
+        Save.set_number("borough.month", 11.0);
         Save.set_number("borough.level", 5.0);
         Save.set_number("borough.goal", 16.0);
         Scene.go("borough.scene");
