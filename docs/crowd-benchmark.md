@@ -1,0 +1,56 @@
+# Borough crowd rendering benchmark
+
+This benchmark measures the cost of drawing a crowd in the pinned Sindri web
+player. It uses Borough’s actual walker and car meshes on the existing dense
+24 × 24 stress town. Each crowd is 80% walkers and 20% cars, spread along road
+tiles at repeatable positions.
+
+| Camera | Authored actors per scene | Question |
+| --- | --- | --- |
+| Town overview | 0, 250, 1,000, 2,500 | How much work does the rendered crowd add as it gets larger? |
+| Close street | 0, 2,500 | How much crowd work does narrowing the view remove? |
+
+The scene generator creates isolated projects under the requested output
+directory. The actors are static and there is no game HUD, traffic simulation,
+or character animation in these fixtures. Each image uses the same lighting
+and shadows as the existing stress scene.
+
+## Run it
+
+The Borough workflow runs this benchmark when a benchmark tool or the engine
+pin changes in a PR. A manual workflow run also produces the
+`borough-crowd-<run-id>` artifact with raw samples and captures at 1280 × 720
+and 390 × 844. CI uses headless Chromium with software WebGPU. Its frame
+intervals describe that runner, and a phone-sized viewport keeps its CSS-pixel
+dimensions.
+
+To run the same fixtures, use the exporter and browser player from Borough’s
+engine pin. Set `SINDRI_EXPORT` to the exporter binary, `SINDRI_PLAYER` to the
+directory containing the browser JS and WASM, and `CHROMIUM_PATH` to Chrome or
+Chromium. Use a browser and machine with working WebGPU.
+
+```sh
+bench=$(mktemp -d)
+python3 tools/crowd_scenes.py "$bench/projects"
+for project in "$bench"/projects/*; do
+  name=$(basename "$project")
+  "$SINDRI_EXPORT" "$project" "$bench/web/$name" --base "/$name/"
+  ln -s "$SINDRI_PLAYER" "$bench/web/$name/pkg"
+done
+npm install --prefix "$bench/node" --no-audit --no-fund playwright@1.62.1
+NODE_PATH="$bench/node/node_modules" CHROMIUM_PATH="$CHROMIUM_PATH" \
+  node tools/crowd_benchmark.cjs "$bench/web" "$bench/report"
+```
+
+The runner records submitted WebGPU draw calls across the render passes,
+including shadow work, and the time between browser frames with submitted
+draws. It discards ten warm-up frames and samples thirty. Frame intervals
+include browser overhead and display scheduling. Keep the browser, viewport,
+device scale, and shadow settings fixed when comparing changes. Subtract
+each camera's own zero-actor scene to isolate the cost of the crowd.
+
+The same generated projects also run in Sindri's native
+`project-benchmark <project> <report.json> [frames] [settle]` harness. Use its
+script, extraction, and GPU counters to isolate native costs. For a phone
+performance claim, repeat the browser test on physical hardware at its actual
+device scale and record hardware and browser details.

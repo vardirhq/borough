@@ -1,0 +1,136 @@
+// Measure rendered frames and draw submissions in the exported Sindri host.
+const assert = require("node:assert/strict");
+const { readFile, readdir, mkdir, writeFile } = require("node:fs/promises");
+const { createServer } = require("node:http");
+const { extname, join, resolve, sep } = require("node:path");
+const { chromium } = require("playwright");
+
+const mime = {
+  ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm",
+  ".json": "application/json", ".manifest": "application/json",
+};
+const sizes = [[1280, 720], [390, 844]];
+const sampleSize = 30;
+
+function installProbe() {
+  const samples = [];
+  let ready = false;
+  let queued = 0;
+  let submitted = 0;
+  let lastFrame = null;
+  let warmup = 10;
+  addEventListener("sindri:ready", () => { ready = true; }, { once: true });
+
+  for (const method of ["draw", "drawIndexed", "drawIndirect", "drawIndexedIndirect"]) {
+    const original = GPURenderPassEncoder.prototype[method];
+    GPURenderPassEncoder.prototype[method] = function (...args) {
+      const result = original.apply(this, args);
+      queued++;
+      return result;
+    };
+  }
+  const originalSubmit = GPUQueue.prototype.submit;
+  GPUQueue.prototype.submit = function (...args) {
+    const result = originalSubmit.apply(this, args);
+    submitted += queued;
+    queued = 0;
+    return result;
+  };
+
+  function sample(now) {
+    if (ready && submitted > 0) {
+      if (warmup > 0) warmup--;
+      else if (lastFrame !== null) samples.push({ interval_ms: now - lastFrame, draw_calls: submitted });
+      lastFrame = now;
+    }
+    submitted = 0;
+    requestAnimationFrame(sample);
+  }
+  window.crowdProbe = { samples };
+  requestAnimationFrame(sample);
+}
+
+function percentile(values, fraction) {
+  const sorted = values.slice().sort((a, b) => a - b);
+  return sorted[Math.ceil(fraction * sorted.length) - 1];
+}
+
+async function measure(browser, origin, name, width, height, out) {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  try {
+    await page.addInitScript(installProbe);
+    await page.goto(`${origin}/${name}/`);
+    await page.waitForFunction((count) => window.crowdProbe?.samples.length >= count
+      || document.querySelector("#sindri-error[data-visible=true]"), sampleSize, { timeout: 90000 });
+    const samples = await page.evaluate((count) => window.crowdProbe.samples.slice(0, count), sampleSize);
+    assert.equal(samples.length, sampleSize, errors.join("\n") || `${name}: no rendered frame samples`);
+    assert.deepEqual(errors, [], `${name}: browser console errors`);
+    const result = {
+      name, viewport: [width, height], samples,
+      p50_interval_ms: percentile(samples.map((f) => f.interval_ms), 0.5),
+      p95_interval_ms: percentile(samples.map((f) => f.interval_ms), 0.95),
+      p50_draw_calls: percentile(samples.map((f) => f.draw_calls), 0.5),
+    };
+    await page.screenshot({ path: join(out, `${name}-${width}x${height}.png`) });
+    return result;
+  } finally {
+    await page.close();
+  }
+}
+
+async function main() {
+  const [directory, output] = process.argv.slice(2);
+  assert(directory && output, "Usage: node tools/crowd_benchmark.cjs <export-dir> <report-dir>");
+  const root = resolve(directory);
+  const out = resolve(output);
+  await mkdir(out, { recursive: true });
+  const server = createServer(async (request, response) => {
+    try {
+      const path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+      if (path.endsWith("/favicon.ico")) { response.writeHead(204).end(); return; }
+      const file = resolve(root, `.${path.endsWith("/") ? `${path}index.html` : path}`);
+      if (!file.startsWith(root + sep)) { response.writeHead(404).end(); return; }
+      const body = await readFile(file);
+      response.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream" }).end(body);
+    } catch { response.writeHead(404).end(); }
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  let browser;
+  try {
+    const software = process.env.BOROUGH_CROWD_SOFTWARE === "1";
+    const args = ["--enable-unsafe-webgpu"];
+    if (software) args.push("--enable-features=Vulkan", "--use-angle=vulkan",
+      "--use-vulkan=swiftshader", "--enable-gpu", "--ignore-gpu-blocklist");
+    browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args });
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const cases = (await readdir(root)).filter((name) => /^(overview|street)-\d+$/.test(name));
+    assert.equal(cases.length, 6, "Expected six exported benchmark scenes");
+    const results = [];
+    for (const name of cases) {
+      for (const [width, height] of sizes) {
+        const r = await measure(browser, origin, name, width, height, out);
+        results.push(r);
+        console.log(`${name} ${width}x${height}: ${r.p50_draw_calls} draws, ${r.p50_interval_ms.toFixed(1)} ms median, ${r.p95_interval_ms.toFixed(1)} ms p95`);
+      }
+    }
+    for (const [width, height] of sizes) {
+      const draws = (name) => results.find((r) => r.name === name && r.viewport[0] === width).p50_draw_calls;
+      assert(draws("overview-2500") > draws("overview-0"), `crowd did not add draws at ${width}x${height}`);
+      assert(draws("street-2500") - draws("street-0") < draws("overview-2500") - draws("overview-0"),
+        `expected the close camera to cull more crowd draws at ${width}x${height}`);
+    }
+    await writeFile(join(out, "report.json"), JSON.stringify({
+      browser: browser.version(), software_requested: software, device_scale_factor: 1, results,
+    }, null, 2) + "\n");
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+}
+
+main().catch((error) => { console.error(error); process.exitCode = 1; });
