@@ -404,6 +404,7 @@ script City {
     var close_button: Entity = null;
     var dialog_button: Entity = null;
     var civic_button: Entity = null;
+    var browse_build_button: Entity = null;
     var report_close: Entity = null;
     var pedestrians_button: Entity = null;
     var seasons_button: Entity = null;
@@ -494,6 +495,7 @@ script City {
         close_button = World.find("insp-close");
         dialog_button = World.find("dialog-button");
         civic_button = World.find("civic");
+        browse_build_button = World.find("browse-build");
         report_close = World.find("report-close");
         pedestrians_button = World.find("pedestrians-toggle");
         seasons_button = World.find("seasons-toggle");
@@ -510,6 +512,7 @@ script City {
         Game.happiness = HAPPY_BASE;
         Game.speed = 1.0;
         Game.tool = TOOL_ROAD;
+        if Viewport.aspect < 1.0 { Game.tool = TOOL_LOOK; }
         Game.menu = MENU_NONE;
         Game.painting = 0.0;
         Game.preview = 0.0;
@@ -542,6 +545,7 @@ script City {
             sync_season();
             make_land();
             if save_locked { tell("Saved city needs repair. Changes will not be saved.", MOOD_DANGER); }
+            else if Game.tool == TOOL_LOOK { tell("Tap Build to lay your first road.", MOOD_FINE); }
             else { tell("Drag to plan a road, then tap Build.", MOOD_FINE); }
         }
         show_goal();
@@ -574,6 +578,10 @@ script City {
     // --- Buttons and keys -------------------------------------------------------
 
     fn handle_buttons() {
+        if browse_build_button != null && Ui.is_pressed(browse_build_button) {
+            Game.inspected = -1.0;
+            choose(TOOL_ROAD);
+        }
         if map_button != null && Ui.is_pressed(map_button) {
             if Game.map_menu > 0.0 { Game.map_menu = 0.0; }
             else { Game.map_menu = 1.0; Game.menu = MENU_NONE; }
@@ -736,6 +744,7 @@ script City {
     // is there and a drag pans.
 
     fn handle_pointer() {
+        if Game.report > 0.0 { return; }
         let pointed = pointed_cell();
         if pointed >= 0.0 && Game.painting == 0.0 && Pointer.delta.length > 0.0 {
             Game.cursor_x = pointed % SIZE;

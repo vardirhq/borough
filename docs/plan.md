@@ -184,10 +184,11 @@ open buildings and goals with rewards come from looking at how mobile city
 builders such as Pocket City handle a phone; the rules, look and buildings
 are Borough's own.
 
-Every control works with a thumb on an upright phone: the dock sits along
-the bottom with its tray above it, the status along the top, and the HUD
-lays itself out again every frame, so turning the phone or resizing the
-browser keeps it whole.
+A single status strip shows cash, population, speed and Report. Open Report for
+the date, jobs, happiness, finances and the current goal. On an upright phone,
+Build opens the tool dock, Done returns to browsing, and the map has its own
+button. A waiting plan puts Build and Cancel where the dock normally sits. The
+layout follows the viewport as the phone rotates or the browser window changes.
 
 ## What it proves in Sindri
 

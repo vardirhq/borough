@@ -109,41 +109,18 @@ def hud():
     # itself to its own screen edge (the outermost declared anchor wins).
     root = t.add("hud", ["hud"], {"sindri.script": {"source": "scripts/hud.decay", "script": "Hud"}})
 
-    # --- Top bar: who, when, how much, how they feel, what next -----------------
+    # --- Status strip: what matters while looking at the city --------------------
     top = t.add("topbar", ["topbar", "card"], box(), root, 1)
-    brand = t.add("brand", ["brand"], box(), top, 2)
-    t.add("brand-name", ["brand-name"], text("Borough", BRAND_FONT), brand, 3)
-    chip = t.add("level-chip", ["level-chip"], box(), brand, 3)
-    t.add("level-icon", ["level-icon"], image("star"), chip, 4)
-    t.add("level", ["level"], text("Hamlet"), chip, 4)
-    chip = t.add("date-chip", ["date-chip"], box(), brand, 3)
-    t.add("date", ["date"], text("Jan · Year 1"), chip, 4)
-
-    stats = t.add("stats", ["stats"], box(), top, 2)
-    for key, icon, value in (("money", "coin", "$600"), ("pop", "people", "0"), ("jobs", "jobs", "0")):
-        chip = t.add(f"stat-{key}", ["stat", key], box(), stats, 3)
-        t.add(f"stat-{key}-icon", ["stat-icon"], image(icon), chip, 4)
-        t.add(f"stat-{key}-value", ["stat-value"], text(value), chip, 4)
-        if key == "money":
-            t.add("stat-money-trend", ["stat-trend"], text("+0/mo"), chip, 4)
-    # Speed is a control over the whole borough, so it sits with the numbers:
-    # normal, fast, paused.
-    speed = t.add("speed", ["stat", "speed"], with_button(box(), "Speed"), stats, 3)
-    t.add("speed-icon", ["stat-icon"], image("fast"), speed, 4)
-    t.add("pause-icon", ["stat-icon"], image("pause"), speed, 4, disabled=True)
-    t.add("speed-cost", ["stat-value"], text("1x"), speed, 4)
-
-    # Happiness and the goal share a card, a button that opens the report.
-    civic = t.add("civic", ["civic"], with_button(box(), "Borough report"), top, 2)
-    head = t.add("civic-head", ["civic-head"], box(), civic, 3)
-    t.add("happy-icon", ["stat-icon", "heart"], image("heart"), head, 4)
-    t.add("happy-value", ["happy-value"], text("60%"), head, 4)
-    t.add("happy-trend", ["happy-trend"], text(""), head, 4)
-    t.add("goal-icon", ["stat-icon", "goal-icon"], image("flag"), head, 4)
-    t.add("goal-text", ["goal-text"], text("Lay 8 roads"), head, 4)
-    t.add("goal-count", ["goal-count"], text("0/8"), head, 4)
-    meter = t.add("goal-meter", ["meter"], box(), civic, 3)
-    t.add("goal-fill", ["meter-fill"], bar(), meter, 4)
+    for key, icon, value in (("money", "coin", "$600"), ("pop", "people", "0")):
+        chip = t.add(f"stat-{key}", ["stat", key], box(), top, 2)
+        t.add(f"stat-{key}-icon", ["stat-icon"], image(icon), chip, 3)
+        t.add(f"stat-{key}-value", ["stat-value"], text(value), chip, 3)
+    speed = t.add("speed", ["stat", "speed"], with_button(box(), "Speed"), top, 2)
+    t.add("speed-icon", ["stat-icon"], image("fast"), speed, 3)
+    t.add("pause-icon", ["stat-icon"], image("pause"), speed, 3, disabled=True)
+    t.add("speed-cost", ["stat-value"], text("1x"), speed, 3)
+    civic = t.add("civic", ["stat", "civic"], with_button(box(), "Borough report"), top, 2)
+    t.add("civic-label", ["stat-value"], text("Report"), civic, 3)
 
     # --- Toast: what just happened, or why it could not ---------------------------
     toast = t.add("toast", ["toast", "card"], box(), root, 1, lift=300)
@@ -177,7 +154,12 @@ def hud():
     t.add("seasons-label", ["report-toggle-label"], text("Seasons on"), seasons, 4)
     t.add("report-close", ["insp-close"], with_button(image("close"), "Close"), head, 3)
     t.add("report-level", ["report-level"], text("Hamlet · 0 of 20 residents to Village"), report, 2)
-    t.add("report-lede", ["report-lede"], text("Happiness heading for 60%"), report, 2)
+    t.add("report-summary", ["report-caption"], text("Jan · Year 1 · 0 jobs"), report, 2)
+    goal = t.add("report-goal", ["report-goal"], box(), report, 2)
+    t.add("goal-icon", ["stat-icon"], image("flag"), goal, 3)
+    t.add("goal-text", ["goal-text"], text("Lay 8 roads"), goal, 3)
+    t.add("goal-count", ["goal-count"], text("0/8"), goal, 3)
+    t.add("report-lede", ["report-lede"], text("Happiness 60% · Target 60%"), report, 2)
     t.add("report-worry", ["report-worry"], text("Residents are content."), report, 2)
     for key, label in (("work", "Work for everyone"), ("air", "Clean air"), ("green", "Green space"),
                        ("health", "Health care"), ("schools", "Schools"), ("safety", "Safety")):
@@ -185,8 +167,8 @@ def hud():
         t.add(f"report-{key}-label", ["report-label"], text(label), row, 3)
         t.add(f"report-{key}-spacer", ["spacer"], box(), row, 3)
         t.add(f"report-{key}-value", ["report-value"], text("0"), row, 3)
-    t.add("report-foot", ["report-foot"],
-          text("Happy residents bring more neighbours. Services within reach of homes add happiness."), report, 2)
+    t.add("report-budget", ["report-caption"], text("Balance $600 · +$0/mo"), report, 2)
+    t.add("report-foot", ["report-caption"], text("Monthly tax $0.0 · upkeep $0.0"), report, 2)
 
     # --- Trays: a category's buildings, over the dock -------------------------------
     for menu, items in TRAYS.items():
@@ -240,6 +222,9 @@ def hud():
 
     # --- Dock: tools and categories -----------------------------------------------
     dock = t.add("dock", ["dock", "card"], box(), root, 1)
+    browse = t.add("browse-build", ["tool", "browse-build"], with_button(box(), "Build"), dock, 2, disabled=True)
+    t.add("browse-build-icon", ["tool-icon"], image("zones"), browse, 3)
+    t.add("browse-build-label", ["tool-label"], text("Build"), browse, 3)
     for ident, label, icon, _ in DOCK:
         key = ident.split("-", 1)[1]
         tool = t.add(ident, ["tool", key], with_button(box(), label), dock, 2)

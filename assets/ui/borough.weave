@@ -54,230 +54,59 @@
 
 .topbar {
     anchor: top;
-    width: min(calc(100vw - 24px), 1040px);
-    height: 64px;
-    y: -44px;
-    padding: 0px 18px;
+    width: auto;
+    height: 48px;
+    y: -30px;
+    padding: 3px 5px;
     display: flex;
     direction: row;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-.brand {
-    width: auto;
-    height: 40px;
-    display: flex;
-    direction: row;
-    align-items: center;
-    gap: 10px;
-}
-
-.brand-name {
-    width: auto;
-    height: 30px;
-    font-size: 26px;
-    line-height: 30px;
-    color: var(--accent);
-}
-
-.level-chip {
-    width: auto;
-    height: 26px;
-    padding: 0px 10px 0px 8px;
-    display: flex;
-    direction: row;
-    align-items: center;
-    gap: 5px;
-    background: #fff0c9;
-    border-radius: 13px;
-}
-
-.level-icon {
-    width: 14px;
-    height: 14px;
-    tint: #c48a12;
-}
-
-.level {
-    width: auto;
-    height: 16px;
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: bold;
-    color: #8a5d00;
-}
-
-.date-chip {
-    width: auto;
-    height: 26px;
-    padding: 0px 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--accent-soft);
-    border-radius: 13px;
-}
-
-.date {
-    width: auto;
-    height: 16px;
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: bold;
-    color: var(--accent);
-}
-
-.stats {
-    width: auto;
-    height: 40px;
-    display: flex;
-    direction: row;
-    align-items: center;
-    gap: 8px;
+    gap: 4px;
 }
 
 .stat {
     width: auto;
-    height: 36px;
-    padding: 0px 12px;
+    height: 30px;
+    padding: 0px 8px;
     display: flex;
     direction: row;
     align-items: center;
-    gap: 8px;
-    background: #f4efe4;
-    border-radius: 18px;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 8px;
 }
 
 .stat-icon {
-    width: 18px;
-    height: 18px;
+    width: 14px;
+    height: 14px;
     tint: var(--muted);
 }
 
 .stat.money .stat-icon { tint: #c08a1e; }
 .stat.pop .stat-icon { tint: var(--homes); }
-.stat.jobs .stat-icon { tint: var(--shops); }
 
 .stat-value {
     width: auto;
-    height: 20px;
-    font-size: 16px;
-    line-height: 20px;
+    height: 18px;
+    font-size: 13px;
+    line-height: 18px;
     font-weight: bold;
 }
-
-/* Money a month, beside the balance: green coming in, red going out. */
-.stat-trend {
-    width: auto;
-    height: 16px;
-    font-size: 11px;
-    line-height: 16px;
-    color: var(--accent);
-}
-
-.stat-trend.down { color: var(--danger); }
 
 .stat.money.danger { background: #fbe3df; }
 .stat.money.danger .stat-value { color: var(--danger); }
 
-/* Happiness and the goal: a button that opens the borough report. */
-.civic {
-    width: 320px;
-    height: 46px;
-    padding: 0px 8px;
-    border-radius: 10px;
-    transition: background 120ms ease-out;
-    display: flex;
-    direction: column;
-    align-items: stretch;
-    justify-content: center;
-    gap: 6px;
-}
-
-.civic-head {
-    width: 100%;
-    height: 20px;
-    display: flex;
-    direction: row;
-    align-items: center;
-    gap: 6px;
-}
-
-.civic:hover { background: #f4efe4; }
+.stat.speed, .stat.civic { height: 40px; min-width: 46px; background: #f3eee5; }
+.civic:hover { background: #e6dece; }
 .civic.open { background: var(--accent-soft); }
-
-.heart { tint: #e0697a; }
-.goal-icon { tint: var(--accent); margin: 0px 0px 0px 6px; }
-
-.happy-value {
-    width: 40px;
-    height: 20px;
-    font-size: 16px;
-    line-height: 20px;
-    font-weight: bold;
-    text-align: start;
-}
-
-.happy-value.low { color: #b26d0c; }
-
-.happy-trend {
-    width: 12px;
-    height: 20px;
-    font-size: 11px;
-    line-height: 20px;
-    font-weight: bold;
-}
-
-.happy-trend.up { color: var(--accent); }
-.happy-trend.down { color: #b26d0c; }
-
-/* The goal's words take whatever the row has left. */
-.goal-text {
-    width: auto;
-    height: 18px;
-    flex-grow: 1;
-    font-size: 12px;
-    line-height: 18px;
-    font-weight: bold;
-    color: var(--ink);
-    text-align: start;
-}
-
-.goal-count {
-    width: auto;
-    height: 18px;
-    font-size: 12px;
-    line-height: 18px;
-    color: var(--muted);
-}
-
-/* A meter is a well with its fill in the flow, the full width: Decay sets
-   how much of it draws, from the left. */
-.meter {
-    width: 100%;
-    height: 6px;
-    display: flex;
-    direction: row;
-    align-items: center;
-    background: var(--well);
-    border-radius: 3px;
-}
-
-.meter-fill {
-    width: 100%;
-    height: 6px;
-    tint: var(--accent);
-}
 
 /* --- Toast ------------------------------------------------------------------- */
 
 .toast {
     anchor: top;
     width: auto;
-    height: 40px;
-    y: -110px;
+    height: 34px;
+    y: -77px;
     padding: 0px 16px 0px 12px;
     display: flex;
     direction: row;
@@ -303,8 +132,8 @@
 .toast-text {
     width: auto;
     height: 20px;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 12px;
+    line-height: 18px;
     color: #f7f3ea;
 }
 
@@ -316,9 +145,9 @@
 .report {
     anchor: top_right;
     width: 370px;
-    height: 372px;
+    height: 400px;
     x: -197px;
-    y: -272px;
+    y: -260px;
     padding: 14px 18px;
     display: flex;
     direction: column;
@@ -418,17 +247,36 @@
 .report-value.bad { color: var(--danger); }
 .report-value.good { color: var(--accent); }
 
-/* Two lines: the words wrap in the card's width. */
-.report-foot {
+.report-caption {
     width: 100%;
-    height: auto;
-    min-height: 34px;
-    margin: 4px 0px 0px 0px;
+    height: 16px;
     font-size: 11px;
     line-height: 16px;
+    text-align: start;
     color: var(--muted);
-    text-wrap: word;
 }
+
+.report-goal {
+    width: 100%;
+    height: 22px;
+    padding: 0px 8px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent-soft);
+    border-radius: 6px;
+}
+
+.goal-text, .goal-count {
+    width: auto;
+    height: 16px;
+    font-size: 11px;
+    line-height: 16px;
+}
+
+.goal-text { flex-grow: 1; font-weight: bold; text-align: start; }
+.goal-count { color: var(--muted); }
 
 /* --- Inspector --------------------------------------------------------------- */
 
@@ -529,9 +377,9 @@
 .dock {
     anchor: bottom;
     width: auto;
-    height: 84px;
-    y: 54px;
-    padding: 8px;
+    height: 60px;
+    y: 38px;
+    padding: 5px;
     display: flex;
     direction: row;
     align-items: center;
@@ -539,14 +387,14 @@
 }
 
 .tool {
-    width: 76px;
-    height: 68px;
-    padding: 9px 0px 6px 0px;
+    width: 57px;
+    height: 48px;
+    padding: 5px 0px 3px 0px;
     display: flex;
     direction: column;
     align-items: center;
     justify-content: start;
-    gap: 4px;
+    gap: 2px;
     background: transparent;
     border-color: transparent;
     border-width: 2px;
@@ -554,21 +402,26 @@
     transition: background 120ms ease-out, border-color 120ms ease-out;
 }
 
+.dock.browsing { height: 54px; y: 34px; }
+.dock.browsing .tool, .dock.browsing .tool-label { width: 65px; }
+.dock.browsing .browse-build { background: var(--accent-soft); }
+.browse-build .tool-icon { tint: var(--accent); }
+
 .tool:hover { background: #f1ebde; }
 .tool:active { background: #e6dece; }
 
 .tool-icon {
-    width: 26px;
-    height: 26px;
+    width: 21px;
+    height: 21px;
     tint: var(--muted);
     transition: tint 120ms ease-out;
 }
 
 .tool-label {
-    width: 76px;
-    height: 16px;
-    font-size: 12px;
-    line-height: 16px;
+    width: 57px;
+    height: 14px;
+    font-size: 10px;
+    line-height: 14px;
     font-weight: bold;
 }
 
@@ -617,15 +470,16 @@
 .works .want-fill { tint: var(--works); }
 
 /* Planning views: names and a legend accompany the colored ground outlines. */
-.map-status { anchor: top; width: 300px; height: 30px; y: -151px; padding: 4px 8px;
+.map-status { anchor: top; width: min(calc(100vw - 16px), 300px); height: 26px; y: -72px; padding: 3px 8px;
     display: flex; align-items: center; justify-content: center; }
-.map-status-text { width: 284px; height: 18px; font-size: 11px; color: var(--ink); }
+.map-status.under-toast { y: -115px; }
+.map-status-text { width: 100%; height: 18px; font-size: 11px; color: var(--ink); }
 
 .tool.map.selected { background: var(--accent-soft); border-color: var(--accent); }
-.map-panel { anchor: bottom; width: 456px; height: 100px; y: 154px; padding: 8px;
+.map-panel { anchor: bottom; width: 456px; height: 88px; y: 118px; padding: 5px;
     display: flex; direction: column; align-items: center; gap: 4px; }
 .map-row { width: 100%; height: auto; display: flex; direction: row; gap: 4px; }
-.map-option { width: 0px; height: 38px; flex-grow: 1; display: flex; align-items: center;
+.map-option { width: 0px; height: 36px; flex-grow: 1; display: flex; align-items: center;
     justify-content: center; background: #f3eee5; border-radius: 8px; border-width: 2px; border-color: transparent; }
 .map-option.selected { background: var(--accent-soft); border-color: var(--accent); }
 .map-label { width: 100%; height: auto; line-height: 16px; font-size: 11px; color: var(--ink); }
@@ -635,9 +489,9 @@
 .tray {
     anchor: bottom;
     width: auto;
-    height: 92px;
-    y: 154px;
-    padding: 8px;
+    height: 75px;
+    y: 111px;
+    padding: 5px;
     display: flex;
     direction: row;
     align-items: center;
@@ -646,8 +500,8 @@
 
 .item {
     width: 84px;
-    height: 76px;
-    padding: 7px 0px 5px 0px;
+    height: 63px;
+    padding: 5px 0px 3px 0px;
     display: flex;
     direction: column;
     align-items: center;
@@ -663,8 +517,8 @@
 .item:hover { background: #f1ebde; }
 
 .item-icon, .item-lock {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     tint: var(--muted);
 }
 
@@ -705,9 +559,9 @@
 .actions {
     anchor: bottom;
     width: auto;
-    height: 56px;
-    y: 136px;
-    padding: 8px;
+    height: 48px;
+    y: 99px;
+    padding: 4px;
     display: flex;
     direction: row;
     align-items: center;
@@ -715,8 +569,9 @@
 }
 
 /* Over an open tray instead of over the dock. */
-.actions.raised { y: 236px; }
-.actions.map-raised { y: 244px; }
+.actions.raised { y: 178px; }
+.actions.map-raised { y: 192px; }
+.actions.planning { y: 34px; }
 
 .action {
     width: auto;
@@ -839,96 +694,44 @@
 /* --- Phones --------------------------------------------------------------------- */
 
 @media (max-width: 760px) {
-    /* Upright phones: three rows that never depend on text widths. Name,
-       level and date; the numbers; happiness and the goal across the whole
-       card. Each row has its own fixed height, so the card is exactly as
-       tall as it says and what sits below it can be placed exactly. */
-    .topbar { height: 146px; y: -85px; padding: 10px 12px; direction: column; align-items: stretch;
-              justify-content: start; gap: 8px; }
-    .brand { width: 100%; height: 32px; gap: 6px; justify-content: start; }
-    .brand-name { font-size: 22px; line-height: 26px; height: 26px; }
-    .level-chip { padding: 0px 8px 0px 6px; }
-    .date-chip { padding: 0px 8px; }
-    .civic { width: 100%; height: 40px; padding: 0px 4px; }
-    .stats { width: 100%; height: 34px; justify-content: space-between; gap: 4px; }
-    .stat { height: 32px; padding: 0px 7px; gap: 4px; flex-grow: 1; justify-content: center; }
-    .stat-icon { width: 16px; height: 16px; }
-    .stat-value { font-size: 14px; }
-    .stat-trend { font-size: 9px; }
-    .speed { flex-grow: 0; padding: 0px 8px; }
-
-    /* Messages sit just under the top bar, over everything, and wrap onto
-       a second line rather than run off the screen. */
-    .toast { width: calc(100vw - 24px); y: -192px; height: 46px; padding: 0px 12px 0px 10px; }
-    .toast-text { width: 0px; flex-grow: 1; min-width: 0px; height: auto; font-size: 12px; line-height: 17px;
+    .toast { width: min(calc(100vw - 20px), 380px); height: 38px; padding: 0px 9px; }
+    .toast-text { width: 0px; flex-grow: 1; min-width: 0px; height: auto; font-size: 11px; line-height: 15px;
                   text-wrap: word; text-align: start; }
 
-    /* A thumb's width per button, the dock clear of the build stamp. */
-    .dock { height: 72px; y: 57px; padding: 5px; gap: 1px; }
-    .tool { width: 43px; height: 60px; padding: 8px 0px 4px 0px; gap: 3px; border-radius: 10px; }
-    .tool-icon { width: 22px; height: 22px; }
-    .tool-label { width: 43px; height: 14px; font-size: 9px; line-height: 14px; }
-    .zone-wants { width: 42px; gap: 2px; }
-    .want.mini { width: 12px; }
+    .dock { height: 56px; y: 36px; padding: 4px; gap: 1px; }
+    .tool, .tool-label { width: min(50px, calc(12.5vw - 2.5px)); }
+    .tool { height: 46px; }
+    .tool-label { font-size: 9px; }
+    .zone-wants { width: 36px; gap: 2px; }
+    .want.mini { width: 10px; }
 
-    .map-status { y: -236px; }
-    .map-panel { width: calc(100vw - 16px); height: 92px; y: 140px; padding: 5px; }
+    .map-panel { width: calc(100vw - 16px); }
     .map-row { gap: 3px; }
-    .map-option { height: 37px; }
     .map-label { font-size: 10px; }
-    .tray { height: 82px; y: 140px; padding: 5px; gap: 2px; }
-    .item { width: 74px; height: 70px; padding: 6px 0px 4px 0px; }
-    .item-label { width: 74px; font-size: 10px; }
-    .item-cost { width: 74px; }
-    .actions { y: 126px; height: 52px; padding: 6px; }
-    .actions.raised { y: 214px; }
-    .actions.map-raised { y: 222px; }
-    .action { height: 38px; padding: 0px 14px 0px 10px; }
-    .action-label { font-size: 14px; }
+    .tray { gap: 2px; }
+    .item, .item-label, .item-cost { width: min(74px, calc(20vw - 4px)); }
+    .item-label { font-size: 10px; }
+    .action-label { font-size: 13px; }
 
-    .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 194px; height: 168px; }
-    .report { anchor: top; width: calc(100vw - 24px); x: 0px; y: -352px; }
+    .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 161px; height: 152px; padding: 9px 12px; }
+    .report { anchor: top; width: calc(100vw - 24px); x: 0px; }
 }
 
-/* The portrait inspector stretches across the Undo button's usual spot. */
+/* A full-width inspector sits between the dock and Undo. */
 @media (max-width: 760px) and (min-height: 461px) {
-    .actions.inspect-raised { y: 312px; }
+    .actions.inspect-raised { y: 268px; }
 }
 
-/* Short landscape phones: everything slimmer so the board keeps its middle. */
 @media (max-height: 460px) {
-    /* A small phone on its side matches the upright rules too (it is
-       narrow), so everything they changed is put back to one row here. */
-    .topbar { height: 52px; y: -34px; padding: 0px 12px; direction: row; align-items: center;
-              justify-content: space-between; gap: 10px; }
-    .brand { width: auto; height: 40px; gap: 5px; }
-    .brand-name { font-size: 19px; line-height: 24px; height: 24px; }
-    .level-chip { padding: 0px 7px 0px 5px; gap: 3px; }
-    .date-chip { padding: 0px 6px; }
-    .level, .date { font-size: 11px; }
-    .stats { width: auto; height: 36px; justify-content: start; gap: 4px; }
-    .stat { height: 30px; flex-grow: 0; padding: 0px 7px; gap: 4px; }
-    .stat-icon { width: 15px; height: 15px; }
-    .stat-value { font-size: 14px; }
-    .civic { width: 190px; height: 40px; padding: 0px 4px; gap: 4px; }
-    .civic-head { gap: 4px; }
-    .happy-value { width: 38px; font-size: 14px; }
-    .goal-text, .goal-count { font-size: 10px; }
-    .toast { width: auto; y: -86px; height: 34px; }
-    .toast-text { width: auto; flex-grow: 0; height: 18px; text-wrap: none; }
-    .dock { height: 66px; y: 41px; }
-    .tool { width: 56px; height: 56px; padding: 6px 0px 3px 0px; }
-    .tool-label { width: 56px; }
-    .map-status { y: -124px; }
-    .map-panel { y: 120px; height: 82px; padding: 4px; }
-    .map-option { height: 34px; }
-    .tray { height: 74px; y: 120px; }
-    .item { height: 64px; }
-    .actions { y: 108px; }
-    .actions.raised { y: 190px; }
-    .actions.map-raised { y: 198px; }
-    .inspector { anchor: bottom_left; width: 270px; x: 147px; y: 150px; }
-    .report { anchor: top_right; width: 360px; x: -192px; y: -214px; height: 300px; gap: 1px; padding: 8px 18px; }
-    .report-row { height: 24px; }
-    .report-foot { min-height: 18px; }
+    .inspector { anchor: bottom_left; width: 260px; x: 138px; y: 147px; }
+    .report { anchor: top_right; width: 350px; x: -183px; y: -220px; height: 324px; gap: 2px; padding: 8px 14px; }
+    .report-row { height: 21px; }
+    .report-worry { margin: 0px; }
+}
+
+@media (max-width: 350px) {
+    .stat { padding: 0px 5px; gap: 3px; }
+    .report { padding: 10px; }
+    .report-title { font-size: 14px; }
+    .report-toggle { width: 66px; }
 }
