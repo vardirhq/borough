@@ -25,6 +25,9 @@ shared const RESIDENT_HOME: number = 0.0;
 shared const RESIDENT_TO_WORK: number = 1.0;
 shared const RESIDENT_WORK: number = 2.0;
 shared const RESIDENT_TO_HOME: number = 3.0;
+const REGISTRY_CHUNK: number = 24.0;
+const REGISTRY_RETAIN: number = 1.0;
+const REGISTRY_MATCH: number = 2.0;
 const SPRING: number = 0.0;
 const SUMMER: number = 1.0;
 const AUTUMN: number = 2.0;
@@ -190,6 +193,18 @@ state Game {
     var resident_edge_seconds: number = 0.0;
     var resident_x: number = 0.0;
     var resident_z: number = 0.0;
+    var registry_ready: number = 0.0;
+    var registry_population: number = 0.0;
+    var registry_households: number = 0.0;
+    var registry_employed: number = 0.0;
+    var registry_vehicles: number = 0.0;
+    var registry_card: number = 0.0;
+    var registry_selected: number = 0.0;
+    var registry_selected_family: number = 0.0;
+    var registry_selected_job: number = -1.0;
+    var registry_selected_vehicle: number = 0.0;
+    var registry_selected_education: number = 0.0;
+    var registry_available: number = 0.0;
     var street_lamps: number = 0.0;
     var street_seats: number = 0.0;
     var camera_target_x: number = 0.0;
@@ -447,6 +462,10 @@ script City {
     var resident_close: Entity = null;
     var resident_follow_button: Entity = null;
     var resident_skip_button: Entity = null;
+    var registry_open_button: Entity = null;
+    var registry_close_button: Entity = null;
+    var registry_prev_button: Entity = null;
+    var registry_next_button: Entity = null;
     var dialog_button: Entity = null;
     var civic_button: Entity = null;
     var browse_build_button: Entity = null;
@@ -494,6 +513,26 @@ script City {
     var commute_links: Map<number, number> = [:];
     var resident_poses: List<Entity> = [];
     var resident_pose: number = -1.0;
+    var registry_dirty: bool = true;
+    var registry_phase: number = 0.0;
+    var registry_cursor: number = 0.0;
+    var registry_address: number = -1.0;
+    var registry_member: number = 0.0;
+    var registry_roads: Map<number, number> = [:];
+    var registry_homes: List<number> = [];
+    var registry_counts: Map<number, number> = [:];
+    var registry_home_regions: Map<number, number> = [:];
+    var registry_work_regions: Map<number, number> = [:];
+    var registry_work_roles: Map<number, number> = [:];
+    var registry_vacancies: Map<number, number> = [:];
+    var registry_heads: Map<number, number> = [:];
+    var registry_next_site: Map<number, number> = [:];
+    var registry_claims: Map<number, number> = [:];
+    var registry_jobs: Map<number, number> = [:];
+    var registry_rows: Map<number, String> = [:];
+    var registry_people: number = 0.0;
+    var registry_cars: number = 0.0;
+    var registry_legacy_pilot: bool = false;
     var walk_starts: List<Vec3> = [];
     var walk_ends: List<Vec3> = [];
     var walkers_left: List<Entity> = [];
@@ -549,6 +588,10 @@ script City {
         resident_close = World.find("resident-close");
         resident_follow_button = World.find("resident-follow");
         resident_skip_button = World.find("resident-skip");
+        registry_open_button = World.find("insp-household");
+        registry_close_button = World.find("registry-close");
+        registry_prev_button = World.find("registry-prev");
+        registry_next_button = World.find("registry-next");
         dialog_button = World.find("dialog-button");
         civic_button = World.find("civic");
         browse_build_button = World.find("browse-build");
@@ -595,6 +638,13 @@ script City {
         Game.resident_edge_seconds = 0.0;
         Game.resident_card = 0.0;
         Game.resident_follow = 0.0;
+        Game.registry_card = 0.0;
+        Game.registry_available = 0.0;
+        Game.registry_ready = 0.0;
+        Game.registry_population = 0.0;
+        Game.registry_households = 0.0;
+        Game.registry_employed = 0.0;
+        Game.registry_vehicles = 0.0;
         Game.level = 0.0;
         Game.goal = 0.0;
         Game.goals_done = 0.0;
@@ -647,6 +697,7 @@ script City {
         checkpoint_clock += dt;
         if recount_phase > 0.0 { return; }
         update_resident(dt * Game.speed);
+        update_registry();
         if checkpoint_clock >= CHECKPOINT_SECONDS || (Game.dialog > 0.0 && land_dirty) { checkpoint(); }
         sync_season();
         if Game.planned > 0.0 && Game.money != preview_money { tell_plan(); }
@@ -692,6 +743,10 @@ script City {
         if resident_close != null && Ui.is_pressed(resident_close) { close_resident(); }
         if resident_follow_button != null && Ui.is_pressed(resident_follow_button) { Game.resident_follow = 1.0 - Game.resident_follow; }
         if resident_skip_button != null && Ui.is_pressed(resident_skip_button) { skip_resident_event(); }
+        if registry_open_button != null && Ui.is_pressed(registry_open_button) { open_registry(); }
+        if registry_close_button != null && Ui.is_pressed(registry_close_button) { Game.registry_card = 0.0; }
+        if registry_prev_button != null && Ui.is_pressed(registry_prev_button) { step_registry(-1.0); }
+        if registry_next_button != null && Ui.is_pressed(registry_next_button) { step_registry(1.0); }
         if dialog_button != null && Ui.is_pressed(dialog_button) { Game.dialog = 0.0; }
         if civic_button != null && Ui.is_pressed(civic_button) { Game.report = 1.0 - Game.report; }
         if report_close != null && Ui.is_pressed(report_close) { Game.report = 0.0; }
@@ -717,13 +772,22 @@ script City {
         if Input.Keyboard.just_pressed("Digit5") { key_menu(MENU_SERVICES); }
         if Input.Keyboard.just_pressed("Digit6") { key_menu(MENU_LEISURE); }
         if Input.Keyboard.just_pressed("Digit7") { choose(TOOL_CLEAR); }
-        if Input.Keyboard.just_pressed("ArrowLeft") { Game.cursor_x -= 1.0; }
-        if Input.Keyboard.just_pressed("ArrowRight") { Game.cursor_x += 1.0; }
-        if Input.Keyboard.just_pressed("ArrowUp") { Game.cursor_z -= 1.0; }
-        if Input.Keyboard.just_pressed("ArrowDown") { Game.cursor_z += 1.0; }
+        if Input.Keyboard.just_pressed("H") {
+            if Game.registry_card > 0.0 { Game.registry_card = 0.0; }
+            else { open_registry(); }
+        }
+        if Game.registry_card > 0.0 {
+            if Input.Keyboard.just_pressed("ArrowLeft") { step_registry(-1.0); }
+            if Input.Keyboard.just_pressed("ArrowRight") { step_registry(1.0); }
+        } else {
+            if Input.Keyboard.just_pressed("ArrowLeft") { Game.cursor_x -= 1.0; }
+            if Input.Keyboard.just_pressed("ArrowRight") { Game.cursor_x += 1.0; }
+            if Input.Keyboard.just_pressed("ArrowUp") { Game.cursor_z -= 1.0; }
+            if Input.Keyboard.just_pressed("ArrowDown") { Game.cursor_z += 1.0; }
+        }
         Game.cursor_x = clamp(Game.cursor_x, 0.0, SIZE - 1.0);
         Game.cursor_z = clamp(Game.cursor_z, 0.0, SIZE - 1.0);
-        if Input.Keyboard.just_pressed("Enter") || Input.Keyboard.just_pressed("Space") {
+        if Game.registry_card == 0.0 && (Input.Keyboard.just_pressed("Enter") || Input.Keyboard.just_pressed("Space")) {
             if Game.planned > 0.0 {
                 confirm_plan();
             } else {
@@ -738,7 +802,8 @@ script City {
             }
         }
         if Input.Keyboard.just_pressed("Escape") {
-            if Game.resident_card > 0.0 { close_resident(); }
+            if Game.registry_card > 0.0 { Game.registry_card = 0.0; }
+            else if Game.resident_card > 0.0 { close_resident(); }
             else if Game.planned > 0.0 { cancel_paint(); }
             else { Game.inspected = -1.0; Game.menu = MENU_NONE; map_dirty = true; }
         }
@@ -759,6 +824,7 @@ script City {
     fn choose(tool: number) {
         Game.map_menu = 0.0;
         if tool != TOOL_LOOK { close_resident(); }
+        if tool != TOOL_LOOK { Game.registry_card = 0.0; }
         if tool > TOOL_LOOK && unlock_level(tool) > Game.level {
             tell(tool_name(tool) + " opens at " + level_name(unlock_level(tool)) + " ("
                 + level_pop(unlock_level(tool)).fixed(0) + " residents).", MOOD_FINE);
@@ -862,6 +928,7 @@ script City {
 
         if Game.tool == TOOL_LOOK {
             if Gesture.tapped && !Pointer.over_ui && pointed >= 0.0 {
+                Game.registry_card = 0.0;
                 if resident_tapped() { open_resident(); return; }
                 close_resident();
                 Game.cursor_x = pointed % SIZE;
@@ -1712,6 +1779,8 @@ script City {
     fn inspect(cell: number) {
         let c = owner(cell);
         Game.inspected = c;
+        Game.registry_available = 0.0;
+        if kind[c] == HOMES && level[c] > 0.0 { Game.registry_available = 1.0; }
         if recount_phase > 0.0 { return; }
         map_dirty = true;
         Game.insp_power = 0.0;
@@ -2558,6 +2627,8 @@ script City {
 
     fn finish_count() {
         commute_dirty = true;
+        registry_dirty = true;
+        Game.registry_ready = 0.0;
         mark_trouble();
         check_level();
         check_goal();
@@ -3316,6 +3387,7 @@ script City {
                 Game.resident_home = c;
                 Game.resident_job = owner(targets[root]);
                 Game.resident_job_kind = kind[Game.resident_job];
+                write_resident_name();
                 clock_dirty = true;
                 return;
             }
@@ -3474,6 +3546,8 @@ script City {
 
     fn open_resident() {
         if Game.resident_home < 0.0 { return; }
+        write_resident_name();
+        Game.registry_card = 0.0;
         Game.resident_card = 1.0;
         Game.inspected = -1.0;
         map_dirty = true;
@@ -3482,6 +3556,282 @@ script City {
     fn close_resident() {
         Game.resident_card = 0.0;
         Game.resident_follow = 0.0;
+    }
+
+    // Index road components once per census, then match against actual
+    // vacancies in the component of each residential property's entrance.
+    fn index_registry_roads() {
+        registry_roads = [:];
+        let offsets = [-SIZE, 1.0, SIZE, -1.0];
+        let bits = [1.0, 2.0, 4.0, 8.0];
+        for root in road_cells {
+            if registry_roads.contains(root) { continue; }
+            registry_roads[root] = root;
+            var frontier: List<number> = [root];
+            var at = 0.0;
+            while at < frontier.length {
+                let road = frontier[at];
+                at += 1.0;
+                let mask = road_mask(road);
+                for i in 0..4 {
+                    if floor(mask / bits[i]) % 2.0 == 0.0 { continue; }
+                    let next = road + offsets[i];
+                    if registry_roads.contains(next) { continue; }
+                    registry_roads[next] = root;
+                    frontier.push(next);
+                }
+            }
+        }
+    }
+
+    fn registry_region(site: number) -> number {
+        for road in entrances(site).keys() {
+            if registry_roads.contains(road) { return registry_roads[road]; }
+        }
+        return -1.0;
+    }
+
+    fn begin_registry() {
+        registry_dirty = false;
+        registry_cursor = 0.0;
+        registry_homes = [];
+        registry_counts = [:];
+        registry_home_regions = [:];
+        registry_work_regions = [:];
+        registry_work_roles = [:];
+        registry_vacancies = [:];
+        registry_heads = [:];
+        registry_next_site = [:];
+        registry_claims = [:];
+        registry_rows = [:];
+        registry_people = 0.0;
+        registry_cars = 0.0;
+        registry_phase = REGISTRY_RETAIN;
+        if Game.population <= 0.0 { return; }
+        index_registry_roads();
+        for site in 0..(SIZE * SIZE) {
+            if owner(site) != site { continue; }
+            let k = kind[site];
+            let lv = level[site];
+            if k == HOMES && lv > 0.0 {
+                let region = registry_region(site);
+                for c in property_cells(site) {
+                    registry_homes.push(c);
+                    registry_counts[c] = residents(lv);
+                    registry_home_regions[c] = region;
+                }
+                continue;
+            }
+            var jobs = place_jobs(k);
+            var role = 1.0;
+            if k == SHOPS { jobs = shop_jobs(lv) * property_cells(site).length; role = 0.0; }
+            if k == WORKS { jobs = works_jobs(lv) * property_cells(site).length; }
+            if k == SCHOOL || k == CLINIC || k == HOSPITAL { role = 2.0; }
+            if jobs <= 0.0 { continue; }
+            let region = registry_region(site);
+            if region < 0.0 { continue; }
+            let pool = region * 3.0 + role;
+            registry_work_regions[site] = region;
+            registry_work_roles[site] = role;
+            registry_vacancies[site] = jobs;
+            registry_next_site[site] = registry_heads.get(pool, -1.0);
+            registry_heads[pool] = site;
+        }
+        // Keep the already followable worker on the register and charge that
+        // assignment against the same job capacity used by everyone else.
+        let home = Game.resident_home;
+        let job = Game.resident_job;
+        if registry_counts.contains(home) && registry_vacancies.contains(job) {
+            if registry_home_regions[home] == registry_work_regions[job] {
+                claim_registry_job(registry_id(home, 0.0), job);
+            }
+        }
+    }
+
+    fn claim_registry_job(person: number, job: number) {
+        registry_claims[person] = job;
+        registry_vacancies[job] -= 1.0;
+    }
+
+    fn registry_key(cell: number) -> String {
+        return "borough.registry.v1.jobs." + cell.fixed(0);
+    }
+
+    fn retain_registry_tile(cell: number) {
+        let count = registry_counts[cell];
+        let region = registry_home_regions[cell];
+        let saved = Save.text(registry_key(cell), "");
+        registry_people += count;
+        for slot in 0..count {
+            let id = registry_id(cell, slot);
+            if registry_vehicle(id) > 0.0 { registry_cars += 1.0; }
+            let age = registry_age(id);
+            if age < 18.0 || age >= RETIREMENT_AGE || region < 0.0 || registry_claims.contains(id) || id == registry_id(Game.resident_home, 0.0) { continue; }
+            let offset = slot * 2.0;
+            if saved.length < offset + 2.0 { continue; }
+            let hi = KIND_CHARS.find(saved.slice(offset, offset + 1.0));
+            let lo = KIND_CHARS.find(saved.slice(offset + 1.0, offset + 2.0));
+            if hi < 0.0 || lo < 0.0 { continue; }
+            let job = hi * 36.0 + lo - 1.0;
+            if registry_vacancies.get(job, 0.0) <= 0.0 || registry_work_regions[job] != region { continue; }
+            if registry_education(id) > registry_work_roles[job] { claim_registry_job(id, job); }
+        }
+    }
+
+    fn match_registry_tile(cell: number) {
+        let region = registry_home_regions[cell];
+        var saved = "";
+        for slot in 0..registry_counts[cell] {
+            let id = registry_id(cell, slot);
+            let age = registry_age(id);
+            if age >= 18.0 && age < RETIREMENT_AGE && region >= 0.0 && !registry_claims.contains(id) && id != registry_id(Game.resident_home, 0.0) {
+                let education = registry_education(id);
+                for choice in 0..education {
+                    let pool = region * 3.0 + education - choice - 1.0;
+                    var job = registry_heads.get(pool, -1.0);
+                    while job >= 0.0 && registry_vacancies[job] <= 0.0 { job = registry_next_site[job]; }
+                    registry_heads[pool] = job;
+                    if job < 0.0 { continue; }
+                    claim_registry_job(id, job);
+                    break;
+                }
+            }
+            let value = registry_claims.get(id, -1.0) + 1.0;
+            let hi = floor(value / 36.0);
+            let lo = value % 36.0;
+            saved = saved + KIND_CHARS.slice(hi, hi + 1.0) + KIND_CHARS.slice(lo, lo + 1.0);
+        }
+        registry_rows[cell] = saved;
+    }
+
+    // Keep the census bounded independently of regular city ticks. If the
+    // land changes mid-pass, discard the old allocation before publishing.
+    fn update_registry() {
+        if registry_phase == 0.0 {
+            if registry_dirty { begin_registry(); }
+            return;
+        }
+        let last = min(registry_cursor + REGISTRY_CHUNK, registry_homes.length);
+        for i in registry_cursor..last {
+            let cell = registry_homes[i];
+            if registry_phase == REGISTRY_RETAIN { retain_registry_tile(cell); }
+            else { match_registry_tile(cell); }
+        }
+        registry_cursor = last;
+        if last < registry_homes.length { return; }
+        if registry_phase == REGISTRY_RETAIN {
+            registry_phase = REGISTRY_MATCH;
+            registry_cursor = 0.0;
+            return;
+        }
+        registry_phase = 0.0;
+        if registry_dirty { return; }
+        registry_jobs = registry_claims;
+        Game.registry_population = registry_people;
+        Game.registry_households = registry_people / HOUSEHOLD_SIZE;
+        Game.registry_vehicles = registry_cars;
+        Game.registry_employed = registry_jobs.length;
+        Game.registry_ready = 1.0;
+        if !save_locked && Save.has("borough.land.v2") {
+            for cell in registry_rows.keys() {
+                let key = registry_key(cell);
+                let row = registry_rows[cell];
+                if row != Save.text(key, "") { Save.set_text(key, row); }
+            }
+        }
+        if Game.registry_card > 0.0 { show_registry_profile(); }
+    }
+
+    fn open_registry() {
+        if Game.inspected < 0.0 || Game.registry_available == 0.0 { return; }
+        registry_address = Game.inspected;
+        registry_member = 0.0;
+        Game.registry_card = 1.0;
+        Game.inspected = -1.0;
+        close_resident();
+        map_dirty = true;
+        show_registry_profile();
+    }
+
+    fn step_registry(direction: number) {
+        if Game.registry_card == 0.0 { return; }
+        let count = residents(level[owner(registry_address)]) * property_cells(registry_address).length;
+        if count <= 0.0 { Game.registry_card = 0.0; return; }
+        registry_member = (registry_member + direction + count) % count;
+        show_registry_profile();
+    }
+
+    fn write_resident_name() {
+        let name = registry_name(registry_id(Game.resident_home, 0.0));
+        write("resident-name", name);
+        write("insp-resident-label", name);
+    }
+
+    fn registry_name(id: number) -> String {
+        if registry_legacy_pilot && Game.resident_home >= 0.0 && registry_family(id) == registry_id(Game.resident_home, 0.0) {
+            if id == registry_family(id) { return RESIDENT_NAME; }
+            return registry_first_name(id) + " Andersen";
+        }
+        return registry_first_name(id) + " " + registry_surname(id);
+    }
+
+    fn show_registry_profile() {
+        let plot = owner(registry_address);
+        let per_tile = residents(level[plot]);
+        if kind[plot] != HOMES || per_tile <= 0.0 { Game.registry_card = 0.0; return; }
+        let cells = property_cells(plot);
+        let count = per_tile * cells.length;
+        registry_member = min(registry_member, count - 1.0);
+        let cell = cells[floor(registry_member / per_tile)];
+        let id = registry_id(cell, registry_member % per_tile);
+        let family = registry_family(id);
+        let age = registry_age(id);
+        var education = registry_education(id);
+        if Game.resident_home >= 0.0 && id == registry_id(Game.resident_home, 0.0) && Game.resident_job_kind == WORKS {
+            education = max(education, 2.0);
+        }
+        Game.registry_selected = id;
+        Game.registry_selected_family = family;
+        Game.registry_selected_education = education;
+        Game.registry_selected_vehicle = registry_vehicle(id);
+        Game.registry_selected_job = registry_jobs.get(id, -1.0);
+        write("registry-name", registry_name(id));
+        var studies = "Secondary education";
+        if education == 3.0 { studies = "Higher education"; }
+        if education == 2.0 { studies = "Vocational training"; }
+        if age < 6.0 { studies = "Preschool age"; }
+        else if age < 13.0 { studies = "Primary school age"; }
+        else if age < 18.0 { studies = "Secondary school age"; }
+        write("registry-education", age.fixed(0) + " years · " + studies);
+        if id - family < 2.0 {
+            let partner = family + 1.0 - (id - family);
+            write("registry-family", "Partner: " + registry_name(partner) + "\nChildren: " + registry_first_name(family + 2.0) + " and " + registry_first_name(family + 3.0));
+        } else {
+            let sibling = family + 5.0 - (id - family);
+            write("registry-family", "Parents: " + registry_name(family) + " and " + registry_name(family + 1.0)
+                + "\nSibling: " + registry_first_name(sibling));
+        }
+        var employment = "Looking for work";
+        if Game.registry_ready == 0.0 { employment = "Checking job matches…"; }
+        else if Game.registry_selected_job >= 0.0 {
+            let job = Game.registry_selected_job;
+            let k = kind[job];
+            employment = "Shop assistant";
+            if k == WORKS { employment = "Factory technician"; }
+            if k == SCHOOL { employment = "Teacher"; }
+            if k == CLINIC || k == HOSPITAL { employment = "Health care worker"; }
+            if k == POWER { employment = "Plant operator"; }
+            if k == FIRE { employment = "Firefighter"; }
+            if k == POLICE { employment = "Police officer"; }
+            employment = employment + " · Block " + (job % SIZE + 1.0).fixed(0) + "/" + (floor(job / SIZE) + 1.0).fixed(0);
+        }
+        if age < 18.0 { employment = "Child"; }
+        if age >= RETIREMENT_AGE { employment = "Retired"; }
+        write("registry-work", employment);
+        var vehicle = "No registered car";
+        if Game.registry_selected_vehicle > 0.0 { vehicle = "Car · BR " + Game.registry_selected_vehicle.padded(5); }
+        write("registry-car", vehicle);
+        write("registry-page", (registry_member + 1.0).fixed(0) + " / " + count.fixed(0));
     }
 
     fn skip_resident_event() {
@@ -3785,6 +4135,9 @@ script City {
 
     fn save_resident() {
         if Game.resident_home < 0.0 { return; }
+        var generated = 1.0;
+        if registry_legacy_pilot { generated = 0.0; }
+        Save.set_number("borough.registry.v1.pilot_generated", generated);
         Save.set_number("borough.resident.v1.home", Game.resident_home);
         Save.set_number("borough.resident.v1.job", Game.resident_job);
         Save.set_number("borough.resident.v1.job_kind", Game.resident_job_kind);
@@ -3806,6 +4159,8 @@ script City {
         if home < 0.0 || job < 0.0 { return; }
         Game.resident_home = home;
         Game.resident_job = job;
+        registry_legacy_pilot = Save.number("borough.registry.v1.pilot_generated", 0.0) == 0.0;
+        write_resident_name();
         Game.resident_job_kind = Save.number("borough.resident.v1.job_kind", kind[job]);
         let phase = Save.number("borough.resident.v1.phase", RESIDENT_HOME);
         if phase >= RESIDENT_HOME && phase <= RESIDENT_TO_HOME && floor(phase) == phase { Game.resident_phase = phase; }

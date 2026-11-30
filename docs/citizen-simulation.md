@@ -19,6 +19,46 @@ Removing the connection can put a trip on hold. The save keeps her home,
 workplace and position along the active trip. Other walkers and cars still
 provide ambient street activity.
 
+## Household register
+
+Every occupied residential tile supplies the register with the same capacity
+used by the city census. The register generates names, ages, partner links,
+parent and sibling links, education, and individual vehicle ownership. Open
+**Households** from an occupied home's inspector to browse everyone in that
+property. A vehicle plate uses its owner's stable ID and is unique within the
+town. The street cars currently continue to provide ambient traffic.
+
+Job matching reserves actual vacancies in the resident's connected road
+network. Secondary education can fill retail jobs, vocational education can
+also fill trade jobs, and higher education opens teaching and health care.
+Children and retirees sit outside that job market. Valid existing assignments
+keep their places before new positions are allocated. The walking pilot uses
+the same vacancy accounting.
+
+Version 1 derives identity from residential tile and slot. A denser or larger
+property retains those identities and opens additional slots. Versioned job
+rows in the save preserve assignments across reload while allowing a closed
+workplace or changed road network to invalidate its claims. Ages and family
+members are generated at this stage. Births, deaths, moves, changes in family
+status, and school attendance will need independent persistent person and
+household records so people can move without changing identity.
+
+### What the next slices add
+
+| System | Records and rules | Effect in play |
+| --- | --- | --- |
+| Family | Household membership and parent IDs persist independently of home address. A partnership or household move keeps prior family links. | Inspect a home to see who lives there and follow former members after they move. |
+| Education | Enroll children in a reachable school with room. Record attendance, completion, apprenticeships and qualifications. | Schools and transport expand who can fill specialized jobs over time. |
+| Work | Keep job and shift assignments until a vacancy, qualification or persistent access problem changes them. | A road closure can disrupt a commute without immediately replacing a worker. |
+| Vehicles | Give each car an independent ID, registration, owner, parking location, and current driver. Transfers retain the vehicle record. | A car left at work is unavailable at home. Tapping it leads to the driver and active trip. |
+| Daily events | Queue departures, arrivals and activities by time. Reuse routes by entrances and mode and invalidate affected paths when a network changes. | Every citizen can travel, while the renderer creates models for nearby and followed people. |
+
+The play fixture migrates a 2,204-person city with two disconnected road
+networks, checks the reachable vacancies, and reopens a household with the same
+records. The first citywide trip benchmark should reuse that save and include
+a commute peak, a road closure and a mid-trip reload. Measure script work
+and routing separately from rendering.
+
 ## A day with a resident
 
 Tap a person walking down a street, or open a cottage and select Ingrid

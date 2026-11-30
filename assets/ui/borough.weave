@@ -391,7 +391,26 @@
     background: #dff0e7;
     border-radius: 6px;
 }
-.has-resident .resident-button { width: 132px; }
+.has-resident .resident-button { width: 106px; }
+.inspector.registry-card { height: 218px; }
+.registry-family {
+    width: 100%;
+    height: 40px;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--muted);
+    text-align: start;
+    text-wrap: word;
+}
+.resident-button.registry-button { width: 70px; }
+.registry-page {
+    width: 52px;
+    height: 32px;
+    font-size: 12px;
+    line-height: 32px;
+    text-align: center;
+    color: var(--muted);
+}
 .resident-button:hover { background: #cbe7d8; }
 .resident-button-label {
     width: auto;
@@ -745,6 +764,7 @@
 
     .inspector { anchor: bottom; width: calc(100vw - 24px); x: 0px; y: 161px; height: 152px; padding: 9px 12px; }
     .inspector.has-resident { height: 186px; }
+    .inspector.registry-card { height: 206px; }
     .report { anchor: top; width: calc(100vw - 24px); x: 0px; }
 }
 

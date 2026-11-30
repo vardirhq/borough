@@ -1160,8 +1160,8 @@
       "parent": "inspector"
     },
     {
-      "id": "insp-resident",
-      "name": "insp-resident",
+      "id": "insp-people",
+      "name": "insp-people",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
@@ -1182,8 +1182,40 @@
           "layer": 320,
           "anchor": "center"
         },
+        "weave.style": {
+          "classes": [
+            "resident-actions"
+          ]
+        }
+      },
+      "parent": "inspector",
+      "disabled": true
+    },
+    {
+      "id": "insp-household",
+      "name": "insp-household",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
         "sindri.ui.button": {
-          "label": "Open resident"
+          "label": "Open households"
         },
         "weave.style": {
           "classes": [
@@ -1191,7 +1223,67 @@
           ]
         }
       },
-      "parent": "inspector",
+      "parent": "insp-people",
+      "disabled": true
+    },
+    {
+      "id": "insp-household-label",
+      "name": "insp-household-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Households",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "insp-household"
+    },
+    {
+      "id": "insp-resident",
+      "name": "insp-resident",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Open followable resident"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button"
+          ]
+        }
+      },
+      "parent": "insp-people",
       "disabled": true
     },
     {
@@ -1208,7 +1300,7 @@
             1,
             1
           ],
-          "layer": 331,
+          "layer": 341,
           "anchor": "center"
         },
         "weave.style": {
@@ -1564,6 +1656,429 @@
         }
       },
       "parent": "resident-skip"
+    },
+    {
+      "id": "registry-card",
+      "name": "registry-card",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 310,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "inspector",
+            "registry-card",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "registry-head",
+      "name": "registry-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-head"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-name",
+      "name": "registry-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Resident",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-title"
+          ]
+        }
+      },
+      "parent": "registry-head"
+    },
+    {
+      "id": "registry-spacer",
+      "name": "registry-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "registry-head"
+    },
+    {
+      "id": "registry-close",
+      "name": "registry-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close household"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "registry-head"
+    },
+    {
+      "id": "registry-education",
+      "name": "registry-education",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Education",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-family",
+      "name": "registry-family",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Family",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "registry-family"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-work",
+      "name": "registry-work",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Employment",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-car",
+      "name": "registry-car",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Vehicle",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-actions",
+      "name": "registry-actions",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-actions"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-prev",
+      "name": "registry-prev",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Previous resident"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button",
+            "registry-button"
+          ]
+        }
+      },
+      "parent": "registry-actions"
+    },
+    {
+      "id": "registry-prev-label",
+      "name": "registry-prev-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Previous",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "registry-prev"
+    },
+    {
+      "id": "registry-page",
+      "name": "registry-page",
+      "components": {
+        "sindri.ui.text": {
+          "text": "1 / 4",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "registry-page"
+          ]
+        }
+      },
+      "parent": "registry-actions"
+    },
+    {
+      "id": "registry-next",
+      "name": "registry-next",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Next resident"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button",
+            "registry-button"
+          ]
+        }
+      },
+      "parent": "registry-actions"
+    },
+    {
+      "id": "registry-next-label",
+      "name": "registry-next-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Next",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "registry-next"
     },
     {
       "id": "report",

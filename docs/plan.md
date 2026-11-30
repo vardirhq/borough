@@ -135,6 +135,8 @@ update as soon as growth occurs.
 Once residents move in, a few pedestrians walk straight sidewalks along homes,
 shops and public spaces. Street activity quiets after dark and can be turned off
 in the borough report. These walks are ambient and do not affect the economy.
+An occupied home also opens the household register. Browse residents with the
+card's buttons or press H after inspecting the home, then use the arrow keys.
 
 The city clock drives the date, daylight, and seasonal scenery. The borough
 opens at 07:12 on its first morning. At 1× a day takes 24 real hours. The

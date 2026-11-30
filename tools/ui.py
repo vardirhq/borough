@@ -140,9 +140,13 @@ def hud():
     t.add("insp-detail", ["insp-detail"], text("4 residents"), card, 2)
     t.add("insp-coverage", ["insp-coverage"], text("Road: yes · Power: yes · Water: no"), card, 2)
     t.add("insp-status", ["insp-status"], text("Growing: homes are wanted"), card, 2)
+    people = t.add("insp-people", ["resident-actions"], box(), card, 2, disabled=True)
+    household = t.add("insp-household", ["resident-button"],
+                      with_button(box(), "Open households"), people, 3, disabled=True)
+    t.add("insp-household-label", ["resident-button-label"], text("Households"), household, 4)
     resident = t.add("insp-resident", ["resident-button"],
-                     with_button(box(), "Open resident"), card, 2, disabled=True)
-    t.add("insp-resident-label", ["resident-button-label"], text("Ingrid Andersen"), resident, 3)
+                     with_button(box(), "Open followable resident"), people, 3, disabled=True)
+    t.add("insp-resident-label", ["resident-button-label"], text("Ingrid Andersen"), resident, 4)
 
     card = t.add("resident-card", ["inspector", "resident-card", "card"], box(), root, 1, disabled=True, lift=200)
     head = t.add("resident-head", ["insp-head"], box(), card, 2)
@@ -155,6 +159,24 @@ def hud():
     for key, label in (("follow", "Follow"), ("skip", "Skip to event")):
         button = t.add(f"resident-{key}", ["resident-button"], with_button(box(), label), actions, 3)
         t.add(f"resident-{key}-label", ["resident-button-label"], text(label), button, 4)
+
+    card = t.add("registry-card", ["inspector", "registry-card", "card"], box(), root, 1, disabled=True, lift=200)
+    head = t.add("registry-head", ["insp-head"], box(), card, 2)
+    t.add("registry-name", ["insp-title"], text("Resident"), head, 3)
+    t.add("registry-spacer", ["spacer"], box(), head, 3)
+    t.add("registry-close", ["insp-close"], with_button(image("close"), "Close household"), head, 3)
+    t.add("registry-education", ["insp-detail"], text("Education"), card, 2)
+    t.add("registry-family", ["registry-family"], text("Family"), card, 2)
+    t.add("registry-work", ["insp-detail"], text("Employment"), card, 2)
+    t.add("registry-car", ["insp-detail"], text("Vehicle"), card, 2)
+    actions = t.add("registry-actions", ["resident-actions"], box(), card, 2)
+    previous = t.add("registry-prev", ["resident-button", "registry-button"],
+                     with_button(box(), "Previous resident"), actions, 3)
+    t.add("registry-prev-label", ["resident-button-label"], text("Previous"), previous, 4)
+    t.add("registry-page", ["registry-page"], text("1 / 4"), actions, 3)
+    following = t.add("registry-next", ["resident-button", "registry-button"],
+                      with_button(box(), "Next resident"), actions, 3)
+    t.add("registry-next-label", ["resident-button-label"], text("Next"), following, 4)
 
     # --- Borough report: level, happiness and why -------------------------------
     report = t.add("report", ["report", "card"], box(), root, 1, disabled=True, lift=200)

@@ -34,9 +34,7 @@ PY
     failed=1
   fi
 done
-if python3 "$here/tests/dense_reload.py" "$sindri" "$shots"; then
-  echo "pass dense-reload"
-else
+if ! python3 "$here/tests/dense_reload.py" "$sindri" "$shots"; then
   failed=1
 fi
 exit "$failed"

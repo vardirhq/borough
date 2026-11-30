@@ -23,7 +23,25 @@ def cell(x, z):
     return "23"  # Large residence
 
 
-def prepare(project):
+def registry_cell(x, z):
+    if x == 12:
+        return "00"  # The two street networks never meet.
+    if z % 4 == 0 or x in (0, 14):
+        return "10"
+    if x == 1:
+        return "c0" if z % 3 == 0 else "43" if z % 3 == 1 else "33"
+    if x >= 15:
+        return "43"
+    if 2 <= x <= 11:
+        index = (z - 1 - z // 4) * 10 + x - 2
+        if index < 68:
+            return "23"
+        if index < 75:
+            return "21"
+    return "00"
+
+
+def prepare(project, layout):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/borough.scene"',
                                 'main_scene = "assets/dense-save-fixture.scene"')
@@ -31,7 +49,7 @@ def prepare(project):
     (project / "sindri.toml").write_text(manifest, encoding="utf-8")
     assets = project / "assets"
     shutil.copytree(ROOT / "assets", assets)
-    land = "".join(cell(x, z) for z in range(24) for x in range(24))
+    land = "".join(layout(x, z) for z in range(24) for x in range(24))
     snapshot = "2" + land + "0" * 576
     seed = assets / "scripts" / "dense-save-fixture.decay"
     seed.write_text(
@@ -65,24 +83,34 @@ def prepare(project):
     (assets / "dense-save-fixture.scene").write_text(json.dumps(scene), encoding="utf-8")
 
 
-def main():
-    sindri, shots = sys.argv[1:]
-    steps_file = Path(__file__).with_name("play") / "fixtures" / "dense-reload.steps"
+def play_fixture(sindri, shots, name, layout):
+    steps_file = Path(__file__).with_name("play") / "fixtures" / f"{name}.steps"
     steps = " ".join(line.split("#", 1)[0].strip() for line in steps_file.read_text().splitlines())
-    report = Path(shots) / "dense-reload.json"
-    with tempfile.TemporaryDirectory(prefix="borough-dense-reload-") as temp:
+    report = Path(shots) / f"{name}.json"
+    with tempfile.TemporaryDirectory(prefix=f"borough-{name}-") as temp:
         project = Path(temp)
-        prepare(project)
+        prepare(project, layout)
         with report.open("w", encoding="utf-8") as out:
             run = subprocess.run(
-                [sindri, "play", "run", str(project), "--steps", steps, "--size", "390x844",
+                [sindri, "play", "run", str(project), "--steps", steps, "--size", "390x844", "--shots", str(Path(shots) / name),
                  "--format", "json"],
                 stdout=out,
                 check=False,
             )
     if run.returncode:
-        print(f"FAIL dense-reload. See {report}", file=sys.stderr)
+        print(f"FAIL {name}. See {report}", file=sys.stderr)
+    else:
+        print(f"pass {name}")
     return run.returncode
+
+
+def main():
+    sindri, shots = sys.argv[1:]
+    results = [
+        play_fixture(sindri, shots, "dense-reload", cell),
+        play_fixture(sindri, shots, "resident-registry", registry_cell),
+    ]
+    return int(any(results))
 
 
 if __name__ == "__main__":
