@@ -18,6 +18,8 @@ function installProbe() {
   let submitted = 0;
   let lastFrame = null;
   let warmup = 10;
+  let revealed = false;
+  addEventListener("sindri:revealed", () => { revealed = true; }, { once: true });
 
   for (const method of ["draw", "drawIndexed", "drawIndirect", "drawIndexedIndirect"]) {
     const original = GPURenderPassEncoder.prototype[method];
@@ -36,7 +38,7 @@ function installProbe() {
   };
 
   function sample(now) {
-    if (submitted > 0) {
+    if (revealed && submitted > 0) {
       if (warmup > 0) warmup--;
       else if (lastFrame !== null) samples.push({ interval_ms: now - lastFrame, draw_calls: submitted });
       lastFrame = now;

@@ -50,7 +50,7 @@ fresh browser. The raw report preserves the first attempt and the retry.
 Missing assets, generic timeouts, and a run with no successful overview
 control fail the run. Compare a crowd against its own successful control.
 Intermittent allocation failures can affect the control too, so they alone
-cannot establish an actor limit. It discards ten warm-up frames and samples thirty. Frame intervals
+cannot establish an actor limit. After the loading screen leaves, it discards ten warm-up frames and samples thirty. Frame intervals
 include browser overhead and display scheduling. Keep the browser, viewport,
 device scale, and shadow settings fixed when comparing changes. Subtract
 each camera's own zero-actor scene to isolate the cost of the crowd.
