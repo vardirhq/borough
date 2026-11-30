@@ -28,6 +28,7 @@ shared const RESIDENT_TO_HOME: number = 3.0;
 const REGISTRY_CHUNK: number = 24.0;
 const REGISTRY_RETAIN: number = 1.0;
 const REGISTRY_MATCH: number = 2.0;
+const SCHOOL_SEATS: number = 48.0;
 const SPRING: number = 0.0;
 const SUMMER: number = 1.0;
 const AUTUMN: number = 2.0;
@@ -188,6 +189,7 @@ state Game {
     var resident_blocked: number = 0.0;
     var resident_card: number = 0.0;
     var resident_follow: number = 0.0;
+    var resident_retired: number = 0.0;
     var resident_from: number = -1.0;
     var resident_next: number = -1.0;
     var resident_edge_seconds: number = 0.0;
@@ -204,6 +206,12 @@ state Game {
     var registry_selected_job: number = -1.0;
     var registry_selected_vehicle: number = 0.0;
     var registry_selected_education: number = 0.0;
+    var registry_selected_age: number = 0.0;
+    var registry_selected_school: number = -1.0;
+    var registry_selected_school_days: number = 0.0;
+    var registry_school_visible: number = 0.0;
+    var school_enrolled: number = 0.0;
+    var school_capacity: number = 0.0;
     var registry_available: number = 0.0;
     var street_lamps: number = 0.0;
     var street_seats: number = 0.0;
@@ -533,6 +541,18 @@ script City {
     var registry_people: number = 0.0;
     var registry_cars: number = 0.0;
     var registry_legacy_pilot: bool = false;
+    var registry_epoch: number = 0.0;
+    var registry_weekday: number = 0.0;
+    var school_regions: Map<number, number> = [:];
+    var school_available: Map<number, number> = [:];
+    var school_heads: Map<number, number> = [:];
+    var school_next: Map<number, number> = [:];
+    var school_working: Map<number, number> = [:];
+    var school_current: Map<number, number> = [:];
+    var school_current_seats: Map<number, number> = [:];
+    var school_promotions: Map<number, number> = [:];
+    var school_places: number = 0.0;
+    var school_students: number = 0.0;
     var walk_starts: List<Vec3> = [];
     var walk_ends: List<Vec3> = [];
     var walkers_left: List<Entity> = [];
@@ -638,6 +658,7 @@ script City {
         Game.resident_edge_seconds = 0.0;
         Game.resident_card = 0.0;
         Game.resident_follow = 0.0;
+        Game.resident_retired = 0.0;
         Game.registry_card = 0.0;
         Game.registry_available = 0.0;
         Game.registry_ready = 0.0;
@@ -645,6 +666,8 @@ script City {
         Game.registry_households = 0.0;
         Game.registry_employed = 0.0;
         Game.registry_vehicles = 0.0;
+        Game.school_enrolled = 0.0;
+        Game.school_capacity = 0.0;
         Game.level = 0.0;
         Game.goal = 0.0;
         Game.goals_done = 0.0;
@@ -1829,6 +1852,10 @@ script City {
             if k == PARK || k == PLAYGROUND || k == PLAZA { upkeep = "Upkeep $" + upkeep_of(k).fixed(2) + " a month."; }
             if k == POWER { upkeep = upkeep + " Smoke drifts east."; }
             write("insp-detail", upkeep);
+            if k == SCHOOL {
+                let occupied = SCHOOL_SEATS - school_current_seats.get(c, SCHOOL_SEATS);
+                write("insp-detail", occupied.fixed(0) + "/" + SCHOOL_SEATS.fixed(0) + " students · " + upkeep);
+            }
             if utility_stock.contains(c) {
                 Game.insp_supply = utility_output(k, c);
                 Game.insp_load = Game.insp_supply - utility_stock[c];
@@ -3055,6 +3082,8 @@ script City {
     }
 
     fn settle_daily_mood() {
+        registry_dirty = true;
+        Game.registry_ready = 0.0;
         // About a third of the gap closes over 30 days.
         let before = Game.happiness;
         Game.happiness = clamp(mix(before, Game.hp_target, 0.012), 0.0, 100.0);
@@ -3464,7 +3493,10 @@ script City {
             }
         }
         if Game.resident_home < 0.0 { return; }
-        let on_shift = Game.second_of_day >= SHIFT_START && Game.second_of_day < SHIFT_END;
+        let retired = life_age(registry_id(Game.resident_home, 0.0)) >= RETIREMENT_AGE;
+        Game.resident_retired = 0.0;
+        if retired { Game.resident_retired = 1.0; }
+        let on_shift = !retired && Game.second_of_day >= SHIFT_START && Game.second_of_day < SHIFT_END;
         if Game.resident_phase == RESIDENT_HOME && on_shift {
             Game.resident_phase = RESIDENT_TO_WORK;
             plan_commute();
@@ -3606,8 +3638,19 @@ script City {
         registry_rows = [:];
         registry_people = 0.0;
         registry_cars = 0.0;
+        school_regions = [:];
+        school_available = [:];
+        school_heads = [:];
+        school_next = [:];
+        school_working = [:];
+        school_promotions = [:];
+        school_places = 0.0;
+        school_students = 0.0;
+        registry_weekday = registry_school_calendar(Game.year, Game.month, Game.day);
         registry_phase = REGISTRY_RETAIN;
-        if Game.population <= 0.0 { return; }
+        if Game.population > 0.0 && registry_epoch == 0.0 {
+            registry_epoch = Save.number("borough.life.v1.epoch", date_stamp());
+        }
         index_registry_roads();
         for site in 0..(SIZE * SIZE) {
             if owner(site) != site { continue; }
@@ -3629,6 +3672,15 @@ script City {
             if k == SCHOOL || k == CLINIC || k == HOSPITAL { role = 2.0; }
             if jobs <= 0.0 { continue; }
             let region = registry_region(site);
+            if k == SCHOOL {
+                school_places += SCHOOL_SEATS;
+                if region >= 0.0 {
+                    school_regions[site] = region;
+                    school_available[site] = SCHOOL_SEATS;
+                    school_next[site] = school_heads.get(region, -1.0);
+                    school_heads[region] = site;
+                }
+            }
             if region < 0.0 { continue; }
             let pool = region * 3.0 + role;
             registry_work_regions[site] = region;
@@ -3641,7 +3693,7 @@ script City {
         // assignment against the same job capacity used by everyone else.
         let home = Game.resident_home;
         let job = Game.resident_job;
-        if registry_counts.contains(home) && registry_vacancies.contains(job) {
+        if registry_counts.contains(home) && registry_vacancies.contains(job) && life_age(registry_id(home, 0.0)) < RETIREMENT_AGE {
             if registry_home_regions[home] == registry_work_regions[job] {
                 claim_registry_job(registry_id(home, 0.0), job);
             }
@@ -3657,6 +3709,61 @@ script City {
         return "borough.registry.v1.jobs." + cell.fixed(0);
     }
 
+    fn date_stamp() -> number { return Game.year * 10000.0 + Game.month * 100.0 + Game.day; }
+
+    fn life_age(id: number) -> number {
+        if registry_epoch <= 0.0 { return registry_age(id); }
+        return registry_age_on(id, registry_epoch, Game.year, Game.month, Game.day);
+    }
+
+    fn school_key(id: number) -> String { return "borough.life.v1.school." + id.fixed(0); }
+
+    fn reserve_school(id: number, site: number, credit: number) {
+        school_available[site] -= 1.0;
+        school_students += 1.0;
+        school_working[id] = school_record(registry_weekday, site, credit);
+    }
+
+    // Finish credit earned since the last census before checking next term's
+    // placement. A disconnected pupil keeps their credit and loses the seat.
+    fn retain_school(id: number, age: number, region: number) {
+        if registry_age(id) >= 18.0 { return; }
+        let record = Save.number(school_key(id), 0.0);
+        if record <= 0.0 { return; }
+        let previous = school_credit_of(record);
+        let school = school_site_of(record);
+        var credit = previous;
+        // Earlier pupils still attend. Credential credit starts at 16 and
+        // belongs only to the prior placement's time on the calendar.
+        if school >= 0.0 && age >= 16.0 {
+            let begin = max(school_day_of(record), registry_credential_start(id, registry_epoch));
+            let earned = max(0.0, registry_weekday - begin);
+            credit = min(VOCATIONAL_DAYS, previous + earned);
+        }
+        if previous < VOCATIONAL_DAYS && credit >= VOCATIONAL_DAYS { school_promotions[id] = 1.0; }
+        if age >= 6.0 && age < 25.0 && (age < 18.0 || credit < VOCATIONAL_DAYS) && region >= 0.0
+            && school_available.get(school, 0.0) > 0.0 && school_regions[school] == region {
+            reserve_school(id, school, credit);
+        } else {
+            school_working[id] = school_record(registry_weekday, -1.0, credit);
+        }
+    }
+
+    fn match_school(id: number, age: number, region: number) {
+        if registry_age(id) >= 18.0 || age < 6.0 || age >= 25.0 || region < 0.0 { return; }
+        let record = school_working.get(id, 0.0);
+        let credit = school_credit_of(record);
+        if school_site_of(record) >= 0.0 || (age >= 18.0 && credit >= VOCATIONAL_DAYS) { return; }
+        var school = school_heads.get(region, -1.0);
+        while school >= 0.0 && school_available[school] <= 0.0 { school = school_next[school]; }
+        school_heads[region] = school;
+        if school >= 0.0 { reserve_school(id, school, credit); }
+    }
+
+    fn candidate_education(id: number, age: number) -> number {
+        return registry_earned_education(id, age, school_credit_of(school_working.get(id, 0.0)));
+    }
+
     fn retain_registry_tile(cell: number) {
         let count = registry_counts[cell];
         let region = registry_home_regions[cell];
@@ -3664,8 +3771,9 @@ script City {
         registry_people += count;
         for slot in 0..count {
             let id = registry_id(cell, slot);
-            if registry_vehicle(id) > 0.0 { registry_cars += 1.0; }
-            let age = registry_age(id);
+            let age = life_age(id);
+            if registry_vehicle_at(id, age) > 0.0 { registry_cars += 1.0; }
+            retain_school(id, age, region);
             if age < 18.0 || age >= RETIREMENT_AGE || region < 0.0 || registry_claims.contains(id) || id == registry_id(Game.resident_home, 0.0) { continue; }
             let offset = slot * 2.0;
             if saved.length < offset + 2.0 { continue; }
@@ -3674,7 +3782,9 @@ script City {
             if hi < 0.0 || lo < 0.0 { continue; }
             let job = hi * 36.0 + lo - 1.0;
             if registry_vacancies.get(job, 0.0) <= 0.0 || registry_work_regions[job] != region { continue; }
-            if registry_education(id) > registry_work_roles[job] { claim_registry_job(id, job); }
+            let role = registry_work_roles[job];
+            if role == 0.0 && school_promotions.contains(id) { continue; }
+            if candidate_education(id, age) > role { claim_registry_job(id, job); }
         }
     }
 
@@ -3683,9 +3793,10 @@ script City {
         var saved = "";
         for slot in 0..registry_counts[cell] {
             let id = registry_id(cell, slot);
-            let age = registry_age(id);
+            let age = life_age(id);
+            match_school(id, age, region);
             if age >= 18.0 && age < RETIREMENT_AGE && region >= 0.0 && !registry_claims.contains(id) && id != registry_id(Game.resident_home, 0.0) {
-                let education = registry_education(id);
+                let education = candidate_education(id, age);
                 for choice in 0..education {
                     let pool = region * 3.0 + education - choice - 1.0;
                     var job = registry_heads.get(pool, -1.0);
@@ -3727,19 +3838,32 @@ script City {
         registry_phase = 0.0;
         if registry_dirty { return; }
         registry_jobs = registry_claims;
+        school_current = school_working;
+        school_current_seats = school_available;
         Game.registry_population = registry_people;
         Game.registry_households = registry_people / HOUSEHOLD_SIZE;
         Game.registry_vehicles = registry_cars;
         Game.registry_employed = registry_jobs.length;
         Game.registry_ready = 1.0;
+        Game.school_capacity = school_places;
+        Game.school_enrolled = school_students;
         if !save_locked && Save.has("borough.land.v2") {
             for cell in registry_rows.keys() {
                 let key = registry_key(cell);
                 let row = registry_rows[cell];
                 if row != Save.text(key, "") { Save.set_text(key, row); }
             }
+            if registry_epoch > 0.0 && !Save.has("borough.life.v1.epoch") {
+                Save.set_number("borough.life.v1.epoch", registry_epoch);
+            }
+            for id in school_current.keys() {
+                let key = school_key(id);
+                let record = school_current[id];
+                if record != Save.number(key, 0.0) { Save.set_number(key, record); }
+            }
         }
         if Game.registry_card > 0.0 { show_registry_profile(); }
+        if Game.inspected >= 0.0 && kind[Game.inspected] == SCHOOL { inspect(Game.inspected); }
     }
 
     fn open_registry() {
@@ -3785,24 +3909,44 @@ script City {
         let cell = cells[floor(registry_member / per_tile)];
         let id = registry_id(cell, registry_member % per_tile);
         let family = registry_family(id);
-        let age = registry_age(id);
-        var education = registry_education(id);
+        let age = life_age(id);
+        let school = school_current.get(id, 0.0);
+        let credit = school_credit_of(school);
+        var education = registry_earned_education(id, age, credit);
         if Game.resident_home >= 0.0 && id == registry_id(Game.resident_home, 0.0) && Game.resident_job_kind == WORKS {
             education = max(education, 2.0);
         }
         Game.registry_selected = id;
         Game.registry_selected_family = family;
         Game.registry_selected_education = education;
-        Game.registry_selected_vehicle = registry_vehicle(id);
+        Game.registry_selected_age = age;
+        Game.registry_selected_school = school_site_of(school);
+        Game.registry_selected_school_days = credit;
+        Game.registry_selected_vehicle = registry_vehicle_at(id, age);
         Game.registry_selected_job = registry_jobs.get(id, -1.0);
         write("registry-name", registry_name(id));
         var studies = "Secondary education";
         if education == 3.0 { studies = "Higher education"; }
         if education == 2.0 { studies = "Vocational training"; }
+        if education == 0.0 && age >= 18.0 { studies = "No formal qualification"; }
         if age < 6.0 { studies = "Preschool age"; }
         else if age < 13.0 { studies = "Primary school age"; }
         else if age < 18.0 { studies = "Secondary school age"; }
         write("registry-education", age.fixed(0) + " years · " + studies);
+        var school_words = "";
+        if Game.registry_selected_school >= 0.0 {
+            let site = Game.registry_selected_school;
+            let name = "School " + (site % SIZE + 1.0).fixed(0) + "/" + (floor(site / SIZE) + 1.0).fixed(0);
+            var target = SECONDARY_DAYS;
+            if credit >= SECONDARY_DAYS { target = VOCATIONAL_DAYS; }
+            school_words = name + " · Enrolled";
+            if age >= 16.0 { school_words = name + " · " + credit.fixed(0) + "/" + target.fixed(0) + " days"; }
+        } else if credit >= VOCATIONAL_DAYS { school_words = "Completed vocational studies"; }
+        else if credit > 0.0 { school_words = credit.fixed(0) + " school days · awaiting a seat"; }
+        else if registry_age(id) < 18.0 && age >= 6.0 && age < 25.0 { school_words = "Waiting for an accessible school"; }
+        Game.registry_school_visible = 0.0;
+        if school_words != "" { Game.registry_school_visible = 1.0; }
+        write("registry-school", school_words);
         if id - family < 2.0 {
             let partner = family + 1.0 - (id - family);
             write("registry-family", "Partner: " + registry_name(partner) + "\nChildren: " + registry_first_name(family + 2.0) + " and " + registry_first_name(family + 3.0));
@@ -3836,6 +3980,7 @@ script City {
 
     fn skip_resident_event() {
         if Game.resident_card == 0.0 || Game.resident_home < 0.0 { return; }
+        if Game.resident_retired > 0.0 && Game.resident_phase == RESIDENT_HOME { return; }
         if Game.resident_blocked > 0.0 { return; }
         var seconds = 0.0;
         if resident_travelling() {
@@ -4114,6 +4259,7 @@ script City {
         } else {
             restore_clock();
             restore_resident();
+            registry_epoch = Save.number("borough.life.v1.epoch", 0.0);
         }
         sync_season();
         Game.level = Save.number("borough.level", -1.0);

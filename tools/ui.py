@@ -168,6 +168,7 @@ def hud():
     t.add("registry-education", ["insp-detail"], text("Education"), card, 2)
     t.add("registry-family", ["registry-family"], text("Family"), card, 2)
     t.add("registry-work", ["insp-detail"], text("Employment"), card, 2)
+    t.add("registry-school", ["insp-detail"], text("School progress"), card, 2)
     t.add("registry-car", ["insp-detail"], text("Vehicle"), card, 2)
     actions = t.add("registry-actions", ["resident-actions"], box(), card, 2)
     previous = t.add("registry-prev", ["resident-button", "registry-button"],

@@ -1880,6 +1880,31 @@
       "parent": "registry-card"
     },
     {
+      "id": "registry-school",
+      "name": "registry-school",
+      "components": {
+        "sindri.ui.text": {
+          "text": "School progress",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
       "id": "registry-car",
       "name": "registry-car",
       "components": {

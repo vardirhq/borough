@@ -3,6 +3,8 @@
 shared const REGISTRY_SLOTS: number = 32.0;
 shared const HOUSEHOLD_SIZE: number = 4.0;
 shared const RETIREMENT_AGE: number = 67.0;
+shared const SECONDARY_DAYS: number = 180.0;
+shared const VOCATIONAL_DAYS: number = 360.0;
 
 shared fn registry_id(cell: number, slot: number) -> number {
     return cell * REGISTRY_SLOTS + slot + 1.0;
@@ -41,9 +43,60 @@ shared fn registry_education(id: number) -> number {
 
 // Each eligible owner has at most one vehicle. A plate is town-scoped and
 // allocated from an injective owner ID, even when names happen to match.
-shared fn registry_vehicle(id: number) -> number {
-    if registry_age(id) < 18.0 || registry_mix(id, 8.0) % 10.0 >= 6.0 { return 0.0; }
+shared fn registry_vehicle_at(id: number, age: number) -> number {
+    if age < 18.0 || registry_mix(id, 8.0) % 10.0 >= 6.0 { return 0.0; }
     return id;
+}
+
+shared fn registry_birth_stamp(id: number, epoch: number) -> number {
+    let birthday = (1.0 + registry_mix(id, 17.0) % 12.0) * 100.0 + 1.0 + registry_mix(id, 18.0) % 28.0;
+    var birth_year = floor(epoch / 10000.0) - registry_age(id);
+    if epoch % 10000.0 < birthday { birth_year -= 1.0; }
+    return birth_year * 10000.0 + birthday;
+}
+
+shared fn registry_age_on(id: number, epoch: number, year: number, month: number, day: number) -> number {
+    let birth = registry_birth_stamp(id, epoch);
+    var age = year - floor(birth / 10000.0);
+    if month * 100.0 + day < birth % 10000.0 { age -= 1.0; }
+    return max(0.0, age);
+}
+
+// Counts elapsed weekdays in the city calendar. Year 1 starts on a Monday.
+shared fn registry_school_calendar(year: number, month: number, day: number) -> number {
+    let years = year - 1.0;
+    let starts = [0.0, 31.0, 59.0, 90.0, 120.0, 151.0, 181.0, 212.0, 243.0, 273.0, 304.0, 334.0];
+    let leap = year % 4.0 == 0.0 && (year % 100.0 != 0.0 || year % 400.0 == 0.0);
+    let month_index = clamp(floor(month) - 1.0, 0.0, 11.0);
+    var ordinal = years * 365.0 + floor(years / 4.0) - floor(years / 100.0) + floor(years / 400.0)
+        + starts[month_index] + day - 1.0;
+    if leap && month > 2.0 { ordinal += 1.0; }
+    return floor(ordinal / 7.0) * 5.0 + min(5.0, ordinal % 7.0);
+}
+
+shared fn registry_credential_start(id: number, epoch: number) -> number {
+    let birth = registry_birth_stamp(id, epoch);
+    let year = floor(birth / 10000.0) + 16.0;
+    if year < 1.0 { return 0.0; }
+    return registry_school_calendar(year, floor(birth / 100.0) % 100.0, birth % 100.0);
+}
+
+// A compact v1 school record holds the last credited weekday, school
+// address plus one, and credited days. Each part is an exact integer.
+shared fn school_record(weekday: number, school: number, days: number) -> number {
+    return weekday * 1000000.0 + (school + 1.0) * 1000.0 + days;
+}
+
+shared fn school_day_of(record: number) -> number { return floor(record / 1000000.0); }
+shared fn school_site_of(record: number) -> number { return floor(record / 1000.0) % 1000.0 - 1.0; }
+shared fn school_credit_of(record: number) -> number { return record % 1000.0; }
+
+shared fn registry_earned_education(id: number, age: number, credit: number) -> number {
+    if registry_age(id) >= 18.0 { return registry_education(id); }
+    if age < 18.0 { return 0.0; }
+    if credit >= VOCATIONAL_DAYS { return 2.0; }
+    if credit >= SECONDARY_DAYS { return 1.0; }
+    return 0.0;
 }
 
 shared fn registry_first_name(id: number) -> String {

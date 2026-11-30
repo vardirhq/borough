@@ -41,6 +41,12 @@ def registry_cell(x, z):
     return "00"
 
 
+def education_cell(x, z):
+    if z == 12 and 6 <= x <= 18:
+        return "10"
+    return {(9, 11): "21", (8, 11): "31", (9, 13): "41", (14, 11): "c0"}.get((x, z), "00")
+
+
 def prepare(project, layout):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/borough.scene"',
@@ -109,6 +115,7 @@ def main():
     results = [
         play_fixture(sindri, shots, "dense-reload", cell),
         play_fixture(sindri, shots, "resident-registry", registry_cell),
+        play_fixture(sindri, shots, "school-progression", education_cell),
     ]
     return int(any(results))
 
