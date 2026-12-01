@@ -127,7 +127,7 @@ script Hud {
         let zoning_preview = Game.plan_direct + Game.plan_second_row + Game.plan_roadless > 0.0;
         let map_status = Game.overlay > 0.0 || showing_preview || zoning_preview || Game.utility_preview > 0.0 || Game.response_preview_map > 0.0;
         show("map-status", map_status && Game.dialog == 0.0 && Game.report == 0.0);
-        let labels = ["Off", "Road", "Power", "Water", "Health", "School", "Police", "Fire", "Green", "Pollution", "Growth"];
+        let labels = ["Off", "Road", "Power", "Water", "Health", "School", "Police", "Fire", "Green", "Pollution", "Growth", "Traffic", "Rush"];
         var legend = labels[Game.overlay] + " · Green covered · Red missing";
         if Game.overlay == 2.0 {
             legend = utility_legend("Power", Game.power_delivered, Game.power_demand, Game.power_capacity);
@@ -140,6 +140,9 @@ script Hud {
         }
         if Game.overlay == MAP_POLLUTION { legend = "Wind blows east ↘ · Red shows smoke reach"; }
         if Game.overlay == MAP_GROWTH { legend = "Growth · Green ready · Red waiting"; }
+        if Game.overlay == MAP_TRAFFIC { legend = "Traffic now · Green clear · Blue busy · Red heavy"; }
+        if Game.overlay == MAP_RUSH { legend = "Rush hour · Green clear · Blue busy · Red heavy"; }
+        if Game.response_route_tiles > 0.0 { legend = labels[Game.overlay] + " · White route · Blue slow · Red no route"; }
         if showing_preview { legend = "Coverage · Green existing · Blue new"; }
         if Game.utility_preview > 0.0 {
             var source = "Coal";
@@ -158,7 +161,8 @@ script Hud {
         }
         if zoning_preview { legend = "Green direct · Blue second row · Pin needs road"; }
         text("map-status-text", legend);
-        let map_ids = ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school", "map-police", "map-fire", "map-green", "map-pollution", "map-growth"];
+        let map_ids = ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school",
+            "map-police", "map-fire", "map-green", "map-pollution", "map-growth", "map-traffic", "map-rush"];
         for i in 0..map_ids.length { mark(map_ids[i], "selected", Game.overlay == i); }
         show("tray-zones", Game.menu == MENU_ZONES && !quiet);
         show("tray-utilities", Game.menu == MENU_UTILITIES && !quiet);

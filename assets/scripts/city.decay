@@ -40,6 +40,13 @@ const WALK_ROSTER_PAGE: number = 512.0;
 const WALK_LOOKAHEAD: number = 180.0;
 const WALK_MAX_SECONDS: number = 14000.0;
 const WALK_ROUTE_BUDGET: number = 4.0;
+const CAR_LIMIT: number = 14.0;
+const CAR_STYLES: number = 7.0;
+const DRIVE_TILE_SECONDS: number = 12.0;
+const TRAFFIC_INTERVAL: number = 300.0;
+const TRAFFIC_BUCKETS: number = DAY_SECONDS / TRAFFIC_INTERVAL;
+const MINUTES_PER_DAY: number = DAY_SECONDS / 60.0;
+const TRAFFIC_SCAN_BATCH: number = 24.0;
 const WALK_WORK: number = 1.0;
 const WALK_SCHOOL: number = 2.0;
 const WALK_VISIT: number = 3.0;
@@ -130,7 +137,6 @@ const SMOKE_REACH: number = 4.0;
 const SMOKE_PUFF_LIMIT: number = 48.0;
 const MAX_PUFFS_PER_STACK: number = 4.0;
 const SMOKE_LIFETIME: number = 114.0;
-const CAR_TILES_PER_SECOND: number = 1.4 / BUILD_SPEED;
 // tan(32° / 2), from the camera's vertical field of view in tools/scene.py.
 const CAMERA_VIEW_SLOPE: number = 0.2867454;
 
@@ -139,6 +145,8 @@ shared const MAP_POLICE: number = 6.0;
 shared const MAP_FIRE: number = 7.0;
 shared const MAP_POLLUTION: number = 9.0;
 shared const MAP_GROWTH: number = 10.0;
+shared const MAP_TRAFFIC: number = 11.0;
+shared const MAP_RUSH: number = 12.0;
 
 // The signs that float over lots.
 const MARK_ROAD: number = 0.0;
@@ -175,12 +183,14 @@ shared const MOOD_GOOD: number = 1.0;
 shared const MOOD_WARN: number = 2.0;
 shared const MOOD_DANGER: number = 3.0;
 
-struct TripAccess { distance: number, site: number }
+struct TripAccess { distance: number, site: number, next: number }
+struct ResponseQueueEntry { road: number, distance: number, previous: number }
 struct UtilityOffer { source: number, site: number }
 struct DailyWalk { home: number, destination: number, leave: number, back: number, purpose: number }
 struct WalkRoute { cells: List<number>, first: number, length: number }
+struct DriveTiming { ends: List<number>, duration: number }
 struct WalkingView { position: Vec3, yaw: number, pose: number }
-struct WalkResident { person: number, weekday: DailyWalk, weekend: DailyWalk }
+struct WalkResident { person: number, weekday: DailyWalk, weekend: DailyWalk, can_drive: bool }
 struct WalkCandidate { person: number, plan: DailyWalk, priority: number }
 
 shared fn clock_text(seconds: number) -> String {
@@ -383,6 +393,16 @@ state Game {
     var trees: number = 0.0;
     var water: number = 0.0;
     var cars: number = 0.0;
+    var driving_active: number = 0.0;
+    var commute_drive_seconds: number = 0.0;
+    var driving_commuters: number = 0.0;
+    var traffic_ready: number = 0.0;
+    var traffic_busy_roads: number = 0.0;
+    var traffic_rush_roads: number = 0.0;
+    var insp_traffic_now: number = 0.0;
+    var insp_traffic_peak: number = 0.0;
+    var insp_response_delay: number = 0.0;
+    var response_route_tiles: number = 0.0;
     // Money in less money out, a month.
     var income: number = 0.0;
 }
@@ -658,12 +678,30 @@ script City {
     var smoke_puffs: List<Entity> = [];
     var puffs_per_stack: number = MAX_PUFFS_PER_STACK;
     var smoke_refresh: number = 0.0;
-    // Cars: each drives from `from` towards `to`, `along` of the way there.
-    var cars: List<Entity> = [];
-    var car_from: List<number> = [];
-    var car_to: List<number> = [];
-    var car_along: List<number> = [];
-    var car_route_step: List<number> = [];
+    var car_prefabs: List<Prefab> = [];
+    var car_models: Map<number, Entity> = [:];
+    var car_ids: Map<number, number> = [:];
+    var cars_drawn: List<number> = [];
+    var car_style_use: List<number> = [];
+    var drive_sweep: List<WalkCandidate> = [];
+    var drive_visible: List<WalkCandidate> = [];
+    var drive_sweep_active: number = 0.0;
+    // One sparse map per five-minute band keeps the forecast within the
+    // collection limit even when the town spans the full region.
+    var traffic_forecast: Map<number, Map<number, number>> = [:];
+    var traffic_peak: Map<number, number> = [:];
+    var traffic_current: Map<number, number> = [:];
+    var traffic_build: Map<number, Map<number, number>> = [:];
+    var traffic_build_peak: Map<number, number> = [:];
+    var traffic_build_count: number = 0.0;
+    var traffic_cursor: number = -1.0;
+    var traffic_bucket: number = -1.0;
+    var traffic_delays: Map<number, number> = [:];
+    var response_road_delays: List<number> = [];
+    var drive_timings: Map<number, DriveTiming> = [:];
+    var live_response: Map<number, List<TripAccess>> = [:];
+    var response_build: Map<number, List<TripAccess>> = [:];
+    var response_cursor: number = -1.0;
     var road_cells: List<number> = [];
     var commute_dirty: bool = true;
     var commute: List<number> = [];
@@ -710,7 +748,7 @@ script City {
     var walk_people_count: number = 0.0;
     var walk_public_places: Map<number, List<number>> = [:];
     var walk_neighbor_homes: Map<number, List<number>> = [:];
-    var walk_routes: Map<number, WalkRoute> = [:];
+    var walk_routes: Map<number, Map<number, WalkRoute>> = [:];
     var walk_route_trees: Map<number, Map<number, number>> = [:];
     var walk_tree_built: bool = false;
     var walk_route_budget: number = 0.0;
@@ -806,7 +844,8 @@ script City {
         for name in ["regions-original", "regions-valley", "regions-coast", "regions-lakes"] {
             region_buttons.push(World.find(name));
         }
-        for name in ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school", "map-police", "map-fire", "map-green", "map-pollution", "map-growth"] {
+        for name in ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school",
+            "map-police", "map-fire", "map-green", "map-pollution", "map-growth", "map-traffic", "map-rush"] {
             map_buttons.push(World.find(name));
         }
         speed_button = World.find("speed");
@@ -881,17 +920,12 @@ script City {
         Game.level = 0.0;
         Game.goal = 0.0;
         Game.goals_done = 0.0;
-        let traffic = [this.car_red, this.car_white, this.car_blue, this.car_green,
+        car_prefabs = [this.car_red, this.car_white, this.car_blue, this.car_green,
             this.car_yellow, this.car_charcoal, this.car_teal];
-        for slot in 0..14 {
-            let made = World.spawn(traffic[slot % traffic.length]);
-            World.set_active(made, false);
-            cars.push(made);
-            car_from.push(-1.0);
-            car_to.push(-1.0);
-            car_along.push(0.0);
-            car_route_step.push(0.0);
-        }
+        Game.cars = 0.0;
+        Game.driving_active = 0.0;
+        Game.driving_commuters = 0.0;
+        Game.traffic_ready = 0.0;
         if restore() {
             restoring = true;
             chunked_recount = needs_chunked_recount();
@@ -950,14 +984,16 @@ script City {
         sync_season();
         update_seasonal_models();
         if Game.planned > 0.0 && Game.money != preview_money { tell_plan(); }
-        if map_dirty { update_map(); }
+        let refreshing_map = map_dirty;
+        if refreshing_map { update_map(); }
         show_cursor();
         interface_clock += dt;
         bob_marks();
         update_construction(city_dt);
         animate_smoke(dt);
-        drive(city_dt);
         walk();
+        update_traffic();
+        if !refreshing_map { step_live_response(); }
     }
 
     // --- Buttons and keys -------------------------------------------------------
@@ -1230,7 +1266,7 @@ script City {
             if Gesture.tapped && !Pointer.over_ui && pointed >= 0.0 {
                 close_registry();
                 if resident_tapped() { open_resident(); return; }
-                if open_tapped_walker() { return; }
+                if open_tapped_traveler() { return; }
                 close_resident();
                 Game.cursor_x = pointed % size;
                 Game.cursor_z = floor(pointed / size);
@@ -1921,6 +1957,15 @@ script City {
     }
 
     fn set_cell(c: number, k: number) {
+        if (kind[c] == ROAD) != (k == ROAD) {
+            traffic_forecast = [:];
+            traffic_peak = [:];
+            traffic_current = [:];
+            traffic_bucket = -1.0;
+            Game.traffic_ready = 0.0;
+            Game.driving_commuters = 0.0;
+            Game.traffic_rush_roads = 0.0;
+        }
         kind[c] = k;
         level[c] = 0.0;
         variant[c] = 1.0 + (c * 7.0 + floor(c / size)) % 2.0;
@@ -2107,6 +2152,8 @@ script City {
         if kind[c] == HOMES && level[c] > 0.0 { Game.registry_available = 1.0; }
         if recount_phase > 0.0 { return; }
         map_dirty = true;
+        Game.insp_traffic_now = 0.0;
+        Game.insp_traffic_peak = 0.0;
         Game.insp_fire_seconds = -1.0;
         Game.insp_fire_station = -1.0;
         Game.insp_police_seconds = -1.0;
@@ -2122,6 +2169,7 @@ script City {
         Game.insp_school = 0.0;
         Game.insp_well = 0.0;
         Game.insp_response = 0.0;
+        Game.insp_response_delay = 0.0;
         Game.insp_power = 0.0;
         Game.insp_power_short = 0.0;
         Game.insp_water_short = 0.0;
@@ -2178,8 +2226,13 @@ script City {
         }
         if k == ROAD {
             write("insp-title", "Road");
-            write("insp-detail", "Upkeep $" + upkeep_of(ROAD).fixed(2) + " a month.");
-            write("insp-status", "Joins " + plural(bits(road_mask(c)), "neighbour") + ".");
+            write("insp-detail", plural(bits(road_mask(c)), "connection") + " · $" + upkeep_of(ROAD).fixed(2) + "/mo");
+            Game.insp_traffic_now = traffic_current.get(c, 0.0);
+            Game.insp_traffic_peak = traffic_peak.get(c, 0.0);
+            let now = traffic_label(Game.insp_traffic_now);
+            let peak = traffic_label(Game.insp_traffic_peak);
+            write("insp-status", "Now " + now + " · Rush hour " + peak);
+            if Game.traffic_ready == 0.0 { write("insp-status", "Checking commute routes…"); }
             return;
         }
         if !is_zone(k) {
@@ -2513,6 +2566,10 @@ script City {
         response_sources = [0.0, 0.0, 0.0];
         trip_seeds = [:];
         trip_streets = [:];
+        live_response = [:];
+        traffic_delays = [:];
+        response_road_delays = [];
+        response_cursor = -1.0;
         smoke_sources = [];
         smoke_refresh = 0.0;
         zone_anchors = [];
@@ -2931,6 +2988,7 @@ script City {
         Game.overlay_existing = 0.0;
         Game.response_preview_map = 0.0;
         Game.response_preview_connected = 0.0;
+        Game.response_route_tiles = 0.0;
         Game.map_smoke_tiles = 0.0;
         Game.map_growth_waiting = 0.0;
         Game.map_growth_ready = 0.0;
@@ -2950,18 +3008,20 @@ script City {
         let network_preview = preview_flag == HAS_POWER || preview_flag == HAS_WATER;
         var response = response_map_trip(Game.overlay);
         var response_preview = false;
+        var proposed_response: List<TripAccess> = [];
+        var selected_route: Map<number, bool> = [:];
         if preview_flag > 0.0 { response = response_site_trip(k); response_preview = response >= 0.0; }
         if response_preview {
-            var frontages: Map<number, number> = [:];
+            var frontages: Map<number, TripAccess> = [:];
             for site in line {
                 let taps = utility_taps(site);
                 for road in taps.keys() {
-                    if taps[road] == 1.0 { frontages[road] = 1.0; }
+                    if taps[road] == 1.0 { frontages[road] = TripAccess(distance: 1.0, site: site, next: road); }
                 }
             }
-            proposed_roads = trace_roads(frontages);
+            proposed_response = trace_response(frontages);
             Game.response_preview_map = response_map(response);
-            if proposed_roads.length > 0.0 { Game.response_preview_connected = 1.0; }
+            if proposed_response.length > 0.0 { Game.response_preview_connected = 1.0; }
         } else if preview_flag > 0.0 {
             Game.utility_preview = utility_output(k, line[0]);
             if network_preview {
@@ -2983,13 +3043,18 @@ script City {
                 }
             }
         }
+        if response >= 0.0 && !response_preview && Game.inspected >= 0.0 {
+            selected_route = inspected_response_route(response);
+            Game.response_route_tiles = selected_route.length;
+        }
         for c in 0..(size * size) {
             var style = 0.0;
             if zone_preview {
                 if zone_preview_styles.contains(c) { style = zone_preview_styles[c]; }
             } else if response >= 0.0 {
                 if kind[c] == ROAD || is_zone(kind[c]) {
-                    style = response_map_style(c, response, proposed_roads, response_preview);
+                    style = response_map_style(c, response, proposed_response, response_preview);
+                    if selected_route.contains(c) { style = 4.0; }
                     if is_zone(kind[c]) {
                         Game.overlay_total += 1.0;
                         if style != 2.0 { Game.overlay_served += 1.0; }
@@ -3012,6 +3077,15 @@ script City {
                 }
                 if proposed && !existing { style = 3.0; Game.overlay_new += 1.0; }
                 else if existing && (network_preview || proposed || is_zone(kind[c])) { style = 1.0; Game.overlay_existing += 1.0; }
+            } else if Game.overlay == MAP_TRAFFIC || Game.overlay == MAP_RUSH {
+                if kind[c] == ROAD {
+                    var load = traffic_current.get(c, 0.0);
+                    if Game.overlay == MAP_RUSH { load = traffic_peak.get(c, 0.0); }
+                    let delay = traffic_delay(load);
+                    style = 1.0;
+                    if delay == 1.0 { style = 3.0; }
+                    if delay == 2.0 { style = 2.0; }
+                }
             } else if Game.overlay == MAP_POLLUTION {
                 if kind[c] != WATER && has(c, HAS_SMOKE) {
                     style = 2.0;
@@ -3203,7 +3277,11 @@ script City {
     fn finish_count() {
         walk_routes = [:];
         walk_route_trees = [:];
+        drive_timings = [:];
         walk_visible = [];
+        drive_visible = [];
+        traffic_cursor = -1.0;
+        traffic_bucket = -1.0;
         reset_walk_sweep();
         commute_dirty = true;
         registry_dirty = true;
@@ -3960,7 +4038,7 @@ script City {
             for purpose in purposes {
                 let key = area * purpose + road;
                 if !trip_seeds.contains(key) || distance < trip_seeds[key].distance {
-                    trip_seeds[key] = TripAccess(distance: distance, site: site);
+                    trip_seeds[key] = TripAccess(distance: distance, site: site, next: road);
                 }
             }
         }
@@ -3992,7 +4070,7 @@ script City {
                 let next = road + offsets[side];
                 let key = first + next;
                 if trip_streets.contains(key) { continue; }
-                trip_streets[key] = TripAccess(distance: access.distance + 1.0, site: access.site);
+                trip_streets[key] = TripAccess(distance: access.distance + 1.0, site: access.site, next: road);
                 queue.push(next);
             }
         }
@@ -4000,14 +4078,14 @@ script City {
 
     fn best_trip(doors: Map<number, number>, purpose: number) -> TripAccess {
         let first = purpose * size * size;
-        var best = TripAccess(distance: NO_TRIP, site: -1.0);
+        var best = missing_trip();
         for road in doors.keys() {
             let key = first + road;
             if !trip_streets.contains(key) { continue; }
             let access = trip_streets[key];
             let distance = access.distance + commute_edge_time(doors[road], road) / WALK_TILE_SECONDS;
             if distance < best.distance || (distance == best.distance && access.site < best.site) {
-                best = TripAccess(distance: distance, site: access.site);
+                best = TripAccess(distance: distance, site: access.site, next: road);
             }
         }
         return best;
@@ -4037,9 +4115,120 @@ script City {
         return response_sources[0] + response_sources[1] + response_sources[2] > 0.0;
     }
 
+    fn missing_trip() -> TripAccess {
+        return TripAccess(distance: NO_TRIP, site: -1.0, next: -1.0);
+    }
+
+    fn response_road(road: number, purpose: number) -> TripAccess {
+        if live_response.contains(purpose) { return live_response[purpose][road]; }
+        return trip_streets.get(purpose * size * size + road, missing_trip());
+    }
+
     fn response_trip(c: number, doors: Map<number, number>, purpose: number) -> TripAccess {
-        if kind[c] != ROAD { return best_trip(doors, purpose); }
-        return trip_streets.get(purpose * size * size + c, TripAccess(distance: NO_TRIP, site: -1.0));
+        if kind[c] == ROAD {
+            let access = response_road(c, purpose);
+            if access.site < 0.0 { return access; }
+            return TripAccess(distance: access.distance, site: access.site, next: c);
+        }
+        if !live_response.contains(purpose) { return best_trip(doors, purpose); }
+        var best = missing_trip();
+        for road in doors.keys() {
+            let access = response_road(road, purpose);
+            if access.site < 0.0 { continue; }
+            let distance = access.distance + commute_edge_time(doors[road], road) / WALK_TILE_SECONDS;
+            if distance < best.distance || (distance == best.distance && access.site < best.site) {
+                best = TripAccess(distance: distance, site: access.site, next: road);
+            }
+        }
+        return best;
+    }
+
+    // Multi-source Dijkstra with a ring of four distance buckets. A road
+    // edge costs one to three units, so active buckets never alias.
+    fn trace_response(seeds: Map<number, TripAccess>) -> List<TripAccess> {
+        var result: List<TripAccess> = [];
+        if seeds.length == 0.0 { return result; }
+        let missing = missing_trip();
+        for c in 0..(size * size) { result.push(missing); }
+        var heads = [-1.0, -1.0, -1.0, -1.0];
+        var queue: List<ResponseQueueEntry> = [];
+        var pending = 0.0;
+        for road in seeds.keys() {
+            let seed = seeds[road];
+            let bucket = seed.distance % 4.0;
+            result[road] = seed;
+            let index = queue.length;
+            queue.push(ResponseQueueEntry(road: road, distance: seed.distance, previous: heads[bucket]));
+            heads[bucket] = index;
+            pending += 1.0;
+        }
+        let offsets = [-size, 1.0, size, -1.0];
+        let bits = [1.0, 2.0, 4.0, 8.0];
+        let has_delays = response_road_delays.length > 0.0;
+        var distance = 1.0;
+        while pending > 0.0 {
+            let bucket = distance % 4.0;
+            let head = heads[bucket];
+            if head < 0.0 { distance += 1.0; continue; }
+            let entry = queue[head];
+            heads[bucket] = entry.previous;
+            pending -= 1.0;
+            let road = entry.road;
+            let access = result[road];
+            if access.distance != entry.distance { continue; }
+            let mask = road_mask(road);
+            var delay = 0.0;
+            if has_delays { delay = response_road_delays[road]; }
+            for side in 0..4 {
+                if floor(mask / bits[side]) % 2.0 == 0.0 { continue; }
+                let next = road + offsets[side];
+                var cost = distance + 1.0;
+                if has_delays { cost += max(delay, response_road_delays[next]); }
+                if result[next].distance <= cost { continue; }
+                result[next] = TripAccess(distance: cost, site: access.site, next: road);
+                let next_bucket = cost % 4.0;
+                let index = queue.length;
+                queue.push(ResponseQueueEntry(road: next, distance: cost, previous: heads[next_bucket]));
+                heads[next_bucket] = index;
+                pending += 1.0;
+            }
+        }
+        return result;
+    }
+
+    fn step_live_response() {
+        if response_cursor < 0.0 { return; }
+        while response_cursor < TRIP_TYPES && response_sources[response_cursor - TRIP_FIRE] == 0.0 {
+            response_cursor += 1.0;
+        }
+        if response_cursor == TRIP_TYPES {
+            live_response = response_build;
+            response_cursor = -1.0;
+            if Game.inspected >= 0.0 { inspect(Game.inspected); }
+            if response_map_trip(Game.overlay) >= 0.0 { map_dirty = true; }
+            return;
+        }
+        let area = size * size;
+        let first = area * response_cursor;
+        var seeds: Map<number, TripAccess> = [:];
+        for key in trip_seeds.keys() {
+            if key >= first && key < first + area { seeds[key - first] = trip_seeds[key]; }
+        }
+        if seeds.length > 0.0 { response_build[response_cursor] = trace_response(seeds); }
+        response_cursor += 1.0;
+    }
+
+    fn inspected_response_route(purpose: number) -> Map<number, bool> {
+        let site = Game.inspected;
+        var path: Map<number, bool> = [:];
+        var road = response_trip(site, entrances(site), purpose).next;
+        while road >= 0.0 {
+            path[road] = true;
+            let next = response_road(road, purpose).next;
+            if next == road { break; }
+            road = next;
+        }
+        return path;
     }
 
     fn response_seconds(distance: number) -> number {
@@ -4072,7 +4261,15 @@ script City {
         if purpose == TRIP_AMBULANCE { label = "Ambulance"; seconds = Game.insp_ambulance_seconds; }
         if response_sources[purpose - TRIP_FIRE] == 0.0 { return label + " · No facility"; }
         if seconds < 0.0 { return label + " · No road connection"; }
-        return label + " · " + response_time_label(seconds, " min");
+        let c = Game.inspected;
+        var base = best_trip(entrances(c), purpose).distance;
+        if kind[c] == ROAD {
+            base = trip_streets.get(purpose * size * size + c, missing_trip()).distance;
+        }
+        Game.insp_response_delay = max(0.0, seconds - response_seconds(base));
+        var words = label + " · " + response_time_label(seconds, " min");
+        if Game.insp_response_delay > 0.0 { words += " (+" + Game.insp_response_delay.fixed(0) + "s traffic)"; }
+        return words;
     }
 
     fn response_quality(doors: Map<number, number>, purpose: number) -> number {
@@ -4083,15 +4280,16 @@ script City {
         return clamp((RESPONSE_FADE_MINUTES - minutes) / (RESPONSE_FADE_MINUTES - RESPONSE_FAST_MINUTES), 0.0, 1.0);
     }
 
-    fn response_map_style(c: number, purpose: number, proposed: Map<number, number>, preview: bool) -> number {
+    fn response_map_style(c: number, purpose: number, proposed: List<TripAccess>, preview: bool) -> number {
         var doors: Map<number, number> = [:];
         if kind[c] != ROAD { doors = entrances(owner(c)); }
         let current = response_trip(c, doors, purpose).distance;
-        var faster = proposed.get(c, NO_TRIP);
+        var faster = NO_TRIP;
+        if kind[c] == ROAD && proposed.length > 0.0 { faster = proposed[c].distance; }
         if kind[c] != ROAD && preview && proposed.length > 0.0 {
             for road in doors.keys() {
                 let step = commute_edge_time(doors[road], road) / WALK_TILE_SECONDS;
-                faster = min(faster, proposed.get(road, NO_TRIP) + step);
+                faster = min(faster, proposed[road].distance + step);
             }
         }
         if preview && faster < current {
@@ -4604,7 +4802,8 @@ script City {
             let weekend = daily_walk(id, cell, region, job, -1.0);
             var weekday = weekend;
             if school >= 0.0 { weekday = daily_walk(id, cell, region, job, school); }
-            walk_roster_tail.push(WalkResident(person: id, weekday: weekday, weekend: weekend));
+            let can_drive = job >= 0.0 && registry_vehicle_at(id, age) > 0.0;
+            walk_roster_tail.push(WalkResident(person: id, weekday: weekday, weekend: weekend, can_drive: can_drive));
             walk_roster_count += 1.0;
             if walk_roster_tail.length == WALK_ROSTER_PAGE {
                 walk_roster.push(walk_roster_tail);
@@ -4644,6 +4843,11 @@ script City {
         walk_people = walk_roster;
         walk_people_count = walk_roster_count;
         walk_visible = [];
+        drive_visible = [];
+        traffic_cursor = 0.0;
+        traffic_build = [:];
+        traffic_build_peak = [:];
+        traffic_build_count = 0.0;
         reset_walk_sweep();
         school_current = school_working;
         school_current_seats = school_available;
@@ -4821,50 +5025,170 @@ script City {
         checkpoint();
     }
 
-    // Cars: as many as the borough has buildings to visit, up to the pool,
-    // each driving cell to cell on the left of the road, turning at junctions
-    // and doubling back at dead ends.
-    fn drive(dt: number) {
-        var wanted_cars = 0.0;
-        if road_cells.length >= 3.0 { wanted_cars = min(cars.length, floor(Game.buildings / 2.0) + 1.0); }
-        Game.cars = wanted_cars;
-        for i in 0..cars.length {
-            let car = cars[i];
-            if i >= wanted_cars {
-                World.set_active(car, false);
-                car_from[i] = -1.0;
-                continue;
+    // Long work trips use the resident's registered car. The same route and
+    // staggered departure also produce the traffic forecast when off-camera.
+    fn drives_to_work(plan: DailyWalk, route: WalkRoute, can_drive: bool) -> bool {
+        return can_drive && plan.purpose == WALK_WORK && route.length > SHORT_WALK && route.cells.length > 3.0;
+    }
+
+    fn free_drive_seconds(route: WalkRoute) -> number {
+        return (route.cells.length - 3.0) * DRIVE_TILE_SECONDS;
+    }
+
+    fn drive_timing(plan: DailyWalk, route: WalkRoute, returning: bool) -> DriveTiming {
+        var departure = plan.leave;
+        if returning { departure = plan.back; }
+        let minute = floor(departure / 60.0);
+        let trip = plan.home * size * size + plan.destination;
+        var key = trip * (2.0 * MINUTES_PER_DAY) + minute;
+        if returning { key += MINUTES_PER_DAY; }
+        if drive_timings.contains(key) { return drive_timings[key]; }
+        let roads = route.cells;
+        var ends: List<number> = [];
+        var duration = 0.0;
+        let steps = roads.length - 3.0;
+        for step in 0..steps {
+            var edge = step + 1.0;
+            if returning { edge = steps - step; }
+            let bucket = floor((minute * 60.0 + step * DRIVE_TILE_SECONDS) / TRAFFIC_INTERVAL) % TRAFFIC_BUCKETS;
+            let load = traffic_forecast.get(bucket, [:]);
+            let delay = max(traffic_delay(load.get(roads[edge], 0.0)), traffic_delay(load.get(roads[edge + 1.0], 0.0)));
+            duration += (1.0 + delay) * DRIVE_TILE_SECONDS;
+            ends.push(duration);
+        }
+        let timing = DriveTiming(ends: ends, duration: duration);
+        if drive_timings.length >= 512.0 { drive_timings = [:]; }
+        drive_timings[key] = timing;
+        return timing;
+    }
+
+    fn drive_view(route: WalkRoute, timing: DriveTiming, elapsed: number, returning: bool) -> WalkingView {
+        let time = clamp(elapsed, 0.0, timing.duration);
+        var step = 0.0;
+        var last = timing.ends.length - 1.0;
+        while step < last {
+            let middle = floor((step + last) / 2.0);
+            if timing.ends[middle] <= time { step = middle + 1.0; }
+            else { last = middle; }
+        }
+        var start = 0.0;
+        if step > 0.0 { start = timing.ends[step - 1.0]; }
+        var edge = step + 1.0;
+        var direction = 1.0;
+        if returning {
+            edge = route.cells.length - 2.0 - step;
+            direction = -1.0;
+        }
+        let a = cell_position(route.cells[edge]);
+        let b = cell_position(route.cells[edge + direction]);
+        let t = (time - start) / (timing.ends[step] - start);
+        let dx = b.x - a.x;
+        let dz = b.z - a.z;
+        let position = Vec3(a.x + dx * t + dz * 0.13, 0.03, a.z + dz * t - dx * 0.13);
+        return WalkingView(position: position, yaw: atan2(-dx, -dz), pose: 0.0);
+    }
+
+    fn show_commuter(id: number, view: WalkingView) {
+        let style = (registry_vehicle_at(id, life_age(id)) - 1.0) % CAR_STYLES;
+        let slot = style * CAR_LIMIT + car_style_use[style];
+        car_style_use[style] += 1.0;
+        if !car_models.contains(slot) { car_models[slot] = World.spawn(car_prefabs[style]); }
+        let model = car_models[slot];
+        World.set_active(model, true);
+        model.transform.position = view.position;
+        model.transform.rotation = Quat(x: 0.0, y: sin(view.yaw / 2.0), z: 0.0, w: cos(view.yaw / 2.0));
+        cars_drawn.push(slot);
+        car_ids[slot] = id;
+    }
+
+    fn traffic_delay(load: number) -> number {
+        if load >= 8.0 { return 2.0; }
+        if load >= 4.0 { return 1.0; }
+        return 0.0;
+    }
+
+    fn traffic_label(load: number) -> String {
+        if load >= 8.0 { return "heavy"; }
+        if load >= 4.0 { return "busy"; }
+        if load > 0.0 { return "light"; }
+        return "clear";
+    }
+
+    fn count_car_at(road: number, seconds: number) {
+        let bucket = floor(seconds / TRAFFIC_INTERVAL) % TRAFFIC_BUCKETS;
+        var band = traffic_build.get(bucket, [:]);
+        let load = band.get(road, 0.0) + 1.0;
+        band[road] = load;
+        traffic_build[bucket] = band;
+        traffic_build_peak[road] = max(load, traffic_build_peak.get(road, 0.0));
+    }
+
+    fn forecast_commutes() {
+        if traffic_cursor < 0.0 { return; }
+        let stop = min(traffic_cursor + TRAFFIC_SCAN_BATCH, walk_people_count);
+        while traffic_cursor < stop {
+            let member = walk_people[floor(traffic_cursor / WALK_ROSTER_PAGE)][traffic_cursor % WALK_ROSTER_PAGE];
+            let plan = member.weekend;
+            if member.can_drive && plan.purpose == WALK_WORK && !is_walking_pilot(member.person) {
+                let route = walk_route(plan);
+                if !walk_routes.get(plan.home, [:]).contains(plan.destination) { return; }
+                if drives_to_work(plan, route, true) {
+                    traffic_build_count += 1.0;
+                    let back = walk_return_time(plan, free_drive_seconds(route));
+                    for i in 1..(route.cells.length - 1.0) {
+                        count_car_at(route.cells[i], plan.leave + (i - 1.0) * DRIVE_TILE_SECONDS);
+                        count_car_at(route.cells[i], back + (route.cells.length - 2.0 - i) * DRIVE_TILE_SECONDS);
+                    }
+                }
             }
-            if car_from[i] < 0.0 || kind[car_from[i]] != ROAD || kind[car_to[i]] != ROAD {
-                let start = road_cells[registry_mix(i + 1.0, 41.0) % road_cells.length];
-                car_from[i] = start;
-                car_route_step[i] = 0.0;
-                car_to[i] = next_road(start, -1.0, registry_mix(i + 1.0, 42.0));
-                car_along[i] = (registry_mix(i + 1.0, 43.0) % 100.0) / 100.0;
-                World.set_active(car, true);
+            traffic_cursor += 1.0;
+        }
+        if traffic_cursor < walk_people_count { return; }
+        traffic_cursor = -1.0;
+        traffic_forecast = traffic_build;
+        drive_timings = [:];
+        traffic_peak = traffic_build_peak;
+        Game.driving_commuters = traffic_build_count;
+        Game.traffic_ready = 1.0;
+        Game.traffic_rush_roads = 0.0;
+        for road in traffic_peak.keys() {
+            if traffic_delay(traffic_peak[road]) > 0.0 { Game.traffic_rush_roads += 1.0; }
+        }
+        traffic_bucket = -1.0;
+    }
+
+    fn update_traffic() {
+        let bucket = floor(Game.second_of_day / TRAFFIC_INTERVAL);
+        if bucket == traffic_bucket { return; }
+        traffic_bucket = bucket;
+        traffic_current = traffic_forecast.get(bucket, [:]);
+        var delays: Map<number, number> = [:];
+        var changed = false;
+        for road in traffic_current.keys() {
+            let delay = traffic_delay(traffic_current[road]);
+            if delay == 0.0 { continue; }
+            delays[road] = delay;
+            if traffic_delays.get(road, 0.0) != delay { changed = true; }
+        }
+        Game.traffic_busy_roads = delays.length;
+        if changed || delays.length != traffic_delays.length {
+            traffic_delays = delays;
+            response_road_delays = [];
+            if delays.length > 0.0 {
+                for c in 0..(size * size) { response_road_delays.push(0.0); }
+                for road in delays.keys() { response_road_delays[road] = delays[road]; }
             }
-            car_along[i] += dt * CAR_TILES_PER_SECOND;
-            while car_along[i] >= 1.0 {
-                car_along[i] -= 1.0;
-                let came = car_from[i];
-                car_from[i] = car_to[i];
-                car_route_step[i] = (car_route_step[i] + 1.0) % 4096.0;
-                let turn = registry_mix(i * 4096.0 + car_route_step[i], 42.0);
-                car_to[i] = next_road(car_to[i], came, turn);
-            }
-            let a = cell_position(car_from[i]);
-            let b = cell_position(car_to[i]);
-            let t = car_along[i];
-            let dx = b.x - a.x;
-            let dz = b.z - a.z;
-            // Keep left: a step to the left of the way it is heading.
-            let side = 0.13;
-            car.transform.position = Vec3(a.x + dx * t + dz * side, 0.03, a.z + dz * t - dx * side);
-            if dx != 0.0 || dz != 0.0 {
-                let yaw = atan2(-dx, -dz);
-                car.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
+            response_build = [:];
+            response_cursor = TRIP_FIRE;
+            if delays.length == 0.0 {
+                live_response = [:];
+                response_cursor = -1.0;
+                if Game.inspected >= 0.0 { inspect(Game.inspected); }
+                if response_map_trip(Game.overlay) >= 0.0 { map_dirty = true; }
             }
         }
+        if Game.overlay == MAP_TRAFFIC || Game.overlay == MAP_RUSH { map_dirty = true; }
+        if Game.inspected >= 0.0 && kind[Game.inspected] == ROAD { inspect(Game.inspected); }
     }
 
     // The registry runs in batches. Publish the roster only after assignments
@@ -4910,8 +5234,8 @@ script City {
     }
 
     fn walk_route(plan: DailyWalk) -> WalkRoute {
-        let key = plan.home * size * size + plan.destination;
-        if walk_routes.contains(key) { return walk_routes[key]; }
+        var routes = walk_routes.get(plan.home, [:]);
+        if routes.contains(plan.destination) { return routes[plan.destination]; }
         var path: List<number> = [];
         let missing = WalkRoute(cells: path, first: 0.0, length: 0.0);
         if plan.destination < 0.0 || walk_route_budget <= 0.0 { return missing; }
@@ -4919,6 +5243,7 @@ script City {
         if !walk_route_trees.contains(plan.destination) {
             if walk_tree_built { return missing; }
             search_commute(targets);
+            if walk_route_trees.length >= 48.0 { walk_route_trees = [:]; }
             walk_route_trees[plan.destination] = commute_links;
             walk_tree_built = true;
         }
@@ -4944,10 +5269,12 @@ script City {
             if tiles * WALK_TILE_SECONDS <= WALK_MAX_SECONDS {
                 route = WalkRoute(cells: path, first: first, length: tiles);
             }
-            walk_routes[key] = route;
+            routes[plan.destination] = route;
+            walk_routes[plan.home] = routes;
             return route;
         }
-        walk_routes[key] = missing;
+        routes[plan.destination] = missing;
+        walk_routes[plan.home] = routes;
         return missing;
     }
 
@@ -4992,29 +5319,50 @@ script City {
         return dx * dx + dz * dz;
     }
 
-    fn consider_walker(id: number, plan: DailyWalk, now: number, aspect: number) {
+    fn consider_traveler(id: number, plan: DailyWalk, can_drive: bool, now: number, aspect: number) {
         if plan.destination < 0.0 || now < plan.leave - WALK_LOOKAHEAD
             || now >= max(plan.back, plan.leave + WALK_MAX_SECONDS + 600.0) + WALK_MAX_SECONDS { return; }
         let route = walk_route(plan);
-        let duration = route.length * WALK_TILE_SECONDS;
-        if duration <= 0.0 { return; }
-        let back = walk_return_time(plan, duration);
-        var elapsed = now - plan.leave;
+        if route.length <= 0.0 { return; }
+        let driving = drives_to_work(plan, route, can_drive);
+        var duration = route.length * WALK_TILE_SECONDS;
+        var back = walk_return_time(plan, duration);
+        if driving {
+            // A work shift is longer than any supported commute.
+            back = plan.back;
+            let maximum = free_drive_seconds(route) * 3.0;
+            if now >= back + maximum || (now >= plan.leave + maximum && now < back - WALK_LOOKAHEAD) { return; }
+            duration = drive_timing(plan, route, now >= back - WALK_LOOKAHEAD).duration;
+        }
         let returning = now >= max(plan.leave + duration, back - WALK_LOOKAHEAD);
+        var elapsed = now - plan.leave;
         if returning { elapsed = now - back; }
         if elapsed >= duration { return; }
-        if elapsed >= 0.0 { walk_sweep_active += 1.0; }
-        let view = walking_view(route, elapsed, returning);
+        var view = walking_view(route, elapsed, returning);
+        if driving {
+            if elapsed >= 0.0 { drive_sweep_active += 1.0; }
+            view = drive_view(route, drive_timing(plan, route, returning), elapsed, returning);
+        } else if elapsed >= 0.0 { walk_sweep_active += 1.0; }
         var priority = walk_priority(view.position, aspect);
         if priority < 0.0 { return; }
         if elapsed < 0.0 { priority += 1000.0; }
         let candidate = WalkCandidate(person: id, plan: plan, priority: priority);
-        if walk_sweep.length < PEDESTRIAN_LIMIT { walk_sweep.push(candidate); return; }
-        var last = 0.0;
-        for i in 1..walk_sweep.length {
-            if walk_sweep[i].priority > walk_sweep[last].priority { last = i; }
+        if driving { drive_sweep = nearer_traveler(drive_sweep, candidate, CAR_LIMIT); }
+        else { walk_sweep = nearer_traveler(walk_sweep, candidate, PEDESTRIAN_LIMIT); }
+    }
+
+    fn nearer_traveler(pool: List<WalkCandidate>, candidate: WalkCandidate, limit: number) -> List<WalkCandidate> {
+        var result = pool;
+        if result.length < limit {
+            result.push(candidate);
+            return result;
         }
-        if priority < walk_sweep[last].priority { walk_sweep[last] = candidate; }
+        var farthest = 0.0;
+        for i in 1..result.length {
+            if result[i].priority > result[farthest].priority { farthest = i; }
+        }
+        if candidate.priority < result[farthest].priority { result[farthest] = candidate; }
+        return result;
     }
 
     fn scan_walkers(now: number) {
@@ -5025,12 +5373,14 @@ script City {
             if is_walking_pilot(resident.person) { continue; }
             var plan = resident.weekend;
             if walk_school_day { plan = resident.weekday; }
-            consider_walker(resident.person, plan, now, aspect);
+            consider_traveler(resident.person, plan, resident.can_drive, now, aspect);
         }
         walk_cursor = stop;
         if stop < walk_people_count { return; }
         Game.walking_active = walk_sweep_active;
         walk_visible = walk_sweep;
+        Game.driving_active = drive_sweep_active;
+        drive_visible = drive_sweep;
         reset_walk_sweep();
     }
 
@@ -5038,6 +5388,8 @@ script City {
         walk_cursor = 0.0;
         walk_sweep = [];
         walk_sweep_active = 0.0;
+        drive_sweep = [];
+        drive_sweep_active = 0.0;
     }
 
     fn resident_style(id: number) -> number {
@@ -5077,7 +5429,10 @@ script City {
 
     fn walk() {
         let previous = walkers_drawn;
+        let previous_cars = cars_drawn;
         walkers_drawn = [];
+        cars_drawn = [];
+        car_style_use = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         walker_style_use = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         walk_tree_built = false;
         walk_route_budget = WALK_ROUTE_BUDGET;
@@ -5088,10 +5443,25 @@ script City {
             if school_day != walk_school_day {
                 walk_school_day = school_day;
                 walk_visible = [];
+                drive_visible = [];
                 reset_walk_sweep();
             }
             shown = update_walking_profile(now);
+            forecast_commutes();
             scan_walkers(now);
+            for candidate in drive_visible {
+                if cars_drawn.length >= CAR_LIMIT { break; }
+                if candidate.person == Game.walk_follow { continue; }
+                let route = walk_route(candidate.plan);
+                if route.length <= 0.0 { continue; }
+                let returning = now >= candidate.plan.back;
+                var elapsed = now - candidate.plan.leave;
+                if returning { elapsed = now - candidate.plan.back; }
+                let timing = drive_timing(candidate.plan, route, returning);
+                if elapsed >= 0.0 && elapsed < timing.duration {
+                    show_commuter(candidate.person, drive_view(route, timing, elapsed, returning));
+                }
+            }
             if Game.pedestrians_enabled > 0.0 {
                 for candidate in walk_visible {
                     if shown >= PEDESTRIAN_LIMIT { break; }
@@ -5100,6 +5470,11 @@ script City {
             }
         } else {
             Game.walking_active = 0.0;
+            Game.driving_active = 0.0;
+        }
+        Game.cars = cars_drawn.length;
+        for slot in previous_cars {
+            if !cars_drawn.contains(slot) { World.set_active(car_models[slot], false); }
         }
         Game.pedestrians = shown;
         for slot in previous {
@@ -5108,6 +5483,7 @@ script City {
     }
 
     fn update_walking_profile(now: number) -> number {
+        Game.commute_drive_seconds = 0.0;
         if Game.registry_card == 0.0 || Game.registry_selected <= 0.0 { return 0.0; }
         let id = Game.registry_selected;
         if is_walking_pilot(id) {
@@ -5125,26 +5501,50 @@ script City {
         Game.walk_selected_phase = RESIDENT_HOME;
         var position = cell_position(plan.home);
         var status = "At home";
+        var driving = false;
+        var traveling = false;
+        var view = WalkingView(position: position, yaw: 0.0, pose: 0.0);
         if plan.destination >= 0.0 {
             let route = walk_route(plan);
             if route.length > 0.0 {
-                let away = route.length * WALK_TILE_SECONDS;
+                driving = drives_to_work(plan, route, Game.registry_selected_vehicle > 0.0);
+                var away = route.length * WALK_TILE_SECONDS;
+                var returning_time = away;
+                if driving {
+                    away = drive_timing(plan, route, false).duration;
+                    returning_time = away;
+                    if now >= plan.back { returning_time = drive_timing(plan, route, true).duration; }
+                    Game.commute_drive_seconds = away;
+                }
                 let back = walk_return_time(plan, away);
                 let place = walk_place_name(plan);
-                if now >= back && now < back + away {
+                if now >= back && now < back + returning_time {
                     Game.walk_selected_phase = RESIDENT_TO_HOME;
                     status = "Walking home";
-                    position = walking_view(route, now - back, true).position;
+                    traveling = true;
+                    view = walking_view(route, now - back, true);
+                    if driving {
+                        status = "Driving home";
+                        view = drive_view(route, drive_timing(plan, route, true), now - back, true);
+                    }
+                    position = view.position;
                 } else if now >= plan.leave && now < plan.leave + away {
                     Game.walk_selected_phase = RESIDENT_TO_WORK;
                     status = "Walking to " + place;
-                    position = walking_view(route, now - plan.leave, false).position;
+                    traveling = true;
+                    view = walking_view(route, now - plan.leave, false);
+                    if driving {
+                        status = "Driving to " + place;
+                        view = drive_view(route, drive_timing(plan, route, false), now - plan.leave, false);
+                    }
+                    position = view.position;
                 } else if now >= plan.leave + away && now < back {
                     Game.walk_selected_phase = RESIDENT_WORK;
                     status = "At " + place;
                     position = cell_position(plan.destination);
                 } else if now < plan.leave {
                     status = "At home · " + place + " at " + clock_text(plan.leave);
+                    if driving { status = "Drives at " + clock_text(plan.leave) + " · " + response_time_label(away, " min"); }
                 }
             } else {
                 status = "At home · waiting for a route";
@@ -5153,7 +5553,8 @@ script City {
         write_walk_status(status);
         if Game.walk_follow == id {
             set_walk_target(position);
-            if Game.pedestrians_enabled > 0.0 && show_city_walker(id, plan, now) { return 1.0; }
+            if traveling && driving { show_commuter(id, view); }
+            if !driving && Game.pedestrians_enabled > 0.0 && show_city_walker(id, plan, now) { return 1.0; }
         }
         return 0.0;
     }
@@ -5187,8 +5588,8 @@ script City {
         Game.walk_z = position.z;
     }
 
-    fn open_tapped_walker() -> bool {
-        if Game.pedestrians == 0.0 { return false; }
+    fn open_tapped_traveler() -> bool {
+        if Game.pedestrians == 0.0 && Game.cars == 0.0 { return false; }
         let ray = Pointer.ray_direction;
         if ray.y >= -0.0001 { return false; }
         let origin = Pointer.ray_origin;
@@ -5205,6 +5606,15 @@ script City {
             if distance > best { continue; }
             best = distance;
             person = walker_ids[i];
+        }
+        for i in cars_drawn {
+            let model = car_models[i];
+            let dx = hit.x - model.transform.position.x;
+            let dz = hit.z - model.transform.position.z;
+            let distance = dx * dx + dz * dz;
+            if distance > best { continue; }
+            best = distance;
+            person = car_ids[i];
         }
         if person < 0.0 { return false; }
         let cell = floor((person - 1.0) / REGISTRY_SLOTS);
@@ -5232,23 +5642,6 @@ script City {
 
     // A road beside this one to drive to, not the one just left if there is
     // another; the same cell if the road is a single tile.
-    fn next_road(c: number, came: number, turn: number) -> number {
-        let x = c % size;
-        let z = floor(c / size);
-        var options: List<number> = [];
-        if z > 0.0 && kind[c - size] == ROAD { options.push(c - size); }
-        if x < size - 1.0 && kind[c + 1.0] == ROAD { options.push(c + 1.0); }
-        if z < size - 1.0 && kind[c + size] == ROAD { options.push(c + size); }
-        if x > 0.0 && kind[c - 1.0] == ROAD { options.push(c - 1.0); }
-        if options.length == 0.0 { return c; }
-        var ahead: List<number> = [];
-        for o in options {
-            if o != came { ahead.push(o); }
-        }
-        if ahead.length == 0.0 { return came; }
-        return ahead[turn % ahead.length];
-    }
-
     // --- Remembering ---------------------------------------------------------------
     //
     // The land is one line of text, two characters a cell (what it is, how
