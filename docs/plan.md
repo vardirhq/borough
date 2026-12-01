@@ -117,6 +117,17 @@ uses spare capacity after established demand is served. The Power and Water
 maps show the network and eligible lots, with red for missing service and a
 bubble for shortages. Shop and factory revenue can fall during shortages.
 
+### Neighborhood demand
+
+Borough-wide demand determines which zones can grow. Among eligible homes
+of the same zone, short walks to workplaces, schools and shops raise the
+chance of growing. Green space gives homes a smaller boost, and smoke
+lowers it. Shops grow more readily when occupied homes have a short walk
+to the lot. The inspector estimates these walks along the street network,
+including the walk between a front door and the street. Building a road or
+cutting a connection updates the estimates. Lots with less access can still
+grow when they meet the usual infrastructure requirements.
+
 ### Neighborhood architecture
 
 Early homes use red and ochre timber, pitched roofs, cream window frames,
@@ -140,7 +151,9 @@ update as soon as growth occurs.
 
 Residents walk between home and a connected workplace, school, or leisure
 destination. School trips run on weekdays. Residents with neither assignment
-can visit parks, shops, or neighbors when there is a route. The borough report
+can visit a nearby connected shop, a park, or neighbors when there is a
+route. A shopping trip uses the nearest store within a 12-minute walk.
+Some residents choose a park when both are available. The borough report
 can hide pedestrian models while those trips continue on the city clock.
 Tap a walker to open their household profile, see their destination, and
 follow them. You can also browse a household by inspecting a home and
