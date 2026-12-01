@@ -43,6 +43,14 @@ const WALK_ROUTE_BUDGET: number = 4.0;
 const WALK_WORK: number = 1.0;
 const WALK_SCHOOL: number = 2.0;
 const WALK_VISIT: number = 3.0;
+const TRIP_JOBS: number = 0.0;
+const TRIP_SCHOOL: number = 1.0;
+const TRIP_SHOPS: number = 2.0;
+const TRIP_HOMES: number = 3.0;
+const TRIP_TYPES: number = 4.0;
+const SHORT_WALK: number = 15.0; // six minutes on foot
+const MEDIUM_WALK: number = 30.0;
+const NO_TRIP: number = 10000.0;
 const FOUNDATION_SECONDS: number = 16.5;
 const CONSTRUCTION_SECONDS: number = 40.5;
 const AUTO_LOT_SIZE: number = 4.0;
@@ -138,6 +146,7 @@ const RECOUNT_COVERAGE: number = 2.0;
 const RECOUNT_UTILITIES: number = 3.0;
 const RECOUNT_ALLOCATION: number = 6.0;
 const RECOUNT_SHORTAGES: number = 7.0;
+const RECOUNT_TRIPS: number = 8.0;
 const NO_UTILITY_ROUTE: number = 10000.0;
 const RECOUNT_TOTALS: number = 4.0;
 const START_MONEY: number = 600.0;
@@ -156,6 +165,7 @@ shared const MOOD_GOOD: number = 1.0;
 shared const MOOD_WARN: number = 2.0;
 shared const MOOD_DANGER: number = 3.0;
 
+struct TripAccess { distance: number, site: number }
 struct UtilityOffer { source: number, site: number }
 struct DailyWalk { home: number, destination: number, leave: number, back: number, purpose: number }
 struct WalkRoute { cells: List<number>, first: number, length: number }
@@ -261,6 +271,11 @@ state Game {
     var map_growth_waiting: number = 0.0;
     var map_growth_ready: number = 0.0;
     var highlighted_tiles: number = 0.0;
+    var insp_job_walk: number = -1.0;
+    var insp_school_walk: number = -1.0;
+    var insp_shop_walk: number = -1.0;
+    var insp_customer_walk: number = -1.0;
+    var insp_growth_weight: number = 0.0;
     var insp_power: number = 0.0;
     var insp_power_short: number = 0.0;
     var insp_water_short: number = 0.0;
@@ -602,6 +617,9 @@ script City {
     var power_sources: List<number> = [];
     var water_sources: List<number> = [];
     var utility_stock: Map<number, number> = [:];
+    var trip_seeds: Map<number, TripAccess> = [:];
+    var trip_streets: Map<number, TripAccess> = [:];
+    var nearby_shop: Map<number, number> = [:];
     var utility_sources: List<number> = [];
     var utility_ports: Map<number, Map<number, number>> = [:];
     var utility_routes: Map<number, Map<number, number>> = [:];
@@ -2065,6 +2083,11 @@ script City {
         if kind[c] == HOMES && level[c] > 0.0 { Game.registry_available = 1.0; }
         if recount_phase > 0.0 { return; }
         map_dirty = true;
+        Game.insp_job_walk = -1.0;
+        Game.insp_school_walk = -1.0;
+        Game.insp_shop_walk = -1.0;
+        Game.insp_customer_walk = -1.0;
+        Game.insp_growth_weight = 0.0;
         Game.insp_power = 0.0;
         Game.insp_power_short = 0.0;
         Game.insp_water_short = 0.0;
@@ -2161,6 +2184,21 @@ script City {
         else { covered = covered + " · School: no"; }
         if has(c, HAS_POLICE) || has(c, HAS_FIRE) { covered = covered + " · Safety: yes"; }
         else { covered = covered + " · Safety: no"; }
+        if k == HOMES || k == SHOPS {
+            let doors = entrances(c);
+            Game.insp_growth_weight = neighborhood_weight(c, doors);
+            if k == HOMES {
+                Game.insp_job_walk = trip_minutes(doors, TRIP_JOBS);
+                Game.insp_school_walk = trip_minutes(doors, TRIP_SCHOOL);
+                Game.insp_shop_walk = trip_minutes(doors, TRIP_SHOPS);
+                covered += "\nWalk · Work " + walk_minutes(Game.insp_job_walk) + " · School "
+                    + walk_minutes(Game.insp_school_walk) + " · Shops " + walk_minutes(Game.insp_shop_walk);
+            } else {
+                Game.insp_customer_walk = trip_minutes(doors, TRIP_HOMES);
+                if Game.insp_customer_walk < 0.0 { covered += "\nCustomers · No homes connected by street"; }
+                else { covered += "\nCustomers · Nearest homes " + walk_minutes(Game.insp_customer_walk); }
+            }
+        }
         write("insp-coverage", covered);
         var title = zone_name(k) + " · " + size_name(k, lv);
         if footprint[c] > 0.0 { title = zone_name(k) + " · " + property_cells(c).length.fixed(0) + "-tile building"; }
@@ -2233,6 +2271,9 @@ script City {
         if why == "pleasant" {
             if k == WORKS { return "Grows again with a school nearby, for skilled workers."; }
             return "Grows again with two of: green space, clinic, school, police.";
+        }
+        if k == SHOPS && best_trip(entrances(c), TRIP_HOMES).distance > SHORT_WALK {
+            return "Grows slowly: few customers have a short walk.";
         }
         return "Growing: " + zone_name(k).lowercase + " are wanted.";
     }
@@ -2437,6 +2478,8 @@ script City {
     // Civic services and greenery have local coverage. Power and water
     // collect road taps and demand here for the routing pass.
     fn begin_coverage() {
+        trip_seeds = [:];
+        trip_streets = [:];
         smoke_sources = [];
         smoke_refresh = 0.0;
         zone_anchors = [];
@@ -2490,6 +2533,7 @@ script City {
                     Game.water_demand += water;
                 }
             }
+            seed_trip_site(p, k, level[p]);
             let flag = flag_of(k);
             if flag == 0.0 { continue; }
             if flag == HAS_POWER || flag == HAS_WATER {
@@ -2989,6 +3033,7 @@ script City {
         for source in utility_sources { route_utility(source); }
         allocate_utility_offers(10000.0);
         finish_utility_shortages(0.0, utility_consumers.length);
+        for purpose in 0..TRIP_TYPES { trace_trips(purpose); }
         count_covered();
         finish_count();
     }
@@ -3467,6 +3512,32 @@ script City {
         return false;
     }
 
+    // Compare lots of the same zone after city-wide demand chooses what grows.
+    // A disconnected district still gets a chance when it has its own utilities.
+    fn prefer_neighborhood(chosen: number, candidates: List<number>) -> number {
+        if kind[chosen] == WORKS { return chosen; }
+        var lots: List<number> = [];
+        var cumulative: List<number> = [];
+        var total = 0.0;
+        var lowest = NO_TRIP;
+        var highest = 0.0;
+        for c in candidates {
+            if kind[c] != kind[chosen] { continue; }
+            let weight = neighborhood_weight(c, entrances(c));
+            lowest = min(lowest, weight);
+            highest = max(highest, weight);
+            total += weight;
+            lots.push(c);
+            cumulative.push(total);
+        }
+        if highest == lowest { return chosen; }
+        let ticket = Random.int(1.0, total);
+        for i in 0..lots.length {
+            if cumulative[i] >= ticket { return lots[i]; }
+        }
+        return chosen;
+    }
+
     // One zoned lot that nothing holds back grows a step.
     fn grow() {
         var candidates: List<number> = [];
@@ -3474,7 +3545,8 @@ script City {
             if blocked(c) == "" { candidates.push(c); }
         }
         if candidates.length == 0.0 { return; }
-        let c = candidates[Random.int(0.0, candidates.length - 1.0)];
+        let chosen = candidates[Random.int(0.0, candidates.length - 1.0)];
+        let c = prefer_neighborhood(chosen, candidates);
         if grow_large(c) {
             count();
             save();
@@ -3806,6 +3878,103 @@ script City {
         return result;
     }
 
+    // Build one outward distance field for each type of destination. Start
+    // with one-tile entrances before two-tile entrances to keep the queue
+    // in distance order. Every street is visited once per destination type.
+    fn seed_trip_site(site: number, k: number, lv: number) {
+        var purposes: List<number> = [];
+        if k == HOMES && lv > 0.0 { purposes.push(TRIP_HOMES); }
+        if k == SCHOOL { purposes.push(TRIP_SCHOOL); }
+        if k == SHOPS && lv > 0.0 { purposes.push(TRIP_SHOPS); }
+        if place_jobs(k) > 0.0 || ((k == SHOPS || k == WORKS) && lv > 0.0) { purposes.push(TRIP_JOBS); }
+        if purposes.length == 0.0 { return; }
+        let doors = entrances(site);
+        let area = size * size;
+        for road in doors.keys() {
+            let distance = commute_edge_time(doors[road], road) / WALK_TILE_SECONDS;
+            for purpose in purposes {
+                let key = area * purpose + road;
+                if !trip_seeds.contains(key) || distance < trip_seeds[key].distance {
+                    trip_seeds[key] = TripAccess(distance: distance, site: site);
+                }
+            }
+        }
+    }
+
+    fn trace_trips(purpose: number) {
+        let area = size * size;
+        let first = purpose * area;
+        let last = first + area;
+        let keys = trip_seeds.keys();
+        var queue: List<number> = [];
+        for distance in 1..3 {
+            for key in keys {
+                if key < first || key >= last || trip_seeds[key].distance != distance { continue; }
+                trip_streets[key] = trip_seeds[key];
+                queue.push(key - first);
+            }
+        }
+        let offsets = [-size, 1.0, size, -1.0];
+        let bits = [1.0, 2.0, 4.0, 8.0];
+        var i = 0.0;
+        while i < queue.length {
+            let road = queue[i];
+            i += 1.0;
+            let access = trip_streets[first + road];
+            let mask = road_mask(road);
+            for side in 0..4 {
+                if floor(mask / bits[side]) % 2.0 == 0.0 { continue; }
+                let next = road + offsets[side];
+                let key = first + next;
+                if trip_streets.contains(key) { continue; }
+                trip_streets[key] = TripAccess(distance: access.distance + 1.0, site: access.site);
+                queue.push(next);
+            }
+        }
+    }
+
+    fn best_trip(doors: Map<number, number>, purpose: number) -> TripAccess {
+        let first = purpose * size * size;
+        var best = TripAccess(distance: NO_TRIP, site: -1.0);
+        for road in doors.keys() {
+            let key = first + road;
+            if !trip_streets.contains(key) { continue; }
+            let access = trip_streets[key];
+            let distance = access.distance + commute_edge_time(doors[road], road) / WALK_TILE_SECONDS;
+            if distance < best.distance || (distance == best.distance && access.site < best.site) {
+                best = TripAccess(distance: distance, site: access.site);
+            }
+        }
+        return best;
+    }
+
+    fn trip_minutes(doors: Map<number, number>, purpose: number) -> number {
+        let trip = best_trip(doors, purpose);
+        if trip.site < 0.0 { return -1.0; }
+        return floor((trip.distance * WALK_TILE_SECONDS + 59.0) / 60.0);
+    }
+
+    fn walk_minutes(minutes: number) -> String {
+        if minutes < 0.0 { return "—"; }
+        return minutes.fixed(0) + "m";
+    }
+
+    fn walk_bonus(doors: Map<number, number>, purpose: number) -> number {
+        let distance = best_trip(doors, purpose).distance;
+        if distance <= SHORT_WALK { return 2.0; }
+        if distance <= MEDIUM_WALK { return 1.0; }
+        return 0.0;
+    }
+
+    fn neighborhood_weight(c: number, doors: Map<number, number>) -> number {
+        if kind[c] == SHOPS { return 4.0 + 2.0 * walk_bonus(doors, TRIP_HOMES); }
+        var weight = 4.0 + 2.0 * walk_bonus(doors, TRIP_JOBS);
+        weight += walk_bonus(doors, TRIP_SCHOOL) + walk_bonus(doors, TRIP_SHOPS);
+        if has(c, HAS_GREEN) { weight += 1.0; }
+        if property_in_smoke(c) { weight -= 1.0; }
+        return weight;
+    }
+
     // Search outward from destination entrances. A root links to its own
     // tile. Every other link faces one step towards the destination.
     fn search_commute(targets: Map<number, number>) {
@@ -4069,6 +4238,7 @@ script City {
         walk_roster_count = 0.0;
         walk_public_places = [:];
         walk_neighbor_homes = [:];
+        nearby_shop = [:];
         registry_counts = [:];
         registry_home_regions = [:];
         registry_work_regions = [:];
@@ -4100,6 +4270,8 @@ script City {
             let lv = level[site];
             if k == HOMES && lv > 0.0 {
                 let region = registry_region(site);
+                let shop = best_trip(entrances(site), TRIP_SHOPS);
+                if shop.distance <= MEDIUM_WALK { nearby_shop[site] = shop.site; }
                 if region >= 0.0 { walk_neighbor_homes = add_walk_destination(walk_neighbor_homes, region, site); }
                 for c in property_cells(site) {
                     registry_homes.push(c);
@@ -4108,7 +4280,7 @@ script City {
                 }
                 continue;
             }
-            if k == PARK || k == PLAYGROUND || k == PLAZA || (k == SHOPS && lv > 0.0) {
+            if k == PARK || k == PLAYGROUND || k == PLAZA {
                 let region = registry_region(site);
                 if region >= 0.0 { walk_public_places = add_walk_destination(walk_public_places, region, site); }
             }
@@ -4548,6 +4720,10 @@ script City {
     }
 
     fn walk_destination(id: number, home: number, region: number) -> number {
+        let shop = nearby_shop.get(home, -1.0);
+        if shop >= 0.0 && (registry_mix(id, 27.0) % 3.0 == 0.0 || !walk_public_places.contains(region)) {
+            return shop;
+        }
         if walk_public_places.contains(region) {
             let sites = walk_public_places[region];
             return sites[registry_mix(id, 26.0) % sites.length];
@@ -5198,7 +5374,16 @@ script City {
             let last = recount_end(utility_consumers.length, 48.0);
             finish_utility_shortages(recount_cursor, last);
             recount_cursor = last;
-            if last == utility_consumers.length { recount_phase = RECOUNT_TOTALS; }
+            if last == utility_consumers.length {
+                recount_cursor = 0.0;
+                recount_phase = RECOUNT_TRIPS;
+            }
+            return;
+        }
+        if recount_phase == RECOUNT_TRIPS {
+            trace_trips(recount_cursor);
+            recount_cursor += 1.0;
+            if recount_cursor == TRIP_TYPES { recount_phase = RECOUNT_TOTALS; }
             return;
         }
         count_covered();

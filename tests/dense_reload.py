@@ -69,6 +69,12 @@ def expanded_cell(x, z):
     return "23" if (x + z) % 4 == 1 else "22"
 
 
+def neighborhood_cell(x, z):
+    if z == 12 and 7 <= x <= 21 and x != 15:
+        return "10"
+    return {(13, 13): "21", (10, 11): "60", (18, 11): "31", (20, 11): "c0"}.get((x, z), "00")
+
+
 def utility_priority_cell(x, z):
     if z in (8, 12) and 4 <= x <= 18:
         return "10"
@@ -159,6 +165,7 @@ def main():
         play_fixture(sindri, shots, "expanded-region", expanded_cell, size=48, entry="borough.scene"),
         play_fixture(sindri, shots, "legacy-launcher", education_cell, entry="menu.scene"),
         play_fixture(sindri, shots, "utility-priority", utility_priority_cell),
+        play_fixture(sindri, shots, "neighborhood", neighborhood_cell),
     ]
     return int(any(results))
 
