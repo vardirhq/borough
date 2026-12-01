@@ -169,6 +169,7 @@ def hud():
     t.add("registry-family", ["registry-family"], text("Family"), card, 2)
     t.add("registry-work", ["insp-detail"], text("Employment"), card, 2)
     t.add("registry-school", ["insp-detail"], text("School progress"), card, 2)
+    t.add("registry-routine", ["insp-detail"], text("At home"), card, 2)
     t.add("registry-car", ["insp-detail"], text("Vehicle"), card, 2)
     actions = t.add("registry-actions", ["resident-actions"], box(), card, 2)
     previous = t.add("registry-prev", ["resident-button", "registry-button"],
@@ -178,6 +179,9 @@ def hud():
     following = t.add("registry-next", ["resident-button", "registry-button"],
                       with_button(box(), "Next resident"), actions, 3)
     t.add("registry-next-label", ["resident-button-label"], text("Next"), following, 4)
+    follow = t.add("registry-follow", ["resident-button", "registry-button"],
+                   with_button(box(), "Follow resident"), actions, 3)
+    t.add("registry-follow-label", ["resident-button-label"], text("Follow"), follow, 4)
 
     # --- Borough report: level, happiness and why -------------------------------
     report = t.add("report", ["report", "card"], box(), root, 1, disabled=True, lift=200)

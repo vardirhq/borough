@@ -76,11 +76,18 @@ script CityCamera {
         if Input.Keyboard.is_down("Q") { distance += 12.0 * dt; }
         if Input.Keyboard.is_down("E") { distance -= 12.0 * dt; }
 
-        if dx != 0.0 || dy != 0.0 || kx != 0.0 || ky != 0.0 { Game.resident_follow = 0.0; }
-        let following = Game.resident_follow > 0.0;
+        if dx != 0.0 || dy != 0.0 || kx != 0.0 || ky != 0.0 {
+            Game.resident_follow = 0.0;
+            Game.walk_follow = -1.0;
+        }
+        let following = Game.resident_follow > 0.0 || Game.walk_follow > 0.0;
         if following {
             target_x = Game.resident_x;
             target_z = Game.resident_z;
+            if Game.walk_follow > 0.0 {
+                target_x = Game.walk_x;
+                target_z = Game.walk_z;
+            }
             if !was_following { distance = min(distance, 12.0); }
         }
         was_following = following;

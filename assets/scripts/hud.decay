@@ -37,6 +37,8 @@ script Hud {
             let school = Game.registry_school_visible > 0.0;
             show("registry-school", school);
             mark("registry-card", "with-school", school);
+            if Game.walk_follow > 0.0 { text("registry-follow-label", "Unfollow"); }
+            else { text("registry-follow-label", "Follow"); }
         }
         show_dialog();
         show_report();

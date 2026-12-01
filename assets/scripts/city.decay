@@ -33,7 +33,14 @@ const SPRING: number = 0.0;
 const SUMMER: number = 1.0;
 const AUTUMN: number = 2.0;
 const WINTER: number = 3.0;
-const PEDESTRIAN_LIMIT: number = 8.0;
+const PEDESTRIAN_LIMIT: number = 24.0;
+const WALK_SCAN_BATCH: number = 48.0;
+const WALK_LOOKAHEAD: number = 180.0;
+const WALK_MAX_SECONDS: number = 14000.0;
+const WALK_ROUTE_BUDGET: number = 4.0;
+const WALK_WORK: number = 1.0;
+const WALK_SCHOOL: number = 2.0;
+const WALK_VISIT: number = 3.0;
 const FOUNDATION_SECONDS: number = 0.55;
 const CONSTRUCTION_SECONDS: number = 1.35;
 const AUTO_LOT_SIZE: number = 4.0;
@@ -139,6 +146,12 @@ shared const MOOD_GOOD: number = 1.0;
 shared const MOOD_WARN: number = 2.0;
 shared const MOOD_DANGER: number = 3.0;
 
+struct DailyWalk { home: number, destination: number, leave: number, back: number, purpose: number }
+struct WalkRoute { cells: List<number>, first: number, length: number }
+struct WalkingView { position: Vec3, yaw: number, pose: number }
+struct WalkResident { person: number, weekday: DailyWalk, weekend: DailyWalk }
+struct WalkCandidate { person: number, plan: DailyWalk, priority: number }
+
 state Game {
     var money: number = 600.0;
     var tax_income: number = 0.0;
@@ -179,7 +192,12 @@ state Game {
     var season: number = 3.0;
     var pedestrians_enabled: number = 1.0;
     var pedestrians: number = 0.0;
-    var pedestrian_routes: number = 0.0;
+    var walking_active: number = 0.0;
+    var walk_follow: number = -1.0;
+    var walk_selected_site: number = -1.0;
+    var walk_selected_phase: number = 0.0;
+    var walk_x: number = 0.0;
+    var walk_z: number = 0.0;
     var resident_home: number = -1.0;
     var resident_job: number = -1.0;
     var resident_home_plot: number = -1.0;
@@ -474,6 +492,7 @@ script City {
     var registry_close_button: Entity = null;
     var registry_prev_button: Entity = null;
     var registry_next_button: Entity = null;
+    var registry_follow_button: Entity = null;
     var dialog_button: Entity = null;
     var civic_button: Entity = null;
     var browse_build_button: Entity = null;
@@ -553,12 +572,24 @@ script City {
     var school_promotions: Map<number, number> = [:];
     var school_places: number = 0.0;
     var school_students: number = 0.0;
-    var walk_starts: List<Vec3> = [];
-    var walk_ends: List<Vec3> = [];
+    var walk_roster: List<WalkResident> = [];
+    var walk_people: List<WalkResident> = [];
+    var walk_public_places: Map<number, List<number>> = [:];
+    var walk_neighbor_homes: Map<number, List<number>> = [:];
+    var walk_routes: Map<number, WalkRoute> = [:];
+    var walk_route_trees: Map<number, Map<number, number>> = [:];
+    var walk_tree_built: bool = false;
+    var walk_route_budget: number = 0.0;
+    var walk_cursor: number = 0.0;
+    var walk_sweep: List<WalkCandidate> = [];
+    var walk_visible: List<WalkCandidate> = [];
+    var walk_sweep_active: number = 0.0;
+    var walk_school_day: bool = true;
+    var last_walk_status: String = "";
     var walkers_left: List<Entity> = [];
     var walkers_right: List<Entity> = [];
     var walker_poses: List<number> = [];
-    var walk_clock: number = 0.0;
+    var walker_ids: List<number> = [];
     var street_props: Map<number, Entity> = [:];
     var street_styles: Map<number, number> = [:];
     var clock: number = 0.0;
@@ -612,6 +643,7 @@ script City {
         registry_close_button = World.find("registry-close");
         registry_prev_button = World.find("registry-prev");
         registry_next_button = World.find("registry-next");
+        registry_follow_button = World.find("registry-follow");
         dialog_button = World.find("dialog-button");
         civic_button = World.find("civic");
         browse_build_button = World.find("browse-build");
@@ -660,6 +692,7 @@ script City {
         Game.resident_follow = 0.0;
         Game.resident_retired = 0.0;
         Game.registry_card = 0.0;
+        Game.walk_follow = -1.0;
         Game.registry_available = 0.0;
         Game.registry_ready = 0.0;
         Game.registry_population = 0.0;
@@ -733,7 +766,7 @@ script City {
         var street_motion = 0.0;
         if Game.speed > 0.0 { street_motion = dt * clamp(Game.speed / BUILD_SPEED, 1.0, 2.0); }
         drive(street_motion);
-        walk(street_motion);
+        walk();
     }
 
     // --- Buttons and keys -------------------------------------------------------
@@ -767,9 +800,13 @@ script City {
         if resident_follow_button != null && Ui.is_pressed(resident_follow_button) { Game.resident_follow = 1.0 - Game.resident_follow; }
         if resident_skip_button != null && Ui.is_pressed(resident_skip_button) { skip_resident_event(); }
         if registry_open_button != null && Ui.is_pressed(registry_open_button) { open_registry(); }
-        if registry_close_button != null && Ui.is_pressed(registry_close_button) { Game.registry_card = 0.0; }
+        if registry_close_button != null && Ui.is_pressed(registry_close_button) { close_registry(); }
         if registry_prev_button != null && Ui.is_pressed(registry_prev_button) { step_registry(-1.0); }
         if registry_next_button != null && Ui.is_pressed(registry_next_button) { step_registry(1.0); }
+        if Game.registry_card > 0.0 && registry_follow_button != null && Ui.is_pressed(registry_follow_button) {
+            if Game.walk_follow == Game.registry_selected { Game.walk_follow = -1.0; }
+            else { Game.walk_follow = Game.registry_selected; }
+        }
         if dialog_button != null && Ui.is_pressed(dialog_button) { Game.dialog = 0.0; }
         if civic_button != null && Ui.is_pressed(civic_button) { Game.report = 1.0 - Game.report; }
         if report_close != null && Ui.is_pressed(report_close) { Game.report = 0.0; }
@@ -796,7 +833,7 @@ script City {
         if Input.Keyboard.just_pressed("Digit6") { key_menu(MENU_LEISURE); }
         if Input.Keyboard.just_pressed("Digit7") { choose(TOOL_CLEAR); }
         if Input.Keyboard.just_pressed("H") {
-            if Game.registry_card > 0.0 { Game.registry_card = 0.0; }
+            if Game.registry_card > 0.0 { close_registry(); }
             else { open_registry(); }
         }
         if Game.registry_card > 0.0 {
@@ -825,7 +862,7 @@ script City {
             }
         }
         if Input.Keyboard.just_pressed("Escape") {
-            if Game.registry_card > 0.0 { Game.registry_card = 0.0; }
+            if Game.registry_card > 0.0 { close_registry(); }
             else if Game.resident_card > 0.0 { close_resident(); }
             else if Game.planned > 0.0 { cancel_paint(); }
             else { Game.inspected = -1.0; Game.menu = MENU_NONE; map_dirty = true; }
@@ -847,7 +884,7 @@ script City {
     fn choose(tool: number) {
         Game.map_menu = 0.0;
         if tool != TOOL_LOOK { close_resident(); }
-        if tool != TOOL_LOOK { Game.registry_card = 0.0; }
+        if tool != TOOL_LOOK { close_registry(); }
         if tool > TOOL_LOOK && unlock_level(tool) > Game.level {
             tell(tool_name(tool) + " opens at " + level_name(unlock_level(tool)) + " ("
                 + level_pop(unlock_level(tool)).fixed(0) + " residents).", MOOD_FINE);
@@ -951,8 +988,9 @@ script City {
 
         if Game.tool == TOOL_LOOK {
             if Gesture.tapped && !Pointer.over_ui && pointed >= 0.0 {
-                Game.registry_card = 0.0;
+                close_registry();
                 if resident_tapped() { open_resident(); return; }
+                if open_tapped_walker() { return; }
                 close_resident();
                 Game.cursor_x = pointed % SIZE;
                 Game.cursor_z = floor(pointed / SIZE);
@@ -2633,7 +2671,6 @@ script City {
         if homes_built > 0.0 { Game.polluted = polluted / homes_built; }
         road_cells = cells_of_road;
         sync_street_furniture();
-        rebuild_sidewalk_routes();
         Game.smoky_homes = polluted;
         Game.green_homes = green;
         Game.parks = counts[PARK] + counts[PLAYGROUND] + counts[PLAZA];
@@ -2653,6 +2690,10 @@ script City {
     }
 
     fn finish_count() {
+        walk_routes = [:];
+        walk_route_trees = [:];
+        walk_visible = [];
+        reset_walk_sweep();
         commute_dirty = true;
         registry_dirty = true;
         Game.registry_ready = 0.0;
@@ -2740,47 +2781,6 @@ script City {
             street_props[c] = prop;
             street_styles[c] = style;
         }
-    }
-
-    // Cache walks along straight sidewalks by occupied or public frontage.
-    // A corner, junction, or break in frontage ends the route.
-    fn walkable(c: number, mask: number, side: number) -> bool {
-        if c < 0.0 || c >= SIZE * SIZE { return false; }
-        if kind[c] != ROAD || road_mask(c) != mask { return false; }
-        if mask == 10.0 {
-            let neighbor = c + side * SIZE;
-            if neighbor < 0.0 || neighbor >= SIZE * SIZE { return false; }
-            return frontage(neighbor) > 0.0;
-        }
-        let x = c % SIZE + side;
-        if x < 0.0 || x >= SIZE { return false; }
-        return frontage(c + side) > 0.0;
-    }
-
-    fn rebuild_sidewalk_routes() {
-        walk_starts = [];
-        walk_ends = [];
-        for c in road_cells {
-            let mask = road_mask(c);
-            if mask != 5.0 && mask != 10.0 { continue; }
-            var step = 1.0;
-            if mask == 5.0 { step = SIZE; }
-            for side in [-1.0, 1.0] {
-                if !walkable(c, mask, side) || walkable(c - step, mask, side) { continue; }
-                var end = c;
-                while walkable(end + step, mask, side) { end += step; }
-                // Keep inside the straight tile and between the carriageway and furniture.
-                var offset = Vec3(0.0, 0.021, side * 0.325);
-                var margin = Vec3(0.32, 0.0, 0.0);
-                if mask == 5.0 {
-                    offset = Vec3(side * 0.325, 0.021, 0.0);
-                    margin = Vec3(0.0, 0.0, 0.32);
-                }
-                walk_starts.push(cell_position(c) + offset - margin);
-                walk_ends.push(cell_position(end) + offset + margin);
-            }
-        }
-        Game.pedestrian_routes = walk_starts.length;
     }
 
     // How residents feel, factor by factor, so the interface can say why.
@@ -3579,7 +3579,7 @@ script City {
     fn open_resident() {
         if Game.resident_home < 0.0 { return; }
         write_resident_name();
-        Game.registry_card = 0.0;
+        close_registry();
         Game.resident_card = 1.0;
         Game.inspected = -1.0;
         map_dirty = true;
@@ -3627,6 +3627,9 @@ script City {
         registry_dirty = false;
         registry_cursor = 0.0;
         registry_homes = [];
+        walk_roster = [];
+        walk_public_places = [:];
+        walk_neighbor_homes = [:];
         registry_counts = [:];
         registry_home_regions = [:];
         registry_work_regions = [:];
@@ -3658,12 +3661,17 @@ script City {
             let lv = level[site];
             if k == HOMES && lv > 0.0 {
                 let region = registry_region(site);
+                if region >= 0.0 { walk_neighbor_homes = add_walk_destination(walk_neighbor_homes, region, site); }
                 for c in property_cells(site) {
                     registry_homes.push(c);
                     registry_counts[c] = residents(lv);
                     registry_home_regions[c] = region;
                 }
                 continue;
+            }
+            if k == PARK || k == PLAYGROUND || k == PLAZA || (k == SHOPS && lv > 0.0) {
+                let region = registry_region(site);
+                if region >= 0.0 { walk_public_places = add_walk_destination(walk_public_places, region, site); }
             }
             var jobs = place_jobs(k);
             var role = 1.0;
@@ -3807,7 +3815,13 @@ script City {
                     break;
                 }
             }
-            let value = registry_claims.get(id, -1.0) + 1.0;
+            let job = registry_claims.get(id, -1.0);
+            let school = school_site_of(school_working.get(id, 0.0));
+            let weekend = daily_walk(id, cell, region, job, -1.0);
+            var weekday = weekend;
+            if school >= 0.0 { weekday = daily_walk(id, cell, region, job, school); }
+            walk_roster.push(WalkResident(person: id, weekday: weekday, weekend: weekend));
+            let value = job + 1.0;
             let hi = floor(value / 36.0);
             let lo = value % 36.0;
             saved = saved + KIND_CHARS.slice(hi, hi + 1.0) + KIND_CHARS.slice(lo, lo + 1.0);
@@ -3838,6 +3852,9 @@ script City {
         registry_phase = 0.0;
         if registry_dirty { return; }
         registry_jobs = registry_claims;
+        walk_people = walk_roster;
+        walk_visible = [];
+        reset_walk_sweep();
         school_current = school_working;
         school_current_seats = school_available;
         Game.registry_population = registry_people;
@@ -3868,20 +3885,31 @@ script City {
 
     fn open_registry() {
         if Game.inspected < 0.0 || Game.registry_available == 0.0 { return; }
-        registry_address = Game.inspected;
-        registry_member = 0.0;
+        open_registry_person(Game.inspected, 0.0);
+    }
+
+    fn open_registry_person(address: number, member: number) {
+        registry_address = address;
+        registry_member = member;
         Game.registry_card = 1.0;
         Game.inspected = -1.0;
         close_resident();
+        Game.walk_follow = -1.0;
         map_dirty = true;
         show_registry_profile();
+    }
+
+    fn close_registry() {
+        Game.registry_card = 0.0;
+        Game.walk_follow = -1.0;
     }
 
     fn step_registry(direction: number) {
         if Game.registry_card == 0.0 { return; }
         let count = residents(level[owner(registry_address)]) * property_cells(registry_address).length;
-        if count <= 0.0 { Game.registry_card = 0.0; return; }
+        if count <= 0.0 { close_registry(); return; }
         registry_member = (registry_member + direction + count) % count;
+        Game.walk_follow = -1.0;
         show_registry_profile();
     }
 
@@ -3902,7 +3930,7 @@ script City {
     fn show_registry_profile() {
         let plot = owner(registry_address);
         let per_tile = residents(level[plot]);
-        if kind[plot] != HOMES || per_tile <= 0.0 { Game.registry_card = 0.0; return; }
+        if kind[plot] != HOMES || per_tile <= 0.0 { close_registry(); return; }
         let cells = property_cells(plot);
         let count = per_tile * cells.length;
         registry_member = min(registry_member, count - 1.0);
@@ -4044,16 +4072,182 @@ script City {
         }
     }
 
-    fn walk(dt: number) {
-        walk_clock += dt;
-        var daytime = 0.0;
-        if Game.population > 0.0 && Game.pedestrians_enabled > 0.0 {
-            daytime = min(PEDESTRIAN_LIMIT, min(walk_starts.length, 1.0 + floor(Game.population / 12.0)));
+    // The registry runs in batches. Publish the roster only after assignments
+    // settle, so one city never renders people from two different censuses.
+    fn add_walk_destination(sites: Map<number, List<number>>, region: number, site: number) -> Map<number, List<number>> {
+        var updated = sites;
+        var choices: List<number> = [];
+        if sites.contains(region) { choices = sites[region]; }
+        choices.push(site);
+        updated[region] = choices;
+        return updated;
+    }
+
+    fn walk_destination(id: number, home: number, region: number) -> number {
+        if walk_public_places.contains(region) {
+            let sites = walk_public_places[region];
+            return sites[registry_mix(id, 26.0) % sites.length];
         }
-        var wanted = daytime;
-        if Game.daylight < 0.25 { wanted = floor(daytime / 4.0); }
-        Game.pedestrians = wanted;
-        while walkers_left.length < wanted {
+        if !walk_neighbor_homes.contains(region) { return -1.0; }
+        let homes = walk_neighbor_homes[region];
+        if homes.length < 2.0 { return -1.0; }
+        let choice = registry_mix(id, 26.0) % homes.length;
+        if homes[choice] != home { return homes[choice]; }
+        return homes[(choice + 1.0) % homes.length];
+    }
+
+    fn daily_walk(id: number, cell: number, region: number, job: number, school: number) -> DailyWalk {
+        let home = owner(cell);
+        let offset = registry_mix(id, 24.0) % 1200.0;
+        if school >= 0.0 {
+            return DailyWalk(home: home, destination: school, leave: 27000.0 + offset, back: 50400.0 + offset, purpose: WALK_SCHOOL);
+        }
+        if job >= 0.0 {
+            return DailyWalk(home: home, destination: job, leave: 27000.0 + offset, back: SHIFT_END + offset, purpose: WALK_WORK);
+        }
+        let visit = walk_destination(id, home, region);
+        let leave = 32400.0 + registry_mix(id, 25.0) % 25200.0;
+        return DailyWalk(home: home, destination: visit, leave: leave, back: leave + 3600.0, purpose: WALK_VISIT);
+    }
+
+    fn walk_route(plan: DailyWalk) -> WalkRoute {
+        let key = plan.home * SIZE * SIZE + plan.destination;
+        if walk_routes.contains(key) { return walk_routes[key]; }
+        var path: List<number> = [];
+        let missing = WalkRoute(cells: path, first: 0.0, length: 0.0);
+        if plan.destination < 0.0 || walk_route_budget <= 0.0 { return missing; }
+        let targets = entrances(plan.destination);
+        if !walk_route_trees.contains(plan.destination) {
+            if walk_tree_built { return missing; }
+            search_commute(targets);
+            walk_route_trees[plan.destination] = commute_links;
+            walk_tree_built = true;
+        }
+        walk_route_budget -= 1.0;
+        let links = walk_route_trees[plan.destination];
+        let starts = entrances(plan.home);
+        for road in starts.keys() {
+            if !links.contains(road) { continue; }
+            let door = starts[road];
+            path.push(door);
+            var next = road;
+            path.push(next);
+            while links[next] != next {
+                next = links[next];
+                path.push(next);
+            }
+            let end = targets[next];
+            path.push(end);
+            let first = commute_edge_time(door, road) / WALK_TILE_SECONDS;
+            let last = commute_edge_time(next, end) / WALK_TILE_SECONDS;
+            let route = WalkRoute(cells: path, first: first, length: first + path.length - 3.0 + last);
+            walk_routes[key] = route;
+            return route;
+        }
+        walk_routes[key] = missing;
+        return missing;
+    }
+
+    fn walking_view(route: WalkRoute, elapsed: number, returning: bool) -> WalkingView {
+        var distance = clamp(elapsed / WALK_TILE_SECONDS, 0.0, route.length);
+        if returning { distance = route.length - distance; }
+        let cells = route.cells;
+        var edge = 0.0;
+        var t = distance / route.first;
+        if distance >= route.first {
+            let middle = distance - route.first;
+            edge = min(floor(middle) + 1.0, cells.length - 2.0);
+            let left = middle - (edge - 1.0);
+            let edge_length = commute_edge_time(cells[edge], cells[edge + 1.0]) / WALK_TILE_SECONDS;
+            t = left / edge_length;
+        }
+        let a = walking_position(cells[edge]);
+        let b = walking_position(cells[edge + 1.0]);
+        var yaw = atan2(a.x - b.x, a.z - b.z);
+        if returning { yaw += 3.1415927; }
+        return WalkingView(position: a + (b - a) * t, yaw: yaw, pose: floor(distance * 13.0) % 2.0);
+    }
+
+    fn walk_return_time(plan: DailyWalk, duration: number) -> number {
+        var stay = 0.0;
+        if plan.purpose == WALK_VISIT { stay = 600.0; }
+        return max(plan.back, plan.leave + duration + stay);
+    }
+
+    fn is_walking_pilot(id: number) -> bool {
+        return Game.resident_home >= 0.0 && id == registry_id(Game.resident_home, 0.0) && Game.resident_retired == 0.0;
+    }
+
+    fn walk_priority(p: Vec3, aspect: number) -> number {
+        let dx = p.x - Game.camera_target_x;
+        let dz = p.z - Game.camera_target_z;
+        let along = dx * sin(CAMERA_YAW) + dz * cos(CAMERA_YAW);
+        let across = dx * cos(CAMERA_YAW) - dz * sin(CAMERA_YAW);
+        let depth = Game.camera_distance - along * cos(CAMERA_PITCH);
+        let spread = depth * CAMERA_VIEW_SLOPE;
+        if depth < 0.0 || abs(across) > spread * aspect + 1.0 || abs(along * sin(CAMERA_PITCH)) > spread + 1.0 { return -1.0; }
+        return dx * dx + dz * dz;
+    }
+
+    fn consider_walker(id: number, plan: DailyWalk, now: number, aspect: number) {
+        if plan.destination < 0.0 || now < plan.leave - WALK_LOOKAHEAD
+            || now >= max(plan.back, plan.leave + WALK_MAX_SECONDS + 600.0) + WALK_MAX_SECONDS { return; }
+        let route = walk_route(plan);
+        let duration = route.length * WALK_TILE_SECONDS;
+        if duration <= 0.0 { return; }
+        let back = walk_return_time(plan, duration);
+        var elapsed = now - plan.leave;
+        let returning = now >= max(plan.leave + duration, back - WALK_LOOKAHEAD);
+        if returning { elapsed = now - back; }
+        if elapsed >= duration { return; }
+        if elapsed >= 0.0 { walk_sweep_active += 1.0; }
+        let view = walking_view(route, elapsed, returning);
+        var priority = walk_priority(view.position, aspect);
+        if priority < 0.0 { return; }
+        if elapsed < 0.0 { priority += 1000.0; }
+        let candidate = WalkCandidate(person: id, plan: plan, priority: priority);
+        if walk_sweep.length < PEDESTRIAN_LIMIT { walk_sweep.push(candidate); return; }
+        var last = 0.0;
+        for i in 1..walk_sweep.length {
+            if walk_sweep[i].priority > walk_sweep[last].priority { last = i; }
+        }
+        if priority < walk_sweep[last].priority { walk_sweep[last] = candidate; }
+    }
+
+    fn scan_walkers(now: number) {
+        let aspect = max(0.1, Viewport.aspect);
+        let stop = min(walk_cursor + WALK_SCAN_BATCH, walk_people.length);
+        for i in walk_cursor..stop {
+            let resident = walk_people[i];
+            if is_walking_pilot(resident.person) { continue; }
+            var plan = resident.weekend;
+            if walk_school_day { plan = resident.weekday; }
+            consider_walker(resident.person, plan, now, aspect);
+        }
+        walk_cursor = stop;
+        if stop < walk_people.length { return; }
+        Game.walking_active = walk_sweep_active;
+        walk_visible = walk_sweep;
+        reset_walk_sweep();
+    }
+
+    fn reset_walk_sweep() {
+        walk_cursor = 0.0;
+        walk_sweep = [];
+        walk_sweep_active = 0.0;
+    }
+
+    fn show_city_walker(id: number, plan: DailyWalk, now: number, slot: number) -> bool {
+        if plan.destination < 0.0 || now < plan.leave { return false; }
+        let route = walk_route(plan);
+        let duration = route.length * WALK_TILE_SECONDS;
+        let back = walk_return_time(plan, duration);
+        let returning = now >= back;
+        var elapsed = now - plan.leave;
+        if returning { elapsed = now - back; }
+        if elapsed >= duration { return false; }
+        let view = walking_view(route, elapsed, returning);
+        if slot == walkers_left.length {
             let left = World.spawn(this.walker_left);
             let right = World.spawn(this.walker_right);
             World.set_active(left, false);
@@ -4061,27 +4255,156 @@ script City {
             walkers_left.push(left);
             walkers_right.push(right);
             walker_poses.push(-1.0);
+            walker_ids.push(-1.0);
         }
-        for i in 0..walkers_left.length {
-            if i >= wanted {
-                show_walk_pose(i, -1.0);
-                continue;
+        let model = show_walk_pose(slot, view.pose);
+        model.transform.position = view.position;
+        model.transform.rotation = Quat(x: 0.0, y: sin(view.yaw / 2.0), z: 0.0, w: cos(view.yaw / 2.0));
+        walker_ids[slot] = id;
+        return true;
+    }
+
+    fn walk() {
+        walk_tree_built = false;
+        walk_route_budget = WALK_ROUTE_BUDGET;
+        var shown = 0.0;
+        if Game.registry_ready > 0.0 {
+            let now = Game.second_of_day;
+            let school_day = registry_day_ordinal(Game.year, Game.month, Game.day) % 7.0 < 5.0;
+            if school_day != walk_school_day {
+                walk_school_day = school_day;
+                walk_visible = [];
+                reset_walk_sweep();
             }
-            let route = floor(i * walk_starts.length / daytime);
-            let a = walk_starts[route];
-            let b = walk_ends[route];
-            let dx = b.x - a.x;
-            let dz = b.z - a.z;
-            let length = abs(dx) + abs(dz);
-            let distance = (walk_clock * (0.50 + i * 0.013) + i * 0.47) % (2.0 * length);
-            let t = min(distance, 2.0 * length - distance) / length;
-            var yaw = atan2(-dx, -dz);
-            if distance >= length { yaw += 3.1415927; }
-            let pose = floor(distance * 13.0) % 2.0;
-            let walker = show_walk_pose(i, pose);
-            walker.transform.position = Vec3(a.x + dx * t, a.y, a.z + dz * t);
-            walker.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
+            shown = update_walking_profile(now);
+            scan_walkers(now);
+            if Game.pedestrians_enabled > 0.0 {
+                for candidate in walk_visible {
+                    if shown >= PEDESTRIAN_LIMIT { break; }
+                    if candidate.person != Game.walk_follow && show_city_walker(candidate.person, candidate.plan, now, shown) { shown += 1.0; }
+                }
+            }
+        } else {
+            Game.walking_active = 0.0;
         }
+        Game.pedestrians = shown;
+        for i in shown..walkers_left.length { show_walk_pose(i, -1.0); }
+    }
+
+    fn update_walking_profile(now: number) -> number {
+        if Game.registry_card == 0.0 || Game.registry_selected <= 0.0 { return 0.0; }
+        let id = Game.registry_selected;
+        if is_walking_pilot(id) {
+            Game.walk_selected_site = Game.resident_job;
+            Game.walk_selected_phase = Game.resident_phase;
+            write_walk_status(pilot_walk_status());
+            if Game.walk_follow == id { set_walk_target(Vec3(Game.resident_x, 0.0, Game.resident_z)); }
+            return 0.0;
+        }
+        let cell = floor((id - 1.0) / REGISTRY_SLOTS);
+        var school = -1.0;
+        if walk_school_day { school = Game.registry_selected_school; }
+        let plan = daily_walk(id, cell, registry_home_regions.get(cell, -1.0), Game.registry_selected_job, school);
+        Game.walk_selected_site = plan.destination;
+        Game.walk_selected_phase = RESIDENT_HOME;
+        var position = cell_position(plan.home);
+        var status = "At home";
+        if plan.destination >= 0.0 {
+            let route = walk_route(plan);
+            if route.length > 0.0 {
+                let away = route.length * WALK_TILE_SECONDS;
+                let back = walk_return_time(plan, away);
+                let place = walk_place_name(plan);
+                if now >= back && now < back + away {
+                    Game.walk_selected_phase = RESIDENT_TO_HOME;
+                    status = "Walking home";
+                    position = walking_view(route, now - back, true).position;
+                } else if now >= plan.leave && now < plan.leave + away {
+                    Game.walk_selected_phase = RESIDENT_TO_WORK;
+                    status = "Walking to " + place;
+                    position = walking_view(route, now - plan.leave, false).position;
+                } else if now >= plan.leave + away && now < back {
+                    Game.walk_selected_phase = RESIDENT_WORK;
+                    status = "At " + place;
+                    position = cell_position(plan.destination);
+                } else if now < plan.leave {
+                    status = "At home · " + place + " at " + clock_text(plan.leave);
+                }
+            } else {
+                status = "At home · waiting for a route";
+            }
+        }
+        write_walk_status(status);
+        if Game.walk_follow == id {
+            set_walk_target(position);
+            if Game.pedestrians_enabled > 0.0 && show_city_walker(id, plan, now, 0.0) { return 1.0; }
+        }
+        return 0.0;
+    }
+
+    fn clock_text(seconds: number) -> String {
+        return floor(seconds / 3600.0).padded(2) + ":" + floor(seconds / 60.0 % 60.0).padded(2);
+    }
+
+    fn walk_place_name(plan: DailyWalk) -> String {
+        let k = kind[plan.destination];
+        var label = place_name(k).lowercase;
+        if plan.purpose == WALK_SCHOOL { label = "school"; }
+        if k == HOMES { label = "neighbors"; }
+        if k == SHOPS { label = "shop"; }
+        if k == WORKS { label = "factory"; }
+        return label + " " + (plan.destination % SIZE + 1.0).fixed(0) + "/" + (floor(plan.destination / SIZE) + 1.0).fixed(0);
+    }
+
+    fn pilot_walk_status() -> String {
+        if Game.resident_blocked > 0.0 { return "Waiting for a connected route"; }
+        if Game.resident_phase == RESIDENT_TO_WORK { return "Walking to work"; }
+        if Game.resident_phase == RESIDENT_TO_HOME { return "Walking home"; }
+        if Game.resident_phase == RESIDENT_WORK { return "At work · leaves at 16:00"; }
+        return "At home · leaves at 08:00";
+    }
+
+    fn write_walk_status(status: String) {
+        if status == last_walk_status { return; }
+        last_walk_status = status;
+        write("registry-routine", status);
+    }
+
+    fn set_walk_target(position: Vec3) {
+        Game.walk_x = position.x;
+        Game.walk_z = position.z;
+    }
+
+    fn open_tapped_walker() -> bool {
+        if Game.pedestrians == 0.0 { return false; }
+        let ray = Pointer.ray_direction;
+        if ray.y >= -0.0001 { return false; }
+        let origin = Pointer.ray_origin;
+        let hit = origin + ray * ((0.12 - origin.y) / ray.y);
+        let reach = clamp(Game.camera_distance * 0.012, 0.16, 0.32);
+        var best = reach * reach;
+        var person = -1.0;
+        for i in 0..Game.pedestrians {
+            let pose = walker_poses[i];
+            let model = show_walk_pose(i, pose);
+            let dx = hit.x - model.transform.position.x;
+            let dz = hit.z - model.transform.position.z;
+            let distance = dx * dx + dz * dz;
+            if distance > best { continue; }
+            best = distance;
+            person = walker_ids[i];
+        }
+        if person < 0.0 { return false; }
+        let cell = floor((person - 1.0) / REGISTRY_SLOTS);
+        let plot = owner(cell);
+        let per_tile = registry_counts.get(cell, 0.0);
+        let cells = property_cells(plot);
+        for i in 0..cells.length {
+            if cells[i] != cell { continue; }
+            open_registry_person(plot, i * per_tile + (person - 1.0) % REGISTRY_SLOTS);
+            return true;
+        }
+        return false;
     }
 
     fn show_walk_pose(i: number, pose: number) -> Entity {

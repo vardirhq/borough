@@ -15,6 +15,19 @@ expect:registry_selected_age=17
 expect:registry_selected_school=278
 expect:registry_selected_school_days=0
 expect:registry_selected_job=-1
+# This pupil walks to the school recorded on the profile.
+set:second_of_day=27256
+wait:0.1
+expect:walk_selected_site=278
+expect:walk_selected_phase=1
+set:second_of_day=27400
+wait:0.1
+expect:walk_selected_phase=2
+set:day=6
+set:second_of_day=27256
+wait:0.1
+expect:walk_selected_phase=0
+set:day=1
 shot:enrolled
 # Advance to Dec 1 through the ordinary midnight path.
 set:month=11

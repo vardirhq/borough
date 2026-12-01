@@ -62,8 +62,8 @@ shared fn registry_age_on(id: number, epoch: number, year: number, month: number
     return max(0.0, age);
 }
 
-// Counts elapsed weekdays in the city calendar. Year 1 starts on a Monday.
-shared fn registry_school_calendar(year: number, month: number, day: number) -> number {
+// Year 1 starts on a Monday.
+shared fn registry_day_ordinal(year: number, month: number, day: number) -> number {
     let years = year - 1.0;
     let starts = [0.0, 31.0, 59.0, 90.0, 120.0, 151.0, 181.0, 212.0, 243.0, 273.0, 304.0, 334.0];
     let leap = year % 4.0 == 0.0 && (year % 100.0 != 0.0 || year % 400.0 == 0.0);
@@ -71,6 +71,11 @@ shared fn registry_school_calendar(year: number, month: number, day: number) -> 
     var ordinal = years * 365.0 + floor(years / 4.0) - floor(years / 100.0) + floor(years / 400.0)
         + starts[month_index] + day - 1.0;
     if leap && month > 2.0 { ordinal += 1.0; }
+    return ordinal;
+}
+
+shared fn registry_school_calendar(year: number, month: number, day: number) -> number {
+    let ordinal = registry_day_ordinal(year, month, day);
     return floor(ordinal / 7.0) * 5.0 + min(5.0, ordinal % 7.0);
 }
 

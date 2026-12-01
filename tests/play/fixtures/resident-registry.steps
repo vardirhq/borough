@@ -52,3 +52,12 @@ key:ArrowRight
 expect:registry_selected=834
 expect:registry_selected_education=2
 expect:registry_selected_job=529
+
+# The dense town queues resident walks from its actual connected assignments.
+set:speed=0
+set:second_of_day=27600
+wait:2
+expect:walking_active>24
+expect:pedestrians>0
+expect:pedestrians<=24
+shot:dense-commute
