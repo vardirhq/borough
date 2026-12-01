@@ -174,10 +174,11 @@ key:Enter
 expect:unpowered=0
 key:F
 wait:6
-# Dismiss the milestone and let the factory model finish before looking for its chimney.
+# Resume city time to finish the factory before pausing to inspect its chimney.
 set:dialog=0
+wait:3
 set:speed=0
-wait:1.4
+wait:0.6
 expect:construction_foundations=0
 expect:construction_scaffolds=0
 expect:smoke_emitters>=2

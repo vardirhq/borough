@@ -34,6 +34,8 @@ const SUMMER: number = 1.0;
 const AUTUMN: number = 2.0;
 const WINTER: number = 3.0;
 const PEDESTRIAN_LIMIT: number = 24.0;
+const WALKER_STYLES: number = 6.0;
+const BUILDING_STYLES: number = 4.0;
 const WALK_SCAN_BATCH: number = 48.0;
 const WALK_LOOKAHEAD: number = 180.0;
 const WALK_MAX_SECONDS: number = 14000.0;
@@ -41,8 +43,8 @@ const WALK_ROUTE_BUDGET: number = 4.0;
 const WALK_WORK: number = 1.0;
 const WALK_SCHOOL: number = 2.0;
 const WALK_VISIT: number = 3.0;
-const FOUNDATION_SECONDS: number = 0.55;
-const CONSTRUCTION_SECONDS: number = 1.35;
+const FOUNDATION_SECONDS: number = 16.5;
+const CONSTRUCTION_SECONDS: number = 40.5;
 const AUTO_LOT_SIZE: number = 4.0;
 const MOST: number = 100.0;    // an 8 x 8 plan plus complete neighboring footprints
 const LINE_MOST: number = 24.0;
@@ -110,7 +112,8 @@ const WIND_EAST: number = 1.0;
 const SMOKE_REACH: number = 4.0;
 const SMOKE_PUFF_LIMIT: number = 48.0;
 const MAX_PUFFS_PER_STACK: number = 4.0;
-const SMOKE_LIFETIME: number = 3.8;
+const SMOKE_LIFETIME: number = 114.0;
+const CAR_TILES_PER_SECOND: number = 1.4 / BUILD_SPEED;
 // tan(32° / 2), from the camera's vertical field of view in tools/scene.py.
 const CAMERA_VIEW_SLOPE: number = 0.2867454;
 
@@ -151,6 +154,10 @@ struct WalkRoute { cells: List<number>, first: number, length: number }
 struct WalkingView { position: Vec3, yaw: number, pose: number }
 struct WalkResident { person: number, weekday: DailyWalk, weekend: DailyWalk }
 struct WalkCandidate { person: number, plan: DailyWalk, priority: number }
+
+shared fn clock_text(seconds: number) -> String {
+    return floor(seconds / 3600.0).padded(2) + ":" + floor(seconds / 60.0 % 60.0).padded(2);
+}
 
 state Game {
     var money: number = 600.0;
@@ -333,29 +340,53 @@ script City {
     @export let map_new: Prefab;
     @export let hospital_square: Prefab;
     @export let homes_wide: Prefab;
+    @export let homes_wide_alt: Prefab;
     @export let homes_square: Prefab;
+    @export let homes_square_alt: Prefab;
     @export let shops_wide: Prefab;
+    @export let shops_wide_alt: Prefab;
     @export let shops_square: Prefab;
+    @export let shops_square_alt: Prefab;
     @export let works_wide: Prefab;
+    @export let works_wide_alt: Prefab;
     @export let works_square: Prefab;
+    @export let works_square_alt: Prefab;
     @export let homes_1_1: Prefab;
     @export let homes_1_2: Prefab;
+    @export let homes_1_3: Prefab;
+    @export let homes_1_4: Prefab;
     @export let homes_2_1: Prefab;
     @export let homes_2_2: Prefab;
+    @export let homes_2_3: Prefab;
+    @export let homes_2_4: Prefab;
     @export let homes_3_1: Prefab;
     @export let homes_3_2: Prefab;
+    @export let homes_3_3: Prefab;
+    @export let homes_3_4: Prefab;
     @export let shops_1_1: Prefab;
     @export let shops_1_2: Prefab;
+    @export let shops_1_3: Prefab;
+    @export let shops_1_4: Prefab;
     @export let shops_2_1: Prefab;
     @export let shops_2_2: Prefab;
+    @export let shops_2_3: Prefab;
+    @export let shops_2_4: Prefab;
     @export let shops_3_1: Prefab;
     @export let shops_3_2: Prefab;
+    @export let shops_3_3: Prefab;
+    @export let shops_3_4: Prefab;
     @export let works_1_1: Prefab;
     @export let works_1_2: Prefab;
+    @export let works_1_3: Prefab;
+    @export let works_1_4: Prefab;
     @export let works_2_1: Prefab;
     @export let works_2_2: Prefab;
+    @export let works_2_3: Prefab;
+    @export let works_2_4: Prefab;
     @export let works_3_1: Prefab;
     @export let works_3_2: Prefab;
+    @export let works_3_3: Prefab;
+    @export let works_3_4: Prefab;
     @export let road_0: Prefab;
     @export let road_1: Prefab;
     @export let road_2: Prefab;
@@ -383,7 +414,17 @@ script City {
     @export let site_foundation: Prefab;
     @export let site_scaffold: Prefab;
     @export let walker_left: Prefab;
+    @export let walker_left_2: Prefab;
+    @export let walker_left_3: Prefab;
+    @export let walker_left_4: Prefab;
+    @export let walker_left_5: Prefab;
+    @export let walker_left_6: Prefab;
     @export let walker_right: Prefab;
+    @export let walker_right_2: Prefab;
+    @export let walker_right_3: Prefab;
+    @export let walker_right_4: Prefab;
+    @export let walker_right_5: Prefab;
+    @export let walker_right_6: Prefab;
     @export let street_lamp: Prefab;
     @export let street_seat: Prefab;
     @export let mark_power: Prefab;
@@ -395,9 +436,13 @@ script City {
     @export let wind_turbine: Prefab;
     @export let water_tower: Prefab;
     @export let clinic: Prefab;
+    @export let clinic_alt: Prefab;
     @export let school: Prefab;
+    @export let school_alt: Prefab;
     @export let police: Prefab;
+    @export let police_alt: Prefab;
     @export let fire_station: Prefab;
+    @export let fire_station_alt: Prefab;
     @export let playground: Prefab;
     @export let plaza: Prefab;
     @export let tree: Prefab;
@@ -434,7 +479,14 @@ script City {
     @export let car_red: Prefab;
     @export let car_blue: Prefab;
     @export let car_yellow: Prefab;
+    @export let car_white: Prefab;
+    @export let car_green: Prefab;
+    @export let car_charcoal: Prefab;
+    @export let car_teal: Prefab;
 
+    var zoning_prefabs: List<Prefab> = [];
+    var walker_left_prefabs: List<Prefab> = [];
+    var walker_right_prefabs: List<Prefab> = [];
     var kind: List<number> = [];
     var level: List<number> = [];
     var variant: List<number> = [];
@@ -533,6 +585,7 @@ script City {
     var car_from: List<number> = [];
     var car_to: List<number> = [];
     var car_along: List<number> = [];
+    var car_route_step: List<number> = [];
     var road_cells: List<number> = [];
     var commute_dirty: bool = true;
     var commute: List<number> = [];
@@ -586,16 +639,30 @@ script City {
     var walk_sweep_active: number = 0.0;
     var walk_school_day: bool = true;
     var last_walk_status: String = "";
-    var walkers_left: List<Entity> = [];
-    var walkers_right: List<Entity> = [];
-    var walker_poses: List<number> = [];
-    var walker_ids: List<number> = [];
+    var walker_models: Map<number, List<Entity>> = [:];
+    var walker_poses: Map<number, number> = [:];
+    var walker_ids: Map<number, number> = [:];
+    var walkers_drawn: List<number> = [];
+    var walker_style_use: List<number> = [];
     var street_props: Map<number, Entity> = [:];
     var street_styles: Map<number, number> = [:];
-    var clock: number = 0.0;
+    var interface_clock: number = 0.0;
     var batching: bool = false;
 
     fn start() {
+        zoning_prefabs = [
+            this.homes_1_1, this.homes_1_2, this.homes_1_3, this.homes_1_4,
+            this.homes_2_1, this.homes_2_2, this.homes_2_3, this.homes_2_4,
+            this.homes_3_1, this.homes_3_2, this.homes_3_3, this.homes_3_4,
+            this.shops_1_1, this.shops_1_2, this.shops_1_3, this.shops_1_4,
+            this.shops_2_1, this.shops_2_2, this.shops_2_3, this.shops_2_4,
+            this.shops_3_1, this.shops_3_2, this.shops_3_3, this.shops_3_4,
+            this.works_1_1, this.works_1_2, this.works_1_3, this.works_1_4,
+            this.works_2_1, this.works_2_2, this.works_2_3, this.works_2_4,
+            this.works_3_1, this.works_3_2, this.works_3_3, this.works_3_4,
+        ];
+        walker_left_prefabs = [this.walker_left, this.walker_left_2, this.walker_left_3, this.walker_left_4, this.walker_left_5, this.walker_left_6];
+        walker_right_prefabs = [this.walker_right, this.walker_right_2, this.walker_right_3, this.walker_right_4, this.walker_right_5, this.walker_right_6];
         for c in 0..(SIZE * SIZE) {
             kind.push(EMPTY);
             level.push(0.0);
@@ -704,16 +771,16 @@ script City {
         Game.level = 0.0;
         Game.goal = 0.0;
         Game.goals_done = 0.0;
-        for colour in 0..14 {
-            var made: Entity = null;
-            if colour % 3.0 == 0.0 { made = World.spawn(this.car_red); }
-            else if colour % 3.0 == 1.0 { made = World.spawn(this.car_blue); }
-            else { made = World.spawn(this.car_yellow); }
+        let traffic = [this.car_red, this.car_white, this.car_blue, this.car_green,
+            this.car_yellow, this.car_charcoal, this.car_teal];
+        for slot in 0..14 {
+            let made = World.spawn(traffic[slot % traffic.length]);
             World.set_active(made, false);
             cars.push(made);
             car_from.push(-1.0);
             car_to.push(-1.0);
             car_along.push(0.0);
+            car_route_step.push(0.0);
         }
         if restore() {
             restoring = true;
@@ -749,23 +816,22 @@ script City {
         if recount_phase > 0.0 { return; }
         handle_pointer();
         if recount_phase > 0.0 { return; }
-        simulate(dt * Game.speed);
+        let city_dt = dt * Game.speed;
+        simulate(city_dt);
         checkpoint_clock += dt;
         if recount_phase > 0.0 { return; }
-        update_resident(dt * Game.speed);
+        update_resident(city_dt);
         update_registry();
         if checkpoint_clock >= CHECKPOINT_SECONDS || (Game.dialog > 0.0 && land_dirty) { checkpoint(); }
         sync_season();
         if Game.planned > 0.0 && Game.money != preview_money { tell_plan(); }
         if map_dirty { update_map(); }
         show_cursor();
-        clock += dt;
+        interface_clock += dt;
         bob_marks();
-        update_construction(dt);
+        update_construction(city_dt);
         animate_smoke(dt);
-        var street_motion = 0.0;
-        if Game.speed > 0.0 { street_motion = dt * clamp(Game.speed / BUILD_SPEED, 1.0, 2.0); }
-        drive(street_motion);
+        drive(city_dt);
         walk();
     }
 
@@ -1713,11 +1779,21 @@ script City {
         return cells;
     }
 
-    fn large_prefab(k: number, shape: number) -> Prefab {
-        if k == HOMES { if shape == 3.0 { return this.homes_square; } return this.homes_wide; }
-        if k == SHOPS { if shape == 3.0 { return this.shops_square; } return this.shops_wide; }
-        if shape == 3.0 { return this.works_square; }
-        return this.works_wide;
+    fn building_style(c: number) -> number {
+        return registry_mix(c + 1.0, 35.0) % BUILDING_STYLES;
+    }
+
+    fn large_prefab(k: number, shape: number, alternate: bool) -> Prefab {
+        if k == HOMES {
+            if shape == 3.0 { if alternate { return this.homes_square_alt; } return this.homes_square; }
+            if alternate { return this.homes_wide_alt; } return this.homes_wide;
+        }
+        if k == SHOPS {
+            if shape == 3.0 { if alternate { return this.shops_square_alt; } return this.shops_square; }
+            if alternate { return this.shops_wide_alt; } return this.shops_wide;
+        }
+        if shape == 3.0 { if alternate { return this.works_square_alt; } return this.works_square; }
+        if alternate { return this.works_wide_alt; } return this.works_wide;
     }
 
     // Puts the right model on a cell for what it holds now.
@@ -1747,11 +1823,11 @@ script City {
         } else if k == WATER {
             made = World.spawn(water_prefab(water_mask(c)));
         } else if is_zone(k) {
-            if footprint[c] > 0.0 { made = World.spawn(large_prefab(k, footprint[c])); }
+            if footprint[c] > 0.0 { made = World.spawn(large_prefab(k, footprint[c], building_style(c) >= 2.0)); }
             else if level[c] <= 0.0 { made = World.spawn(lot_prefab(k)); }
-            else { made = World.spawn(building_prefab(k, level[c], variant[c])); }
+            else { made = World.spawn(building_prefab(k, level[c], building_style(c))); }
         } else {
-            made = World.spawn(place_prefab(k));
+            made = World.spawn(place_prefab(k, building_style(c) >= 2.0));
         }
         made.transform.position = cell_position(c);
         if footprint[c] == 1.0 || footprint[c] == 3.0 { made.transform.position.x += 0.5; }
@@ -2871,7 +2947,7 @@ script City {
 
     // Signs bob gently above their lots, a cloud or a drop above the roof.
     fn bob_marks() {
-        let bob = sin(clock * 3.0) * 0.06;
+        let bob = sin(interface_clock * 3.0) * 0.06;
         for key in marks.keys() {
             let sign = key % 8.0;
             let c = floor(key / 8.0);
@@ -2949,6 +3025,8 @@ script City {
             select_visible_stacks();
             smoke_refresh = 0.5;
         }
+        let date = registry_day_ordinal(Game.year, Game.month, Game.day);
+        let phase = ((date * DAY_SECONDS + Game.second_of_day) % SMOKE_LIFETIME) / SMOKE_LIFETIME;
         for slot in 0..visible_stacks.length {
             let c = visible_stacks[slot];
             if !models.contains(c) { continue; }
@@ -2962,7 +3040,7 @@ script City {
                 tip.z * cos(yaw) - tip.x * sin(yaw)
             );
             for i in 0..puffs_per_stack {
-                let age = (clock / SMOKE_LIFETIME + (c * 0.173) % 1.0 + i / puffs_per_stack) % 1.0;
+                let age = (phase + (c * 0.173) % 1.0 + i / puffs_per_stack) % 1.0;
                 let puff = smoke_puffs[slot * puffs_per_stack + i];
                 // Ease in and out without ever giving the model a singular transform.
                 let envelope = min(1.0, min(age * 8.0, (1.0 - age) * 4.0));
@@ -3550,7 +3628,9 @@ script City {
         Game.resident_x = position.x;
         Game.resident_z = position.z;
         if pose >= 0.0 && resident_poses.length == 0.0 {
-            resident_poses = [World.spawn(this.walker_left), World.spawn(this.walker_right)];
+            let id = registry_id(Game.resident_home, 0.0);
+            let style = resident_style(id);
+            resident_poses = [World.spawn(walker_left_prefabs[style]), World.spawn(walker_right_prefabs[style])];
         }
         if resident_poses.length == 0.0 { return; }
         if resident_pose != pose {
@@ -4017,6 +4097,7 @@ script City {
                 seconds += commute_edge_time(commute[i], commute[i + 1.0]);
             }
             advance_city_clock(seconds);
+            update_construction(seconds);
             update_resident(seconds);
         } else {
             var next = SHIFT_START;
@@ -4024,6 +4105,7 @@ script City {
             seconds = next - Game.second_of_day;
             if seconds < 0.0 { seconds += DAY_SECONDS; }
             advance_city_clock(seconds);
+            update_construction(seconds);
             update_resident(0.0);
         }
         checkpoint();
@@ -4044,18 +4126,21 @@ script City {
                 continue;
             }
             if car_from[i] < 0.0 || kind[car_from[i]] != ROAD || kind[car_to[i]] != ROAD {
-                let start = road_cells[Random.int(0.0, road_cells.length - 1.0)];
+                let start = road_cells[registry_mix(i + 1.0, 41.0) % road_cells.length];
                 car_from[i] = start;
-                car_to[i] = next_road(start, -1.0);
-                car_along[i] = Random.range(0.0, 1.0);
+                car_route_step[i] = 0.0;
+                car_to[i] = next_road(start, -1.0, registry_mix(i + 1.0, 42.0));
+                car_along[i] = (registry_mix(i + 1.0, 43.0) % 100.0) / 100.0;
                 World.set_active(car, true);
             }
-            car_along[i] += dt * 1.4;
+            car_along[i] += dt * CAR_TILES_PER_SECOND;
             while car_along[i] >= 1.0 {
                 car_along[i] -= 1.0;
                 let came = car_from[i];
                 car_from[i] = car_to[i];
-                car_to[i] = next_road(car_to[i], came);
+                car_route_step[i] = (car_route_step[i] + 1.0) % 4096.0;
+                let turn = registry_mix(i * 4096.0 + car_route_step[i], 42.0);
+                car_to[i] = next_road(car_to[i], came, turn);
             }
             let a = cell_position(car_from[i]);
             let b = cell_position(car_to[i]);
@@ -4237,7 +4322,11 @@ script City {
         walk_sweep_active = 0.0;
     }
 
-    fn show_city_walker(id: number, plan: DailyWalk, now: number, slot: number) -> bool {
+    fn resident_style(id: number) -> number {
+        return registry_mix(id, 39.0) % WALKER_STYLES;
+    }
+
+    fn show_city_walker(id: number, plan: DailyWalk, now: number) -> bool {
         if plan.destination < 0.0 || now < plan.leave { return false; }
         let route = walk_route(plan);
         let duration = route.length * WALK_TILE_SECONDS;
@@ -4247,17 +4336,21 @@ script City {
         if returning { elapsed = now - back; }
         if elapsed >= duration { return false; }
         let view = walking_view(route, elapsed, returning);
-        if slot == walkers_left.length {
-            let left = World.spawn(this.walker_left);
-            let right = World.spawn(this.walker_right);
-            World.set_active(left, false);
-            World.set_active(right, false);
-            walkers_left.push(left);
-            walkers_right.push(right);
-            walker_poses.push(-1.0);
-            walker_ids.push(-1.0);
+        // Keep a reusable pool for each look. A visible slot can change
+        // resident without respawning a model or borrowing another outfit.
+        let style = resident_style(id);
+        let slot = style * PEDESTRIAN_LIMIT + walker_style_use[style];
+        walker_style_use[style] += 1.0;
+        if !walker_models.contains(slot) {
+            let left = World.spawn(walker_left_prefabs[style]);
+            let right = World.spawn(walker_right_prefabs[style]);
+            walker_models[slot] = [left, right];
+            walker_poses[slot] = -1.0;
         }
+        walkers_drawn.push(slot);
         let model = show_walk_pose(slot, view.pose);
+        let height = 0.72 + 0.28 * clamp(life_age(id) / 17.0, 0.0, 1.0);
+        model.transform.scale = Vec3(height, height, height);
         model.transform.position = view.position;
         model.transform.rotation = Quat(x: 0.0, y: sin(view.yaw / 2.0), z: 0.0, w: cos(view.yaw / 2.0));
         walker_ids[slot] = id;
@@ -4265,6 +4358,9 @@ script City {
     }
 
     fn walk() {
+        let previous = walkers_drawn;
+        walkers_drawn = [];
+        walker_style_use = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         walk_tree_built = false;
         walk_route_budget = WALK_ROUTE_BUDGET;
         var shown = 0.0;
@@ -4281,14 +4377,16 @@ script City {
             if Game.pedestrians_enabled > 0.0 {
                 for candidate in walk_visible {
                     if shown >= PEDESTRIAN_LIMIT { break; }
-                    if candidate.person != Game.walk_follow && show_city_walker(candidate.person, candidate.plan, now, shown) { shown += 1.0; }
+                    if candidate.person != Game.walk_follow && show_city_walker(candidate.person, candidate.plan, now) { shown += 1.0; }
                 }
             }
         } else {
             Game.walking_active = 0.0;
         }
         Game.pedestrians = shown;
-        for i in shown..walkers_left.length { show_walk_pose(i, -1.0); }
+        for slot in previous {
+            if !walkers_drawn.contains(slot) { show_walk_pose(slot, -1.0); }
+        }
     }
 
     fn update_walking_profile(now: number) -> number {
@@ -4337,13 +4435,9 @@ script City {
         write_walk_status(status);
         if Game.walk_follow == id {
             set_walk_target(position);
-            if Game.pedestrians_enabled > 0.0 && show_city_walker(id, plan, now, 0.0) { return 1.0; }
+            if Game.pedestrians_enabled > 0.0 && show_city_walker(id, plan, now) { return 1.0; }
         }
         return 0.0;
-    }
-
-    fn clock_text(seconds: number) -> String {
-        return floor(seconds / 3600.0).padded(2) + ":" + floor(seconds / 60.0 % 60.0).padded(2);
     }
 
     fn walk_place_name(plan: DailyWalk) -> String {
@@ -4384,9 +4478,9 @@ script City {
         let reach = clamp(Game.camera_distance * 0.012, 0.16, 0.32);
         var best = reach * reach;
         var person = -1.0;
-        for i in 0..Game.pedestrians {
+        for i in walkers_drawn {
             let pose = walker_poses[i];
-            let model = show_walk_pose(i, pose);
+            let model = walker_models[i][pose];
             let dx = hit.x - model.transform.position.x;
             let dz = hit.z - model.transform.position.z;
             let distance = dx * dx + dz * dz;
@@ -4408,18 +4502,19 @@ script City {
     }
 
     fn show_walk_pose(i: number, pose: number) -> Entity {
+        let models = walker_models[i];
         if walker_poses[i] != pose {
-            World.set_active(walkers_left[i], pose == 0.0);
-            World.set_active(walkers_right[i], pose == 1.0);
+            World.set_active(models[0], pose == 0.0);
+            World.set_active(models[1], pose == 1.0);
             walker_poses[i] = pose;
         }
-        if pose == 0.0 { return walkers_left[i]; }
-        return walkers_right[i];
+        if pose == 0.0 { return models[0]; }
+        return models[1];
     }
 
     // A road beside this one to drive to, not the one just left if there is
     // another; the same cell if the road is a single tile.
-    fn next_road(c: number, came: number) -> number {
+    fn next_road(c: number, came: number, turn: number) -> number {
         let x = c % SIZE;
         let z = floor(c / SIZE);
         var options: List<number> = [];
@@ -4433,7 +4528,7 @@ script City {
             if o != came { ahead.push(o); }
         }
         if ahead.length == 0.0 { return came; }
-        return ahead[Random.int(0.0, ahead.length - 1.0)];
+        return ahead[turn % ahead.length];
     }
 
     // --- Remembering ---------------------------------------------------------------
@@ -4731,7 +4826,7 @@ script City {
         return this.lot_homes;
     }
 
-    fn place_prefab(k: number) -> Prefab {
+    fn place_prefab(k: number, alternate: bool) -> Prefab {
         if k == PARK {
             if rendered_season == SPRING { return this.park_spring; }
             if rendered_season == AUTUMN { return this.park_autumn; }
@@ -4741,10 +4836,10 @@ script City {
         if k == POWER { return this.power_plant; }
         if k == WIND { return this.wind_turbine; }
         if k == TOWER { return this.water_tower; }
-        if k == CLINIC { return this.clinic; }
-        if k == SCHOOL { return this.school; }
-        if k == POLICE { return this.police; }
-        if k == FIRE { return this.fire_station; }
+        if k == CLINIC { if alternate { return this.clinic_alt; } return this.clinic; }
+        if k == SCHOOL { if alternate { return this.school_alt; } return this.school; }
+        if k == POLICE { if alternate { return this.police_alt; } return this.police; }
+        if k == FIRE { if alternate { return this.fire_station_alt; } return this.fire_station; }
         if k == PLAYGROUND { return this.playground; }
         if k == PLAZA { return this.plaza; }
         if rendered_season == SPRING { return this.tree_spring; }
@@ -4753,24 +4848,8 @@ script City {
         return this.tree;
     }
 
-    fn building_prefab(k: number, lv: number, v: number) -> Prefab {
-        let second = v >= 2.0;
-        if k == HOMES {
-            if lv == 1.0 { if second { return this.homes_1_2; } return this.homes_1_1; }
-            if lv == 2.0 { if second { return this.homes_2_2; } return this.homes_2_1; }
-            if second { return this.homes_3_2; }
-            return this.homes_3_1;
-        }
-        if k == SHOPS {
-            if lv == 1.0 { if second { return this.shops_1_2; } return this.shops_1_1; }
-            if lv == 2.0 { if second { return this.shops_2_2; } return this.shops_2_1; }
-            if second { return this.shops_3_2; }
-            return this.shops_3_1;
-        }
-        if lv == 1.0 { if second { return this.works_1_2; } return this.works_1_1; }
-        if lv == 2.0 { if second { return this.works_2_2; } return this.works_2_1; }
-        if second { return this.works_3_2; }
-        return this.works_3_1;
+    fn building_prefab(k: number, lv: number, style: number) -> Prefab {
+        return zoning_prefabs[((k - HOMES) * 3.0 + lv - 1.0) * BUILDING_STYLES + style];
     }
 
     fn water_prefab(mask: number) -> Prefab {

@@ -27,11 +27,23 @@ expect:population=16
 expect:construction_foundations=1
 expect:construction_scaffolds=0
 shot:foundation
-wait:0.55
+key:P
+wait:1.5
+expect:construction_foundations=1
+expect:construction_scaffolds=0
+# One real second at 1× is one city second. The foundation is still there.
+set:speed=1
+wait:1
+expect:construction_foundations=1
+expect:construction_scaffolds=0
+set:speed=30
+wait:0.5
 expect:construction_foundations=0
 expect:construction_scaffolds=1
 shot:scaffold
-wait:0.95
+key:F
+expect:speed=120
+wait:0.3
 expect:construction_foundations=0
 expect:construction_scaffolds=0
 expect:multi_buildings=1

@@ -38,7 +38,7 @@ ASSETS = ROOT / "assets"
 FOOT = 0.86          # the widest a building may be
 ZONES = ("homes", "shops", "works")
 DENSITIES = (1, 2, 3)
-VARIANTS = 2
+VARIANTS = 4
 
 # --- Palette ----------------------------------------------------------------
 # Soft, readable colours that stay apart from each other at phone size. A new
@@ -106,6 +106,16 @@ MATERIALS = {
     "car-red": Material("#d6453d", 0.35, 0.2),
     "car-blue": Material("#3c74c4", 0.35, 0.2),
     "car-yellow": Material("#f0b631", 0.35, 0.2),
+    "car-white": Material("#e4e7e5", 0.35, 0.2),
+    "car-green": Material("#51765e", 0.35, 0.2),
+    "car-charcoal": Material("#494e55", 0.35, 0.2),
+    "car-teal": Material("#3c8790", 0.35, 0.2),
+    "walker-denim": Material("#315571", 0.9),
+    "walker-mustard": Material("#d4aa43", 0.88),
+    "walker-purple": Material("#89557c", 0.88),
+    "walker-skin-warm": Material("#bd8567", 0.88),
+    "walker-skin-deep": Material("#835440", 0.88),
+    "walker-hair": Material("#382f2d", 0.9),
     "tyre": Material("#2a2d33", 0.8),
     "smoke": Material("#d9d6d0", 0.95),
     "tank": Material("#d9dde0", 0.45, 0.3),
@@ -222,19 +232,29 @@ def garden_box(mesh, x, z, width):
 
 
 def home_1(mesh, r, variant):
-    """A steep red cottage or a broader ochre home with a side porch."""
+    """Four cottages with different roof pitches, porches, and outbuildings."""
     if variant == 1:
         x, z, width, depth, eaves, rise = -0.05, 0.035, 0.41, 0.40, 0.28, 0.24
         wall, roof = "timber-red", "roof-slate"
         mesh.box("wall-brick", (0.035, 0.414, 0.115), (0.060, 0.19, 0.06))
         tree(mesh, 0.31, 0.26, r.uniform(0.8, 1.04))
-    else:
+    elif variant == 2:
         x, z, width, depth, eaves, rise = -0.055, 0.03, 0.52, 0.35, 0.32, 0.135
         wall, roof = "timber-ochre", "roof-terracotta"
         mesh.box("timber-trim", (0.284, 0.103, 0.011), (0.145, 0.206, 0.22))
         mesh.box(roof, (0.285, 0.214, 0.011), (0.197, 0.023, 0.27), rotation=(0, 0, -12))
         mesh.box("glass", (0.284, 0.13, -0.104), (0.079, 0.076, 0.008))
         tree(mesh, -0.315, 0.266, r.uniform(0.8, 1.04))
+    elif variant == 3:
+        x, z, width, depth, eaves, rise = 0.045, 0.07, 0.52, 0.43, 0.29, 0.19
+        wall, roof = "timber-sage", "roof-plum"
+        timber_gable(mesh, "timber-trim", roof, -0.214, 0.14, 0.18, 0.28, 0.17, 0.08)
+        mesh.box("path", (-0.24, 0.009, -0.17), (0.16, 0.018, 0.22))
+    else:
+        x, z, width, depth, eaves, rise = -0.10, 0.03, 0.38, 0.54, 0.33, 0.16
+        wall, roof = "wall-cream", "roof-terracotta"
+        mesh.box("wall-brick", (-0.18, 0.395, 0.20), (0.07, 0.20, 0.07))
+        timber_gable(mesh, "timber-ochre", "roof-plum", 0.28, 0.10, 0.18, 0.31, 0.17, 0.08)
     timber_gable(mesh, wall, roof, x, z, width, depth, eaves, rise)
     timber_front(mesh, x, z, width, depth, eaves)
     mesh.box("path", (x, 0.005, -0.29), (0.105, 0.010, 0.25))
@@ -245,31 +265,45 @@ def home_2(mesh, _r, variant):
     """Two colorful timber homes, stepped for a broken street roofline."""
     colors = ("timber-red", "timber-ochre") if variant == 1 else ("timber-sage", "timber-red")
     heights = (0.52, 0.43) if variant == 1 else (0.44, 0.56)
-    for i, x in enumerate((-0.201, 0.201)):
+    spacing, width = 0.201, 0.348
+    if variant == 3:
+        colors, heights = ("wall-cream", "timber-sage"), (0.48, 0.48)
+        spacing, width = 0.17, 0.338
+    elif variant == 4:
+        colors, heights = ("wall-brick", "timber-ochre"), (0.59, 0.42)
+    for i, x in enumerate((-spacing, spacing)):
         wall = colors[i]
         roof, rise = ("roof-slate", 0.15) if wall != "timber-ochre" else ("roof-terracotta", 0.12)
         z = 0.04 + 0.04 * i
-        timber_gable(mesh, wall, roof, x, z, 0.348, 0.48, heights[i], rise)
-        timber_front(mesh, x, z, 0.348, 0.48, heights[i], floors=2)
+        timber_gable(mesh, wall, roof, x, z, width, 0.48, heights[i], rise)
+        timber_front(mesh, x, z, width, 0.48, heights[i], floors=2)
         mesh.box("path", (x, 0.006, -0.31), (0.105, 0.012, 0.2))
     garden_box(mesh, 0.0, -0.27, 0.17)
 
 
-def home_3(mesh, r):
+def home_3(mesh, r, variant):
     """A block of flats: floors of windows, a flat roof with its plant."""
     floors = r.randint(5, 7)
     floor = 0.22
     w, d = r.uniform(0.62, 0.78), r.uniform(0.5, 0.62)
     h = floors * floor
     wall = r.choice(["wall-cream", "wall-brick", "wall-stone"])
+    if variant == 3:
+        wall, w, d = "wall-rose", 0.75, 0.52
+    elif variant == 4:
+        wall, w, d = "timber-sage", 0.59, 0.69
     mesh.box(wall, (0, h / 2, 0), (w, h, d), bevel=0.01)
     mesh.box("roof-flat", (0, h + 0.02, 0), (w + 0.02, 0.04, d + 0.02))
     mesh.box("concrete", (w * 0.2, h + 0.08, 0), (0.14, 0.1, 0.12))
     for f in range(floors):
         windows(mesh, 0, 0, w, d, floor * (f + 0.55), 0.1, 4 if w > 0.7 else 3)
-    if r.random() < 0.5:
+    if r.random() < 0.5 or variant == 3:
         for f in range(1, floors):
             mesh.box("concrete", (0, floor * f, -d / 2 - 0.03), (w * 0.7, 0.015, 0.06))
+    if variant == 4:
+        for x in (-0.19, 0.19):
+            mesh.box("timber-trim", (x, h / 2, -d / 2 - 0.006), (0.034, h, 0.018))
+        mesh.wedge("roof-plum", (0, h + 0.13, 0), (w + 0.025, 0.20, d + 0.03))
     door(mesh, 0, 0, d, width=0.14)
     tree(mesh, -0.36, -0.34, 0.8)
 
@@ -300,14 +334,21 @@ def shopfront(mesh, x, front, width, color, *, base=0):
 
 
 def shop_1(mesh, _r, variant):
-    """Two street shops: a green grocer and a warm ochre bakery."""
+    """Four small storefronts with different proportions and awnings."""
     if variant == 1:
         wall, roof, awning = "timber-sage", "roof-slate", "awning-red"
         width, depth, eaves, rise = 0.53, 0.41, 0.345, 0.20
-    else:
+    elif variant == 2:
         wall, roof, awning = "timber-ochre", "roof-plum", "awning-green"
         width, depth, eaves, rise = 0.63, 0.38, 0.37, 0.12
         mesh.box("wall-brick", (0.235, 0.419, 0.096), (0.058, 0.142, 0.061))
+    elif variant == 3:
+        wall, roof, awning = "wall-cream", "roof-terracotta", "awning-blue"
+        width, depth, eaves, rise = 0.42, 0.55, 0.39, 0.15
+    else:
+        wall, roof, awning = "timber-red", "roof-flat", "awning-green"
+        width, depth, eaves, rise = 0.70, 0.42, 0.37, 0.045
+        mesh.box("sign", (0.27, 0.29, -0.20), (0.09, 0.10, 0.04))
     z = 0.085
     mesh.box("plaza-stone", (0, 0.01, -0.055), (0.82, 0.02, 0.72), bevel=0.012)
     timber_gable(mesh, wall, roof, 0, z, width, depth, eaves, rise, base=0.02)
@@ -328,28 +369,44 @@ def shop_2(mesh, _r, variant):
                 ("timber-ochre", "roof-terracotta", "awning-red")) if variant == 1 else (
                 ("timber-sage", "roof-slate", "awning-blue"),
                 ("wall-cream", "roof-plum", "awning-red"))
+    if variant == 3:
+        finishes = (("wall-rose", "roof-terracotta", "awning-green"),
+                    ("wall-brick", "roof-slate", "awning-blue"))
+    elif variant == 4:
+        finishes = (("wall-cream", "roof-flat", "awning-red"),
+                    ("timber-ochre", "roof-flat", "awning-blue"))
     mesh.box("plaza-stone", (0, 0.01, -0.025), (0.86, 0.02, 0.83), bevel=0.008)
     for i, (wall, roof, canopy) in enumerate(finishes):
         x = (i - 0.5) * 0.394
         eaves = 0.60 - 0.055 * ((i + variant) % 2)
-        timber_gable(mesh, wall, roof, x, 0.049, 0.35, 0.48, eaves, 0.15, base=0.02)
-        shopfront(mesh, x, -0.191, 0.35, canopy, base=0.02)
-        windows(mesh, x, 0.049, 0.35, 0.48, eaves - 0.106, 0.105, 2, size=0.073)
+        width, depth, front = 0.35, 0.48, -0.191
+        if variant == 3:
+            width, depth, front = 0.31, 0.51, -0.206
+            eaves -= 0.041
+        rise = 0.055 if variant == 4 else 0.15
+        timber_gable(mesh, wall, roof, x, 0.049, width, depth, eaves, rise, base=0.02)
+        shopfront(mesh, x, front, width, canopy, base=0.02)
+        windows(mesh, x, 0.049, width, depth, eaves - 0.106, 0.105, 2, size=0.073)
 
 
-def shop_3(mesh, r):
+def shop_3(mesh, r, variant):
     """An office tower: a glass shaft, stepped back at the top."""
     floors = r.randint(8, 11)
     floor = 0.2
     w, d = r.uniform(0.5, 0.62), r.uniform(0.5, 0.62)
     h = floors * floor
     mesh.box("wall-stone", (0, 0.1, 0), (w + 0.06, 0.2, d + 0.06))
-    mesh.box("glass", (0, h / 2 + 0.1, 0), (w, h, d))
+    mesh.box("glass-light" if variant == 3 else "glass", (0, h / 2 + 0.1, 0), (w, h, d))
     for f in range(1, floors + 1):
-        mesh.box("wall-white", (0, 0.1 + f * floor, 0), (w + 0.012, 0.02, d + 0.012))
+        mesh.box("roof-slate" if variant == 4 else "wall-white", (0, 0.1 + f * floor, 0), (w + 0.012, 0.02, d + 0.012))
     mesh.box("glass", (0, h + 0.22, 0), (w * 0.6, 0.24, d * 0.6))
     mesh.box("wall-white", (0, h + 0.35, 0), (w * 0.62, 0.02, d * 0.62))
     mesh.cylinder("metal", (w * 0.15, h + 0.5, 0), 0.008, 0.3, segments=4)
+    if variant == 3:
+        mesh.box("wall-white", (0, h * 0.28, d * 0.44), (w * 1.18, h * 0.50, 0.14), bevel=0.012)
+    if variant == 4:
+        for x in (-w / 3, w / 3):
+            mesh.box("wall-stone", (x, h / 2 + 0.1, -d / 2), (0.04, h, 0.024))
     door(mesh, 0, 0, d + 0.06, width=0.16, height=0.14)
 
 
@@ -363,12 +420,15 @@ def sawtooth(mesh, material, cx, cz, w, d, y, teeth):
         mesh.wedge(material, (cx, y + 0.05, z), (tooth, 0.1, w), rotation=(0, 90, 0))
 
 
-def works_1(mesh, r):
+def works_1(mesh, r, variant):
     """A workshop: a shed with a north-light roof, a flue and a yard."""
     w, d, h = r.uniform(0.5, 0.62), r.uniform(0.46, 0.56), r.uniform(0.24, 0.3)
     wall = r.choice(WALLS["works"])
     mesh.box(wall, (0, h / 2, -0.06), (w, h, d))
-    sawtooth(mesh, "roof-flat", 0, -0.06, w, d, h, 3)
+    if variant == 3:
+        mesh.wedge("roof-slate", (0, h + 0.08, -0.06), (w, 0.16, d))
+    else:
+        sawtooth(mesh, "roof-flat", 0, -0.06, w, d, h, 2 if variant == 4 else 3)
     mesh.box("metal", (0, 0.11, -0.06 - d / 2 - 0.006), (w * 0.4, 0.2, 0.012))
     mesh.box("kerb", (0, 0.005, 0.32), (w, 0.01, 0.18))
     mesh.cylinder("metal", (0.18, 0.39, 0.08), 0.032, 0.32, segments=8)
@@ -376,27 +436,34 @@ def works_1(mesh, r):
         mesh.box("door", (-w / 3 + i * 0.12, 0.04, 0.3), (0.08, 0.08, 0.08))
 
 
-def works_2(mesh, r):
+def works_2(mesh, r, variant):
     """A factory: a long hall, an office end and a chimney."""
     w, d, h = FOOT - 0.04, r.uniform(0.5, 0.6), r.uniform(0.38, 0.46)
     wall = r.choice(WALLS["works"])
     mesh.box(wall, (0, h / 2, 0), (w, h, d))
-    sawtooth(mesh, "roof-flat", 0.05, 0, w * 0.75, d, h, 4)
+    if variant == 4:
+        mesh.box("roof-slate", (0.075, h + 0.046, 0), (w * 0.80, 0.092, d + 0.02))
+    else:
+        sawtooth(mesh, "roof-flat", 0.05, 0, w * 0.75, d, h, 2 if variant == 3 else 4)
     mesh.box("wall-stone", (-w / 2 + 0.11, h / 2 + 0.06, 0), (0.22, h + 0.12, d + 0.02))
     windows(mesh, -w / 2 + 0.11, 0, 0.22, d + 0.02, h * 0.75, 0.08, 2, faces="NS")
     mesh.box("metal", (0.1, 0.13, -d / 2 - 0.006), (0.22, 0.24, 0.012))
     mesh.cylinder("wall-brick", (0.31, 0.69, 0.18), 0.05, 0.9, top=0.04, segments=8)
 
 
-def works_3(mesh, r):
+def works_3(mesh, r, variant):
     """A plant: a tall hall, storage tanks, twin stacks and a gantry."""
     w, d, h = r.uniform(0.44, 0.52), FOOT - 0.04, r.uniform(0.62, 0.74)
-    mesh.box("concrete-dark", (-0.17, h / 2, 0), (w, h, d))
-    mesh.box("roof-flat", (-0.17, h + 0.02, 0), (w + 0.02, 0.04, d + 0.02))
+    mesh.box("wall-brick" if variant == 3 else "concrete-dark", (-0.17, h / 2, 0), (w, h, d))
+    if variant >= 3:
+        sawtooth(mesh, "roof-slate", -0.17, 0, w, d, h, 3 if variant == 3 else 5)
+    else:
+        mesh.box("roof-flat", (-0.17, h + 0.02, 0), (w + 0.02, 0.04, d + 0.02))
     windows(mesh, -0.17, 0, w, d, h * 0.8, 0.06, 4, faces="NE", material="glass-light")
     for z in (-0.2, 0.18):
-        mesh.cylinder("tank", (0.27, 0.17, z), 0.13, 0.34, segments=10)
-        mesh.cylinder("metal", (0.27, 0.35, z), 0.13, 0.02, top=0.08, segments=10)
+        tank_height = 0.58 if variant == 4 else 0.34
+        mesh.cylinder("tank", (0.27, tank_height / 2, z), 0.13, tank_height, segments=10)
+        mesh.cylinder("metal", (0.27, (0.59 if variant == 4 else 0.35), z), 0.13, 0.02, top=0.08, segments=10)
     for x in (-0.3, -0.08):
         mesh.cylinder("concrete", (x, 1.1, 0.22), 0.045, 0.84, top=0.035, segments=8)
     mesh.box("metal", (0.06, h * 0.7, 0), (0.24, 0.02, 0.04))
@@ -512,19 +579,32 @@ def lantern(mesh, x, z, base):
     mesh.wedge("lantern-metal", (x, base + 0.271, z), (0.069, 0.036, 0.061))
 
 
-def walker(mesh, stride):
-    """A tiny resident in a rain jacket, facing north."""
+WALKER_STYLES = (
+    ("timber-red", "roof-slate", "wall-sand", "school-roof", 1.0, False),
+    ("walker-mustard", "walker-denim", "walker-skin-deep", "walker-hair", 1.05, True),
+    ("walker-denim", "concrete-dark", "walker-skin-warm", "timber-trim", 0.93, False),
+    ("walker-purple", "lantern-metal", "wall-sand", "walker-hair", 1.12, True),
+    ("timber-sage", "roof-plum", "walker-skin-deep", "walker-mustard", 0.95, False),
+    ("roof-terracotta", "walker-denim", "walker-skin-warm", "roof-slate", 1.02, True),
+)
+
+
+def walker(mesh, stride, style=0):
+    """Clothes, skin, hair or cap, coat length, and an optional backpack."""
+    coat, trousers, skin, cap, length, backpack = WALKER_STYLES[style]
     for side in (-1, 1):
         swing = side * stride
-        mesh.box("roof-slate", (side * 0.018, 0.047, swing * 0.018),
+        mesh.box(trousers, (side * 0.018, 0.047, swing * 0.018),
                  (0.030, 0.090, 0.027), rotation=(-swing * 23, 0, 0))
         mesh.box("lantern-metal", (side * 0.018, 0.013, swing * 0.036 - 0.009),
                  (0.031, 0.024, 0.050))
-        mesh.box("timber-red", (side * 0.037, 0.117, -swing * 0.014),
+        mesh.box(coat, (side * 0.037, 0.117, -swing * 0.014),
                  (0.017, 0.068, 0.021), rotation=(swing * 22, 0, 0))
-    mesh.box("timber-red", (0, 0.124, 0), (0.067, 0.083, 0.046), bevel=0.006)
-    mesh.sphere("wall-sand", (0, 0.189, -0.008), 0.029, rings=4, segments=8)
-    mesh.sphere("school-roof", (0, 0.207, -0.003), 0.030, rings=4, segments=8)
+    mesh.box(coat, (0, 0.124, 0), (0.067, 0.083 * length, 0.046), bevel=0.006)
+    mesh.sphere(skin, (0, 0.189, -0.008), 0.029, rings=4, segments=8)
+    mesh.sphere(cap, (0, 0.207, -0.003), 0.030, rings=4, segments=8)
+    if backpack:
+        mesh.box("lantern-metal", (0, 0.12, 0.027), (0.044, 0.057, 0.028), bevel=0.005)
 
 
 def street_lamp(mesh):
@@ -596,10 +676,13 @@ def water_tower(mesh, r):
     mesh.wedge("roof-slate", (0.25, 0.22, 0.27), (0.24, 0.08, 0.18), rotation=(0, 90, 0))
 
 
-def clinic(mesh, r):
+def clinic(mesh, r, alternate=False):
     """A clinic: a white two-storey block, a red cross on its front."""
-    mesh.box("wall-white", (0, 0.24, 0.04), (0.7, 0.48, 0.5), bevel=0.01)
-    mesh.box("roof-flat", (0, 0.49, 0.04), (0.72, 0.02, 0.52))
+    mesh.box("wall-sand" if alternate else "wall-white", (0, 0.24, 0.04), (0.7, 0.48, 0.5), bevel=0.01)
+    if alternate:
+        timber_gable(mesh, "wall-sand", "roof-slate", 0, 0.04, 0.7, 0.5, 0.04, 0.15, base=0.48)
+    else:
+        mesh.box("roof-flat", (0, 0.49, 0.04), (0.72, 0.02, 0.52))
     windows(mesh, 0, 0.04, 0.7, 0.5, 0.14, 0.1, 5, faces="NEW", material="glass-light")
     windows(mesh, 0, 0.04, 0.7, 0.5, 0.34, 0.1, 5, faces="NESW")
     door(mesh, 0, 0.04, 0.5, width=0.16)
@@ -608,11 +691,14 @@ def clinic(mesh, r):
     mesh.box("wall-white", (0, 0.2, -0.3), (0.3, 0.02, 0.12))
 
 
-def school(mesh, r):
+def school(mesh, r, alternate=False):
     """A school: a brick hall with a clock gable, and a playground at the side."""
     mesh.box("play-sand", (0, 0.012, 0), (0.86, 0.024, 0.86))
-    mesh.box("wall-brick", (-0.08, 0.17, 0.06), (0.66, 0.34, 0.42), bevel=0.01)
-    mesh.wedge("school-roof", (-0.08, 0.42, 0.06), (0.7, 0.16, 0.46), rotation=(0, 90, 0))
+    mesh.box("timber-ochre" if alternate else "wall-brick", (-0.08, 0.17, 0.06), (0.66, 0.34, 0.42), bevel=0.01)
+    if alternate:
+        timber_gable(mesh, "timber-ochre", "roof-terracotta", -0.08, 0.06, 0.66, 0.42, 0.04, 0.19, base=0.34)
+    else:
+        mesh.wedge("school-roof", (-0.08, 0.42, 0.06), (0.7, 0.16, 0.46), rotation=(0, 90, 0))
     windows(mesh, -0.08, 0.06, 0.66, 0.42, 0.18, 0.14, 6, faces="NS", material="glass-light", size=0.07)
     mesh.box("wall-cream", (-0.08, 0.36, -0.17), (0.18, 0.2, 0.06))
     mesh.wedge("school-roof", (-0.08, 0.5, -0.17), (0.2, 0.08, 0.08), rotation=(0, 0, 0))
@@ -622,11 +708,14 @@ def school(mesh, r):
     mesh.box("play-red", (0.36, 0.17, 0.3), (0.1, 0.03, 0.06))
 
 
-def police(mesh, r):
+def police(mesh, r, alternate=False):
     """A police station: a stone block, a blue band, a lamp at the door."""
-    mesh.box("wall-stone", (0, 0.2, 0.05), (0.7, 0.4, 0.5), bevel=0.01)
+    mesh.box("wall-brick" if alternate else "wall-stone", (0, 0.2, 0.05), (0.7, 0.4, 0.5), bevel=0.01)
     mesh.box("police-blue", (0, 0.36, 0.05), (0.705, 0.06, 0.505))
-    mesh.box("roof-flat", (0, 0.41, 0.05), (0.72, 0.02, 0.52))
+    if alternate:
+        mesh.wedge("roof-slate", (0, 0.485, 0.05), (0.72, 0.17, 0.52))
+    else:
+        mesh.box("roof-flat", (0, 0.41, 0.05), (0.72, 0.02, 0.52))
     windows(mesh, 0, 0.05, 0.7, 0.5, 0.18, 0.12, 4, faces="NESW")
     door(mesh, 0, 0.05, 0.5, width=0.14)
     mesh.sphere("police-light", (0, 0.26, -0.22), 0.035, rings=3, segments=8)
@@ -634,14 +723,14 @@ def police(mesh, r):
         car(mesh, "police-blue", offset=(x, 0, -0.36), rotate=True)
 
 
-def fire_station(mesh, r):
+def fire_station(mesh, r, alternate=False):
     """A fire station: a red hall with two tall doors and a hose tower."""
-    mesh.box("fire-red", (-0.06, 0.2, 0.05), (0.62, 0.4, 0.52), bevel=0.01)
+    mesh.box("wall-stone" if alternate else "fire-red", (-0.06, 0.2, 0.05), (0.62, 0.4, 0.52), bevel=0.01)
     mesh.box("roof-flat", (-0.06, 0.41, 0.05), (0.64, 0.02, 0.54))
     for x in (-0.2, 0.08):
-        mesh.box("fire-door", (x, 0.13, -0.215), (0.2, 0.26, 0.012))
+        mesh.box("fire-red" if alternate else "fire-door", (x, 0.13, -0.215), (0.2, 0.26, 0.012))
     windows(mesh, -0.06, 0.05, 0.62, 0.52, 0.33, 0.06, 4, faces="N")
-    mesh.box("wall-brick", (0.32, 0.33, 0.22), (0.14, 0.66, 0.14))
+    mesh.box("fire-red" if alternate else "wall-brick", (0.32, 0.33, 0.22), (0.14, 0.66, 0.14))
     mesh.wedge("roof-slate", (0.32, 0.7, 0.22), (0.16, 0.08, 0.16), rotation=(0, 90, 0))
 
 
@@ -735,7 +824,7 @@ def water(mesh, mask):
             mesh.box("sand", (sx * 0.44, 0.012, sz * 0.44), (0.12, 0.024, 0.12))
 
 
-def car(mesh, colour, offset=(0, 0, 0), rotate=False):
+def car(mesh, colour, offset=(0, 0, 0), rotate=False, body="compact"):
     """A small car pointing along -Z, sized for one lane; `rotate` turns it
     to point along X, `offset` moves it (a car parked in a yard)."""
     ox, _, oz = offset
@@ -745,6 +834,26 @@ def car(mesh, colour, offset=(0, 0, 0), rotate=False):
 
     def size(w, h, d):
         return (d, h, w) if rotate else (w, h, d)
+    if body != "compact":
+        width, length, cab, height, cab_z = {
+            "wagon": (0.110, 0.228, 0.145, 0.052, 0.024),
+            "van": (0.124, 0.240, 0.185, 0.088, 0.016),
+            "pickup": (0.117, 0.244, 0.081, 0.065, -0.019),
+            "coupe": (0.105, 0.211, 0.092, 0.030, 0.010),
+        }[body]
+        mesh.box(colour, at(0, 0.046, 0), size(width, 0.052, length), bevel=0.012)
+        mesh.box(colour, at(0, 0.067 + height / 2, cab_z), size(width * 0.91, height, cab), bevel=0.010)
+        mesh.box("glass-light", at(0, 0.068 + height / 2, cab_z - cab / 2), size(width * 0.76, height * 0.66, 0.005))
+        for side in (-1, 1):
+            mesh.box("glass", at(side * width * 0.458, 0.068 + height / 2, cab_z - 0.017),
+                     size(0.004, height * 0.56, cab * 0.43))
+            mesh.box("timber-trim", at(side * width * 0.32, 0.051, -length / 2), size(0.016, 0.014, 0.005))
+            for axle in (-0.34, 0.34):
+                mesh.cylinder("tyre", at(side * width / 2, 0.022, axle * length), 0.022, 0.016, segments=8,
+                              rotation=(90, 0, 0) if rotate else (0, 0, 90))
+        if body == "pickup":
+            mesh.box("lantern-metal", at(0, 0.075, 0.064), size(width * 0.69, 0.010, 0.073))
+        return
     mesh.box(colour, at(0, 0.045, 0), size(0.1, 0.05, 0.2), bevel=0.012)
     mesh.box(colour, at(0, 0.085, 0.015), size(0.085, 0.04, 0.1), bevel=0.01)
     mesh.box("glass-light", at(0, 0.085, -0.036), size(0.08, 0.03, 0.004))
@@ -773,7 +882,7 @@ SERVICES = {
 GROUND_SIZE = 24
 
 
-def large_homes(mesh, square):
+def large_homes(mesh, square, alternate):
     """A compact pair for two tiles, or a shared courtyard for four tiles."""
     width, depth = 1.78, 1.78 if square else 0.86
     mesh.box("park-grass", (0, 0.021, 0), (width, 0.042, depth), bevel=0.016)
@@ -783,6 +892,9 @@ def large_homes(mesh, square):
         (0.4, "timber-ochre" if square else "timber-sage", 0.53, 0.18, "roof-terracotta"),
     ):
         house_depth = 0.75 if square else 0.51
+        if alternate:
+            wall, roof = ("wall-cream", "roof-plum") if x < 0 else ("timber-sage", "roof-slate")
+            eaves, rise = (0.46, 0.29) if x < 0 else (0.66, 0.085)
         timber_gable(mesh, wall, roof, x, z, 0.65, house_depth, eaves, rise, base=0.042)
         timber_front(mesh, x, z, 0.65, house_depth, eaves, floors=2)
         front = z - house_depth / 2
@@ -796,16 +908,17 @@ def large_homes(mesh, square):
             tree(mesh, x, 0.61, 1.3)
 
 
-def market_hall(mesh, square):
+def market_hall(mesh, square, alternate):
     """A covered market with a paved forecourt, fitted to its zoned lot."""
     lot_depth = 1.78 if square else 0.86
     mesh.box("plaza-border", (0, 0.02, 0), (1.80, 0.04, lot_depth))
     mesh.box("plaza-stone", (0, 0.035, 0), (1.70, 0.018, lot_depth - 0.085), bevel=0.01)
     z = 0.32 if square else 0.105
     depth = 0.83 if square else 0.50
-    timber_gable(mesh, "timber-red", "roof-slate", 0, z, 1.48, depth, 0.58, 0.23, base=0.044)
+    wall, roof, rise = ("wall-brick", "roof-terracotta", 0.12) if alternate else ("timber-red", "roof-slate", 0.23)
+    timber_gable(mesh, wall, roof, 0, z, 1.48, depth, 0.58, rise, base=0.044)
     for x in (-0.44, 0.0, 0.44):
-        shopfront(mesh, x, z - depth / 2, 0.418, "awning-green", base=0.044)
+        shopfront(mesh, x, z - depth / 2, 0.418, "awning-blue" if alternate else "awning-green", base=0.044)
     windows(mesh, 0, z, 1.48, depth, 0.452, 0.102, 5, faces="NESW", material="glass-light", size=0.099)
     if square:
         for x, canopy in ((-0.55, "awning-red"), (0.55, "awning-blue")):
@@ -820,21 +933,24 @@ def market_hall(mesh, square):
         garden_box(mesh, -0.50, -0.33, 0.18)
 
 
-def large_building(mesh, zone, square):
+def large_building(mesh, zone, square, alternate=False):
     """A purpose-built two- or four-cell building, centered and facing north."""
     if zone == "homes":
-        large_homes(mesh, square)
+        large_homes(mesh, square, alternate)
         return
     if zone == "shops":
-        market_hall(mesh, square)
+        market_hall(mesh, square, alternate)
         return
     width = 1.70
     depth = 1.60 if square else 0.68
-    wall = "concrete"
+    wall = "wall-brick" if alternate else "concrete"
     height = 0.65
     mesh.box("grass-edge", (0, 0.035, 0), (1.80, 0.07, 1.78 if square else 0.86))
     mesh.box(wall, (0, 0.07 + height / 2, 0), (width, height, depth), bevel=0.02)
-    mesh.box("roof-flat", (0, 0.07 + height + 0.035, 0), (width + 0.04, 0.07, depth + 0.04))
+    if alternate:
+        sawtooth(mesh, "roof-slate", 0, 0, width, depth, 0.07 + height, 4 if square else 2)
+    else:
+        mesh.box("roof-flat", (0, 0.07 + height + 0.035, 0), (width + 0.04, 0.07, depth + 0.04))
     windows(mesh, 0, 0, width, depth, 0.42, 0.13, 6, faces="N")
     mesh.box("metal", (0, 0.22, -depth / 2 - 0.01), (0.36, 0.3, 0.02))
     mesh.cylinder("concrete-dark", (0.55, 0.91, 0.12), 0.08, 0.35, segments=8)
@@ -891,13 +1007,12 @@ def catalogue():
             for variant in range(1, VARIANTS + 1):
                 name = f"{zone}-{density}-{variant}"
                 build = BUILDERS[(zone, density)]
-                if zone in ("homes", "shops") and density < 3:
-                    items.append((name, "buildings", lambda m, n=name, b=build, v=variant: b(m, rng_for(n), v)))
-                else:
-                    items.append((name, "buildings", lambda m, n=name, b=build: b(m, rng_for(n))))
+                items.append((name, "buildings", lambda m, n=name, b=build, v=variant: b(m, rng_for(n), v)))
     for zone in ZONES:
         for shape in ("wide", "square"):
-            items.append((f"{zone}-{shape}", "large", lambda m, z=zone, q=shape == "square": large_building(m, z, q)))
+            for alternate in (False, True):
+                name = f"{zone}-{shape}" + ("-alt" if alternate else "")
+                items.append((name, "large", lambda m, z=zone, q=shape == "square", a=alternate: large_building(m, z, q, a)))
     items.append(("hospital-square", "large", large_hospital))
     for mask in range(16):
         items.append((f"road-{mask}", "roads", lambda m, k=mask: road(m, k)))
@@ -916,18 +1031,23 @@ def catalogue():
     items.append(("site-scaffold", "construction", site_scaffold))
     items.append(("street-lamp", "street", street_lamp))
     items.append(("street-seat", "street", street_seat))
-    items.append(("walker-left", "street", lambda m: walker(m, -1)))
-    items.append(("walker-right", "street", lambda m: walker(m, 1)))
+    for style in range(len(WALKER_STYLES)):
+        for pose, stride in (("left", -1), ("right", 1)):
+            name = f"walker-{pose}" + (f"-{style + 1}" if style else "")
+            items.append((name, "street", lambda m, step=stride, v=style: walker(m, step, v)))
     items.append(("park", "buildings", lambda m: park(m, rng_for("park"))))
     for variant in (1, 2):
         items.append((f"woods-{variant}", "land", lambda m, v=variant: woods(m, rng_for(f"woods-{v}"))))
     for mask in range(16):
         items.append((f"water-{mask}", "land", lambda m, k=mask: water(m, k)))
-    for colour in ("red", "blue", "yellow"):
-        items.append((f"car-{colour}", "ui", lambda m, c=colour: car(m, f"car-{c}")))
+    for colour, body in (("red", "compact"), ("blue", "compact"), ("yellow", "compact"),
+                         ("white", "van"), ("green", "wagon"), ("charcoal", "pickup"), ("teal", "coupe")):
+        items.append((f"car-{colour}", "ui", lambda m, c=colour, b=body: car(m, f"car-{c}", body=b)))
     items.append(("power-plant", "buildings", lambda m: power_plant(m, rng_for("power"))))
     for name, make in SERVICES.items():
         items.append((name, "buildings", lambda m, n=name, b=make: b(m, rng_for(n))))
+        if name in ("clinic", "school", "police", "fire-station"):
+            items.append((f"{name}-alt", "buildings", lambda m, n=name, b=make: b(m, rng_for(n), True)))
     items.append(("mark-water", "ui", mark_water))
     items.append(("handle", "ui", handle))
     items.append(("ground", "land", lambda m: ground(m, GROUND_SIZE)))

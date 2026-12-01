@@ -99,9 +99,9 @@
       "name": "Camera",
       "transform_3d": {
         "position": [
-          10.75623,
-          22.93626,
-          10.95623
+          14.19529,
+          28.67032,
+          13.69529
         ],
         "rotation": [
           -0.4266001,
@@ -129,9 +129,9 @@
       "name": "homes-1-1",
       "transform_3d": {
         "position": [
-          -2.75,
+          -5.775,
           0,
-          -1.3
+          -1.85
         ],
         "rotation": [
           0,
@@ -157,9 +157,9 @@
       "name": "homes-1-2",
       "transform_3d": {
         "position": [
-          -1.6500000000000001,
+          -4.7250000000000005,
           0,
-          -1.3
+          -1.85
         ],
         "rotation": [
           0,
@@ -181,13 +181,69 @@
       }
     },
     {
+      "id": "homes-1-3",
+      "name": "homes-1-3",
+      "transform_3d": {
+        "position": [
+          -3.6750000000000003,
+          0,
+          -1.85
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/homes-1-3.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "homes-1-4",
+      "name": "homes-1-4",
+      "transform_3d": {
+        "position": [
+          -2.625,
+          0,
+          -1.85
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/homes-1-4.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "homes-2-1",
       "name": "homes-2-1",
       "transform_3d": {
         "position": [
-          -0.55,
+          -1.5750000000000002,
           0,
-          -1.3
+          -1.85
         ],
         "rotation": [
           0,
@@ -213,9 +269,9 @@
       "name": "homes-2-2",
       "transform_3d": {
         "position": [
-          0.55,
+          -0.525,
           0,
-          -1.3
+          -1.85
         ],
         "rotation": [
           0,
@@ -237,13 +293,69 @@
       }
     },
     {
+      "id": "homes-2-3",
+      "name": "homes-2-3",
+      "transform_3d": {
+        "position": [
+          0.525,
+          0,
+          -1.85
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/homes-2-3.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "homes-2-4",
+      "name": "homes-2-4",
+      "transform_3d": {
+        "position": [
+          1.5750000000000002,
+          0,
+          -1.85
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/homes-2-4.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "homes-3-1",
       "name": "homes-3-1",
       "transform_3d": {
         "position": [
-          1.6500000000000001,
+          2.625,
           0,
-          -1.3
+          -1.85
         ],
         "rotation": [
           0,
@@ -269,9 +381,9 @@
       "name": "homes-3-2",
       "transform_3d": {
         "position": [
-          2.75,
+          3.6750000000000003,
           0,
-          -1.3
+          -1.85
         ],
         "rotation": [
           0,
@@ -293,13 +405,69 @@
       }
     },
     {
+      "id": "homes-3-3",
+      "name": "homes-3-3",
+      "transform_3d": {
+        "position": [
+          4.7250000000000005,
+          0,
+          -1.85
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/homes-3-3.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "homes-3-4",
+      "name": "homes-3-4",
+      "transform_3d": {
+        "position": [
+          5.775,
+          0,
+          -1.85
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/homes-3-4.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "shops-1-1",
       "name": "shops-1-1",
       "transform_3d": {
         "position": [
-          -2.75,
+          -5.775,
           0,
-          0.0
+          -0.52
         ],
         "rotation": [
           0,
@@ -325,9 +493,9 @@
       "name": "shops-1-2",
       "transform_3d": {
         "position": [
-          -1.6500000000000001,
+          -4.7250000000000005,
           0,
-          0.0
+          -0.52
         ],
         "rotation": [
           0,
@@ -349,13 +517,69 @@
       }
     },
     {
+      "id": "shops-1-3",
+      "name": "shops-1-3",
+      "transform_3d": {
+        "position": [
+          -3.6750000000000003,
+          0,
+          -0.52
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/shops-1-3.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "shops-1-4",
+      "name": "shops-1-4",
+      "transform_3d": {
+        "position": [
+          -2.625,
+          0,
+          -0.52
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/shops-1-4.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "shops-2-1",
       "name": "shops-2-1",
       "transform_3d": {
         "position": [
-          -0.55,
+          -1.5750000000000002,
           0,
-          0.0
+          -0.52
         ],
         "rotation": [
           0,
@@ -381,9 +605,9 @@
       "name": "shops-2-2",
       "transform_3d": {
         "position": [
-          0.55,
+          -0.525,
           0,
-          0.0
+          -0.52
         ],
         "rotation": [
           0,
@@ -405,13 +629,69 @@
       }
     },
     {
+      "id": "shops-2-3",
+      "name": "shops-2-3",
+      "transform_3d": {
+        "position": [
+          0.525,
+          0,
+          -0.52
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/shops-2-3.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "shops-2-4",
+      "name": "shops-2-4",
+      "transform_3d": {
+        "position": [
+          1.5750000000000002,
+          0,
+          -0.52
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/shops-2-4.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "shops-3-1",
       "name": "shops-3-1",
       "transform_3d": {
         "position": [
-          1.6500000000000001,
+          2.625,
           0,
-          0.0
+          -0.52
         ],
         "rotation": [
           0,
@@ -437,9 +717,9 @@
       "name": "shops-3-2",
       "transform_3d": {
         "position": [
-          2.75,
+          3.6750000000000003,
           0,
-          0.0
+          -0.52
         ],
         "rotation": [
           0,
@@ -461,13 +741,69 @@
       }
     },
     {
+      "id": "shops-3-3",
+      "name": "shops-3-3",
+      "transform_3d": {
+        "position": [
+          4.7250000000000005,
+          0,
+          -0.52
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/shops-3-3.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "shops-3-4",
+      "name": "shops-3-4",
+      "transform_3d": {
+        "position": [
+          5.775,
+          0,
+          -0.52
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/shops-3-4.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "works-1-1",
       "name": "works-1-1",
       "transform_3d": {
         "position": [
-          -2.75,
+          -5.775,
           0,
-          1.3
+          0.81
         ],
         "rotation": [
           0,
@@ -493,9 +829,9 @@
       "name": "works-1-2",
       "transform_3d": {
         "position": [
-          -1.6500000000000001,
+          -4.7250000000000005,
           0,
-          1.3
+          0.81
         ],
         "rotation": [
           0,
@@ -517,13 +853,69 @@
       }
     },
     {
+      "id": "works-1-3",
+      "name": "works-1-3",
+      "transform_3d": {
+        "position": [
+          -3.6750000000000003,
+          0,
+          0.81
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/works-1-3.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "works-1-4",
+      "name": "works-1-4",
+      "transform_3d": {
+        "position": [
+          -2.625,
+          0,
+          0.81
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/works-1-4.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "works-2-1",
       "name": "works-2-1",
       "transform_3d": {
         "position": [
-          -0.55,
+          -1.5750000000000002,
           0,
-          1.3
+          0.81
         ],
         "rotation": [
           0,
@@ -549,9 +941,9 @@
       "name": "works-2-2",
       "transform_3d": {
         "position": [
-          0.55,
+          -0.525,
           0,
-          1.3
+          0.81
         ],
         "rotation": [
           0,
@@ -573,13 +965,69 @@
       }
     },
     {
+      "id": "works-2-3",
+      "name": "works-2-3",
+      "transform_3d": {
+        "position": [
+          0.525,
+          0,
+          0.81
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/works-2-3.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "works-2-4",
+      "name": "works-2-4",
+      "transform_3d": {
+        "position": [
+          1.5750000000000002,
+          0,
+          0.81
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/works-2-4.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "works-3-1",
       "name": "works-3-1",
       "transform_3d": {
         "position": [
-          1.6500000000000001,
+          2.625,
           0,
-          1.3
+          0.81
         ],
         "rotation": [
           0,
@@ -605,9 +1053,9 @@
       "name": "works-3-2",
       "transform_3d": {
         "position": [
-          2.75,
+          3.6750000000000003,
           0,
-          1.3
+          0.81
         ],
         "rotation": [
           0,
@@ -629,13 +1077,69 @@
       }
     },
     {
+      "id": "works-3-3",
+      "name": "works-3-3",
+      "transform_3d": {
+        "position": [
+          4.7250000000000005,
+          0,
+          0.81
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/works-3-3.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "works-3-4",
+      "name": "works-3-4",
+      "transform_3d": {
+        "position": [
+          5.775,
+          0,
+          0.81
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/works-3-4.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "homes-wide",
       "name": "homes-wide",
       "transform_3d": {
         "position": [
-          -2.3100000000000005,
+          -5.125,
           0,
-          -5.0
+          -6.0
         ],
         "rotation": [
           0,
@@ -657,13 +1161,41 @@
       }
     },
     {
+      "id": "homes-wide-alt",
+      "name": "homes-wide-alt",
+      "transform_3d": {
+        "position": [
+          -3.0749999999999997,
+          0,
+          -6.0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/homes-wide-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "homes-square",
       "name": "homes-square",
       "transform_3d": {
         "position": [
-          -2.3100000000000005,
+          -5.125,
           0,
-          -7.2
+          -8.15
         ],
         "rotation": [
           0,
@@ -685,13 +1217,41 @@
       }
     },
     {
+      "id": "homes-square-alt",
+      "name": "homes-square-alt",
+      "transform_3d": {
+        "position": [
+          -3.0749999999999997,
+          0,
+          -8.15
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/homes-square-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "shops-wide",
       "name": "shops-wide",
       "transform_3d": {
         "position": [
-          0.0,
+          -1.025,
           0,
-          -5.0
+          -6.0
         ],
         "rotation": [
           0,
@@ -713,13 +1273,41 @@
       }
     },
     {
+      "id": "shops-wide-alt",
+      "name": "shops-wide-alt",
+      "transform_3d": {
+        "position": [
+          1.025,
+          0,
+          -6.0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/shops-wide-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "shops-square",
       "name": "shops-square",
       "transform_3d": {
         "position": [
-          0.0,
+          -1.025,
           0,
-          -7.2
+          -8.15
         ],
         "rotation": [
           0,
@@ -741,13 +1329,41 @@
       }
     },
     {
+      "id": "shops-square-alt",
+      "name": "shops-square-alt",
+      "transform_3d": {
+        "position": [
+          1.025,
+          0,
+          -8.15
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/shops-square-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "works-wide",
       "name": "works-wide",
       "transform_3d": {
         "position": [
-          2.3100000000000005,
+          3.0749999999999997,
           0,
-          -5.0
+          -6.0
         ],
         "rotation": [
           0,
@@ -769,13 +1385,41 @@
       }
     },
     {
+      "id": "works-wide-alt",
+      "name": "works-wide-alt",
+      "transform_3d": {
+        "position": [
+          5.125,
+          0,
+          -6.0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/works-wide-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "works-square",
       "name": "works-square",
       "transform_3d": {
         "position": [
-          2.3100000000000005,
+          3.0749999999999997,
           0,
-          -7.2
+          -8.15
         ],
         "rotation": [
           0,
@@ -797,13 +1441,41 @@
       }
     },
     {
+      "id": "works-square-alt",
+      "name": "works-square-alt",
+      "transform_3d": {
+        "position": [
+          5.125,
+          0,
+          -8.15
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/large/works-square-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "hospital-square",
       "name": "hospital-square",
       "transform_3d": {
         "position": [
-          4.620000000000001,
+          7.0,
           0,
-          -7.2
+          -8.15
         ],
         "rotation": [
           0,
@@ -829,9 +1501,9 @@
       "name": "road-0",
       "transform_3d": {
         "position": [
-          -3.8500000000000005,
+          -3.5,
           0,
-          2.6
+          3.55
         ],
         "rotation": [
           0,
@@ -857,9 +1529,9 @@
       "name": "road-1",
       "transform_3d": {
         "position": [
-          -2.75,
+          -2.5,
           0,
-          2.6
+          3.55
         ],
         "rotation": [
           0,
@@ -885,9 +1557,9 @@
       "name": "road-2",
       "transform_3d": {
         "position": [
-          -1.6500000000000001,
+          -1.5,
           0,
-          2.6
+          3.55
         ],
         "rotation": [
           0,
@@ -913,9 +1585,9 @@
       "name": "road-3",
       "transform_3d": {
         "position": [
-          -0.55,
+          -0.5,
           0,
-          2.6
+          3.55
         ],
         "rotation": [
           0,
@@ -941,9 +1613,9 @@
       "name": "road-4",
       "transform_3d": {
         "position": [
-          0.55,
+          0.5,
           0,
-          2.6
+          3.55
         ],
         "rotation": [
           0,
@@ -969,9 +1641,9 @@
       "name": "road-5",
       "transform_3d": {
         "position": [
-          1.6500000000000001,
+          1.5,
           0,
-          2.6
+          3.55
         ],
         "rotation": [
           0,
@@ -997,9 +1669,9 @@
       "name": "road-6",
       "transform_3d": {
         "position": [
-          2.75,
+          2.5,
           0,
-          2.6
+          3.55
         ],
         "rotation": [
           0,
@@ -1025,9 +1697,9 @@
       "name": "road-7",
       "transform_3d": {
         "position": [
-          3.8500000000000005,
+          3.5,
           0,
-          2.6
+          3.55
         ],
         "rotation": [
           0,
@@ -1053,9 +1725,9 @@
       "name": "road-8",
       "transform_3d": {
         "position": [
-          -3.8500000000000005,
+          -3.5,
           0,
-          3.6
+          4.55
         ],
         "rotation": [
           0,
@@ -1081,9 +1753,9 @@
       "name": "road-9",
       "transform_3d": {
         "position": [
-          -2.75,
+          -2.5,
           0,
-          3.6
+          4.55
         ],
         "rotation": [
           0,
@@ -1109,9 +1781,9 @@
       "name": "road-10",
       "transform_3d": {
         "position": [
-          -1.6500000000000001,
+          -1.5,
           0,
-          3.6
+          4.55
         ],
         "rotation": [
           0,
@@ -1137,9 +1809,9 @@
       "name": "road-11",
       "transform_3d": {
         "position": [
-          -0.55,
+          -0.5,
           0,
-          3.6
+          4.55
         ],
         "rotation": [
           0,
@@ -1165,9 +1837,9 @@
       "name": "road-12",
       "transform_3d": {
         "position": [
-          0.55,
+          0.5,
           0,
-          3.6
+          4.55
         ],
         "rotation": [
           0,
@@ -1193,9 +1865,9 @@
       "name": "road-13",
       "transform_3d": {
         "position": [
-          1.6500000000000001,
+          1.5,
           0,
-          3.6
+          4.55
         ],
         "rotation": [
           0,
@@ -1221,9 +1893,9 @@
       "name": "road-14",
       "transform_3d": {
         "position": [
-          2.75,
+          2.5,
           0,
-          3.6
+          4.55
         ],
         "rotation": [
           0,
@@ -1249,9 +1921,9 @@
       "name": "road-15",
       "transform_3d": {
         "position": [
-          3.8500000000000005,
+          3.5,
           0,
-          3.6
+          4.55
         ],
         "rotation": [
           0,
@@ -1277,9 +1949,9 @@
       "name": "lot-homes",
       "transform_3d": {
         "position": [
-          -4.95,
+          -6.9,
           0,
-          -1.3
+          -1.85
         ],
         "rotation": [
           0,
@@ -1305,9 +1977,9 @@
       "name": "lot-shops",
       "transform_3d": {
         "position": [
-          -4.95,
+          -6.9,
           0,
-          0.0
+          -0.52
         ],
         "rotation": [
           0,
@@ -1333,9 +2005,9 @@
       "name": "lot-works",
       "transform_3d": {
         "position": [
-          -4.95,
+          -6.9,
           0,
-          1.3
+          0.81
         ],
         "rotation": [
           0,
@@ -1361,9 +2033,9 @@
       "name": "site-foundation",
       "transform_3d": {
         "position": [
-          4.8950000000000005,
+          4.8,
           0,
-          1.3
+          3.55
         ],
         "rotation": [
           0,
@@ -1389,9 +2061,9 @@
       "name": "site-scaffold",
       "transform_3d": {
         "position": [
-          4.8950000000000005,
+          4.8,
           0,
-          2.6
+          4.55
         ],
         "rotation": [
           0,
@@ -1417,9 +2089,9 @@
       "name": "street-lamp",
       "transform_3d": {
         "position": [
-          -4.8950000000000005,
+          -4.8,
           0,
-          2.7
+          3.55
         ],
         "rotation": [
           0,
@@ -1445,9 +2117,9 @@
       "name": "street-seat",
       "transform_3d": {
         "position": [
-          -4.8950000000000005,
+          -4.8,
           0,
-          3.45
+          4.55
         ],
         "rotation": [
           0,
@@ -1473,9 +2145,9 @@
       "name": "walker-left",
       "transform_3d": {
         "position": [
-          -4.8950000000000005,
+          -3.1,
           0,
-          4.15
+          5.7
         ],
         "rotation": [
           0,
@@ -1501,9 +2173,9 @@
       "name": "walker-right",
       "transform_3d": {
         "position": [
-          -4.8950000000000005,
+          -3.1,
           0,
-          4.55
+          6.04
         ],
         "rotation": [
           0,
@@ -1525,13 +2197,293 @@
       }
     },
     {
+      "id": "walker-left-2",
+      "name": "walker-left-2",
+      "transform_3d": {
+        "position": [
+          -2.54,
+          0,
+          5.7
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-left-2.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "walker-right-2",
+      "name": "walker-right-2",
+      "transform_3d": {
+        "position": [
+          -2.54,
+          0,
+          6.04
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-right-2.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "walker-left-3",
+      "name": "walker-left-3",
+      "transform_3d": {
+        "position": [
+          -1.98,
+          0,
+          5.7
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-left-3.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "walker-right-3",
+      "name": "walker-right-3",
+      "transform_3d": {
+        "position": [
+          -1.98,
+          0,
+          6.04
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-right-3.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "walker-left-4",
+      "name": "walker-left-4",
+      "transform_3d": {
+        "position": [
+          -1.42,
+          0,
+          5.7
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-left-4.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "walker-right-4",
+      "name": "walker-right-4",
+      "transform_3d": {
+        "position": [
+          -1.42,
+          0,
+          6.04
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-right-4.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "walker-left-5",
+      "name": "walker-left-5",
+      "transform_3d": {
+        "position": [
+          -0.8599999999999999,
+          0,
+          5.7
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-left-5.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "walker-right-5",
+      "name": "walker-right-5",
+      "transform_3d": {
+        "position": [
+          -0.8599999999999999,
+          0,
+          6.04
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-right-5.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "walker-left-6",
+      "name": "walker-left-6",
+      "transform_3d": {
+        "position": [
+          -0.2999999999999998,
+          0,
+          5.7
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-left-6.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "walker-right-6",
+      "name": "walker-right-6",
+      "transform_3d": {
+        "position": [
+          -0.2999999999999998,
+          0,
+          6.04
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/street/walker-right-6.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "park",
       "name": "park",
       "transform_3d": {
         "position": [
-          -5.5,
+          -4.95,
           0,
-          -2.6
+          -3.25
         ],
         "rotation": [
           0,
@@ -1553,13 +2505,209 @@
       }
     },
     {
+      "id": "car-red",
+      "name": "car-red",
+      "transform_3d": {
+        "position": [
+          0.55,
+          0,
+          5.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/ui/car-red.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "car-blue",
+      "name": "car-blue",
+      "transform_3d": {
+        "position": [
+          1.1,
+          0,
+          5.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/ui/car-blue.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "car-yellow",
+      "name": "car-yellow",
+      "transform_3d": {
+        "position": [
+          1.6500000000000001,
+          0,
+          5.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/ui/car-yellow.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "car-white",
+      "name": "car-white",
+      "transform_3d": {
+        "position": [
+          2.2,
+          0,
+          5.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/ui/car-white.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "car-green",
+      "name": "car-green",
+      "transform_3d": {
+        "position": [
+          2.75,
+          0,
+          5.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/ui/car-green.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "car-charcoal",
+      "name": "car-charcoal",
+      "transform_3d": {
+        "position": [
+          3.3,
+          0,
+          5.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/ui/car-charcoal.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "car-teal",
+      "name": "car-teal",
+      "transform_3d": {
+        "position": [
+          3.8500000000000005,
+          0,
+          5.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/ui/car-teal.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "power-plant",
       "name": "power-plant",
       "transform_3d": {
         "position": [
-          -4.4,
+          -3.8500000000000005,
           0,
-          -2.6
+          -3.25
         ],
         "rotation": [
           0,
@@ -1585,9 +2733,9 @@
       "name": "wind-turbine",
       "transform_3d": {
         "position": [
-          -3.3000000000000003,
+          -2.75,
           0,
-          -2.6
+          -3.25
         ],
         "rotation": [
           0,
@@ -1613,9 +2761,9 @@
       "name": "water-tower",
       "transform_3d": {
         "position": [
-          -2.2,
+          -1.6500000000000001,
           0,
-          -2.6
+          -3.25
         ],
         "rotation": [
           0,
@@ -1641,9 +2789,9 @@
       "name": "clinic",
       "transform_3d": {
         "position": [
-          -1.1,
+          -0.55,
           0,
-          -2.6
+          -3.25
         ],
         "rotation": [
           0,
@@ -1665,13 +2813,41 @@
       }
     },
     {
+      "id": "clinic-alt",
+      "name": "clinic-alt",
+      "transform_3d": {
+        "position": [
+          0.55,
+          0,
+          -3.25
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/clinic-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "school",
       "name": "school",
       "transform_3d": {
         "position": [
-          0.0,
+          1.6500000000000001,
           0,
-          -2.6
+          -3.25
         ],
         "rotation": [
           0,
@@ -1693,13 +2869,41 @@
       }
     },
     {
+      "id": "school-alt",
+      "name": "school-alt",
+      "transform_3d": {
+        "position": [
+          2.75,
+          0,
+          -3.25
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/school-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "police",
       "name": "police",
       "transform_3d": {
         "position": [
-          1.1,
+          3.8500000000000005,
           0,
-          -2.6
+          -3.25
         ],
         "rotation": [
           0,
@@ -1721,13 +2925,41 @@
       }
     },
     {
+      "id": "police-alt",
+      "name": "police-alt",
+      "transform_3d": {
+        "position": [
+          4.95,
+          0,
+          -3.25
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/police-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "fire-station",
       "name": "fire-station",
       "transform_3d": {
         "position": [
-          2.2,
+          -4.95,
           0,
-          -2.6
+          -4.45
         ],
         "rotation": [
           0,
@@ -1749,13 +2981,41 @@
       }
     },
     {
+      "id": "fire-station-alt",
+      "name": "fire-station-alt",
+      "transform_3d": {
+        "position": [
+          -3.8500000000000005,
+          0,
+          -4.45
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/fire-station-alt.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
       "id": "playground",
       "name": "playground",
       "transform_3d": {
         "position": [
-          3.3000000000000003,
+          -2.75,
           0,
-          -2.6
+          -4.45
         ],
         "rotation": [
           0,
@@ -1781,9 +3041,9 @@
       "name": "plaza",
       "transform_3d": {
         "position": [
-          4.4,
+          -1.6500000000000001,
           0,
-          -2.6
+          -4.45
         ],
         "rotation": [
           0,
@@ -1809,9 +3069,9 @@
       "name": "tree",
       "transform_3d": {
         "position": [
-          5.5,
+          -0.55,
           0,
-          -2.6
+          -4.45
         ],
         "rotation": [
           0,
