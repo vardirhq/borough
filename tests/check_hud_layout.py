@@ -66,7 +66,7 @@ def check_regions(sindri, size):
 
 def check_inspector(sindri, size):
     paused = "wait:0.2 key:P"
-    home = (paused + " key:Digit1 key:Digit3 key:Enter"
+    home = (paused + " key:Digit1 key:Digit3 key:Enter set:overlay=7"
             " key:Digit1 key:Enter wait:0.1 expect:insp_kind=2")
     plant = (paused + " key:Digit1 key:Digit4 key:Enter"
              " key:Digit1 key:Enter wait:0.1 expect:insp_kind=6")
@@ -74,13 +74,21 @@ def check_inspector(sindri, size):
     viewport = {"x": 0, "y": 0, "width": width, "height": height}
     title = ("insp-title", "insp-close", "insp-detail", "insp-status")
     for steps, rows in (
-        (home, ("insp-utilities", "insp-water-value", "insp-school-value", "insp-walking-value")),
+        (home, ("insp-utilities", "insp-water", "insp-water-value", "insp-school",
+                "insp-school-value", "insp-walking-value", "insp-response-value")),
         (plant, ("insp-capacity", "insp-load", "insp-load-meter")),
     ):
         layout = boxes(sindri, size, steps, "inspector", *title, *rows)
+        if steps == home:
+            home_layout = layout
         assert contains(viewport, layout["inspector"]), f"{size}: inspector spills outside the viewport"
         for name in (*title, *rows):
             assert contains(layout["inspector"], layout[name]), f"{size}: {name} spills outside the inspector"
+
+    for key in ("water", "school"):
+        assert contains(home_layout[f"insp-{key}"], home_layout[f"insp-{key}-value"]), (
+            f"{size}: {key} status spills outside its tile"
+        )
 
     if width <= 760 and height > 460:
         layout = boxes(sindri, size, home, "inspector", "undo")
@@ -133,6 +141,7 @@ def check(sindri, size):
 
 if __name__ == "__main__":
     check_status(sys.argv[1], "320x720")
+    check_inspector(sys.argv[1], "320x720")
     for viewport in ("1280x720", "390x844", "844x390"):
         check(sys.argv[1], viewport)
         print(f"HUD fits at {viewport}")

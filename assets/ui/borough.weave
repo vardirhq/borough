@@ -857,14 +857,14 @@
 
 /* Building cards use a shared height calculation so Undo clears the panel. */
 .place-inspector, .actions.place-inspected {
-    --place-base: 122px;
+    --place-base: 110px;
     --place-walk: 0px;
     --place-response: 0px;
     --place-capacity: 0px;
     --place-people: 0px;
     --place-height: calc(var(--place-base) + var(--place-walk) + var(--place-response) + var(--place-capacity) + var(--place-people));
 }
-.place-inspector.zoned-place, .actions.place-inspected.zoned-place { --place-base: 158px; }
+.place-inspector.zoned-place, .actions.place-inspected.zoned-place { --place-base: 146px; }
 .place-inspector.with-walk, .actions.place-inspected.with-walk { --place-walk: 22px; }
 .place-inspector.with-response, .actions.place-inspected.with-response { --place-response: 22px; }
 .place-inspector.with-capacity, .actions.place-inspected.with-capacity { --place-capacity: 34px; }
@@ -982,6 +982,6 @@
 
 @media (max-width: 350px), (max-height: 460px) {
     .insp-metric { padding: 3px 4px; }
-    .insp-fact-label { width: 55px; }
+    .insp-fact-label { width: 50px; }
     .insp-fact-value { font-size: 10px; }
 }

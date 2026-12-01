@@ -2142,9 +2142,9 @@ script City {
                 Game.insp_response = 1.0;
                 if selected_response >= 0.0 { write("insp-response-value", response_words(selected_response)); }
                 else {
-                    write("insp-response-value", "Fire " + response_time_label(Game.insp_fire_seconds)
-                        + " · Police " + response_time_label(Game.insp_police_seconds)
-                        + " · Ambulance " + response_time_label(Game.insp_ambulance_seconds));
+                    write("insp-response-value", "Fire " + response_time_label(Game.insp_fire_seconds, "m")
+                        + " · Police " + response_time_label(Game.insp_police_seconds, "m")
+                        + " · Ambulance " + response_time_label(Game.insp_ambulance_seconds, "m"));
                 }
             }
         }
@@ -2252,7 +2252,6 @@ script City {
         let why = blocked(c);
         write("insp-status", why_words(c, why));
         if why == "road" || why == "power" { Game.insp_mood = MOOD_DANGER; }
-        else if Game.insp_smoke > 0.0 && k == HOMES { Game.insp_mood = MOOD_WARN; }
         else if why == "full" || why == "" { Game.insp_mood = MOOD_FINE; }
         else { Game.insp_mood = MOOD_WARN; }
 
@@ -4061,9 +4060,9 @@ script City {
         Game.insp_ambulance_seconds = response_seconds(ambulance.distance);
     }
 
-    fn response_time_label(seconds: number) -> String {
+    fn response_time_label(seconds: number, unit: String) -> String {
         if seconds < 0.0 { return "—"; }
-        return floor((seconds + 59.0) / 60.0).fixed(0) + " min";
+        return floor((seconds + 59.0) / 60.0).fixed(0) + unit;
     }
 
     fn response_words(purpose: number) -> String {
@@ -4073,7 +4072,7 @@ script City {
         if purpose == TRIP_AMBULANCE { label = "Ambulance"; seconds = Game.insp_ambulance_seconds; }
         if response_sources[purpose - TRIP_FIRE] == 0.0 { return label + " · No facility"; }
         if seconds < 0.0 { return label + " · No road connection"; }
-        return label + " · " + response_time_label(seconds);
+        return label + " · " + response_time_label(seconds, " min");
     }
 
     fn response_quality(doors: Map<number, number>, purpose: number) -> number {

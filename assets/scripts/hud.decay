@@ -278,7 +278,7 @@ script Hud {
             inspector_metric("power", "Connected", "Missing", Game.insp_power, Game.insp_power_short);
             if Game.insp_well > 0.0 { inspector_metric("water", "Well", "Missing", 1.0, 0.0); }
             else { inspector_metric("water", "Connected", "Missing", Game.insp_water, Game.insp_water_short); }
-            inspector_metric("school", "Covered", "Outside area", Game.insp_school, 0.0);
+            inspector_metric("school", "Covered", "No cover", Game.insp_school, 0.0);
         }
         if Game.insp_supply > 0.0 {
             text("insp-load", Game.insp_load.fixed(0) + " / " + Game.insp_supply.fixed(0) + " used");
