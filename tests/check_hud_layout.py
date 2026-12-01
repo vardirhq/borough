@@ -102,10 +102,10 @@ def check(sindri, size):
     check_regions(sindri, size)
     check_inspector(sindri, size)
     built = "wait:0.2 key:P key:Digit2 key:Enter"
-    menu = boxes(sindri, size, built + " click:menu-map wait:0.1",
-                 "map-panel", "map-off", "map-road", "map-pollution", "map-growth", "undo")
+    map_options = ("map-off", "map-road", "map-pollution", "map-growth", "map-traffic", "map-rush")
+    menu = boxes(sindri, size, built + " click:menu-map wait:0.1", "map-panel", *map_options, "undo")
     panel = menu["map-panel"]
-    for name in ("map-off", "map-road", "map-pollution", "map-growth"):
+    for name in map_options:
         assert contains(panel, menu[name]), f"{size}: {name} spills outside the Map menu"
     assert abs(menu["map-off"]["width"] - menu["map-road"]["width"]) <= TOLERANCE, (
         f"{size}: selecting a Map button changes its width"

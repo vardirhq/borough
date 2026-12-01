@@ -7008,6 +7008,65 @@
       "parent": "map-school"
     },
     {
+      "id": "map-traffic",
+      "name": "map-traffic",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Traffic"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-traffic-label",
+      "name": "map-traffic-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Traffic",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-traffic"
+    },
+    {
       "id": "map-row-extra",
       "name": "map-row-extra",
       "components": {
@@ -7332,6 +7391,65 @@
         }
       },
       "parent": "map-growth"
+    },
+    {
+      "id": "map-rush",
+      "name": "map-rush",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Rush"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row-extra"
+    },
+    {
+      "id": "map-rush-label",
+      "name": "map-rush-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Rush",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-rush"
     },
     {
       "id": "map-regions",

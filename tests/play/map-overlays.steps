@@ -32,3 +32,9 @@ click:menu-map
 click:map-off
 expect:overlay=0
 expect:overlay_total=0
+click:menu-map
+click:map-traffic
+expect:overlay=11
+click:menu-map
+click:map-rush
+expect:overlay=12

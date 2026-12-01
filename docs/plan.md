@@ -113,7 +113,9 @@ inspector shows the estimated times.
 
 Health and safety benefits are strongest within four minutes and fade to zero
 at 12 minutes. Longer routes remain reachable and keep their estimated
-response time. Response times currently use a fixed speed for every road.
+response time. The live estimate and placement preview use the traffic
+forecast for the current five-minute interval and may choose a longer, faster
+route. Long-term health and safety benefits use free-flow response times.
 
 ### Utility supply
 
@@ -145,6 +147,24 @@ including the walk between a front door and the street. Building a road or
 cutting a connection updates the estimates. Lots with less access can still
 grow when they meet the usual infrastructure requirements.
 
+### Commutes and traffic
+
+Residents with a registered car drive to their assigned job when the walk
+would take more than six minutes. They leave on staggered schedules and
+return after their shift. Children, short-distance commuters and residents
+without cars walk. Open a household and follow a driver, or tap their car
+on the street to open their profile. The same car registration and model are
+used for each trip.
+
+The city counts expected trips through each road in five-minute intervals,
+including trips outside the camera view. **Map → Traffic** shows the current
+interval and **Map → Rush** shows each road's busiest interval. Green is clear
+or light, blue is busy, and red is heavy. Select a road to compare its current
+and rush-hour traffic. On a busy street, each road step takes twice its
+free-flow time. On a heavy street, it takes three times as long. Residents
+and emergency vehicles use those estimates for their trips. The forecast is
+recomputed after road edits and after job assignments are published.
+
 ### Neighborhood architecture
 
 Early homes use red and ochre timber, pitched roofs, cream window frames,
@@ -166,7 +186,7 @@ As zones grow, foundations and scaffolding appear briefly before the
 finished building. The inspector shows the current stage. Population and jobs
 update as soon as growth occurs.
 
-Residents walk between home and a connected workplace, school, or leisure
+Residents travel between home and a connected workplace, school, or leisure
 destination. School trips run on weekdays. Residents with neither assignment
 can visit a nearby connected shop, a park, or neighbors when there is a
 route. A shopping trip uses the nearest store within a 12-minute walk.

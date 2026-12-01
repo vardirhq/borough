@@ -105,6 +105,21 @@ def utility_priority_cell(x, z):
     return "00"
 
 
+def commuter_cell(x, z):
+    if z == 24 and 6 <= x <= 40 and x != 23:
+        return "10"
+    if z == 32 and 6 <= x <= 40:
+        return "10"
+    if x in (6, 40) and 25 <= z <= 31:
+        return "10"
+    if z == 23 and 7 <= x <= 16:
+        return "23"
+    if z == 23 and 31 <= x <= 39:
+        return "33"
+    return {(6, 23): "b0", (5, 24): "d0", (5, 25): "e0"}.get((x, z), "00")
+
+
+
 def prepare(project, layout, *, size=24, entry="classic.scene"):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/menu.scene"',
@@ -184,6 +199,7 @@ def main():
         play_fixture(sindri, shots, "neighborhood", neighborhood_cell),
         play_fixture(sindri, shots, "fire-response", fire_response_cell),
         play_fixture(sindri, shots, "police-ambulance", police_ambulance_cell),
+        play_fixture(sindri, shots, "commuter-traffic", commuter_cell, size=48, entry="borough.scene"),
     ]
     return int(any(results))
 
