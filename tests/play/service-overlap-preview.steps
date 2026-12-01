@@ -1,6 +1,16 @@
 # Replacing one plant keeps coverage supplied by another plant.
 wait:0.2
 key:P
+key:Digit2
+set:cursor_x=11
+set:cursor_z=12
+key:Enter
+set:cursor_x=21
+set:cursor_z=12
+key:Enter
+key:Digit1
+set:cursor_x=12
+set:cursor_z=12
 key:Digit4
 key:Enter
 key:ArrowRight

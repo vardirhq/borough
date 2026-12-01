@@ -51,7 +51,7 @@ categories, each opening a tray of buildings:
 | Category | Buildings | Opens at |
 | --- | --- | --- |
 | Zones | homes, shops, works | Hamlet |
-| Utilities | power plant (smoke), wind turbine (clean, shorter reach), water tower | Hamlet; turbine and tower at Village |
+| Utilities | power plant (smoke), wind turbine (clean, lower capacity), water tower | Hamlet; turbine and tower at Village |
 | Services | clinic, school, police station, fire station, hospital (2 × 2) | Small town; police and fire at Town; hospital at City |
 | Leisure | park, playground, plaza, tree | Hamlet; playground at Village, plaza at Small town |
 
@@ -59,11 +59,11 @@ A locked building shows a padlock and the level that opens it.
 
 ### How lots grow
 
-A zoned lot needs road access and power within reach to grow at all. A road
+A zoned lot needs road access and connected power to grow at all. A road
 serves a zone beside it and a second zone directly behind that one; a third
 row needs another road. Removing the road or the intervening zone stops
 further growth until access is restored; it does not remove an existing building. To
-grow to its second size it needs water within reach (a water tower) and a
+grow to its second size it needs a connected water tower and a
 borough of 24 residents. To grow to its third it needs 120 residents, a
 council in credit, and a pleasant neighbourhood: homes and shops want two of
 green space, a clinic, a school and police or fire cover; works want a school
@@ -82,9 +82,9 @@ Use Map to see road access or power, water, health, school, police, fire and
 green coverage. Green outlines show accessible or covered tiles and red marks
 zoned lots missing the selected service; the view name and legend stay on screen. While planning a utility,
 service or park, green outlines mark existing coverage and blue outlines mark
-newly covered tiles. Coverage is the actual square tile radius used by the
-simulation, not a road network. Replacing a service excludes that service's
-old coverage from the preview. The inspector shows road and utility status,
+newly covered tiles. Utility previews follow roads and show which zoned lots
+can connect. Parks and civic services use local tile coverage. Replacing a
+source excludes its old connections from the preview. The inspector shows road and utility status,
 health, schooling and safety, and highlights a selected multi-tile property.
 A steady wind blows east, diagonally down and right on screen. Plumes rise
 from coal and industrial chimneys and drift with the wind. **Pollution** shows
@@ -99,21 +99,22 @@ The borough report shows monthly tax income and upkeep alongside net cash flow.
 
 ### Utility supply
 
-Coal plants burn imported fuel for 144 units of steady power and create
-downwind pollution. Wind turbines provide 40 clean units with a smaller reach.
-Small buildings use their own wells. Larger developments need a municipal
-water tower: inland towers draw 90 units from a well, and towers on land
-directly beside the lake draw 180 through an intake. Units are game values.
+Coal plants provide 144 units of power and pollute downwind. Clean wind
+turbines provide 40 units. Small buildings use their own wells. Inland water
+towers supply 90 units, and a shoreline intake supplies 180.
 
-Existing buildings draw supply first. For a multi-tile property, a supplier
-must reach its whole footprint; overlapping suppliers can share the load.
-Established demand is allocated in map order, and a growth step needs enough
-local spare capacity for its extra demand. Power and Water maps use red for no
-reach and a bubble for a local shortage. Look on a source for its type, load
-and capacity. Placement shows its output and coverage. Shortages hold back
-upgrades and can reduce the tax paid by affected shops and industry, while
-existing buildings and their residents stay. The square coverage radius
-represents local distribution; there are no separate utility lines or pipes.
+Power and pipes run along connected roads for any distance. A source or
+property can connect up to two tiles straight out from a road on either side,
+through dry land. A multi-tile building needs one connection and draws supply
+for its whole footprint. Road access for zoning still uses its own frontage
+rules. Cutting a road can disconnect an entire neighborhood. Coal smoke still
+comes from the plant, so connected industry can sit away from homes.
+
+Existing demand is served in order of shortest route, including the final
+connection to each building. Connected sources can share the load. Growth
+uses spare capacity after established demand is served. The Power and Water
+maps show the network and eligible lots, with red for missing service and a
+bubble for shortages. Shop and factory revenue can fall during shortages.
 
 ### Neighborhood architecture
 

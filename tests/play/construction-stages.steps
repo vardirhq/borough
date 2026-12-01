@@ -15,10 +15,10 @@ key:Enter
 key:ArrowRight
 key:Enter
 key:Digit4
-key:ArrowRight
-key:ArrowRight
-key:ArrowDown
+set:cursor_x=15
+set:cursor_z=12
 key:Enter
+set:cursor_z=11
 key:P
 wait:0.62
 expect:multi_buildings=1

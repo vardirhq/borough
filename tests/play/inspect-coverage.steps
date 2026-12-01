@@ -19,8 +19,11 @@ key:Digit1
 key:Digit4
 key:Digit4
 key:Digit4
-key:ArrowRight
+set:cursor_x=12
+set:cursor_z=15
 key:Enter
+set:cursor_x=15
+set:cursor_z=13
 key:Digit1
 key:ArrowLeft
 key:ArrowLeft

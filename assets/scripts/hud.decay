@@ -125,7 +125,8 @@ script Hud {
         show("map-panel", Game.map_menu > 0.0 && !quiet);
         let showing_preview = Game.overlay_new > 0.0 || Game.overlay_existing > 0.0;
         let zoning_preview = Game.plan_direct + Game.plan_second_row + Game.plan_roadless > 0.0;
-        show("map-status", (Game.overlay > 0.0 || showing_preview || zoning_preview) && Game.dialog == 0.0 && Game.report == 0.0);
+        let map_status = Game.overlay > 0.0 || showing_preview || zoning_preview || Game.utility_preview > 0.0;
+        show("map-status", map_status && Game.dialog == 0.0 && Game.report == 0.0);
         let labels = ["Off", "Road", "Power", "Water", "Health", "School", "Police", "Fire", "Green", "Pollution", "Growth"];
         var legend = labels[Game.overlay] + " · Green covered · Red missing";
         if Game.overlay == 2.0 {
@@ -142,7 +143,9 @@ script Hud {
             if Game.tool == TOOL_WIND { source = "Wind"; }
             if Game.tool == TOOL_TOWER { source = "Well"; }
             if Game.preview_lake_intake > 0.0 { source = "Lake intake"; }
-            legend = source + " · " + Game.utility_preview.fixed(0) + " capacity · Blue new reach";
+            legend = source + " · " + Game.utility_preview.fixed(0) + " capacity";
+            if Game.utility_preview_connected > 0.0 { legend += " · Blue new road connections"; }
+            else { legend += " · Needs a road within 2 tiles"; }
         }
         if zoning_preview { legend = "Green direct · Blue second row · Pin needs road"; }
         text("map-status-text", legend);

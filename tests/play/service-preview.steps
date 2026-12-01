@@ -2,6 +2,14 @@
 # overlapping existing coverage from newly covered land.
 wait:0.2
 key:P
+key:Digit2
+set:cursor_x=11
+set:cursor_z=12
+key:Enter
+set:cursor_x=15
+set:cursor_z=12
+key:Enter
+key:Digit1
 key:Digit4
 move:640,360
 down
