@@ -133,15 +133,27 @@ def hud():
     t.add("map-status-text", ["map-status-text"], text("Map · Green covered · Red missing"), map_status, 2)
 
     # --- Inspector: what is this place ------------------------------------------
-    card = t.add("inspector", ["inspector", "card"], box(), root, 1, disabled=True, lift=200)
+    card = t.add("inspector", ["inspector", "place-inspector", "card"], box(), root, 1, disabled=True, lift=200)
     head = t.add("insp-head", ["insp-head"], box(), card, 2)
     t.add("insp-dot", ["insp-dot"], box(), head, 3)
     t.add("insp-title", ["insp-title"], text("Homes · Cottage"), head, 3)
     t.add("insp-spacer", ["spacer"], box(), head, 3)
     t.add("insp-close", ["insp-close"], with_button(image("close"), "Close"), head, 3)
     t.add("insp-detail", ["insp-detail"], text("4 residents"), card, 2)
-    t.add("insp-coverage", ["insp-coverage"], text("Road: yes · Power: yes · Water: no"), card, 2)
     t.add("insp-status", ["insp-status"], text("Growing: homes are wanted"), card, 2)
+    utilities = t.add("insp-utilities", ["insp-utilities"], box(), card, 2, disabled=True)
+    for key, label in (("road", "Road"), ("power", "Power"), ("water", "Water"), ("school", "School")):
+        tile = t.add(f"insp-{key}", ["insp-metric"], box(), utilities, 3)
+        t.add(f"insp-{key}-label", ["insp-metric-label"], text(label), tile, 4)
+        t.add(f"insp-{key}-value", ["insp-metric-value"], text("Connected"), tile, 4)
+    for key, label in (("walking", "On foot"), ("response", "Response")):
+        row = t.add(f"insp-{key}", ["insp-fact"], box(), card, 2, disabled=True)
+        t.add(f"insp-{key}-label", ["insp-fact-label"], text(label), row, 3)
+        t.add(f"insp-{key}-value", ["insp-fact-value"], text(""), row, 3)
+    capacity = t.add("insp-capacity", ["insp-capacity"], box(), card, 2, disabled=True)
+    t.add("insp-load", ["insp-load"], text("13 / 144 used"), capacity, 3)
+    meter = t.add("insp-load-meter", ["insp-load-meter"], box(), capacity, 3)
+    t.add("insp-load-fill", ["insp-load-fill"], bar(), meter, 4)
     people = t.add("insp-people", ["resident-actions"], box(), card, 2, disabled=True)
     household = t.add("insp-household", ["resident-button"],
                       with_button(box(), "Open households"), people, 3, disabled=True)
