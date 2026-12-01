@@ -48,11 +48,13 @@ const TRIP_SCHOOL: number = 1.0;
 const TRIP_SHOPS: number = 2.0;
 const TRIP_HOMES: number = 3.0;
 const TRIP_FIRE: number = 4.0;
-const TRIP_TYPES: number = 5.0;
-const FIRE_DISPATCH_SECONDS: number = 60.0;
-const FIRE_TILE_SECONDS: number = 12.0;
-const FIRE_FAST_MINUTES: number = 4.0;
-const FIRE_FADE_MINUTES: number = 12.0;
+const TRIP_POLICE: number = 5.0;
+const TRIP_AMBULANCE: number = 6.0;
+const TRIP_TYPES: number = 7.0;
+const RESPONSE_DISPATCH_SECONDS: number = 60.0;
+const RESPONSE_TILE_SECONDS: number = 12.0;
+const RESPONSE_FAST_MINUTES: number = 4.0;
+const RESPONSE_FADE_MINUTES: number = 12.0;
 const SHORT_WALK: number = 15.0; // six minutes on foot
 const MEDIUM_WALK: number = 30.0;
 const NO_TRIP: number = 10000.0;
@@ -132,6 +134,8 @@ const CAR_TILES_PER_SECOND: number = 1.4 / BUILD_SPEED;
 // tan(32° / 2), from the camera's vertical field of view in tools/scene.py.
 const CAMERA_VIEW_SLOPE: number = 0.2867454;
 
+shared const MAP_HEALTH: number = 4.0;
+shared const MAP_POLICE: number = 6.0;
 shared const MAP_FIRE: number = 7.0;
 shared const MAP_POLLUTION: number = 9.0;
 shared const MAP_GROWTH: number = 10.0;
@@ -222,7 +226,8 @@ state Game {
     var water_delivered: number = 0.0;
     var overlay_new: number = 0.0;
     var overlay_existing: number = 0.0;
-    var fire_preview: number = 0.0;
+    var response_preview_map: number = 0.0;
+    var response_preview_connected: number = 0.0;
     var map_smoke_tiles: number = 0.0;
     var smoke_emitters: number = 0.0;
     var construction_foundations: number = 0.0;
@@ -280,6 +285,10 @@ state Game {
     var highlighted_tiles: number = 0.0;
     var insp_fire_seconds: number = -1.0;
     var insp_fire_station: number = -1.0;
+    var insp_police_seconds: number = -1.0;
+    var insp_police_station: number = -1.0;
+    var insp_ambulance_seconds: number = -1.0;
+    var insp_ambulance_station: number = -1.0;
     var insp_job_walk: number = -1.0;
     var insp_school_walk: number = -1.0;
     var insp_shop_walk: number = -1.0;
@@ -626,7 +635,7 @@ script City {
     var power_sources: List<number> = [];
     var water_sources: List<number> = [];
     var utility_stock: Map<number, number> = [:];
-    var fire_stations: number = 0.0;
+    var response_sources: List<number> = [0.0, 0.0, 0.0];
     var trip_seeds: Map<number, TripAccess> = [:];
     var trip_streets: Map<number, TripAccess> = [:];
     var nearby_shop: Map<number, number> = [:];
@@ -963,7 +972,7 @@ script City {
                 Game.overlay = i;
                 Game.map_menu = 0.0;
                 map_dirty = true;
-                if i == MAP_FIRE && Game.inspected >= 0.0 { inspect(Game.inspected); }
+                if response_map_trip(i) >= 0.0 && Game.inspected >= 0.0 { inspect(Game.inspected); }
             }
         }
         for i in 0..tool_buttons.length {
@@ -2096,6 +2105,10 @@ script City {
         map_dirty = true;
         Game.insp_fire_seconds = -1.0;
         Game.insp_fire_station = -1.0;
+        Game.insp_police_seconds = -1.0;
+        Game.insp_police_station = -1.0;
+        Game.insp_ambulance_seconds = -1.0;
+        Game.insp_ambulance_station = -1.0;
         Game.insp_job_walk = -1.0;
         Game.insp_school_walk = -1.0;
         Game.insp_shop_walk = -1.0;
@@ -2114,11 +2127,10 @@ script City {
         let lv = level[c];
         Game.insp_kind = k;
         Game.insp_mood = MOOD_FINE;
-        if is_zone(k) || (Game.overlay == MAP_FIRE && k != EMPTY && k != WATER && k != TREES && k != RIDGE) {
-            let response = fire_trip(c);
-            Game.insp_fire_station = response.site;
-            if response.site >= 0.0 { Game.insp_fire_seconds = fire_seconds(response.distance); }
-            write("insp-coverage", fire_response_words());
+        let selected_response = response_map_trip(Game.overlay);
+        if is_zone(k) || (selected_response >= 0.0 && k != EMPTY && k != WATER && k != TREES && k != RIDGE) {
+            inspect_response(c);
+            if !is_zone(k) { write("insp-coverage", response_words(selected_response)); }
         }
         if k == EMPTY {
             write("insp-title", "Open land");
@@ -2197,12 +2209,8 @@ script City {
         if water_issue { water_label = "short"; }
         if lv == 1.0 && Game.insp_water == 0.0 { water_label = "well"; }
         covered = covered + " · Power: " + power_label + " · Water: " + water_label;
-        if has(c, HAS_HEALTH) { covered = covered + "\nHealth: yes"; }
-        else { covered = covered + "\nHealth: no"; }
-        if has(c, HAS_SCHOOL) { covered = covered + " · School: yes"; }
-        else { covered = covered + " · School: no"; }
-        if has(c, HAS_POLICE) { covered = covered + " · Police: yes"; }
-        else { covered = covered + " · Police: no"; }
+        if has(c, HAS_SCHOOL) { covered += " · School: yes"; }
+        else { covered += " · School: no"; }
         if k == HOMES || k == SHOPS {
             let doors = entrances(c);
             Game.insp_growth_weight = neighborhood_weight(c, doors);
@@ -2218,7 +2226,12 @@ script City {
                 else { covered += "\nCustomers · Nearest homes " + walk_minutes(Game.insp_customer_walk); }
             }
         }
-        if fire_stations > 0.0 || Game.overlay == MAP_FIRE { covered += "\n" + fire_response_words(); }
+        if selected_response >= 0.0 { covered += "\n" + response_words(selected_response); }
+        else if has_response_sources() {
+            covered += "\nFire " + response_time_label(Game.insp_fire_seconds)
+                + " · Police " + response_time_label(Game.insp_police_seconds)
+                + " · Ambulance " + response_time_label(Game.insp_ambulance_seconds);
+        }
         write("insp-coverage", covered);
         var title = zone_name(k) + " · " + size_name(k, lv);
         if footprint[c] > 0.0 { title = zone_name(k) + " · " + property_cells(c).length.fixed(0) + "-tile building"; }
@@ -2290,7 +2303,7 @@ script City {
         if why == "debt" { return "Grows again when the council is out of the red."; }
         if why == "pleasant" {
             if k == WORKS { return "Grows again with a school nearby, for skilled workers."; }
-            return "Grows again with two of: green space, clinic, school, police.";
+            return "Grows again with two of: greenery, school, health, safety.";
         }
         if k == SHOPS && best_trip(entrances(c), TRIP_HOMES).distance > SHORT_WALK {
             return "Grows slowly: few customers have a short walk.";
@@ -2305,9 +2318,12 @@ script City {
         if kind[c] == WORKS { return has(c, HAS_SCHOOL); }
         var good = 0.0;
         if has(c, HAS_GREEN) { good += 1.0; }
-        if has(c, HAS_HEALTH) { good += 1.0; }
         if has(c, HAS_SCHOOL) { good += 1.0; }
-        if has(c, HAS_POLICE) || fire_quality(c) >= 0.5 { good += 1.0; }
+        if has_response_sources() {
+            let doors = entrances(c);
+            if response_quality(doors, TRIP_AMBULANCE) >= 0.5 { good += 1.0; }
+            if max(response_quality(doors, TRIP_POLICE), response_quality(doors, TRIP_FIRE)) >= 0.5 { good += 1.0; }
+        }
         return good >= 2.0;
     }
 
@@ -2346,11 +2362,10 @@ script City {
             if k == WIND { return "Sends clean power along connected roads."; }
             return "Pipes follow roads. Shoreline intakes supply more water.";
         }
-        if k == CLINIC || k == HOSPITAL { return "Health care within " + reach_of(k).fixed(0) + " tiles."; }
         if k == SCHOOL { return "Schooling within " + reach_of(k).fixed(0) + " tiles."; }
-        if k == POLICE { return "Safe streets within " + reach_of(k).fixed(0) + " tiles."; }
-        if k == FIRE {
-            if road_mask(c) == 0.0 { return "Needs an adjacent road to respond."; }
+        if response_site_trip(k) >= 0.0 {
+            if entrances(c).length == 0.0 { return "Needs an adjacent road to respond."; }
+            if k == CLINIC || k == HOSPITAL { return "Sends ambulances along connected streets."; }
             return "Responds across the connected road network.";
         }
         return "A little green for the homes beside it.";
@@ -2475,8 +2490,7 @@ script City {
 
     // How far a building's reach goes, in streets.
     fn reach_of(k: number) -> number {
-        if k == HOSPITAL { return 8.0; }
-        if k == CLINIC || k == SCHOOL || k == POLICE { return 5.0; }
+        if k == SCHOOL { return 5.0; }
         if k == PARK || k == PLAYGROUND || k == PLAZA || k == WATER { return 2.0; }
         if k == TREE { return 1.0; }
         return 0.0;
@@ -2500,7 +2514,7 @@ script City {
     // Civic services and greenery have local coverage. Power and water
     // collect road taps and demand here for the routing pass.
     fn begin_coverage() {
-        fire_stations = 0.0;
+        response_sources = [0.0, 0.0, 0.0];
         trip_seeds = [:];
         trip_streets = [:];
         smoke_sources = [];
@@ -2558,7 +2572,7 @@ script City {
             }
             seed_trip_site(p, k, level[p]);
             let flag = flag_of(k);
-            if flag == 0.0 || k == FIRE { continue; }
+            if flag == 0.0 || response_site_trip(k) >= 0.0 { continue; }
             if flag == HAS_POWER || flag == HAS_WATER {
                 let output = utility_output(k, p);
                 utility_stock[p] = output;
@@ -2869,9 +2883,7 @@ script City {
     fn overlay_flag(view: number) -> number {
         if view == 2.0 { return HAS_POWER; }
         if view == 3.0 { return HAS_WATER; }
-        if view == 4.0 { return HAS_HEALTH; }
         if view == 5.0 { return HAS_SCHOOL; }
-        if view == 6.0 { return HAS_POLICE; }
         if view == 8.0 { return HAS_GREEN; }
         return 0.0;
     }
@@ -2921,7 +2933,8 @@ script City {
         Game.preview_lake_intake = 0.0;
         Game.overlay_new = 0.0;
         Game.overlay_existing = 0.0;
-        Game.fire_preview = 0.0;
+        Game.response_preview_map = 0.0;
+        Game.response_preview_connected = 0.0;
         Game.map_smoke_tiles = 0.0;
         Game.map_growth_waiting = 0.0;
         Game.map_growth_ready = 0.0;
@@ -2939,15 +2952,20 @@ script City {
         var sources: List<number> = [];
         var proposed_roads: Map<number, number> = [:];
         let network_preview = preview_flag == HAS_POWER || preview_flag == HAS_WATER;
-        if preview_flag == HAS_FIRE {
+        var response = response_map_trip(Game.overlay);
+        var response_preview = false;
+        if preview_flag > 0.0 { response = response_site_trip(k); response_preview = response >= 0.0; }
+        if response_preview {
             var frontages: Map<number, number> = [:];
-            let taps = utility_taps(line[0]);
-            for road in taps.keys() {
-                if taps[road] == 1.0 { frontages[road] = 1.0; }
+            for site in line {
+                let taps = utility_taps(site);
+                for road in taps.keys() {
+                    if taps[road] == 1.0 { frontages[road] = 1.0; }
+                }
             }
             proposed_roads = trace_roads(frontages);
-            Game.fire_preview = 1.0;
-            if proposed_roads.length > 0.0 { Game.fire_preview = 2.0; }
+            Game.response_preview_map = response_map(response);
+            if proposed_roads.length > 0.0 { Game.response_preview_connected = 1.0; }
         } else if preview_flag > 0.0 {
             Game.utility_preview = utility_output(k, line[0]);
             if network_preview {
@@ -2973,9 +2991,9 @@ script City {
             var style = 0.0;
             if zone_preview {
                 if zone_preview_styles.contains(c) { style = zone_preview_styles[c]; }
-            } else if preview_flag == HAS_FIRE || (Game.overlay == MAP_FIRE && preview_flag == 0.0) {
+            } else if response >= 0.0 {
                 if kind[c] == ROAD || is_zone(kind[c]) {
-                    style = fire_map_style(c, proposed_roads);
+                    style = response_map_style(c, response, proposed_roads, response_preview);
                     if is_zone(kind[c]) {
                         Game.overlay_total += 1.0;
                         if style != 2.0 { Game.overlay_served += 1.0; }
@@ -3137,10 +3155,13 @@ script City {
                 homes_built += 1.0;
                 if property_in_smoke(c) { polluted += 1.0; }
                 if has(c, HAS_GREEN) { green += 1.0; }
-                if has(c, HAS_HEALTH) { health += 1.0; }
                 if has(c, HAS_SCHOOL) { schooled += 1.0; }
-                if has(c, HAS_POLICE) { safe += 1.0; }
-                fire += fire_quality(c);
+                if has_response_sources() {
+                    let doors = entrances(c);
+                    health += response_quality(doors, TRIP_AMBULANCE);
+                    safe += response_quality(doors, TRIP_POLICE);
+                    fire += response_quality(doors, TRIP_FIRE);
+                }
             }
             if k == SHOPS {
                 let jobs = shop_jobs(lv) * property_cells(c).length;
@@ -3928,9 +3949,10 @@ script City {
         var purposes: List<number> = [];
         if k == HOMES && lv > 0.0 { purposes.push(TRIP_HOMES); }
         if k == SCHOOL { purposes.push(TRIP_SCHOOL); }
-        if k == FIRE {
-            fire_stations += 1.0;
-            purposes.push(TRIP_FIRE);
+        let response = response_site_trip(k);
+        if response >= 0.0 {
+            response_sources[response - TRIP_FIRE] += 1.0;
+            purposes.push(response);
         }
         if k == SHOPS && lv > 0.0 { purposes.push(TRIP_SHOPS); }
         if place_jobs(k) > 0.0 || ((k == SHOPS || k == WORKS) && lv > 0.0) { purposes.push(TRIP_JOBS); }
@@ -3995,48 +4017,97 @@ script City {
         return best;
     }
 
-    fn fire_trip(c: number) -> TripAccess {
-        if fire_stations > 0.0 && kind[c] != ROAD { return best_trip(entrances(owner(c)), TRIP_FIRE); }
-        return trip_streets.get(TRIP_FIRE * size * size + c, TripAccess(distance: NO_TRIP, site: -1.0));
+    fn response_site_trip(k: number) -> number {
+        if k == FIRE { return TRIP_FIRE; }
+        if k == POLICE { return TRIP_POLICE; }
+        if k == CLINIC || k == HOSPITAL { return TRIP_AMBULANCE; }
+        return -1.0;
     }
 
-    fn fire_seconds(distance: number) -> number {
-        return FIRE_DISPATCH_SECONDS + distance * FIRE_TILE_SECONDS;
+    fn response_map_trip(view: number) -> number {
+        if view == MAP_FIRE { return TRIP_FIRE; }
+        if view == MAP_POLICE { return TRIP_POLICE; }
+        if view == MAP_HEALTH { return TRIP_AMBULANCE; }
+        return -1.0;
     }
 
-    fn fire_response_words() -> String {
-        if fire_stations == 0.0 { return "Fire response · No station"; }
-        if Game.insp_fire_station < 0.0 { return "Fire response · No connected station"; }
-        let minutes = floor((Game.insp_fire_seconds + 59.0) / 60.0);
-        return "Fire response · " + minutes.fixed(0) + " min";
+    fn response_map(purpose: number) -> number {
+        if purpose == TRIP_FIRE { return MAP_FIRE; }
+        if purpose == TRIP_POLICE { return MAP_POLICE; }
+        return MAP_HEALTH;
     }
 
-    fn fire_quality(c: number) -> number {
-        let trip = fire_trip(c);
-        let minutes = fire_seconds(trip.distance) / 60.0;
-        return clamp((FIRE_FADE_MINUTES - minutes) / (FIRE_FADE_MINUTES - FIRE_FAST_MINUTES), 0.0, 1.0);
+    fn has_response_sources() -> bool {
+        return response_sources[0] + response_sources[1] + response_sources[2] > 0.0;
     }
 
-    fn fire_map_style(c: number, proposed: Map<number, number>) -> number {
-        let current = fire_trip(c).distance;
+    fn response_trip(c: number, doors: Map<number, number>, purpose: number) -> TripAccess {
+        if kind[c] != ROAD { return best_trip(doors, purpose); }
+        return trip_streets.get(purpose * size * size + c, TripAccess(distance: NO_TRIP, site: -1.0));
+    }
+
+    fn response_seconds(distance: number) -> number {
+        if distance == NO_TRIP { return -1.0; }
+        return RESPONSE_DISPATCH_SECONDS + distance * RESPONSE_TILE_SECONDS;
+    }
+
+    fn inspect_response(c: number) {
+        let doors = entrances(c);
+        let fire = response_trip(c, doors, TRIP_FIRE);
+        let police = response_trip(c, doors, TRIP_POLICE);
+        let ambulance = response_trip(c, doors, TRIP_AMBULANCE);
+        Game.insp_fire_station = fire.site;
+        Game.insp_fire_seconds = response_seconds(fire.distance);
+        Game.insp_police_station = police.site;
+        Game.insp_police_seconds = response_seconds(police.distance);
+        Game.insp_ambulance_station = ambulance.site;
+        Game.insp_ambulance_seconds = response_seconds(ambulance.distance);
+    }
+
+    fn response_time_label(seconds: number) -> String {
+        if seconds < 0.0 { return "—"; }
+        return floor((seconds + 59.0) / 60.0).fixed(0) + " min";
+    }
+
+    fn response_words(purpose: number) -> String {
+        var label = "Fire response";
+        var seconds = Game.insp_fire_seconds;
+        if purpose == TRIP_POLICE { label = "Police response"; seconds = Game.insp_police_seconds; }
+        if purpose == TRIP_AMBULANCE { label = "Ambulance response"; seconds = Game.insp_ambulance_seconds; }
+        if response_sources[purpose - TRIP_FIRE] == 0.0 { return label + " · No facility"; }
+        if seconds < 0.0 { return label + " · No road connection"; }
+        return label + " · " + response_time_label(seconds);
+    }
+
+    fn response_quality(doors: Map<number, number>, purpose: number) -> number {
+        if response_sources[purpose - TRIP_FIRE] == 0.0 { return 0.0; }
+        let seconds = response_seconds(best_trip(doors, purpose).distance);
+        if seconds < 0.0 { return 0.0; }
+        let minutes = seconds / 60.0;
+        return clamp((RESPONSE_FADE_MINUTES - minutes) / (RESPONSE_FADE_MINUTES - RESPONSE_FAST_MINUTES), 0.0, 1.0);
+    }
+
+    fn response_map_style(c: number, purpose: number, proposed: Map<number, number>, preview: bool) -> number {
+        var doors: Map<number, number> = [:];
+        if kind[c] != ROAD { doors = entrances(owner(c)); }
+        let current = response_trip(c, doors, purpose).distance;
         var faster = proposed.get(c, NO_TRIP);
-        if kind[c] != ROAD && proposed.length > 0.0 {
-            let doors = entrances(owner(c));
+        if kind[c] != ROAD && preview && proposed.length > 0.0 {
             for road in doors.keys() {
                 let step = commute_edge_time(doors[road], road) / WALK_TILE_SECONDS;
                 faster = min(faster, proposed.get(road, NO_TRIP) + step);
             }
         }
-        if Game.fire_preview > 0.0 && faster < current {
+        if preview && faster < current {
             Game.overlay_new += 1.0;
             return 3.0;
         }
         if current == NO_TRIP { return 2.0; }
-        if Game.fire_preview > 0.0 {
+        if preview {
             Game.overlay_existing += 1.0;
             return 1.0;
         }
-        if fire_seconds(current) <= FIRE_FAST_MINUTES * 60.0 { return 1.0; }
+        if response_seconds(current) <= RESPONSE_FAST_MINUTES * 60.0 { return 1.0; }
         return 3.0;
     }
 
@@ -5475,6 +5546,10 @@ script City {
         if recount_phase == RECOUNT_TRIPS {
             trace_trips(recount_cursor);
             recount_cursor += 1.0;
+            while recount_cursor >= TRIP_FIRE && recount_cursor < TRIP_TYPES
+                && response_sources[recount_cursor - TRIP_FIRE] == 0.0 {
+                recount_cursor += 1.0;
+            }
             if recount_cursor == TRIP_TYPES { recount_phase = RECOUNT_TOTALS; }
             return;
         }

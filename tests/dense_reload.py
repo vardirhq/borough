@@ -77,6 +77,14 @@ def fire_response_cell(x, z):
     return {(15, 13): "e0", (19, 13): "e0", (19, 7): "21"}.get((x, z), "00")
 
 
+def police_ambulance_cell(x, z):
+    if (x, z) == (15, 13):
+        return "d0"
+    if (x, z) == (19, 13):
+        return "b0"
+    return fire_response_cell(x, z)
+
+
 def neighborhood_cell(x, z):
     if z == 12 and 7 <= x <= 21 and x != 15:
         return "10"
@@ -175,6 +183,7 @@ def main():
         play_fixture(sindri, shots, "utility-priority", utility_priority_cell),
         play_fixture(sindri, shots, "neighborhood", neighborhood_cell),
         play_fixture(sindri, shots, "fire-response", fire_response_cell),
+        play_fixture(sindri, shots, "police-ambulance", police_ambulance_cell),
     ]
     return int(any(results))
 
