@@ -69,6 +69,14 @@ def expanded_cell(x, z):
     return "23" if (x + z) % 4 == 1 else "22"
 
 
+def fire_response_cell(x, z):
+    if z in (8, 12) and 4 <= x <= 21:
+        return "10"
+    if x == 4 and 9 <= z <= 11:
+        return "10"
+    return {(15, 13): "e0", (19, 13): "e0", (19, 7): "21"}.get((x, z), "00")
+
+
 def neighborhood_cell(x, z):
     if z == 12 and 7 <= x <= 21 and x != 15:
         return "10"
@@ -166,6 +174,7 @@ def main():
         play_fixture(sindri, shots, "legacy-launcher", education_cell, entry="menu.scene"),
         play_fixture(sindri, shots, "utility-priority", utility_priority_cell),
         play_fixture(sindri, shots, "neighborhood", neighborhood_cell),
+        play_fixture(sindri, shots, "fire-response", fire_response_cell),
     ]
     return int(any(results))
 

@@ -125,7 +125,7 @@ script Hud {
         show("map-panel", Game.map_menu > 0.0 && !quiet);
         let showing_preview = Game.overlay_new > 0.0 || Game.overlay_existing > 0.0;
         let zoning_preview = Game.plan_direct + Game.plan_second_row + Game.plan_roadless > 0.0;
-        let map_status = Game.overlay > 0.0 || showing_preview || zoning_preview || Game.utility_preview > 0.0;
+        let map_status = Game.overlay > 0.0 || showing_preview || zoning_preview || Game.utility_preview > 0.0 || Game.fire_preview > 0.0;
         show("map-status", map_status && Game.dialog == 0.0 && Game.report == 0.0);
         let labels = ["Off", "Road", "Power", "Water", "Health", "School", "Police", "Fire", "Green", "Pollution", "Growth"];
         var legend = labels[Game.overlay] + " · Green covered · Red missing";
@@ -135,6 +135,7 @@ script Hud {
         if Game.overlay == 3.0 {
             legend = utility_legend("Water", Game.water_delivered, Game.water_demand, Game.water_capacity);
         }
+        if Game.overlay == MAP_FIRE { legend = "Fire · Green ≤4 min · Blue slower · Red no route"; }
         if Game.overlay == MAP_POLLUTION { legend = "Wind blows east ↘ · Red shows smoke reach"; }
         if Game.overlay == MAP_GROWTH { legend = "Growth · Green ready · Red waiting"; }
         if showing_preview { legend = "Coverage · Green existing · Blue new"; }
@@ -147,6 +148,8 @@ script Hud {
             if Game.utility_preview_connected > 0.0 { legend += " · Blue new road connections"; }
             else { legend += " · Needs a road within 2 tiles"; }
         }
+        if Game.fire_preview == 1.0 { legend = "Fire station · Needs an adjacent road"; }
+        if Game.fire_preview == 2.0 { legend = "Fire · Blue faster · Green existing · Red no route"; }
         if zoning_preview { legend = "Green direct · Blue second row · Pin needs road"; }
         text("map-status-text", legend);
         let map_ids = ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school", "map-police", "map-fire", "map-green", "map-pollution", "map-growth"];
@@ -253,7 +256,8 @@ script Hud {
         show("insp-household", household);
         show("insp-resident", resident);
         let k = Game.insp_kind;
-        show("insp-coverage", k >= 2.0 && k <= 4.0);
+        let fire_card = Game.overlay == MAP_FIRE && k > 0.0 && k != 7.0 && k != 8.0 && k != 14.0 && k != 19.0;
+        show("insp-coverage", (k >= 2.0 && k <= 4.0) || fire_card);
         mark("insp-dot", "road", k == 1.0);
         mark("insp-dot", "homes", k == 2.0);
         mark("insp-dot", "shops", k == 3.0);
