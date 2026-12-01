@@ -39,11 +39,12 @@ here in its own pull request.
   multiplies them by the material's colour. Keep them soft: the engine does
   not mipmap model textures, so busy detail shimmers. Their PNGs use stored
   deflate blocks so the committed models stay byte-identical everywhere.
-- `assets/borough.scene` is the game; `review.scene` shows every model;
+- `assets/menu.scene` is the title menu, `assets/borough.scene` hosts 48×48 regions,
+  and `assets/classic.scene` hosts the original 24×24 town. `review.scene` shows every model;
   `stress.scene` is the land built up at its densest.
 - `tools/buildings.py` generates every model and its prefab;
   `tools/scene.py` generates the scenes. **Never edit generated files by
-  hand**: models, prefabs, `catalogue.json` and the three scenes.
+  hand**: models, prefabs, `catalogue.json` and the generated scenes.
 - `tests/test_buildings.py` holds the generator's contract;
   `tests/play/*.steps` are headless play runs with `expect:` checks, run by
   `tests/play.sh`.
@@ -98,7 +99,11 @@ shows or hides whole elements (`World.set_active`).
 
 ## Saves
 
-The borough is saved under `borough.*` keys. `borough.land.v2` contains a
+The original borough uses `borough.*` keys. The larger regions use independent
+`borough.valley.*`, `borough.coast.*`, and `borough.lakes.*` keys. The launcher
+remembers the last region under `borough.selected_world`. Within each region,
+`land.v2` encodes the complete map for its fixed dimensions. Larger regions
+use three base-36 job-address digits and a larger school-address field. `borough.land.v2` contains a
 version character, the two-character kind/size record for each cell, and one
 footprint character per cell. The original `borough.land` is retained as a
 recovery copy and is read when no versioned save exists. New saves validate

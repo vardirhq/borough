@@ -28,6 +28,10 @@ script Sky {
         this.environment.background.r = mix(0.13, mix(0.62, 0.95, golden), day);
         this.environment.background.g = mix(0.17, mix(0.8, 0.68, golden), day);
         this.environment.background.b = mix(0.3, mix(0.92, 0.55, golden), day);
+        // Keep atmosphere close to the ground and clear at region zoom.
+        let fog_offset = max(0.0, Game.camera_distance - 34.0) * 1.5;
+        this.environment.fog.start = 40.0 + fog_offset;
+        this.environment.fog.distance = 70.0 + fog_offset;
         this.environment.fog.color.r = this.environment.background.r;
         this.environment.fog.color.g = this.environment.background.g;
         this.environment.fog.color.b = this.environment.background.b;

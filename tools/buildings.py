@@ -101,6 +101,8 @@ MATERIALS = {
     "water": Material("#4f9fd1", 0.15, 0.1),
     "water-deep": Material("#3b84b8", 0.15, 0.1),
     "sand": Material("#e8d9a8", 0.95),
+    "ridge-stone": Material("#7d817d", 0.95),
+    "ridge-face": Material("#9b9b8d", 0.96),
     "forest-floor": Material("#679f52", 0.95),
     "tree-dark": Material("#3f7a3e", 0.95),
     "car-red": Material("#d6453d", 0.35, 0.2),
@@ -863,6 +865,17 @@ def car(mesh, colour, offset=(0, 0, 0), rotate=False, body="compact"):
                           rotation=(90, 0, 0) if rotate else (0, 0, 90))
 
 
+def ridge(mesh, variant):
+    """Low granite outcrops, with two silhouettes across a ridge."""
+    mesh.cone("ridge-stone", (-0.045, 0.25, 0.025), 0.41, 0.50, segments=6)
+    if variant == 1:
+        mesh.cone("ridge-face", (0.14, 0.20, -0.15), 0.25, 0.40, segments=5)
+        mesh.cone("ridge-stone", (-0.19, 0.14, -0.16), 0.20, 0.28, segments=5)
+    else:
+        mesh.cone("ridge-face", (-0.08, 0.32, 0.10), 0.29, 0.64, segments=6)
+        mesh.cone("ridge-stone", (0.23, 0.17, 0.01), 0.20, 0.34, segments=5)
+
+
 def ground(mesh, size):
     """The borough's land: a slab of grass `size` cells across, soil beneath."""
     mesh.box("grass", (0, -0.02, 0), (size, 0.04, size))
@@ -1040,6 +1053,8 @@ def catalogue():
         items.append((f"woods-{variant}", "land", lambda m, v=variant: woods(m, rng_for(f"woods-{v}"))))
     for mask in range(16):
         items.append((f"water-{mask}", "land", lambda m, k=mask: water(m, k)))
+    for variant in (1, 2):
+        items.append((f"ridge-{variant}", "land", lambda m, v=variant: ridge(m, v)))
     for colour, body in (("red", "compact"), ("blue", "compact"), ("yellow", "compact"),
                          ("white", "van"), ("green", "wagon"), ("charcoal", "pickup"), ("teal", "coupe")):
         items.append((f"car-{colour}", "ui", lambda m, c=colour, b=body: car(m, f"car-{c}", body=b)))

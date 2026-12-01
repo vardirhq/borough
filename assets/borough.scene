@@ -128,7 +128,7 @@
           "projection": "perspective",
           "vertical_fov_degrees": 32.0,
           "near": 0.5,
-          "far": 120.0
+          "far": 400.0
         },
         "sindri.script": {
           "source": "scripts/camera.decay",
@@ -155,9 +155,9 @@
           1
         ],
         "scale": [
+          2,
           1,
-          1,
-          1
+          2
         ]
       },
       "components": {
@@ -287,6 +287,8 @@
             "water_13": "prefabs/water-13.prefab",
             "water_14": "prefabs/water-14.prefab",
             "water_15": "prefabs/water-15.prefab",
+            "ridge_1": "prefabs/ridge-1.prefab",
+            "ridge_2": "prefabs/ridge-2.prefab",
             "car_red": "prefabs/car-red.prefab",
             "car_blue": "prefabs/car-blue.prefab",
             "car_yellow": "prefabs/car-yellow.prefab",
@@ -342,9 +344,9 @@
           1
         ],
         "scale": [
+          2,
           1,
-          1,
-          1
+          2
         ]
       },
       "components": {
@@ -371,9 +373,9 @@
           1
         ],
         "scale": [
+          2,
           1,
-          1,
-          1
+          2
         ]
       },
       "components": {
@@ -400,9 +402,9 @@
           1
         ],
         "scale": [
+          2,
           1,
-          1,
-          1
+          2
         ]
       },
       "components": {
@@ -6720,6 +6722,65 @@
       "parent": "map-growth"
     },
     {
+      "id": "map-regions",
+      "name": "map-regions",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Regions"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row-extra"
+    },
+    {
+      "id": "map-regions-label",
+      "name": "map-regions-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Regions",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-regions"
+    },
+    {
       "id": "actions",
       "name": "actions",
       "components": {
@@ -8187,6 +8248,637 @@
         }
       },
       "parent": "dialog-button"
+    },
+    {
+      "id": "regions",
+      "name": "regions",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 550,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "scrim"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "regions-card",
+      "name": "regions-card",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 560,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-card",
+            "card"
+          ]
+        }
+      },
+      "parent": "regions"
+    },
+    {
+      "id": "regions-header",
+      "name": "regions-header",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-head"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-title",
+      "name": "regions-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Regions",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-title"
+          ]
+        }
+      },
+      "parent": "regions-header"
+    },
+    {
+      "id": "regions-spacer",
+      "name": "regions-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 580,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "regions-header"
+    },
+    {
+      "id": "regions-close",
+      "name": "regions-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close regions"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "regions-header"
+    },
+    {
+      "id": "regions-valley",
+      "name": "regions-valley",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "River Valley"
+        },
+        "weave.style": {
+          "classes": [
+            "region-option"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-valley-title",
+      "name": "regions-valley-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "River Valley",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-valley"
+    },
+    {
+      "id": "regions-valley-detail",
+      "name": "regions-valley-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Meandering river and wooded ridges",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-detail"
+          ]
+        }
+      },
+      "parent": "regions-valley"
+    },
+    {
+      "id": "regions-coast",
+      "name": "regions-coast",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Coastal Inlets"
+        },
+        "weave.style": {
+          "classes": [
+            "region-option"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-coast-title",
+      "name": "regions-coast-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Coastal Inlets",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-coast"
+    },
+    {
+      "id": "regions-coast-detail",
+      "name": "regions-coast-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Bays, headlands and an offshore island",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-detail"
+          ]
+        }
+      },
+      "parent": "regions-coast"
+    },
+    {
+      "id": "regions-lakes",
+      "name": "regions-lakes",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Lake Country"
+        },
+        "weave.style": {
+          "classes": [
+            "region-option"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-lakes-title",
+      "name": "regions-lakes-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Lake Country",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-lakes"
+    },
+    {
+      "id": "regions-lakes-detail",
+      "name": "regions-lakes-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Inland lakes and forest clearings",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-detail"
+          ]
+        }
+      },
+      "parent": "regions-lakes"
+    },
+    {
+      "id": "regions-original",
+      "name": "regions-original",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Original Borough"
+        },
+        "weave.style": {
+          "classes": [
+            "region-option"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-original-title",
+      "name": "regions-original-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Original Borough",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-original"
+    },
+    {
+      "id": "regions-original-detail",
+      "name": "regions-original-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "24\u00d724 \u00b7 The original town map",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-detail"
+          ]
+        }
+      },
+      "parent": "regions-original"
+    },
+    {
+      "id": "regions-overview",
+      "name": "regions-overview",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Zoom out"
+        },
+        "weave.style": {
+          "classes": [
+            "region-overview"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-overview-label",
+      "name": "regions-overview-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Zoom to overview",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-overview"
+    },
+    {
+      "id": "regions-home",
+      "name": "regions-home",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Return to title"
+        },
+        "weave.style": {
+          "classes": [
+            "region-overview"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-home-label",
+      "name": "regions-home-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Title menu",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-home"
     }
   ]
 }

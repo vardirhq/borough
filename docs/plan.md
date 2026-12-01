@@ -203,6 +203,20 @@ Build opens the tool dock, Done returns to browsing, and the map has its own
 button. A waiting plan puts Build and Cancel where the dock normally sits. The
 layout follows the viewport as the phone rotates or the browser window changes.
 
+## Regions and title menu
+
+Borough opens on a title menu. Continue returns to the last played town.
+Each region has its own save. In a city, choose **Map → Regions** or press
+Escape from the idle city view to switch regions, zoom to the overview, or
+return to the title menu. V also opens the overview directly.
+
+The three larger regions measure 48 × 48 tiles. River Valley has a winding
+river with an inland source, Coastal Inlets has bays and an offshore island,
+and Lake Country has several inland lakes. Each map uses a saved seed for
+the shape of its water, forest boundaries, and rocky ridges. Every new region opens in a
+summer clearing. Water and rocky ridges constrain construction. Original
+Borough keeps the 24 × 24 map and the existing town's save.
+
 ## What it proves in Sindri
 
 Borough is an external project, not one of the engine's showcases, but it

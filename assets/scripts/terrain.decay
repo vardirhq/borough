@@ -1,0 +1,72 @@
+// Region profiles use low-frequency contours for features that are several
+// blocks wide. The seed changes coastline, river bends and forest edges.
+shared const ORIGINAL_SIZE: number = 24.0;
+shared const REGION_SIZE: number = 48.0;
+shared const REGION_ORIGINAL: number = 0.0;
+shared const REGION_VALLEY: number = 1.0;
+shared const REGION_COAST: number = 2.0;
+shared const REGION_LAKES: number = 3.0;
+shared const TERRAIN_WOODS: number = 7.0;
+shared const TERRAIN_WATER: number = 8.0;
+shared const TERRAIN_RIDGE: number = 19.0;
+
+shared fn region_name(region: number) -> String {
+    if region == REGION_VALLEY { return "River Valley"; }
+    if region == REGION_COAST { return "Coastal Inlets"; }
+    if region == REGION_LAKES { return "Lake Country"; }
+    return "Original Borough";
+}
+
+shared fn region_save_prefix(region: number) -> String {
+    if region == REGION_VALLEY { return "borough.valley."; }
+    if region == REGION_COAST { return "borough.coast."; }
+    if region == REGION_LAKES { return "borough.lakes."; }
+    return "borough.";
+}
+
+// Sindri's random stream is repeatable. Mix in when the player chooses
+// the region so ordinary new towns can have different terrain seeds.
+shared fn prepare_region_seed(region: number, variation: number) {
+    if region == REGION_ORIGINAL { return; }
+    let key = region_save_prefix(region) + "seed";
+    if !Save.has(key) {
+        let input = abs(floor(variation)) % 99991.0;
+        Save.set_number(key, 1.0 + registry_mix(input + region * 7919.0, 37.0));
+    }
+}
+
+shared fn terrain_basin(x: number, z: number, rx: number, rz: number) -> number {
+    return x * x / (rx * rx) + z * z / (rz * rz);
+}
+
+shared fn region_terrain(region: number, seed: number, x: number, z: number) -> number {
+    let phase = (seed % 173.0) * 0.041;
+    let drift = sin(seed * 0.41) * 2.0;
+    let ripple = 0.09 * sin(x * 0.71 + z * 0.39 + phase) + 0.06 * cos(z * 0.88 - x * 0.32);
+    // Every world starts with room for a town and nearby natural features.
+    if abs(x - 23.5) <= 5.5 && abs(z - 23.5) <= 5.5 { return 0.0; }
+
+    if region == REGION_VALLEY {
+        let center = 34.0 + 3.0 * sin(x * 0.19 + phase) + drift;
+        let width = 1.65 + 0.60 * sin(x * 0.15 + phase * 2.0);
+        if x >= 6.0 && abs(z - center) <= width { return TERRAIN_WATER; }
+        if terrain_basin(x - 9.0, z - center, 6.0, 4.6) < 1.0 + ripple { return TERRAIN_WATER; }
+        if terrain_basin(x - 36.0 + drift, z - 8.0, 8.0, 5.5) < 0.60 + ripple { return TERRAIN_RIDGE; }
+    } else if region == REGION_COAST {
+        let shore = 34.0 + 4.2 * sin(z * 0.16 + phase) + 2.0 * cos(z * 0.39 - phase) + drift;
+        let island = terrain_basin(x - 43.0, z - 10.5 - drift, 2.4, 4.0) < 1.0 + ripple;
+        let inlet = terrain_basin(x - 36.0, z - 30.5 + drift, 9.3, 4.5) < 1.0 + ripple;
+        if (x >= shore || inlet) && !island { return TERRAIN_WATER; }
+        if terrain_basin(x - 10.0 - drift, z - 8.0, 7.5, 6.5) < 0.69 + ripple { return TERRAIN_RIDGE; }
+    } else {
+        if terrain_basin(x - 9.5 - drift, z - 13.0, 7.1, 5.2) < 1.0 + ripple { return TERRAIN_WATER; }
+        if terrain_basin(x - 36.5 + drift, z - 32.0, 8.2, 6.5) < 1.0 + ripple { return TERRAIN_WATER; }
+        if terrain_basin(x - 12.0, z - 39.0 - drift, 5.5, 4.6) < 1.0 + ripple { return TERRAIN_WATER; }
+        if terrain_basin(x - 37.0, z - 9.0 - drift, 8.0, 5.5) < 0.74 + ripple { return TERRAIN_RIDGE; }
+    }
+
+    let woods = sin(x * 0.23 + phase) + cos(z * 0.26 - phase)
+        + 0.63 * sin((x + z) * 0.31 + phase * 2.0) + 0.20 * sin(x * 1.44 + z * 0.83);
+    if woods > 1.05 { return TERRAIN_WOODS; }
+    return 0.0;
+}

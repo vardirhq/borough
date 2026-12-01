@@ -11,7 +11,9 @@ failed=0
 for file in "$here"/tests/play/*.steps; do
   name="$(basename "$file" .steps)"
   steps="$(sed 's/#.*//' "$file" | tr '\n' ' ')"
-  if "$sindri" play run "$here" --steps "$steps" --track camera --size 1280x720 \
+  scene=(--scene classic.scene)
+  if [[ "$name" == regions ]]; then scene=(); fi
+  if "$sindri" play run "$here" "${scene[@]}" --steps "$steps" --track camera --size 1280x720 \
        --shots "$shots/$name" --format json >"$shots/$name.json"; then
     echo "pass $name"
   else

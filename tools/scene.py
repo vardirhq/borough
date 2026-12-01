@@ -74,13 +74,13 @@ def sun(sky=False):
     }
 
 
-def camera(distance=26.0, script=True, target=(0.0, 0.0), yaw=45, pitch=55):
+def camera(distance=26.0, script=True, target=(0.0, 0.0), yaw=45, pitch=55, far=120.0):
     yaw, pitch = math.radians(yaw), math.radians(pitch)
     level = math.cos(pitch) * distance
     position = (target[0] + math.sin(yaw) * level, math.sin(pitch) * distance,
                 target[1] + math.cos(yaw) * level)
     components = {"sindri.camera": {"projection": "perspective", "vertical_fov_degrees": 32.0,
-                                    "near": 0.5, "far": 120.0}}
+                                    "near": 0.5, "far": far}}
     if script:
         components["sindri.script"] = {"source": "scripts/camera.decay", "script": "CityCamera",
                                        "properties": {"distance": distance}}
@@ -126,22 +126,53 @@ def field(name):
     return name.replace("-", "_")
 
 
-def game_scene(catalogue):
+def game_scene(catalogue, classic=False):
     props = {field(item["name"]): item["prefab"] for item in catalogue["items"]
              if item["kind"] in ("buildings", "roads", "lots", "ui", "land", "large", "street", "construction", "seasonal")
              and not item["name"].startswith("ground")}
+    if classic:
+        props["classic"] = True
     entities = [
         environment(sky=True),
         sun(sky=True),
-        camera(),
+        camera(far=120.0 if classic else 400.0),
         model("ground", "models/land/ground.glb", name="Ground"),
         {"id": "city", "name": "City", "components": {"sindri.script": {
             "source": "scripts/city.decay", "script": "City", "properties": props}}},
     ]
     entities += [model(item["name"], item["model"]) | {"disabled": True}
                  for item in catalogue["items"] if item["name"].startswith("ground-")]
+    if not classic:
+        for entity in entities:
+            if entity["id"] == "ground" or entity["id"].startswith("ground-"):
+                entity["transform_3d"]["scale"] = [2, 1, 2]
     entities += ui.hud()
-    return scene("Borough", entities)
+    return scene("Original Borough" if classic else "Borough", entities)
+
+
+def menu_scene():
+    """A quiet town and lakeshore behind the title controls."""
+    entities = [environment(), sun(), camera(distance=23.0, script=False, target=(0, 0.2)),
+                model("ground", "models/land/ground.glb")]
+    for x in range(-2, 10):
+        entities.append(model(f"street-{x + 2}", "models/roads/road-10.glb", (x + 0.5, 0, -1.5)))
+    for i, (x, z, asset) in enumerate((
+            (3.5, -2.5, "buildings/homes-1-3"), (4.5, -2.5, "buildings/shops-1-3"),
+            (5.5, -2.5, "buildings/homes-2-3"), (6.5, -2.5, "buildings/homes-1-4"),
+            (3.5, -0.5, "buildings/park"), (5.5, -0.5, "buildings/homes-2-4"),
+            (7.5, -0.5, "buildings/school-alt"), (-5.5, -4.5, "land/ridge-2"),
+            (-6.5, -3.5, "land/ridge-1"), (-7.5, -3.5, "land/ridge-2"),
+            (5.5, -4.5, "land/woods-1"), (6.5, -4.5, "land/woods-2"),
+            (-4.5, 4.5, "land/woods-1"), (-5.5, 5.5, "land/woods-2"),
+            (-7.5, 3.5, "land/woods-1"), (7.5, 2.5, "land/woods-2"))):
+        entities.append(model(f"scenery-{i}", f"models/{asset}.glb", (x, 0, z)))
+    pond = {(x, z) for x in range(-8, -2) for z in range(-1, 4)
+            if (x + 5.5) ** 2 / 8 + (z - 1) ** 2 / 5 < 1}
+    for x, z in sorted(pond):
+        mask = sum(bit for dx, dz, bit in ((0, -1, 1), (1, 0, 2), (0, 1, 4), (-1, 0, 8))
+                   if (x + dx, z + dz) in pond)
+        entities.append(model(f"pond-{x + 8}-{z + 1}", f"models/land/water-{mask}.glb", (x + 0.5, 0, z + 0.5)))
+    return scene("Borough Menu", entities + ui.launcher())
 
 
 def review_scene(catalogue):
@@ -216,7 +247,9 @@ def write(path, document):
 
 def main():
     catalogue = json.loads((ASSETS / "catalogue.json").read_text())
+    write(ASSETS / "menu.scene", menu_scene())
     write(ASSETS / "borough.scene", game_scene(catalogue))
+    write(ASSETS / "classic.scene", game_scene(catalogue, classic=True))
     write(ASSETS / "review.scene", review_scene(catalogue))
     write(ASSETS / "stress.scene", stress_scene(catalogue))
     print("wrote borough.scene, review.scene, stress.scene")

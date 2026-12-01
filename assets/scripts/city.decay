@@ -6,10 +6,9 @@
 // borough levels up as it grows (each level opens new buildings and brings
 // a grant), and one suggested goal at a time pays a small reward.
 //
-// The land is a SIZE x SIZE grid. Each cell has a kind (below), a level (0
+// The land is a size x size grid. Each cell has a kind (below), a level (0
 // for an empty lot, 1 to 3 for a building's size) and a look variant.
 
-const SIZE: number = 24.0;
 shared const DAY_SECONDS: number = 86400.0;
 const MORNING_SECONDS: number = 25920.0;
 const BUILD_SPEED: number = 30.0;
@@ -37,6 +36,7 @@ const PEDESTRIAN_LIMIT: number = 24.0;
 const WALKER_STYLES: number = 6.0;
 const BUILDING_STYLES: number = 4.0;
 const WALK_SCAN_BATCH: number = 48.0;
+const WALK_ROSTER_PAGE: number = 512.0;
 const WALK_LOOKAHEAD: number = 180.0;
 const WALK_MAX_SECONDS: number = 14000.0;
 const WALK_ROUTE_BUDGET: number = 4.0;
@@ -47,7 +47,6 @@ const FOUNDATION_SECONDS: number = 16.5;
 const CONSTRUCTION_SECONDS: number = 40.5;
 const AUTO_LOT_SIZE: number = 4.0;
 const MOST: number = 100.0;    // an 8 x 8 plan plus complete neighboring footprints
-const LINE_MOST: number = 24.0;
 
 // Kinds of cell. Saved as one character each, so they may go past 9.
 const EMPTY: number = 0.0;
@@ -57,8 +56,8 @@ const SHOPS: number = 3.0;
 const WORKS: number = 4.0;
 const PARK: number = 5.0;
 const POWER: number = 6.0;     // a coal power plant
-const TREES: number = 7.0;     // a copse: building over it clears it
-const WATER: number = 8.0;     // the lake: nothing is built on it
+const TREES: number = TERRAIN_WOODS;     // a copse: building over it clears it
+const WATER: number = TERRAIN_WATER;     // the lake: nothing is built on it
 const WIND: number = 9.0;
 const TOWER: number = 10.0;    // a water tower
 const CLINIC: number = 11.0;
@@ -68,6 +67,7 @@ const FIRE: number = 14.0;
 const PLAYGROUND: number = 15.0;
 const PLAZA: number = 16.0;
 const HOSPITAL: number = 18.0;
+const RIDGE: number = TERRAIN_RIDGE;
 const TREE: number = 17.0;     // one planted tree
 
 // Tools: what a press on the land does. A tool past CLEAR builds the kind
@@ -128,7 +128,9 @@ const MARK_WAIT: number = 3.0;
 const MARK_SMOKE: number = 4.0;
 
 const SAVE_KEY: String = "borough.land";
+const REGION_CHUNK: number = 144.0;
 const KIND_CHARS: String = "0123456789abcdefghijklmnopqrstuvwxyz";
+const GENERATE_TERRAIN: number = 5.0;
 const RESTORE_MODELS: number = 1.0;
 const RECOUNT_COVERAGE: number = 2.0;
 const RECOUNT_UTILITIES: number = 3.0;
@@ -160,6 +162,12 @@ shared fn clock_text(seconds: number) -> String {
 }
 
 state Game {
+    var world_region: number = 0.0;
+    var world_size: number = 24.0;
+    var world_seed: number = 0.0;
+    var ridges: number = 0.0;
+    var region_panel: number = 0.0;
+    var region_overview: number = 0.0;
     var money: number = 600.0;
     var tax_income: number = 0.0;
     var expenses: number = 0.0;
@@ -336,6 +344,9 @@ state Game {
 }
 
 script City {
+    @export let classic: bool = false;
+    @export let ridge_1: Prefab;
+    @export let ridge_2: Prefab;
     @export let map_covered: Prefab;
     @export let map_new: Prefab;
     @export let hospital_square: Prefab;
@@ -487,6 +498,8 @@ script City {
     var zoning_prefabs: List<Prefab> = [];
     var walker_left_prefabs: List<Prefab> = [];
     var walker_right_prefabs: List<Prefab> = [];
+    var size: number = ORIGINAL_SIZE;
+    var save_prefix: String = "borough.";
     var kind: List<number> = [];
     var level: List<number> = [];
     var variant: List<number> = [];
@@ -553,6 +566,13 @@ script City {
     var seasons_button: Entity = null;
     var seasonal_ground: List<Entity> = [];
     var rendered_season: number = -1.0;
+    var seasonal_models: List<number> = [];
+    var seasonal_cursor: number = 0.0;
+    var region_open: Entity = null;
+    var region_close: Entity = null;
+    var region_view: Entity = null;
+    var region_home: Entity = null;
+    var region_buttons: List<Entity> = [];
     var build_button: Entity = null;
     var lot_size_button: Entity = null;
     var cancel_button: Entity = null;
@@ -625,8 +645,11 @@ script City {
     var school_promotions: Map<number, number> = [:];
     var school_places: number = 0.0;
     var school_students: number = 0.0;
-    var walk_roster: List<WalkResident> = [];
-    var walk_people: List<WalkResident> = [];
+    var walk_roster: List<List<WalkResident>> = [];
+    var walk_roster_tail: List<WalkResident> = [];
+    var walk_roster_count: number = 0.0;
+    var walk_people: List<List<WalkResident>> = [];
+    var walk_people_count: number = 0.0;
     var walk_public_places: Map<number, List<number>> = [:];
     var walk_neighbor_homes: Map<number, List<number>> = [:];
     var walk_routes: Map<number, WalkRoute> = [:];
@@ -650,6 +673,27 @@ script City {
     var batching: bool = false;
 
     fn start() {
+        Game.world_region = REGION_ORIGINAL;
+        if !this.classic {
+            let selected = Save.number("borough.selected_world", -1.0);
+            if selected == REGION_ORIGINAL || (selected < 0.0 && Save.has(SAVE_KEY)) {
+                Scene.go("classic.scene");
+                return;
+            }
+            Game.world_region = clamp(floor(selected), REGION_VALLEY, REGION_LAKES);
+            size = REGION_SIZE;
+        }
+        save_prefix = region_save_prefix(Game.world_region);
+        Game.world_size = size;
+        Game.world_seed = city_number("borough.seed", 0.0);
+        Game.cursor_x = size / 2.0;
+        Game.cursor_z = size / 2.0;
+        Game.map_menu = 0.0;
+        Game.overlay = 0.0;
+        Game.region_panel = 0.0;
+        Game.region_overview = 0.0;
+        Game.restored = 0.0;
+        Game.ridges = 0.0;
         zoning_prefabs = [
             this.homes_1_1, this.homes_1_2, this.homes_1_3, this.homes_1_4,
             this.homes_2_1, this.homes_2_2, this.homes_2_3, this.homes_2_4,
@@ -663,7 +707,7 @@ script City {
         ];
         walker_left_prefabs = [this.walker_left, this.walker_left_2, this.walker_left_3, this.walker_left_4, this.walker_left_5, this.walker_left_6];
         walker_right_prefabs = [this.walker_right, this.walker_right_2, this.walker_right_3, this.walker_right_4, this.walker_right_5, this.walker_right_6];
-        for c in 0..(SIZE * SIZE) {
+        for c in 0..(size * size) {
             kind.push(EMPTY);
             level.push(0.0);
             variant.push(1.0);
@@ -671,7 +715,7 @@ script City {
             map_styles.push(0.0);
             cover.push(0.0);
         }
-        for k in 0..19 { counts.push(0.0); }
+        for k in 0..20 { counts.push(0.0); }
         marker = World.spawn(this.cursor);
         handle_start = World.spawn(this.handle);
         handle_end = World.spawn(this.handle);
@@ -697,6 +741,13 @@ script City {
             menu_buttons.push(World.find(name));
         }
         map_button = World.find("menu-map");
+        region_open = World.find("map-regions");
+        region_close = World.find("regions-close");
+        region_view = World.find("regions-overview");
+        region_home = World.find("regions-home");
+        for name in ["regions-original", "regions-valley", "regions-coast", "regions-lakes"] {
+            region_buttons.push(World.find(name));
+        }
         for name in ["map-off", "map-road", "map-power", "map-water", "map-health", "map-school", "map-police", "map-fire", "map-green", "map-pollution", "map-growth"] {
             map_buttons.push(World.find(name));
         }
@@ -717,10 +768,10 @@ script City {
         report_close = World.find("report-close");
         pedestrians_button = World.find("pedestrians-toggle");
         seasons_button = World.find("seasons-toggle");
-        Game.seasons_enabled = Save.number("borough.seasons", 1.0);
+        Game.seasons_enabled = city_number("borough.seasons", 1.0);
         seasonal_ground = [World.find("ground-spring"), World.find("Ground"),
             World.find("ground-autumn"), World.find("ground-winter")];
-        Game.pedestrians_enabled = Save.number("borough.pedestrians", 1.0);
+        Game.pedestrians_enabled = city_number("borough.pedestrians", 1.0);
         build_button = World.find("plan-build");
         lot_size_button = World.find("lot-size");
         cancel_button = World.find("plan-cancel");
@@ -731,6 +782,7 @@ script City {
         Game.speed = BUILD_SPEED;
         Game.year = 1.0;
         Game.month = 1.0;
+        if !this.classic { Game.month = 6.0; }
         Game.day = 1.0;
         Game.second_of_day = MORNING_SECONDS;
         Game.tool = TOOL_ROAD;
@@ -790,6 +842,17 @@ script City {
             return;
         } else {
             sync_season();
+            if !this.classic {
+                if Game.world_seed <= 0.0 && !save_locked {
+                    Game.world_seed = Random.int(1.0, 99999.0);
+                    store_number("borough.seed", Game.world_seed);
+                }
+                chunked_recount = true;
+                recount_phase = GENERATE_TERRAIN;
+                save_pending = !save_locked;
+                tell("Preparing " + region_name(Game.world_region) + "…", MOOD_FINE);
+                return;
+            }
             make_land();
             if save_locked { tell("Saved city needs repair. Changes will not be saved.", MOOD_DANGER); }
             else if Game.tool == TOOL_LOOK { tell("Tap Build to lay your first road.", MOOD_FINE); }
@@ -804,6 +867,7 @@ script City {
             continue_recount();
             return;
         }
+        if handle_region_controls() { return; }
         handle_buttons();
         if recount_phase > 0.0 { return; }
         if Game.dialog > 0.0 {
@@ -824,6 +888,7 @@ script City {
         update_registry();
         if checkpoint_clock >= CHECKPOINT_SECONDS || (Game.dialog > 0.0 && land_dirty) { checkpoint(); }
         sync_season();
+        update_seasonal_models();
         if Game.planned > 0.0 && Game.money != preview_money { tell_plan(); }
         if map_dirty { update_map(); }
         show_cursor();
@@ -878,11 +943,11 @@ script City {
         if report_close != null && Ui.is_pressed(report_close) { Game.report = 0.0; }
         if Game.report > 0.0 && pedestrians_button != null && Ui.is_pressed(pedestrians_button) {
             Game.pedestrians_enabled = 1.0 - Game.pedestrians_enabled;
-            Save.set_number("borough.pedestrians", Game.pedestrians_enabled);
+            store_number("borough.pedestrians", Game.pedestrians_enabled);
         }
         if Game.report > 0.0 && seasons_button != null && Ui.is_pressed(seasons_button) {
             Game.seasons_enabled = 1.0 - Game.seasons_enabled;
-            Save.set_number("borough.seasons", Game.seasons_enabled);
+            store_number("borough.seasons", Game.seasons_enabled);
         }
         if lot_size_button != null && Ui.is_pressed(lot_size_button) { cycle_lot_size(); }
         if build_button != null && Ui.is_pressed(build_button) { confirm_plan(); }
@@ -911,8 +976,8 @@ script City {
             if Input.Keyboard.just_pressed("ArrowUp") { Game.cursor_z -= 1.0; }
             if Input.Keyboard.just_pressed("ArrowDown") { Game.cursor_z += 1.0; }
         }
-        Game.cursor_x = clamp(Game.cursor_x, 0.0, SIZE - 1.0);
-        Game.cursor_z = clamp(Game.cursor_z, 0.0, SIZE - 1.0);
+        Game.cursor_x = clamp(Game.cursor_x, 0.0, size - 1.0);
+        Game.cursor_z = clamp(Game.cursor_z, 0.0, size - 1.0);
         if Game.registry_card == 0.0 && (Input.Keyboard.just_pressed("Enter") || Input.Keyboard.just_pressed("Space")) {
             if Game.planned > 0.0 {
                 confirm_plan();
@@ -931,7 +996,13 @@ script City {
             if Game.registry_card > 0.0 { close_registry(); }
             else if Game.resident_card > 0.0 { close_resident(); }
             else if Game.planned > 0.0 { cancel_paint(); }
-            else { Game.inspected = -1.0; Game.menu = MENU_NONE; map_dirty = true; }
+            else if Game.inspected >= 0.0 || Game.menu != MENU_NONE || Game.map_menu > 0.0 || Game.report > 0.0 {
+                Game.inspected = -1.0;
+                Game.menu = MENU_NONE;
+                Game.map_menu = 0.0;
+                Game.report = 0.0;
+                map_dirty = true;
+            } else { Game.region_panel = 1.0; }
         }
         if Input.Keyboard.just_pressed("B") { cycle_lot_size(); }
         if Input.Keyboard.just_pressed("F") { cycle_running_speed(); }
@@ -941,12 +1012,54 @@ script City {
         // Opens the scene again from the save, as starting the game does.
         if Input.Keyboard.just_pressed("L") {
             checkpoint();
-            Scene.restart("borough.scene");
+            if this.classic { Scene.restart("classic.scene"); }
+            else { Scene.restart("borough.scene"); }
         }
     }
 
     // Picks a tool. Look, Road and Clear close any open tray; a tool from a
     // tray keeps its tray open, so a neighbour is one tap away.
+    fn handle_region_controls() -> bool {
+        if Game.region_panel == 0.0 {
+            if Game.dialog == 0.0 && Game.map_menu > 0.0 && region_open != null && Ui.is_pressed(region_open) {
+                Game.map_menu = 0.0;
+                Game.region_panel = 1.0;
+                return true;
+            }
+            if Input.Keyboard.just_pressed("V") { Game.region_overview = 1.0; }
+            return false;
+        }
+        if Input.Keyboard.just_pressed("Escape") || (region_close != null && Ui.is_pressed(region_close)) {
+            Game.region_panel = 0.0;
+            return true;
+        }
+        if region_home != null && Ui.is_pressed(region_home) {
+            checkpoint();
+            Scene.go("menu.scene");
+            return true;
+        }
+        if region_view != null && Ui.is_pressed(region_view) {
+            Game.region_overview = 1.0;
+            Game.region_panel = 0.0;
+            return true;
+        }
+        for choice in 0..region_buttons.length {
+            if region_buttons[choice] == null || !Ui.is_pressed(region_buttons[choice]) { continue; }
+            if choice == Game.world_region {
+                Game.region_panel = 0.0;
+                return true;
+            }
+            checkpoint();
+            prepare_region_seed(choice, Game.world_seed + Game.second_of_day * 60.0);
+            Save.set_number("borough.selected_world", choice);
+            if choice == REGION_ORIGINAL { Scene.go("classic.scene"); }
+            else if this.classic { Scene.go("borough.scene"); }
+            else { Scene.restart("borough.scene"); }
+            return true;
+        }
+        return true;
+    }
+
     fn choose(tool: number) {
         Game.map_menu = 0.0;
         if tool != TOOL_LOOK { close_resident(); }
@@ -996,7 +1109,7 @@ script City {
         show_lot_size();
         if Game.lot_size == AUTO_LOT_SIZE { tell("Lots size themselves as they grow.", MOOD_FINE); }
         else { tell("Maximum zoned building: " + Game.lot_size.fixed(0) + " tiles.", MOOD_FINE); }
-        if !save_locked { Save.set_number("borough.lot_size", Game.lot_size); }
+        if !save_locked { store_number("borough.lot_size", Game.lot_size); }
     }
 
     fn show_lot_size() {
@@ -1048,8 +1161,8 @@ script City {
         if Game.report > 0.0 { return; }
         let pointed = pointed_cell();
         if pointed >= 0.0 && Game.painting == 0.0 && Pointer.delta.length > 0.0 {
-            Game.cursor_x = pointed % SIZE;
-            Game.cursor_z = floor(pointed / SIZE);
+            Game.cursor_x = pointed % size;
+            Game.cursor_z = floor(pointed / size);
         }
 
         if Game.tool == TOOL_LOOK {
@@ -1058,8 +1171,8 @@ script City {
                 if resident_tapped() { open_resident(); return; }
                 if open_tapped_walker() { return; }
                 close_resident();
-                Game.cursor_x = pointed % SIZE;
-                Game.cursor_z = floor(pointed / SIZE);
+                Game.cursor_x = pointed % size;
+                Game.cursor_z = floor(pointed / size);
                 inspect(pointed);
             }
             return;
@@ -1134,7 +1247,7 @@ script City {
     }
 
     fn near(a: number, b: number) -> bool {
-        return abs(a % SIZE - b % SIZE) <= 1.0 && abs(floor(a / SIZE) - floor(b / SIZE)) <= 1.0;
+        return abs(a % size - b % size) <= 1.0 && abs(floor(a / size) - floor(b / size)) <= 1.0;
     }
 
     fn in_plan(c: number) -> bool {
@@ -1146,17 +1259,17 @@ script City {
 
     // Moves the whole plan by however far the finger went, kept on the land.
     fn move_plan(to: number) {
-        var dx = to % SIZE - grab_from % SIZE;
-        var dz = floor(to / SIZE) - floor(grab_from / SIZE);
-        let sx = start_cell % SIZE;
-        let sz = floor(start_cell / SIZE);
-        let ex = end_cell % SIZE;
-        let ez = floor(end_cell / SIZE);
-        dx = clamp(dx, -min(sx, ex), SIZE - 1.0 - max(sx, ex));
-        dz = clamp(dz, -min(sz, ez), SIZE - 1.0 - max(sz, ez));
+        var dx = to % size - grab_from % size;
+        var dz = floor(to / size) - floor(grab_from / size);
+        let sx = start_cell % size;
+        let sz = floor(start_cell / size);
+        let ex = end_cell % size;
+        let ez = floor(end_cell / size);
+        dx = clamp(dx, -min(sx, ex), size - 1.0 - max(sx, ex));
+        dz = clamp(dz, -min(sz, ez), size - 1.0 - max(sz, ez));
         start_cell = cell_of(sx + dx, sz + dz);
         end_cell = cell_of(ex + dx, ez + dz);
-        grab_from = cell_of(grab_from % SIZE + dx, floor(grab_from / SIZE) + dz);
+        grab_from = cell_of(grab_from % size + dx, floor(grab_from / size) + dz);
     }
 
     // Round handles on a waiting plan's two ends, where a finger can take it.
@@ -1213,10 +1326,10 @@ script City {
     fn plan() {
         line = [];
         if start_cell < 0.0 || end_cell < 0.0 { return; }
-        let sx = start_cell % SIZE;
-        let sz = floor(start_cell / SIZE);
-        let ex = end_cell % SIZE;
-        let ez = floor(end_cell / SIZE);
+        let sx = start_cell % size;
+        let sz = floor(start_cell / size);
+        let ex = end_cell % size;
+        let ez = floor(end_cell / size);
         if Game.tool == TOOL_HOSPITAL {
             hospital_plan(end_cell);
         } else if single(Game.tool) {
@@ -1245,7 +1358,7 @@ script City {
             if ex < sx { step = -1.0; }
             var x = sx;
             for i in 0..(abs(ex - sx) + 1.0) {
-                if line.length < LINE_MOST { line.push(cell_of(x, sz)); }
+                if line.length < size { line.push(cell_of(x, sz)); }
                 x += step;
             }
         } else {
@@ -1253,7 +1366,7 @@ script City {
             if ez < sz { step = -1.0; }
             var z = sz;
             for i in 0..(abs(ez - sz) + 1.0) {
-                if line.length < LINE_MOST { line.push(cell_of(sx, z)); }
+                if line.length < size { line.push(cell_of(sx, z)); }
                 z += step;
             }
         }
@@ -1267,10 +1380,10 @@ script City {
     // A hospital occupies a two-by-two square, anchored at its top-left.
     fn hospital_plan(c: number) {
         line = [c];
-        if c % SIZE >= SIZE - 1.0 || floor(c / SIZE) >= SIZE - 1.0 { return; }
+        if c % size >= size - 1.0 || floor(c / size) >= size - 1.0 { return; }
         line.push(c + 1.0);
-        line.push(c + SIZE);
-        line.push(c + SIZE + 1.0);
+        line.push(c + size);
+        line.push(c + size + 1.0);
     }
 
     fn hospital_problem() -> String {
@@ -1380,9 +1493,9 @@ script City {
         let d = Pointer.ray_direction;
         if d.y > -0.0001 { return -1.0; }
         let t = -o.y / d.y;
-        let x = floor(o.x + d.x * t + SIZE / 2.0);
-        let z = floor(o.z + d.z * t + SIZE / 2.0);
-        if x < 0.0 || z < 0.0 || x >= SIZE || z >= SIZE { return -1.0; }
+        let x = floor(o.x + d.x * t + size / 2.0);
+        let z = floor(o.z + d.z * t + size / 2.0);
+        if x < 0.0 || z < 0.0 || x >= size || z >= size { return -1.0; }
         return cell_of(x, z);
     }
 
@@ -1491,6 +1604,7 @@ script City {
     // Why a tool cannot be used on a cell, or "" when it can. "same" and
     // "nothing" are harmless: the cell is already as asked.
     fn refusal(c: number, tool: number) -> String {
+        if kind[c] == RIDGE { return "ridge"; }
         if tool == TOOL_CLEAR {
             if kind[c] == EMPTY || kind[c] == WATER { return "nothing"; }
             return "";
@@ -1534,6 +1648,7 @@ script City {
         var broke = false;
         var on_road = 0.0;
         var on_water = 0.0;
+        var on_ridge = 0.0;
         var taken = 0.0;
         var cells: List<number> = [];
         var kinds: List<number> = [];
@@ -1560,6 +1675,7 @@ script City {
             let reason = refusal(c, tool);
             if reason == "road" { on_road += 1.0; continue; }
             if reason == "water" { on_water += 1.0; continue; }
+            if reason == "ridge" { on_ridge += 1.0; continue; }
             if reason == "taken" { taken += 1.0; continue; }
             if reason != "" { continue; }
             if Game.money < cost { broke = true; break; }
@@ -1598,7 +1714,8 @@ script City {
         }
         if broke { tell("Costs $" + cost.fixed(0) + ", you have $" + Game.money.fixed(0) + ".", MOOD_WARN); return; }
         if on_road > 0.0 { tell("That's road: clear it first.", MOOD_WARN); return; }
-        if on_water > 0.0 { tell("That's the lake. Build on land.", MOOD_WARN); return; }
+        if on_water > 0.0 { tell("Build on dry land.", MOOD_WARN); return; }
+        if on_ridge > 0.0 { tell("The rocky ridge is too steep to build on.", MOOD_WARN); return; }
         if taken > 0.0 { tell("That space is occupied; clear it first.", MOOD_WARN); return; }
     }
 
@@ -1631,8 +1748,8 @@ script City {
         for c in line { set_cell(c, HOSPITAL); }
         footprint[anchor] = 3.0;
         footprint[anchor + 1.0] = 4.0;
-        footprint[anchor + SIZE] = 5.0;
-        footprint[anchor + SIZE + 1.0] = 6.0;
+        footprint[anchor + size] = 5.0;
+        footprint[anchor + size + 1.0] = 6.0;
         level[anchor] = 1.0;
         for c in line { remodel(c); }
         batching = false;
@@ -1694,11 +1811,11 @@ script City {
     // this plan's prospective first row as well as the current borough.
     fn planned_road_distance(c: number) -> number {
         if road_mask(c) != 0.0 { return 1.0; }
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
-        if z > 1.0 && plan_has_zone(c - SIZE) && kind[c - SIZE * 2.0] == ROAD { return 2.0; }
-        if x < SIZE - 2.0 && plan_has_zone(c + 1.0) && kind[c + 2.0] == ROAD { return 2.0; }
-        if z < SIZE - 2.0 && plan_has_zone(c + SIZE) && kind[c + SIZE * 2.0] == ROAD { return 2.0; }
+        let x = c % size;
+        let z = floor(c / size);
+        if z > 1.0 && plan_has_zone(c - size) && kind[c - size * 2.0] == ROAD { return 2.0; }
+        if x < size - 2.0 && plan_has_zone(c + 1.0) && kind[c + 2.0] == ROAD { return 2.0; }
+        if z < size - 2.0 && plan_has_zone(c + size) && kind[c + size * 2.0] == ROAD { return 2.0; }
         if x > 1.0 && plan_has_zone(c - 1.0) && kind[c - 2.0] == ROAD { return 2.0; }
         return 0.0;
     }
@@ -1730,7 +1847,8 @@ script City {
         if Game.tool == TOOL_CLEAR { write("plan-build-label", "Clear · $" + cost.fixed(0)); }
         if cells == 0.0 && line.length > 0.0 {
             let reason = refusal(line[0], Game.tool);
-            if reason == "water" { tell("That's the lake. Build on land.", MOOD_WARN); return; }
+            if reason == "water" { tell("Build on dry land.", MOOD_WARN); return; }
+            if reason == "ridge" { tell("The rocky ridge is too steep to build on.", MOOD_WARN); return; }
             if reason == "road" { tell("That's road: clear it first.", MOOD_WARN); return; }
             if reason == "same" { tell("Already built.", MOOD_FINE); return; }
             if reason == "taken" { tell("That space is occupied; clear it first.", MOOD_WARN); return; }
@@ -1744,19 +1862,19 @@ script City {
     fn set_cell(c: number, k: number) {
         kind[c] = k;
         level[c] = 0.0;
-        variant[c] = 1.0 + (c * 7.0 + floor(c / SIZE)) % 2.0;
+        variant[c] = 1.0 + (c * 7.0 + floor(c / size)) % 2.0;
         remodel(c);
         // An edit can change road access and orientation up to two cells away.
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
-        if z > 0.0 { remodel(c - SIZE); }
-        if z < SIZE - 1.0 { remodel(c + SIZE); }
+        let x = c % size;
+        let z = floor(c / size);
+        if z > 0.0 { remodel(c - size); }
+        if z < size - 1.0 { remodel(c + size); }
         if x > 0.0 { remodel(c - 1.0); }
-        if x < SIZE - 1.0 { remodel(c + 1.0); }
-        if z > 1.0 { remodel(c - SIZE * 2.0); }
-        if z < SIZE - 2.0 { remodel(c + SIZE * 2.0); }
+        if x < size - 1.0 { remodel(c + 1.0); }
+        if z > 1.0 { remodel(c - size * 2.0); }
+        if z < size - 2.0 { remodel(c + size * 2.0); }
         if x > 1.0 { remodel(c - 2.0); }
-        if x < SIZE - 2.0 { remodel(c + 2.0); }
+        if x < size - 2.0 { remodel(c + 2.0); }
         if batching { return; }
         count();
         if Game.inspected == c { inspect(c); }
@@ -1765,8 +1883,8 @@ script City {
     // Each member points to an anchor at the top-left of its rectangle.
     fn owner(c: number) -> number {
         if footprint[c] == 4.0 { return c - 1.0; }
-        if footprint[c] == 5.0 { return c - SIZE; }
-        if footprint[c] == 6.0 { return c - SIZE - 1.0; }
+        if footprint[c] == 5.0 { return c - size; }
+        if footprint[c] == 6.0 { return c - size - 1.0; }
         return c;
     }
 
@@ -1774,8 +1892,8 @@ script City {
         let a = owner(c);
         var cells: List<number> = [a];
         if footprint[a] == 1.0 || footprint[a] == 3.0 { cells.push(a + 1.0); }
-        if footprint[a] == 2.0 || footprint[a] == 3.0 { cells.push(a + SIZE); }
-        if footprint[a] == 3.0 { cells.push(a + SIZE + 1.0); }
+        if footprint[a] == 2.0 || footprint[a] == 3.0 { cells.push(a + size); }
+        if footprint[a] == 3.0 { cells.push(a + size + 1.0); }
         return cells;
     }
 
@@ -1822,6 +1940,11 @@ script City {
             made = World.spawn(woods_prefab(variant[c] >= 2.0));
         } else if k == WATER {
             made = World.spawn(water_prefab(water_mask(c)));
+        } else if k == RIDGE {
+            let ridge = building_style(c);
+            if ridge >= 2.0 { made = World.spawn(this.ridge_2); }
+            else { made = World.spawn(this.ridge_1); }
+            made.transform.scale.y = 0.8 + 0.12 * ridge;
         } else if is_zone(k) {
             if footprint[c] > 0.0 { made = World.spawn(large_prefab(k, footprint[c], building_style(c) >= 2.0)); }
             else if level[c] <= 0.0 { made = World.spawn(lot_prefab(k)); }
@@ -1834,6 +1957,7 @@ script City {
         if footprint[c] == 2.0 || footprint[c] == 3.0 { made.transform.position.z += 0.5; }
         if k != ROAD && k != WATER {
             var yaw = facing(c);
+            if k == RIDGE { yaw = building_style(c) * 1.5707963; }
             if footprint[c] > 0.0 { yaw = large_facing(c); }
             made.transform.rotation = Quat(x: 0.0, y: sin(yaw / 2.0), z: 0.0, w: cos(yaw / 2.0));
         }
@@ -1862,12 +1986,12 @@ script City {
 
     // Which neighbours are road, as N=1 E=2 S=4 W=8.
     fn road_mask(c: number) -> number {
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
+        let x = c % size;
+        let z = floor(c / size);
         var mask = 0.0;
-        if z > 0.0 && kind[c - SIZE] == ROAD { mask += 1.0; }
-        if x < SIZE - 1.0 && kind[c + 1.0] == ROAD { mask += 2.0; }
-        if z < SIZE - 1.0 && kind[c + SIZE] == ROAD { mask += 4.0; }
+        if z > 0.0 && kind[c - size] == ROAD { mask += 1.0; }
+        if x < size - 1.0 && kind[c + 1.0] == ROAD { mask += 2.0; }
+        if z < size - 1.0 && kind[c + size] == ROAD { mask += 4.0; }
         if x > 0.0 && kind[c - 1.0] == ROAD { mask += 8.0; }
         return mask;
     }
@@ -1878,12 +2002,12 @@ script City {
         let direct = road_mask(c);
         if direct != 0.0 { return direct; }
         if !is_zone(kind[c]) { return 0.0; }
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
+        let x = c % size;
+        let z = floor(c / size);
         var mask = 0.0;
-        if z > 1.0 && is_zone(kind[c - SIZE]) && kind[c - SIZE * 2.0] == ROAD { mask += 1.0; }
-        if x < SIZE - 2.0 && is_zone(kind[c + 1.0]) && kind[c + 2.0] == ROAD { mask += 2.0; }
-        if z < SIZE - 2.0 && is_zone(kind[c + SIZE]) && kind[c + SIZE * 2.0] == ROAD { mask += 4.0; }
+        if z > 1.0 && is_zone(kind[c - size]) && kind[c - size * 2.0] == ROAD { mask += 1.0; }
+        if x < size - 2.0 && is_zone(kind[c + 1.0]) && kind[c + 2.0] == ROAD { mask += 2.0; }
+        if z < size - 2.0 && is_zone(kind[c + size]) && kind[c + size * 2.0] == ROAD { mask += 4.0; }
         if x > 1.0 && is_zone(kind[c - 1.0]) && kind[c - 2.0] == ROAD { mask += 8.0; }
         return mask;
     }
@@ -1899,13 +2023,13 @@ script City {
     }
 
     fn cell_of(x: number, z: number) -> number {
-        return z * SIZE + x;
+        return z * size + x;
     }
 
     fn cell_position(c: number) -> Vec3 {
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
-        return Vec3(x - SIZE / 2.0 + 0.5, 0.0, z - SIZE / 2.0 + 0.5);
+        let x = c % size;
+        let z = floor(c / size);
+        return Vec3(x - size / 2.0 + 0.5, 0.0, z - size / 2.0 + 0.5);
     }
 
     // --- Looking ----------------------------------------------------------------------
@@ -1947,10 +2071,18 @@ script City {
             return;
         }
         if k == WATER {
-            write("insp-title", "The lake");
+            var title = "Water";
+            if Game.world_region == REGION_ORIGINAL { title = "The lake"; }
+            write("insp-title", title);
             write("insp-detail", "Nothing is built on water.");
             write("insp-status", "Homes within two tiles enjoy it, as they would a park.");
             Game.insp_mood = MOOD_GOOD;
+            return;
+        }
+        if k == RIDGE {
+            write("insp-title", "Rocky ridge");
+            write("insp-detail", "A steep natural landmark.");
+            write("insp-status", "Build in the flatter land around it.");
             return;
         }
         if k == ROAD {
@@ -2297,15 +2429,16 @@ script City {
         Game.water_demand = 0.0;
         Game.power_delivered = 0.0;
         Game.water_delivered = 0.0;
-        for c in 0..(SIZE * SIZE) { cover[c] = 0.0; }
+        for c in 0..(size * size) { cover[c] = 0.0; }
     }
 
     fn spread_cover(first: number, last: number) {
         var power_capacity = 0.0;
         var water_capacity = 0.0;
         for p in first..last {
-            if owner(p) != p { continue; }
             let k = kind[p];
+            if k == EMPTY || k == TREES || k == RIDGE || k == ROAD { continue; }
+            if owner(p) != p { continue; }
             if k == POWER || (k == WORKS && level[p] > 0.0) {
                 smoke_sources.push(p);
                 spread_smoke(p);
@@ -2375,8 +2508,8 @@ script City {
     // share its load, and each unit assigned here is spent only once.
     fn utility_draw(c: number, shape: number, sources: List<number>, need: number, reserve: bool) -> number {
         if need <= 0.0 { return 0.0; }
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
+        let x = c % size;
+        let z = floor(c / size);
         var width = 0.0;
         var depth = 0.0;
         if shape == 1.0 || shape == 3.0 { width = 1.0; }
@@ -2384,8 +2517,8 @@ script City {
         var remaining = need;
         for source in sources {
             let reach = reach_of(kind[source]);
-            let sx = source % SIZE;
-            let sz = floor(source / SIZE);
+            let sx = source % size;
+            let sz = floor(source / size);
             if x < sx - reach || x + width > sx + reach || z < sz - reach || z + depth > sz + reach { continue; }
             let supplied = min(remaining, utility_stock[source]);
             if reserve { utility_stock[source] -= supplied; }
@@ -2450,16 +2583,16 @@ script City {
     // from every occupied tile. Coverage still counts each affected lot once.
     fn spread_smoke(p: number) {
         for source in property_cells(p) {
-            let x = source % SIZE;
-            let z = floor(source / SIZE);
+            let x = source % size;
+            let z = floor(source / size);
             for along in -1..(SMOKE_REACH + 1.0) {
                 let nx = x + WIND_EAST * along;
-                if nx < 0.0 || nx >= SIZE { continue; }
+                if nx < 0.0 || nx >= size { continue; }
                 var width = 1.0;
                 if along > 2.0 { width = 2.0; }
                 for across in -width..(width + 1.0) {
                     let nz = z + across;
-                    if nz < 0.0 || nz >= SIZE { continue; }
+                    if nz < 0.0 || nz >= size { continue; }
                     let c = cell_of(nx, nz);
                     if !has(c, HAS_SMOKE) { cover[c] += HAS_SMOKE; }
                 }
@@ -2477,13 +2610,13 @@ script City {
     }
 
     fn spread_flag(p: number, flag: number, reach: number, extra_x: number, extra_z: number) {
-        let px = p % SIZE;
-        let pz = floor(p / SIZE);
+        let px = p % size;
+        let pz = floor(p / size);
         for dz in -reach..(reach + 1.0 + extra_z) {
             for dx in -reach..(reach + 1.0 + extra_x) {
                 let nx = px + dx;
                 let nz = pz + dz;
-                if nx < 0.0 || nz < 0.0 || nx >= SIZE || nz >= SIZE { continue; }
+                if nx < 0.0 || nz < 0.0 || nx >= size || nz >= size { continue; }
                 let n = cell_of(nx, nz);
                 if !has(n, flag) { cover[n] += flag; }
             }
@@ -2497,11 +2630,11 @@ script City {
     // existing zoned tile, using the same two-row rule as developed lots.
     fn road_potential(c: number) -> bool {
         if road_mask(c) > 0.0 { return true; }
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
-        if z > 1.0 && is_zone(kind[c - SIZE]) && kind[c - SIZE * 2.0] == ROAD { return true; }
-        if x < SIZE - 2.0 && is_zone(kind[c + 1.0]) && kind[c + 2.0] == ROAD { return true; }
-        if z < SIZE - 2.0 && is_zone(kind[c + SIZE]) && kind[c + SIZE * 2.0] == ROAD { return true; }
+        let x = c % size;
+        let z = floor(c / size);
+        if z > 1.0 && is_zone(kind[c - size]) && kind[c - size * 2.0] == ROAD { return true; }
+        if x < size - 2.0 && is_zone(kind[c + 1.0]) && kind[c + 2.0] == ROAD { return true; }
+        if z < size - 2.0 && is_zone(kind[c + size]) && kind[c + size * 2.0] == ROAD { return true; }
         if x > 1.0 && is_zone(kind[c - 1.0]) && kind[c - 2.0] == ROAD { return true; }
         return false;
     }
@@ -2518,22 +2651,22 @@ script City {
     }
 
     fn planned_cover(c: number, k: number) -> bool {
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
+        let x = c % size;
+        let z = floor(c / size);
         let reach = reach_of(k);
         for p in line {
-            if abs(x - p % SIZE) <= reach && abs(z - floor(p / SIZE)) <= reach { return true; }
+            if abs(x - p % size) <= reach && abs(z - floor(p / size)) <= reach { return true; }
         }
         return false;
     }
 
     fn covered_by_sources(c: number, sources: List<number>) -> bool {
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
+        let x = c % size;
+        let z = floor(c / size);
         for p in sources {
             let reach = reach_of(kind[p]);
-            let px = p % SIZE;
-            let pz = floor(p / SIZE);
+            let px = p % size;
+            let pz = floor(p / size);
             var extra_x = 0.0;
             var extra_z = 0.0;
             if footprint[p] == 1.0 || footprint[p] == 3.0 { extra_x = 1.0; }
@@ -2574,12 +2707,12 @@ script City {
             let replaced = owner(line[0]);
             subtract_source = flag_of(kind[replaced]) == preview_flag;
             if subtract_source {
-                for p in 0..(SIZE * SIZE) {
+                for p in 0..(size * size) {
                     if p != replaced && owner(p) == p && flag_of(kind[p]) == preview_flag { sources.push(p); }
                 }
             }
         }
-        for c in 0..(SIZE * SIZE) {
+        for c in 0..(size * size) {
             var style = 0.0;
             if zone_preview {
                 if zone_preview_styles.contains(c) { style = zone_preview_styles[c]; }
@@ -2663,7 +2796,7 @@ script City {
             recount_phase = RECOUNT_COVERAGE;
             return;
         }
-        spread_cover(0.0, SIZE * SIZE);
+        spread_cover(0.0, size * size);
         distribute_utilities(0.0, utility_consumers.length);
         count_covered();
         finish_count();
@@ -2672,9 +2805,10 @@ script City {
     // Small edits report immediately. Built-up cities can exhaust the
     // script budget when scanning every coverage source in the same update.
     fn needs_chunked_recount() -> bool {
+        if !this.classic { return true; }
         var built = 0.0;
         for k in kind {
-            if k == EMPTY || k == WATER || k == TREES { continue; }
+            if k == EMPTY || k == WATER || k == TREES || k == RIDGE { continue; }
             built += 1.0;
             if built >= 72.0 { return true; }
         }
@@ -2701,9 +2835,13 @@ script City {
         var safe = 0.0;
         var fire = 0.0;
         var upkeep = 0.0;
-        for k in 0..19 { counts[k] = 0.0; }
-        for c in 0..(SIZE * SIZE) {
+        for k in 0..20 { counts[k] = 0.0; }
+        for c in 0..(size * size) {
             let k = kind[c];
+            if k == EMPTY || k == WATER || k == TREES || k == RIDGE {
+                counts[k] += 1.0;
+                continue;
+            }
             let lv = level[c];
             if owner(c) == c || is_zone(k) { counts[k] += 1.0; upkeep += upkeep_of(k); }
             if owner(c) == c { service_jobs += place_jobs(k); }
@@ -2752,6 +2890,7 @@ script City {
         Game.parks = counts[PARK] + counts[PLAYGROUND] + counts[PLAZA];
         Game.trees = counts[TREES];
         Game.water = counts[WATER];
+        Game.ridges = counts[RIDGE];
         Game.plants = counts[POWER] + counts[WIND];
         Game.services = counts[CLINIC] + counts[SCHOOL] + counts[POLICE] + counts[FIRE] + counts[HOSPITAL];
         Game.jobless = max(0.0, population - Game.jobs);
@@ -2799,20 +2938,20 @@ script City {
     fn street_style(c: number) -> number {
         let mask = road_mask(c);
         if mask != 5.0 && mask != 10.0 { return 0.0; }
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
+        let x = c % size;
+        let z = floor(c / size);
         var station = x % 3.0;
         var first = 0.0;
         var second = 0.0;
         var side = 1.0;
         if mask == 10.0 {
-            if z > 0.0 { first = frontage(c - SIZE); }
-            if z < SIZE - 1.0 { second = frontage(c + SIZE); }
+            if z > 0.0 { first = frontage(c - size); }
+            if z < size - 1.0 { second = frontage(c + size); }
             if second > first { side = 4.0; }
         } else {
             station = z % 3.0;
             side = 2.0;
-            if x < SIZE - 1.0 { first = frontage(c + 1.0); }
+            if x < size - 1.0 { first = frontage(c + 1.0); }
             if x > 0.0 { second = frontage(c - 1.0); }
             if second > first { side = 8.0; }
         }
@@ -3077,27 +3216,27 @@ script City {
     // Grow only across compatible vacant cells; the building never consumes
     // an occupied neighbor. Road-facing width is parallel to the street.
     fn combine(a: number, shape: number) -> bool {
-        let x = a % SIZE;
-        let z = floor(a / SIZE);
+        let x = a % size;
+        let z = floor(a / size);
         let k = kind[a];
         if !free_zone(a, k) { return false; }
         if shape == 1.0 || shape == 3.0 {
-            if x >= SIZE - 1.0 { return false; }
+            if x >= size - 1.0 { return false; }
             if !free_zone(a + 1.0, k) { return false; }
         }
         if shape == 2.0 || shape == 3.0 {
-            if z >= SIZE - 1.0 { return false; }
-            if !free_zone(a + SIZE, k) { return false; }
+            if z >= size - 1.0 { return false; }
+            if !free_zone(a + size, k) { return false; }
         }
-        if shape == 3.0 && !free_zone(a + SIZE + 1.0, k) { return false; }
+        if shape == 3.0 && !free_zone(a + size + 1.0, k) { return false; }
         var north = false;
         var east = false;
         var south = false;
         var west = false;
         var cells: List<number> = [a];
         if shape == 1.0 || shape == 3.0 { cells.push(a + 1.0); }
-        if shape == 2.0 || shape == 3.0 { cells.push(a + SIZE); }
-        if shape == 3.0 { cells.push(a + SIZE + 1.0); }
+        if shape == 2.0 || shape == 3.0 { cells.push(a + size); }
+        if shape == 3.0 { cells.push(a + size + 1.0); }
         for cell in cells {
             let roads = road_mask(cell);
             if roads % 2.0 == 1.0 { north = true; }
@@ -3112,8 +3251,8 @@ script City {
         if utility_draw(a, shape, power_sources, power, false) < power { return false; }
         footprint[a] = shape;
         if shape == 1.0 || shape == 3.0 { footprint[a + 1.0] = 4.0; }
-        if shape == 2.0 || shape == 3.0 { footprint[a + SIZE] = 5.0; }
-        if shape == 3.0 { footprint[a + SIZE + 1.0] = 6.0; }
+        if shape == 2.0 || shape == 3.0 { footprint[a + size] = 5.0; }
+        if shape == 3.0 { footprint[a + size + 1.0] = 6.0; }
         level[a] = 1.0;
         construction[a] = 0.0;
         for c in property_cells(a) { remodel(c); }
@@ -3122,18 +3261,18 @@ script City {
 
     fn grow_large(c: number) -> bool {
         if Game.lot_size <= 1.0 || level[c] != 0.0 { return false; }
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
+        let x = c % size;
+        let z = floor(c / size);
         if Game.lot_size == AUTO_LOT_SIZE {
             if combine(c, 3.0) { return true; }
             if x > 0.0 && kind[c - 1.0] == kind[c] && combine(c - 1.0, 3.0) { return true; }
-            if z > 0.0 && kind[c - SIZE] == kind[c] && combine(c - SIZE, 3.0) { return true; }
-            if x > 0.0 && z > 0.0 && kind[c - SIZE - 1.0] == kind[c] && combine(c - SIZE - 1.0, 3.0) { return true; }
+            if z > 0.0 && kind[c - size] == kind[c] && combine(c - size, 3.0) { return true; }
+            if x > 0.0 && z > 0.0 && kind[c - size - 1.0] == kind[c] && combine(c - size - 1.0, 3.0) { return true; }
         }
         if combine(c, 1.0) { return true; }
         if x > 0.0 && kind[c - 1.0] == kind[c] && combine(c - 1.0, 1.0) { return true; }
         if combine(c, 2.0) { return true; }
-        if z > 0.0 && kind[c - SIZE] == kind[c] && combine(c - SIZE, 2.0) { return true; }
+        if z > 0.0 && kind[c - size] == kind[c] && combine(c - size, 2.0) { return true; }
         return false;
     }
 
@@ -3317,7 +3456,7 @@ script City {
     // Zoned lots of a kind with nothing on them yet.
     fn empty_lots(k: number) -> number {
         var n = 0.0;
-        for c in 0..(SIZE * SIZE) {
+        for c in 0..(size * size) {
             if kind[c] == k && level[c] == 0.0 { n += 1.0; }
         }
         return n;
@@ -3344,9 +3483,20 @@ script City {
         }
         rendered_season = season;
         Game.season = season;
-        for c in models.keys() {
+        seasonal_models = models.keys();
+        seasonal_cursor = 0.0;
+        if this.classic { update_seasonal_models(); }
+    }
+
+    fn update_seasonal_models() {
+        let limit = seasonal_models.length;
+        var last = limit;
+        if !this.classic { last = min(seasonal_cursor + 64.0, limit); }
+        for i in seasonal_cursor..last {
+            let c = seasonal_models[i];
             if kind[c] == TREES || kind[c] == TREE || kind[c] == PARK { remodel(c); }
         }
+        seasonal_cursor = last;
     }
 
     fn woods_prefab(second: bool) -> Prefab {
@@ -3367,9 +3517,9 @@ script City {
     }
 
     fn make_land() {
-        for c in 0..(SIZE * SIZE) {
-            let x = c % SIZE;
-            let z = floor(c / SIZE);
+        for c in 0..(size * size) {
+            let x = c % size;
+            let z = floor(c / size);
             let lake = (x - 3.5) * (x - 3.5) + (z - 20.5) * (z - 20.5) < 7.5;
             let wave = sin(x * 0.9 + 1.3) + cos(z * 1.1 + 0.4) + sin((x + z) * 0.47);
             if lake { kind[c] = WATER; }
@@ -3378,19 +3528,19 @@ script City {
             level[c] = 0.0;
             variant[c] = 1.0 + (c * 7.0 + z) % 2.0;
         }
-        for c in 0..(SIZE * SIZE) {
+        for c in 0..(size * size) {
             if kind[c] == WATER || kind[c] == TREES { remodel(c); }
         }
         count();
     }
 
     fn water_mask(c: number) -> number {
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
+        let x = c % size;
+        let z = floor(c / size);
         var mask = 0.0;
-        if z > 0.0 && kind[c - SIZE] == WATER { mask += 1.0; }
-        if x < SIZE - 1.0 && kind[c + 1.0] == WATER { mask += 2.0; }
-        if z < SIZE - 1.0 && kind[c + SIZE] == WATER { mask += 4.0; }
+        if z > 0.0 && kind[c - size] == WATER { mask += 1.0; }
+        if x < size - 1.0 && kind[c + 1.0] == WATER { mask += 2.0; }
+        if z < size - 1.0 && kind[c + size] == WATER { mask += 4.0; }
         if x > 0.0 && kind[c - 1.0] == WATER { mask += 8.0; }
         return mask;
     }
@@ -3432,7 +3582,7 @@ script City {
 
     fn entrances(site: number) -> Map<number, number> {
         var result: Map<number, number> = [:];
-        let offsets = [-SIZE, 1.0, SIZE, -1.0];
+        let offsets = [-size, 1.0, size, -1.0];
         let bits = [1.0, 2.0, 4.0, 8.0];
         for c in property_cells(site) {
             let direct = road_mask(c);
@@ -3455,7 +3605,7 @@ script City {
         commute_links = [:];
         var frontier: List<number> = targets.keys();
         for road in frontier { commute_links[road] = road; }
-        let offsets = [-SIZE, 1.0, SIZE, -1.0];
+        let offsets = [-size, 1.0, size, -1.0];
         let bits = [1.0, 2.0, 4.0, 8.0];
         var at = 0.0;
         while at < frontier.length {
@@ -3674,7 +3824,7 @@ script City {
     // vacancies in the component of each residential property's entrance.
     fn index_registry_roads() {
         registry_roads = [:];
-        let offsets = [-SIZE, 1.0, SIZE, -1.0];
+        let offsets = [-size, 1.0, size, -1.0];
         let bits = [1.0, 2.0, 4.0, 8.0];
         for root in road_cells {
             if registry_roads.contains(root) { continue; }
@@ -3708,6 +3858,8 @@ script City {
         registry_cursor = 0.0;
         registry_homes = [];
         walk_roster = [];
+        walk_roster_tail = [];
+        walk_roster_count = 0.0;
         walk_public_places = [:];
         walk_neighbor_homes = [:];
         registry_counts = [:];
@@ -3732,10 +3884,10 @@ script City {
         registry_weekday = registry_school_calendar(Game.year, Game.month, Game.day);
         registry_phase = REGISTRY_RETAIN;
         if Game.population > 0.0 && registry_epoch == 0.0 {
-            registry_epoch = Save.number("borough.life.v1.epoch", date_stamp());
+            registry_epoch = city_number("borough.life.v1.epoch", date_stamp());
         }
         index_registry_roads();
-        for site in 0..(SIZE * SIZE) {
+        for site in 0..(size * size) {
             if owner(site) != site { continue; }
             let k = kind[site];
             let lv = level[site];
@@ -3793,6 +3945,24 @@ script City {
         registry_vacancies[job] -= 1.0;
     }
 
+    fn digit(value: number) -> String {
+        return KIND_CHARS.slice(value, value + 1.0);
+    }
+
+    fn read_job(row: String, slot: number) -> number {
+        var width = 3.0;
+        if this.classic { width = 2.0; }
+        let start = slot * width;
+        if row.length < start + width { return -1.0; }
+        var value = 0.0;
+        for i in start..(start + width) {
+            let part = KIND_CHARS.find(row.slice(i, i + 1.0));
+            if part < 0.0 { return -1.0; }
+            value = value * 36.0 + part;
+        }
+        return value - 1.0;
+    }
+
     fn registry_key(cell: number) -> String {
         return "borough.registry.v1.jobs." + cell.fixed(0);
     }
@@ -3816,7 +3986,7 @@ script City {
     // placement. A disconnected pupil keeps their credit and loses the seat.
     fn retain_school(id: number, age: number, region: number) {
         if registry_age(id) >= 18.0 { return; }
-        let record = Save.number(school_key(id), 0.0);
+        let record = city_number(school_key(id), 0.0);
         if record <= 0.0 { return; }
         let previous = school_credit_of(record);
         let school = school_site_of(record);
@@ -3855,7 +4025,7 @@ script City {
     fn retain_registry_tile(cell: number) {
         let count = registry_counts[cell];
         let region = registry_home_regions[cell];
-        let saved = Save.text(registry_key(cell), "");
+        let saved = city_text(registry_key(cell), "");
         registry_people += count;
         for slot in 0..count {
             let id = registry_id(cell, slot);
@@ -3863,12 +4033,8 @@ script City {
             if registry_vehicle_at(id, age) > 0.0 { registry_cars += 1.0; }
             retain_school(id, age, region);
             if age < 18.0 || age >= RETIREMENT_AGE || region < 0.0 || registry_claims.contains(id) || id == registry_id(Game.resident_home, 0.0) { continue; }
-            let offset = slot * 2.0;
-            if saved.length < offset + 2.0 { continue; }
-            let hi = KIND_CHARS.find(saved.slice(offset, offset + 1.0));
-            let lo = KIND_CHARS.find(saved.slice(offset + 1.0, offset + 2.0));
-            if hi < 0.0 || lo < 0.0 { continue; }
-            let job = hi * 36.0 + lo - 1.0;
+            let job = read_job(saved, slot);
+            if job < 0.0 { continue; }
             if registry_vacancies.get(job, 0.0) <= 0.0 || registry_work_regions[job] != region { continue; }
             let role = registry_work_roles[job];
             if role == 0.0 && school_promotions.contains(id) { continue; }
@@ -3900,11 +4066,15 @@ script City {
             let weekend = daily_walk(id, cell, region, job, -1.0);
             var weekday = weekend;
             if school >= 0.0 { weekday = daily_walk(id, cell, region, job, school); }
-            walk_roster.push(WalkResident(person: id, weekday: weekday, weekend: weekend));
+            walk_roster_tail.push(WalkResident(person: id, weekday: weekday, weekend: weekend));
+            walk_roster_count += 1.0;
+            if walk_roster_tail.length == WALK_ROSTER_PAGE {
+                walk_roster.push(walk_roster_tail);
+                walk_roster_tail = [];
+            }
             let value = job + 1.0;
-            let hi = floor(value / 36.0);
-            let lo = value % 36.0;
-            saved = saved + KIND_CHARS.slice(hi, hi + 1.0) + KIND_CHARS.slice(lo, lo + 1.0);
+            if !this.classic { saved = saved + digit(floor(value / 1296.0)); }
+            saved = saved + digit(floor(value / 36.0) % 36.0) + digit(value % 36.0);
         }
         registry_rows[cell] = saved;
     }
@@ -3932,7 +4102,9 @@ script City {
         registry_phase = 0.0;
         if registry_dirty { return; }
         registry_jobs = registry_claims;
+        if walk_roster_tail.length > 0.0 { walk_roster.push(walk_roster_tail); }
         walk_people = walk_roster;
+        walk_people_count = walk_roster_count;
         walk_visible = [];
         reset_walk_sweep();
         school_current = school_working;
@@ -3944,19 +4116,19 @@ script City {
         Game.registry_ready = 1.0;
         Game.school_capacity = school_places;
         Game.school_enrolled = school_students;
-        if !save_locked && Save.has("borough.land.v2") {
+        if !save_locked && city_has("borough.land.v2") {
             for cell in registry_rows.keys() {
                 let key = registry_key(cell);
                 let row = registry_rows[cell];
-                if row != Save.text(key, "") { Save.set_text(key, row); }
+                if row != city_text(key, "") { store_text(key, row); }
             }
-            if registry_epoch > 0.0 && !Save.has("borough.life.v1.epoch") {
-                Save.set_number("borough.life.v1.epoch", registry_epoch);
+            if registry_epoch > 0.0 && !city_has("borough.life.v1.epoch") {
+                store_number("borough.life.v1.epoch", registry_epoch);
             }
             for id in school_current.keys() {
                 let key = school_key(id);
                 let record = school_current[id];
-                if record != Save.number(key, 0.0) { Save.set_number(key, record); }
+                if record != city_number(key, 0.0) { store_number(key, record); }
             }
         }
         if Game.registry_card > 0.0 { show_registry_profile(); }
@@ -4044,7 +4216,7 @@ script City {
         var school_words = "";
         if Game.registry_selected_school >= 0.0 {
             let site = Game.registry_selected_school;
-            let name = "School " + (site % SIZE + 1.0).fixed(0) + "/" + (floor(site / SIZE) + 1.0).fixed(0);
+            let name = "School " + (site % size + 1.0).fixed(0) + "/" + (floor(site / size) + 1.0).fixed(0);
             var target = SECONDARY_DAYS;
             if credit >= SECONDARY_DAYS { target = VOCATIONAL_DAYS; }
             school_words = name + " · Enrolled";
@@ -4075,7 +4247,7 @@ script City {
             if k == POWER { employment = "Plant operator"; }
             if k == FIRE { employment = "Firefighter"; }
             if k == POLICE { employment = "Police officer"; }
-            employment = employment + " · Block " + (job % SIZE + 1.0).fixed(0) + "/" + (floor(job / SIZE) + 1.0).fixed(0);
+            employment = employment + " · Block " + (job % size + 1.0).fixed(0) + "/" + (floor(job / size) + 1.0).fixed(0);
         }
         if age < 18.0 { employment = "Child"; }
         if age >= RETIREMENT_AGE { employment = "Retired"; }
@@ -4196,7 +4368,7 @@ script City {
     }
 
     fn walk_route(plan: DailyWalk) -> WalkRoute {
-        let key = plan.home * SIZE * SIZE + plan.destination;
+        let key = plan.home * size * size + plan.destination;
         if walk_routes.contains(key) { return walk_routes[key]; }
         var path: List<number> = [];
         let missing = WalkRoute(cells: path, first: 0.0, length: 0.0);
@@ -4225,7 +4397,11 @@ script City {
             path.push(end);
             let first = commute_edge_time(door, road) / WALK_TILE_SECONDS;
             let last = commute_edge_time(next, end) / WALK_TILE_SECONDS;
-            let route = WalkRoute(cells: path, first: first, length: first + path.length - 3.0 + last);
+            let tiles = first + path.length - 3.0 + last;
+            var route = missing;
+            if tiles * WALK_TILE_SECONDS <= WALK_MAX_SECONDS {
+                route = WalkRoute(cells: path, first: first, length: tiles);
+            }
             walk_routes[key] = route;
             return route;
         }
@@ -4301,16 +4477,16 @@ script City {
 
     fn scan_walkers(now: number) {
         let aspect = max(0.1, Viewport.aspect);
-        let stop = min(walk_cursor + WALK_SCAN_BATCH, walk_people.length);
+        let stop = min(walk_cursor + WALK_SCAN_BATCH, walk_people_count);
         for i in walk_cursor..stop {
-            let resident = walk_people[i];
+            let resident = walk_people[floor(i / WALK_ROSTER_PAGE)][i % WALK_ROSTER_PAGE];
             if is_walking_pilot(resident.person) { continue; }
             var plan = resident.weekend;
             if walk_school_day { plan = resident.weekday; }
             consider_walker(resident.person, plan, now, aspect);
         }
         walk_cursor = stop;
-        if stop < walk_people.length { return; }
+        if stop < walk_people_count { return; }
         Game.walking_active = walk_sweep_active;
         walk_visible = walk_sweep;
         reset_walk_sweep();
@@ -4447,7 +4623,7 @@ script City {
         if k == HOMES { label = "neighbors"; }
         if k == SHOPS { label = "shop"; }
         if k == WORKS { label = "factory"; }
-        return label + " " + (plan.destination % SIZE + 1.0).fixed(0) + "/" + (floor(plan.destination / SIZE) + 1.0).fixed(0);
+        return label + " " + (plan.destination % size + 1.0).fixed(0) + "/" + (floor(plan.destination / size) + 1.0).fixed(0);
     }
 
     fn pilot_walk_status() -> String {
@@ -4515,12 +4691,12 @@ script City {
     // A road beside this one to drive to, not the one just left if there is
     // another; the same cell if the road is a single tile.
     fn next_road(c: number, came: number, turn: number) -> number {
-        let x = c % SIZE;
-        let z = floor(c / SIZE);
+        let x = c % size;
+        let z = floor(c / size);
         var options: List<number> = [];
-        if z > 0.0 && kind[c - SIZE] == ROAD { options.push(c - SIZE); }
-        if x < SIZE - 1.0 && kind[c + 1.0] == ROAD { options.push(c + 1.0); }
-        if z < SIZE - 1.0 && kind[c + SIZE] == ROAD { options.push(c + SIZE); }
+        if z > 0.0 && kind[c - size] == ROAD { options.push(c - size); }
+        if x < size - 1.0 && kind[c + 1.0] == ROAD { options.push(c + 1.0); }
+        if z < size - 1.0 && kind[c + size] == ROAD { options.push(c + size); }
         if x > 0.0 && kind[c - 1.0] == ROAD { options.push(c - 1.0); }
         if options.length == 0.0 { return c; }
         var ahead: List<number> = [];
@@ -4538,27 +4714,38 @@ script City {
     // save from before there were letters still reads. Writing it is cheap:
     // the store is in memory, and the host decides when it reaches a disk.
 
+    fn city_key(key: String) -> String {
+        if this.classic { return key; }
+        return save_prefix + key.slice(8.0, key.length);
+    }
+
+    fn city_number(key: String, fallback: number) -> number { return Save.number(city_key(key), fallback); }
+    fn city_text(key: String, fallback: String) -> String { return Save.text(city_key(key), fallback); }
+    fn city_has(key: String) -> bool { return Save.has(city_key(key)); }
+    fn store_number(key: String, value: number) { Save.set_number(city_key(key), value); }
+    fn store_text(key: String, value: String) { Save.set_text(city_key(key), value); }
+
     fn save() {
         if save_locked { return; }
         if recount_phase > 0.0 { save_pending = true; return; }
         var land = "";
         var shapes = "";
-        for c in 0..(SIZE * SIZE) {
+        for c in 0..(size * size) {
             land = land + KIND_CHARS.slice(kind[c], kind[c] + 1.0) + level[c].fixed(0);
             shapes = shapes + footprint[c].fixed(0);
         }
         // Retain the pre-migration city and its accompanying numbers as a
         // recovery copy. Do this once, before overwriting the current values.
-        if !Save.has("borough.land.v2") {
-            if !Save.has(SAVE_KEY) { Save.set_text(SAVE_KEY, land); }
-            Save.set_number("borough.recovery.money", Save.number("borough.money", Game.money));
-            Save.set_number("borough.recovery.happiness", Save.number("borough.happiness", Game.happiness));
-            Save.set_number("borough.recovery.month", Save.number("borough.month", Game.month));
-            Save.set_number("borough.recovery.year", Save.number("borough.year", Game.year));
-            Save.set_number("borough.recovery.level", Save.number("borough.level", Game.level));
-            Save.set_number("borough.recovery.goal", Save.number("borough.goal", Game.goal));
+        if !city_has("borough.land.v2") {
+            if !city_has(SAVE_KEY) { store_text(SAVE_KEY, land); }
+            store_number("borough.recovery.money", city_number("borough.money", Game.money));
+            store_number("borough.recovery.happiness", city_number("borough.happiness", Game.happiness));
+            store_number("borough.recovery.month", city_number("borough.month", Game.month));
+            store_number("borough.recovery.year", city_number("borough.year", Game.year));
+            store_number("borough.recovery.level", city_number("borough.level", Game.level));
+            store_number("borough.recovery.goal", city_number("borough.goal", Game.goal));
         }
-        Save.set_text("borough.land.v2", "2" + land + shapes);
+        store_text("borough.land.v2", "2" + land + shapes);
         land_dirty = false;
         save_clock();
     }
@@ -4566,7 +4753,7 @@ script City {
     fn checkpoint() {
         checkpoint_clock = 0.0;
         if save_locked || recount_phase > 0.0 { return; }
-        if land_dirty || !Save.has("borough.land.v2") {
+        if land_dirty || !city_has("borough.land.v2") {
             save();
         } else if clock_dirty {
             save_clock();
@@ -4578,43 +4765,43 @@ script City {
     fn save_clock() {
         checkpoint_clock = 0.0;
         clock_dirty = false;
-        Save.set_number("borough.money", Game.money);
-        Save.set_number("borough.happiness", Game.happiness);
-        Save.set_number("borough.month", Game.month);
-        Save.set_number("borough.year", Game.year);
-        Save.set_number("borough.clock.day", Game.day);
-        Save.set_number("borough.clock.second", Game.second_of_day);
-        Save.set_number("borough.clock.cash_carry", cash_carry);
-        Save.set_number("borough.clock.speed", Game.speed);
-        Save.set_number("borough.clock.resume", resume_speed);
+        store_number("borough.money", Game.money);
+        store_number("borough.happiness", Game.happiness);
+        store_number("borough.month", Game.month);
+        store_number("borough.year", Game.year);
+        store_number("borough.clock.day", Game.day);
+        store_number("borough.clock.second", Game.second_of_day);
+        store_number("borough.clock.cash_carry", cash_carry);
+        store_number("borough.clock.speed", Game.speed);
+        store_number("borough.clock.resume", resume_speed);
         save_resident();
-        Save.set_number("borough.level", Game.level);
-        Save.set_number("borough.goal", Game.goal);
+        store_number("borough.level", Game.level);
+        store_number("borough.goal", Game.goal);
     }
 
     // Validate the complete footprint graph before adopting any v2 data.
     fn valid_snapshot(land: String, shapes: String) -> bool {
-        if land.length != SIZE * SIZE * 2.0 || shapes.length != SIZE * SIZE { return false; }
-        for c in 0..(SIZE * SIZE) {
-            let x = c % SIZE;
-            let z = floor(c / SIZE);
+        if land.length != size * size * 2.0 || shapes.length != size * size { return false; }
+        for c in 0..(size * size) {
+            let x = c % size;
+            let z = floor(c / size);
             let k = KIND_CHARS.find(land.slice(c * 2.0, c * 2.0 + 1.0));
             let lv = KIND_CHARS.find(land.slice(c * 2.0 + 1.0, c * 2.0 + 2.0));
             let sh = KIND_CHARS.find(shapes.slice(c, c + 1.0));
-            if k < 0.0 || k >= 19.0 || lv < 0.0 || lv > 3.0 || sh < 0.0 || sh > 6.0 { return false; }
+            if k < 0.0 || k >= 20.0 || lv < 0.0 || lv > 3.0 || sh < 0.0 || sh > 6.0 { return false; }
             if sh > 0.0 && !is_zone(k) && k != HOSPITAL { return false; }
             if sh >= 1.0 && sh <= 3.0 {
                 if lv == 0.0 { return false; }
                 if sh == 1.0 || sh == 3.0 {
-                    if x >= SIZE - 1.0 { return false; }
+                    if x >= size - 1.0 { return false; }
                     if shapes.slice(c + 1.0, c + 2.0) != "4" || land.slice((c + 1.0) * 2.0, (c + 1.0) * 2.0 + 1.0) != land.slice(c * 2.0, c * 2.0 + 1.0) { return false; }
                 }
                 if sh == 2.0 || sh == 3.0 {
-                    if z >= SIZE - 1.0 { return false; }
-                    if shapes.slice(c + SIZE, c + SIZE + 1.0) != "5" || land.slice((c + SIZE) * 2.0, (c + SIZE) * 2.0 + 1.0) != land.slice(c * 2.0, c * 2.0 + 1.0) { return false; }
+                    if z >= size - 1.0 { return false; }
+                    if shapes.slice(c + size, c + size + 1.0) != "5" || land.slice((c + size) * 2.0, (c + size) * 2.0 + 1.0) != land.slice(c * 2.0, c * 2.0 + 1.0) { return false; }
                 }
                 if sh == 3.0 {
-                    let d = c + SIZE + 1.0;
+                    let d = c + size + 1.0;
                     if shapes.slice(d, d + 1.0) != "6" || land.slice(d * 2.0, d * 2.0 + 1.0) != land.slice(c * 2.0, c * 2.0 + 1.0) { return false; }
                 }
             }
@@ -4627,12 +4814,12 @@ script City {
                 }
                 if sh == 5.0 {
                     if z == 0.0 { return false; }
-                    let anchor = shapes.slice(c - SIZE, c - SIZE + 1.0);
+                    let anchor = shapes.slice(c - size, c - size + 1.0);
                     if anchor != "2" && anchor != "3" { return false; }
                 }
                 if sh == 6.0 {
                     if x == 0.0 || z == 0.0 { return false; }
-                    if shapes.slice(c - SIZE - 1.0, c - SIZE) != "3" { return false; }
+                    if shapes.slice(c - size - 1.0, c - size) != "3" { return false; }
                 }
             }
         }
@@ -4641,59 +4828,62 @@ script City {
 
     // Puts a saved borough back, if there is one. Answers whether there was.
     fn restore() -> bool {
-        if !Save.has(SAVE_KEY) { return false; }
-        var land = Save.text(SAVE_KEY, "");
+        if !city_has(SAVE_KEY) { return false; }
+        var land = city_text(SAVE_KEY, "");
         var shapes = "";
-        if Save.has("borough.land.v2") {
-            let saved = Save.text("borough.land.v2", "");
-            if saved.length == 1.0 + SIZE * SIZE * 3.0 && saved.slice(0.0, 1.0) == "2" {
-                let candidate_land = saved.slice(1.0, 1.0 + SIZE * SIZE * 2.0);
-                let candidate_shapes = saved.slice(1.0 + SIZE * SIZE * 2.0, saved.length);
+        if city_has("borough.land.v2") {
+            let saved = city_text("borough.land.v2", "");
+            if saved.length == 1.0 + size * size * 3.0 && saved.slice(0.0, 1.0) == "2" {
+                let candidate_land = saved.slice(1.0, 1.0 + size * size * 2.0);
+                let candidate_shapes = saved.slice(1.0 + size * size * 2.0, saved.length);
                 if valid_snapshot(candidate_land, candidate_shapes) { land = candidate_land; shapes = candidate_shapes; }
                 else { save_locked = true; }
             } else { save_locked = true; }
         }
-        if land.length != SIZE * SIZE * 2.0 { return false; }
-        for c in 0..(SIZE * SIZE) {
+        if land.length != size * size * 2.0 {
+            save_locked = true;
+            return false;
+        }
+        for c in 0..(size * size) {
             kind[c] = max(KIND_CHARS.find(land.slice(c * 2.0, c * 2.0 + 1.0)), 0.0);
             level[c] = max(KIND_CHARS.find(land.slice(c * 2.0 + 1.0, c * 2.0 + 2.0)), 0.0);
-            variant[c] = 1.0 + (c * 7.0 + floor(c / SIZE)) % 2.0;
-            if shapes.length == SIZE * SIZE { footprint[c] = max(KIND_CHARS.find(shapes.slice(c, c + 1.0)), 0.0); }
+            variant[c] = 1.0 + (c * 7.0 + floor(c / size)) % 2.0;
+            if shapes.length == size * size { footprint[c] = max(KIND_CHARS.find(shapes.slice(c, c + 1.0)), 0.0); }
         }
-        Game.lot_size = Save.number("borough.lot_size", AUTO_LOT_SIZE);
+        Game.lot_size = city_number("borough.lot_size", AUTO_LOT_SIZE);
         show_lot_size();
-        Game.money = Save.number("borough.money", START_MONEY);
+        Game.money = city_number("borough.money", START_MONEY);
         // A borough saved before happiness kept its approval instead.
-        Game.happiness = Save.number("borough.happiness", Save.number("borough.approval", HAPPY_BASE));
-        Game.month = Save.number("borough.month", 1.0);
-        Game.year = Save.number("borough.year", 1.0);
-        Game.goal = Save.number("borough.goal", 0.0);
+        Game.happiness = city_number("borough.happiness", city_number("borough.approval", HAPPY_BASE));
+        Game.month = city_number("borough.month", 1.0);
+        Game.year = city_number("borough.year", 1.0);
+        Game.goal = city_number("borough.goal", 0.0);
         if save_locked {
-            Game.money = Save.number("borough.recovery.money", Game.money);
-            Game.happiness = Save.number("borough.recovery.happiness", Game.happiness);
-            Game.month = Save.number("borough.recovery.month", Game.month);
-            Game.year = Save.number("borough.recovery.year", Game.year);
-            Game.goal = Save.number("borough.recovery.goal", Game.goal);
+            Game.money = city_number("borough.recovery.money", Game.money);
+            Game.happiness = city_number("borough.recovery.happiness", Game.happiness);
+            Game.month = city_number("borough.recovery.month", Game.month);
+            Game.year = city_number("borough.recovery.year", Game.year);
+            Game.goal = city_number("borough.recovery.goal", Game.goal);
         } else {
             restore_clock();
             restore_resident();
-            registry_epoch = Save.number("borough.life.v1.epoch", 0.0);
+            registry_epoch = city_number("borough.life.v1.epoch", 0.0);
         }
         sync_season();
-        Game.level = Save.number("borough.level", -1.0);
-        if save_locked { Game.level = Save.number("borough.recovery.level", Game.level); }
+        Game.level = city_number("borough.level", -1.0);
+        if save_locked { Game.level = city_number("borough.recovery.level", Game.level); }
         return true;
     }
 
     fn restore_clock() {
-        Game.day = clamp(floor(Save.number("borough.clock.day", 1.0)), 1.0, days_in_month());
-        let second = Save.number("borough.clock.second", MORNING_SECONDS);
+        Game.day = clamp(floor(city_number("borough.clock.day", 1.0)), 1.0, days_in_month());
+        let second = city_number("borough.clock.second", MORNING_SECONDS);
         if second >= 0.0 && second < DAY_SECONDS { Game.second_of_day = second; }
-        let carry = Save.number("borough.clock.cash_carry", 0.0);
+        let carry = city_number("borough.clock.cash_carry", 0.0);
         if abs(carry) < 1.0 { cash_carry = carry; }
-        let resume = Save.number("borough.clock.resume", BUILD_SPEED);
+        let resume = city_number("borough.clock.resume", BUILD_SPEED);
         if resume == 1.0 || resume == BUILD_SPEED || resume == FAST_SPEED { resume_speed = resume; }
-        let speed = Save.number("borough.clock.speed", BUILD_SPEED);
+        let speed = city_number("borough.clock.speed", BUILD_SPEED);
         if speed == 0.0 || speed == 1.0 || speed == BUILD_SPEED || speed == FAST_SPEED { Game.speed = speed; }
     }
 
@@ -4701,19 +4891,19 @@ script City {
         if Game.resident_home < 0.0 { return; }
         var generated = 1.0;
         if registry_legacy_pilot { generated = 0.0; }
-        Save.set_number("borough.registry.v1.pilot_generated", generated);
-        Save.set_number("borough.resident.v1.home", Game.resident_home);
-        Save.set_number("borough.resident.v1.job", Game.resident_job);
-        Save.set_number("borough.resident.v1.job_kind", Game.resident_job_kind);
-        Save.set_number("borough.resident.v1.phase", Game.resident_phase);
-        Save.set_number("borough.resident.v1.from", Game.resident_from);
-        Save.set_number("borough.resident.v1.next", Game.resident_next);
-        Save.set_number("borough.resident.v1.edge_seconds", Game.resident_edge_seconds);
+        store_number("borough.registry.v1.pilot_generated", generated);
+        store_number("borough.resident.v1.home", Game.resident_home);
+        store_number("borough.resident.v1.job", Game.resident_job);
+        store_number("borough.resident.v1.job_kind", Game.resident_job_kind);
+        store_number("borough.resident.v1.phase", Game.resident_phase);
+        store_number("borough.resident.v1.from", Game.resident_from);
+        store_number("borough.resident.v1.next", Game.resident_next);
+        store_number("borough.resident.v1.edge_seconds", Game.resident_edge_seconds);
     }
 
     fn saved_cell(key: String) -> number {
-        let cell = Save.number(key, -1.0);
-        if cell >= 0.0 && cell < SIZE * SIZE && floor(cell) == cell { return cell; }
+        let cell = city_number(key, -1.0);
+        if cell >= 0.0 && cell < size * size && floor(cell) == cell { return cell; }
         return -1.0;
     }
 
@@ -4723,16 +4913,16 @@ script City {
         if home < 0.0 || job < 0.0 { return; }
         Game.resident_home = home;
         Game.resident_job = job;
-        registry_legacy_pilot = Save.number("borough.registry.v1.pilot_generated", 0.0) == 0.0;
+        registry_legacy_pilot = city_number("borough.registry.v1.pilot_generated", 0.0) == 0.0;
         write_resident_name();
-        Game.resident_job_kind = Save.number("borough.resident.v1.job_kind", kind[job]);
-        let phase = Save.number("borough.resident.v1.phase", RESIDENT_HOME);
+        Game.resident_job_kind = city_number("borough.resident.v1.job_kind", kind[job]);
+        let phase = city_number("borough.resident.v1.phase", RESIDENT_HOME);
         if phase >= RESIDENT_HOME && phase <= RESIDENT_TO_HOME && floor(phase) == phase { Game.resident_phase = phase; }
         Game.resident_from = saved_cell("borough.resident.v1.from");
         Game.resident_next = saved_cell("borough.resident.v1.next");
         if Game.resident_from >= 0.0 && Game.resident_next >= 0.0 && Game.resident_from != Game.resident_next {
             let duration = commute_edge_time(Game.resident_from, Game.resident_next);
-            let elapsed = Save.number("borough.resident.v1.edge_seconds", 0.0);
+            let elapsed = city_number("borough.resident.v1.edge_seconds", 0.0);
             if elapsed >= 0.0 && elapsed < duration { Game.resident_edge_seconds = elapsed; }
         }
     }
@@ -4745,11 +4935,25 @@ script City {
     }
 
     fn continue_recount() {
+        if recount_phase == GENERATE_TERRAIN {
+            let last = recount_end(size * size, REGION_CHUNK);
+            for c in recount_cursor..last {
+                let z = floor(c / size);
+                kind[c] = region_terrain(Game.world_region, Game.world_seed, c % size, z);
+                variant[c] = 1.0 + (c * 7.0 + z) % 2.0;
+            }
+            recount_cursor = last;
+            if last == size * size {
+                recount_cursor = 0.0;
+                recount_phase = RESTORE_MODELS;
+            }
+            return;
+        }
         if recount_phase == RESTORE_MODELS {
-            let last = recount_end(SIZE * SIZE, 144.0);
+            let last = recount_end(size * size, 144.0);
             for c in recount_cursor..last { remodel(c); }
             recount_cursor = last;
-            if last == SIZE * SIZE {
+            if last == size * size {
                 begin_coverage();
                 recount_cursor = 0.0;
                 recount_phase = RECOUNT_COVERAGE;
@@ -4757,10 +4961,12 @@ script City {
             return;
         }
         if recount_phase == RECOUNT_COVERAGE {
-            let last = recount_end(SIZE * SIZE, 72.0);
+            var chunk = 72.0;
+            if !this.classic { chunk = 192.0; }
+            let last = recount_end(size * size, chunk);
             spread_cover(recount_cursor, last);
             recount_cursor = last;
-            if last == SIZE * SIZE {
+            if last == size * size {
                 recount_cursor = 0.0;
                 recount_phase = RECOUNT_UTILITIES;
             }
@@ -4789,6 +4995,10 @@ script City {
             else { tell("Welcome back to your borough.", MOOD_GOOD); }
             show_goal();
             print("Borough opened");
+        }
+        if Game.restored == 0.0 && !this.classic && save_pending {
+            tell("Welcome to " + region_name(Game.world_region) + ".", MOOD_GOOD);
+            show_goal();
         }
         if Game.inspected >= 0.0 { inspect(Game.inspected); }
         if save_pending || (Game.dialog > 0.0 && land_dirty) {

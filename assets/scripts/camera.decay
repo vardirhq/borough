@@ -11,7 +11,6 @@ shared const CAMERA_YAW: number = 0.7853982;     // 45 degrees: streets run corn
 shared const CAMERA_PITCH: number = 0.9599311;   // 55 degrees down
 const NEAREST: number = 6.0;
 const FARTHEST: number = 34.0;
-const HALF_LAND: number = 12.0;
 
 script CityCamera {
     @export var distance: number = 26.0;
@@ -23,6 +22,22 @@ script CityCamera {
     var was_following: bool = false;
 
     fn update(dt: number) {
+        if Game.region_panel > 0.0 { return; }
+        let half_land = Game.world_size / 2.0;
+        var farthest = FARTHEST;
+        var zoom_rate = 12.0;
+        if Game.world_size > ORIGINAL_SIZE {
+            farthest = clamp(122.0 / max(0.25, Viewport.aspect), 112.0, 310.0);
+            zoom_rate = 24.0;
+        }
+        if Game.region_overview > 0.0 {
+            Game.region_overview = 0.0;
+            Game.resident_follow = 0.0;
+            Game.walk_follow = -1.0;
+            target_x = 0.0;
+            target_z = 0.0;
+            distance = farthest;
+        }
         // Screen right and screen up, as directions on the ground.
         let right_x = cos(CAMERA_YAW);
         let right_z = -sin(CAMERA_YAW);
@@ -73,8 +88,8 @@ script CityCamera {
         let pan = distance * 0.6 * dt;
         target_x += (right_x * kx + up_x * ky) * pan;
         target_z += (right_z * kx + up_z * ky) * pan;
-        if Input.Keyboard.is_down("Q") { distance += 12.0 * dt; }
-        if Input.Keyboard.is_down("E") { distance -= 12.0 * dt; }
+        if Input.Keyboard.is_down("Q") { distance += zoom_rate * dt; }
+        if Input.Keyboard.is_down("E") { distance -= zoom_rate * dt; }
 
         if dx != 0.0 || dy != 0.0 || kx != 0.0 || ky != 0.0 {
             Game.resident_follow = 0.0;
@@ -91,9 +106,9 @@ script CityCamera {
             if !was_following { distance = min(distance, 12.0); }
         }
         was_following = following;
-        distance = clamp(distance, NEAREST, FARTHEST);
-        target_x = clamp(target_x, -HALF_LAND, HALF_LAND);
-        target_z = clamp(target_z, -HALF_LAND, HALF_LAND);
+        distance = clamp(distance, NEAREST, farthest);
+        target_x = clamp(target_x, -half_land, half_land);
+        target_z = clamp(target_z, -half_land, half_land);
 
         Game.camera_target_x = target_x;
         Game.camera_target_z = target_z;
