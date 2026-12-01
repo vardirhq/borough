@@ -3729,11 +3729,15 @@ script City {
     // Both map layouts reserve dry ground for the initial civic frontage.
     fn lay_starter_street() {
         let middle = size / 2.0;
+        var hall_x = middle;
         var hall_z = middle - 2.0;
-        if this.classic { hall_z = middle - 6.0; }
-        kind[cell_of(middle, hall_z)] = TOWN_HALL;
+        if this.classic {
+            hall_x = middle - 3.0;
+            hall_z = middle - 6.0;
+        }
+        kind[cell_of(hall_x, hall_z)] = TOWN_HALL;
         for i in 0..3 {
-            kind[cell_of(middle + i - 1.0, hall_z + 1.0)] = ROAD;
+            kind[cell_of(hall_x + i - 1.0, hall_z + 1.0)] = ROAD;
         }
     }
 
