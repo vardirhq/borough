@@ -19,7 +19,7 @@ expect:insp_kind=20
 set:cursor_z=23
 key:Enter
 expect:insp_kind=1
-key:Digit1
+key:Escape
 key:V
 wait:0.1
 expect:camera_distance=112
@@ -55,7 +55,7 @@ set:cursor_x=24
 set:cursor_z=22
 key:Enter
 expect:insp_kind=20
-key:Digit1
+key:Escape
 key:V
 wait:0.1
 shot:lake-country
