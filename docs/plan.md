@@ -113,9 +113,8 @@ inspector shows the estimated times.
 
 Health and safety benefits are strongest within four minutes and fade to zero
 at 12 minutes. Longer routes remain reachable and keep their estimated
-response time. The live estimate and placement preview use the traffic
-forecast for the current five-minute interval and may choose a longer, faster
-route. Long-term health and safety benefits use free-flow response times.
+response time. The live estimate and placement preview use delays from
+queues on the street and may choose a longer, faster route. Long-term health and safety benefits use free-flow response times.
 
 ### Utility supply
 
@@ -156,14 +155,22 @@ without cars walk. Open a household and follow a driver, or tap their car
 on the street to open their profile. The same car registration and model are
 used for each trip.
 
-The city counts expected trips through each road in five-minute intervals,
-including trips outside the camera view. **Map → Traffic** shows the current
-interval and **Map → Rush** shows each road's busiest interval. Green is clear
-or light, blue is busy, and red is heavy. Select a road to compare its current
-and rush-hour traffic. On a busy street, each road step takes twice its
-free-flow time. On a heavy street, it takes three times as long. Residents
-and emergency vehicles use those estimates for their trips. The forecast is
-recomputed after road edits and after job assignments are published.
+Cars keep left and hold their distance in a lane. A driver waits behind the
+car ahead or when there is no space on the far side of a junction. Drivers
+take turns at junctions and merge from driveways when the road is clear.
+These queues form throughout the town, including streets outside the camera
+view. The simulation uses the same city clock at each speed.
+
+Drivers slow down and pull off at their destination. A car can stay visibly
+parked at the frontage until departure. Once that space is occupied, later
+arrivals turn into off-street parking on the property. Cars retain the same
+model as they queue, turn, and park.
+
+**Map → Traffic** shows live road conditions, sampled every 20 seconds of
+city time. **Map → Rush** shows the busiest expected five-minute interval
+on each street, based on planned trips. Green is clear or light, blue is busy,
+and red is heavy. Select a road to compare its current and peak traffic.
+Emergency response estimates use the live road conditions.
 
 ### Neighborhood architecture
 
