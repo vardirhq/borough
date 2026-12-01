@@ -67,7 +67,7 @@ further growth until access is restored; it does not remove an existing building
 grow to its second size it needs a connected water tower and a
 borough of 24 residents. To grow to its third it needs 120 residents, a
 council in credit, and a pleasant neighbourhood: homes and shops want two of
-green space, a clinic, a school and police or fire cover; works want a school
+green space, a timely ambulance, a school, and police or fire response; works want a school
 for skilled workers. Every lot held back says why: a pin for no road, a bolt
 for no power, a drop for no water, a bubble for a zone nobody wants yet, and
 the Look tool's card says what would help, in words.
@@ -84,7 +84,7 @@ green coverage. Green outlines show accessible or covered tiles and red marks
 zoned lots missing the selected service; the view name and legend stay on screen. While planning a utility,
 service or park, green outlines mark existing coverage and blue outlines mark
 newly covered tiles. Utility previews follow roads and show which zoned lots
-can connect. Parks, schools, clinics, and police use local tile coverage. Replacing a
+can connect. Parks and schools use local tile coverage. Replacing a
 source excludes its old connections from the preview. The inspector shows road and utility status,
 health, schooling and safety, and highlights a selected multi-tile property.
 A steady wind blows east, diagonally down and right on screen. Plumes rise
@@ -98,18 +98,22 @@ requirement. Finished properties with their basic services in place are left
 unmarked. Use Look on a waiting property to see its current blocker.
 The borough report shows monthly tax income and upkeep alongside net cash flow.
 
-### Fire response
+### Emergency response
 
-Fire stations require an adjacent road. Buildings use the fastest connected
-station, anywhere in the region. The estimate includes a one-minute dispatch
-delay and 12 seconds per tile of travel, including the approach to a building.
-The Fire map uses green for four minutes or less, blue for slower response,
-and red for no connected station. Blue in a station placement preview shows
-faster or newly reachable locations.
+Fire stations, police stations, clinics, and hospitals need an adjacent road
+to respond. Buildings use the fastest connected facility for each service,
+anywhere in the region. Ambulances can come from a clinic or a hospital. The
+estimate includes one minute for dispatch and 12 seconds per tile of travel,
+including the approach to the building.
 
-The fire safety benefit is strongest within four minutes and fades to zero at
-12 minutes. Longer routes remain reachable and keep their estimated response
-time. Response times currently use a fixed speed for every road.
+The Fire, Police, and Health maps use green for four minutes or less, blue
+for slower response, and red for no road connection to the service. Blue in a
+facility placement preview shows faster or newly reachable locations. The
+inspector shows the estimated times.
+
+Health and safety benefits are strongest within four minutes and fade to zero
+at 12 minutes. Longer routes remain reachable and keep their estimated
+response time. Response times currently use a fixed speed for every road.
 
 ### Utility supply
 
