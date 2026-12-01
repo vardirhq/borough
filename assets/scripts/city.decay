@@ -1953,6 +1953,8 @@ script City {
             made = World.spawn(place_prefab(k, building_style(c) >= 2.0));
         }
         made.transform.position = cell_position(c);
+        // Separate the water surface from the ground at regional zoom.
+        if k == WATER && !this.classic { made.transform.position.y = 0.045; }
         if footprint[c] == 1.0 || footprint[c] == 3.0 { made.transform.position.x += 0.5; }
         if footprint[c] == 2.0 || footprint[c] == 3.0 { made.transform.position.z += 0.5; }
         if k != ROAD && k != WATER {
