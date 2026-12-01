@@ -125,7 +125,8 @@ script Hud {
         show("map-panel", Game.map_menu > 0.0 && !quiet);
         let showing_preview = Game.overlay_new > 0.0 || Game.overlay_existing > 0.0;
         let zoning_preview = Game.plan_direct + Game.plan_second_row + Game.plan_roadless > 0.0;
-        show("map-status", (Game.overlay > 0.0 || showing_preview || zoning_preview) && Game.dialog == 0.0 && Game.report == 0.0);
+        let map_status = Game.overlay > 0.0 || showing_preview || zoning_preview || Game.utility_preview > 0.0;
+        show("map-status", map_status && Game.dialog == 0.0 && Game.report == 0.0);
         let labels = ["Off", "Road", "Power", "Water", "Health", "School", "Police", "Fire", "Green", "Pollution", "Growth"];
         var legend = labels[Game.overlay] + " · Green covered · Red missing";
         if Game.overlay == 2.0 {
