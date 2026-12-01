@@ -26,7 +26,7 @@ key:ArrowLeft
 key:ArrowLeft
 key:ArrowLeft
 key:Enter
-expect:roads=0
+expect:roads=3
 expect:printed=Borough
 key:Digit1
 key:Digit2
@@ -115,7 +115,7 @@ key:ArrowLeft
 key:ArrowLeft
 key:ArrowLeft
 key:Enter
-expect:roads=13
+expect:roads=16
 expect:cars>=1
 key:F
 wait:3

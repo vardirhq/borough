@@ -310,6 +310,7 @@
             "playground": "prefabs/playground.prefab",
             "plaza": "prefabs/plaza.prefab",
             "tree": "prefabs/tree.prefab",
+            "town_hall": "prefabs/town-hall.prefab",
             "mark_water": "prefabs/mark-water.prefab",
             "handle": "prefabs/handle.prefab",
             "park_spring": "prefabs/park-spring.prefab",

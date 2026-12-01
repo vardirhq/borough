@@ -3,6 +3,7 @@
 wait:0.2
 expect:goal=0
 expect:goal_target=8
+expect:goal_now=3
 key:Digit1
 key:Digit2
 key:ArrowLeft
@@ -13,12 +14,6 @@ key:ArrowLeft
 key:ArrowLeft
 key:ArrowLeft
 key:ArrowLeft
-key:Enter
-key:ArrowRight
-key:Enter
-key:ArrowRight
-key:Enter
-key:ArrowRight
 key:Enter
 key:ArrowRight
 key:Enter
@@ -29,7 +24,7 @@ key:Enter
 key:ArrowRight
 key:Enter
 expect:goal=1
-expect:money=580
+expect:money=610
 expect:goal_target=6
 key:Digit1
 key:Digit2
@@ -38,13 +33,10 @@ key:ArrowLeft
 key:ArrowLeft
 key:ArrowLeft
 key:ArrowLeft
-key:ArrowLeft
-key:ArrowLeft
-key:ArrowLeft
 key:Enter
-expect:money=570
+expect:money=600
 expect:can_undo=1
 key:U
-expect:money=580
+expect:money=610
 expect:roads=8
 expect:can_undo=0

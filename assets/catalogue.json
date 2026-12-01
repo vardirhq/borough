@@ -2297,6 +2297,23 @@
       "triangles": 40
     },
     {
+      "name": "town-hall",
+      "kind": "buildings",
+      "model": "models/buildings/town-hall.glb",
+      "prefab": "prefabs/town-hall.prefab",
+      "min": [
+        -0.4026,
+        0.0,
+        -0.46
+      ],
+      "max": [
+        0.4026,
+        0.8881,
+        0.325
+      ],
+      "triangles": 692
+    },
+    {
       "name": "mark-water",
       "kind": "ui",
       "model": "models/ui/mark-water.glb",

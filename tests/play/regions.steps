@@ -10,6 +10,16 @@ expect:water>400
 expect:trees>70
 expect:ridges>20
 expect:world_seed>0
+expect:roads=3
+key:Digit1
+set:cursor_x=24
+set:cursor_z=22
+key:Enter
+expect:insp_kind=20
+set:cursor_z=23
+key:Enter
+expect:insp_kind=1
+key:Digit1
 key:V
 wait:0.1
 expect:camera_distance=112
@@ -20,12 +30,12 @@ set:cursor_x=5
 set:cursor_z=24
 key:Enter
 wait:0.7
-expect:roads=1
+expect:roads=4
 expect:money=590
 key:L
 wait:2
 expect:restored=1
-expect:roads=1
+expect:roads=4
 expect:money=590
 # The runner's named clicks only resolve in its starting scene. These
 # positions are relative to the centered desktop region/title panels.
@@ -36,10 +46,16 @@ down
 up
 wait:2
 expect:world_region=3
-expect:roads=0
+expect:roads=3
 expect:money=600
 expect:water>100
 expect:water<400
+key:Digit1
+set:cursor_x=24
+set:cursor_z=22
+key:Enter
+expect:insp_kind=20
+key:Digit1
 key:V
 wait:0.1
 shot:lake-country
@@ -50,10 +66,10 @@ set:cursor_z=24
 key:Enter
 wait:0.7
 expect:cursor_x=47
-expect:roads=1
+expect:roads=4
 key:U
 wait:0.7
-expect:roads=0
+expect:roads=3
 key:Escape
 expect:region_panel=1
 move:640,491
@@ -66,5 +82,5 @@ up
 wait:2
 expect:world_region=2
 expect:restored=1
-expect:roads=1
+expect:roads=4
 expect:money=590

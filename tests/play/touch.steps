@@ -15,7 +15,7 @@ up
 wait:0.1
 expect:painting=0
 expect:planned>=3
-expect:roads=0
+expect:roads=3
 shot:planned
 click:plan-cancel
 expect:planned=0
@@ -26,11 +26,11 @@ wait:0.1
 expect:planned=1
 click:plan-build
 wait:0.1
-expect:roads=1
+expect:roads=4
 expect:can_undo=1
 click:undo
 wait:0.1
-expect:roads=0
+expect:roads=3
 expect:money=600
 click:tool-look
 move:400,300
@@ -42,4 +42,4 @@ up
 wait:0.1
 expect:camera.x<9
 expect:painting=0
-expect:roads=0
+expect:roads=3

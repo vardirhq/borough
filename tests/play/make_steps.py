@@ -74,7 +74,7 @@ def high_street(run):
 high_street(Run("A first year: a high street grows into a village. The level-up dialog",
                 "holds the borough until it is answered and brings the county's grant;",
                 "the year turns with no vote and nothing to lose.")) \
-    .then("expect:roads=18", "expect:lots=16", "expect:plants=2", "expect:unpowered=0", "key:F", "wait:12",
+    .then("expect:roads=21", "expect:lots=16", "expect:plants=2", "expect:unpowered=0", "key:F", "wait:12",
           "expect:level=1", "expect:dialog=1", "expect:printed=level", "shot:level-up",
           "click:dialog-button", "expect:dialog=0", "wait:4",
           "set:month=12", "set:day=31", "set:second_of_day=86399", "wait:0.1", "expect:year=2",
@@ -121,8 +121,8 @@ Run("Parks make homes happier, and the borough is remembered: reloading",
     .row("clear", 6, 9, 13).row("shops", 6, 9, 13).row("clear", 12, 14, 13).row("works", 12, 14, 13) \
     .row("power", 10, 10, 14).row("park", 8, 10, 10) \
     .then("expect:parks=3", "key:F", "wait:3", "expect:hp_green>0",
-          "expect:roads=9", "expect:lots=16", "set:dialog=0", "key:L", "wait:0.3",
-          "expect:restored=1", "expect:roads=9", "expect:parks=3", "expect:plants=1") \
+          "expect:roads=12", "expect:lots=16", "set:dialog=0", "key:L", "wait:0.3",
+          "expect:restored=1", "expect:roads=12", "expect:parks=3", "expect:plants=1") \
     .write("parks-and-saves")
 
 Run("Life: a new borough has copses and a lake; the lake refuses building,",
@@ -130,9 +130,9 @@ Run("Life: a new borough has copses and a lake; the lake refuses building,",
     "and the day turns.") \
     .then("expect:water>10", "expect:trees>3", "expect:second_of_day>25920", "expect:second_of_day<25930") \
     .row("road", 3, 3, 20) \
-    .then("expect:roads=0", "expect:printed=Borough") \
+    .then("expect:roads=3", "expect:printed=Borough") \
     .row("road", 6, 18, 12).row("homes", 6, 12, 11).row("shops", 13, 16, 11).row("power", 12, 12, 14) \
-    .then("expect:roads=13", "expect:cars>=1", "key:F", "wait:3", "expect:buildings>=3",
+    .then("expect:roads=16", "expect:cars>=1", "key:F", "wait:3", "expect:buildings>=3",
           "expect:cars>=2", "expect:second_of_day>26200", "shot:life") \
     .write("life")
 
@@ -160,11 +160,11 @@ Run("Services: once the borough is a town, clinics, schools, police and fire",
 
 Run("Goals: the first suggests laying roads, and laying them pays its reward",
     "and moves on to the next; Undo takes a build back and returns its money.") \
-    .then("expect:goal=0", "expect:goal_target=8") \
-    .row("road", 4, 11, 12) \
-    .then("expect:goal=1", "expect:money=580", "expect:goal_target=6") \
+    .then("expect:goal=0", "expect:goal_target=8", "expect:goal_now=3") \
+    .row("road", 4, 8, 12) \
+    .then("expect:goal=1", "expect:money=610", "expect:goal_target=6") \
     .row("road", 4, 4, 13) \
-    .then("expect:money=570", "expect:can_undo=1", "key:U", "expect:money=580", "expect:roads=8",
+    .then("expect:money=600", "expect:can_undo=1", "key:U", "expect:money=610", "expect:roads=8",
           "expect:can_undo=0") \
     .write("goals")
 

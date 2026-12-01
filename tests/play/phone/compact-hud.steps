@@ -19,10 +19,10 @@ down
 up
 wait:0.1
 expect:planned=1
-expect:roads=0
+expect:roads=3
 shot:confirm-road
 click:plan-build
-expect:roads=1
+expect:roads=4
 click:tool-look
 expect:tool=0
 click:menu-map
