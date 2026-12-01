@@ -16,8 +16,8 @@ occupied home and a shop or factory on the same street network. She walks to
 her 08:00 shift and leaves work at 16:00. Open her card from her home, workplace
 or walking figure to follow her or skip to her next departure or arrival.
 Removing the connection can put a trip on hold. The save keeps her home,
-workplace and position along the active trip. Other walkers and cars still
-provide ambient street activity.
+workplace and position along the active trip. The rest of the register now
+generates walking trips too. Street cars still provide ambient traffic.
 
 ## Household register
 
@@ -54,12 +54,33 @@ a reachable trade vacancy. The household profile and school inspector show
 progress and seat usage. Closing the game or disconnecting the school leaves
 earned credit intact.
 
+## Citywide walking trips
+
+Every registered resident can make a scheduled round trip. School pupils
+walk to their assigned school on weekdays. Workers walk to their assigned
+job. Residents without either destination can visit a connected park, shop,
+or another household. Stable departure times spread trips across the city
+clock. A resident stays home when there is nowhere connected to go.
+
+Walking routes use connected roads and building frontage, including the
+second-row frontage used by zoning. The game shares routes between people
+with the same origin and destination and shares searches for common
+destinations. It reads the calendar and city clock to reconstruct trips
+after a reload. A road or building edit recalculates affected schedules and
+paths against the new layout. It can change or cancel a walk already in
+progress.
+
+The camera selects from nearby trips and reuses a pool of up to 24 pedestrian
+models, with a separate model for the original commute. The household card
+shows the resident's activity and can follow them into and out of a building.
+Hiding models in the report keeps the schedules running.
+
 ### What the next slices add
 
 | System | Records and rules | Effect in play |
 | --- | --- | --- |
 | Family | Household membership and parent IDs persist independently of home address. A partnership or household move keeps prior family links. | Inspect a home to see who lives there and follow former members after they move. |
-| Education | Add school trips, apprenticeships with actual employers, and pathways to higher education alongside existing enrollments and qualifications. | A disconnected road delays arrival, and completing an apprenticeship opens specific trades. |
+| Education | Extend enrollment and weekday school walks with apprenticeships and pathways to higher education. | Completing an apprenticeship opens specific trades. |
 | Work | Give each resident a shift, a career history, and enough time to recover from a temporary access problem. | A road closure can disrupt a commute without immediately replacing a worker. |
 | Vehicles | Give each car an independent ID, registration, owner, parking location, and current driver. Transfers retain the vehicle record. | A car left at work is unavailable at home. Tapping it leads to the driver and active trip. |
 | Daily events | Queue departures, arrivals and activities by time. Reuse routes by entrances and mode and invalidate affected paths when a network changes. | Every citizen can travel, while the renderer creates models for nearby and followed people. |
