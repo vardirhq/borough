@@ -159,12 +159,12 @@ expect:parks=3
 key:F
 wait:3
 expect:hp_green>0
-expect:roads=9
+expect:roads=12
 expect:lots=16
 set:dialog=0
 key:L
 wait:0.3
 expect:restored=1
-expect:roads=9
+expect:roads=12
 expect:parks=3
 expect:plants=1

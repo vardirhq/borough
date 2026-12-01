@@ -3091,6 +3091,34 @@
           "layer": 0
         }
       }
+    },
+    {
+      "id": "town-hall",
+      "name": "town-hall",
+      "transform_3d": {
+        "position": [
+          0.55,
+          0,
+          -4.45
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/town-hall.glb",
+          "layer": 0
+        }
+      }
     }
   ]
 }

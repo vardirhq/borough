@@ -6,7 +6,8 @@ them: its own rules, its own look, its own pressure.
 
 ## The game
 
-You run a borough. You lay roads and zone the land beside them for **homes**,
+Every new borough starts with a town hall and a three-tile street.
+Extend the street and zone the land beside it for **homes**,
 **shops** and **works**. A zoned lot grows a building when its zone is wanted,
 and keeps growing, up to three sizes, while it still is:
 

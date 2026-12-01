@@ -5,7 +5,7 @@ down
 up
 wait:0.1
 expect:planned=1
-expect:roads=0
+expect:roads=3
 move:350,300
 down
 move:400,300
@@ -15,7 +15,7 @@ up
 wait:0.1
 expect:camera.x<9
 expect:planned=1
-expect:roads=0
+expect:roads=3
 click:plan-build
-expect:roads=1
+expect:roads=4
 expect:planned=0

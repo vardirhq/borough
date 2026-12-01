@@ -68,6 +68,8 @@ const PLAYGROUND: number = 15.0;
 const PLAZA: number = 16.0;
 const HOSPITAL: number = 18.0;
 const RIDGE: number = TERRAIN_RIDGE;
+const TOWN_HALL: number = 20.0;
+const CELL_KINDS: number = 21.0;
 const TREE: number = 17.0;     // one planted tree
 
 // Tools: what a press on the land does. A tool past CLEAR builds the kind
@@ -355,6 +357,7 @@ script City {
     @export let map_covered: Prefab;
     @export let map_new: Prefab;
     @export let hospital_square: Prefab;
+    @export let town_hall: Prefab;
     @export let homes_wide: Prefab;
     @export let homes_wide_alt: Prefab;
     @export let homes_square: Prefab;
@@ -729,7 +732,7 @@ script City {
             map_styles.push(0.0);
             cover.push(0.0);
         }
-        for k in 0..20 { counts.push(0.0); }
+        for k in 0..CELL_KINDS { counts.push(0.0); }
         marker = World.spawn(this.cursor);
         handle_start = World.spawn(this.handle);
         handle_end = World.spawn(this.handle);
@@ -869,8 +872,10 @@ script City {
             }
             make_land();
             if save_locked { tell("Saved city needs repair. Changes will not be saved.", MOOD_DANGER); }
-            else if Game.tool == TOOL_LOOK { tell("Tap Build to lay your first road.", MOOD_FINE); }
-            else { tell("Drag to plan a road, then tap Build.", MOOD_FINE); }
+            else {
+                save();
+                tell("Extend the street by the town hall to start building.", MOOD_FINE);
+            }
         }
         show_goal();
         print("Borough opened");
@@ -2256,6 +2261,7 @@ script City {
     }
 
     fn place_name(k: number) -> String {
+        if k == TOWN_HALL { return "Town hall"; }
         if k == HOSPITAL { return "Hospital"; }
         if k == PARK { return "Park"; }
         if k == POWER { return "Power plant"; }
@@ -2271,6 +2277,7 @@ script City {
     }
 
     fn place_does(k: number, c: number) -> String {
+        if k == TOWN_HALL { return "The borough's first building."; }
         if k == PARK || k == PLAYGROUND || k == PLAZA { return "Green space for homes within " + reach_of(k).fixed(0) + " tiles."; }
         if k == POWER || k == WIND || k == TOWER {
             if utility_taps(c).length == 0.0 { return "Needs a road within two tiles to supply buildings."; }
@@ -3019,7 +3026,7 @@ script City {
         var safe = 0.0;
         var fire = 0.0;
         var upkeep = 0.0;
-        for k in 0..20 { counts[k] = 0.0; }
+        for k in 0..CELL_KINDS { counts[k] = 0.0; }
         for c in 0..(size * size) {
             let k = kind[c];
             if k == EMPTY || k == WATER || k == TREES || k == RIDGE {
@@ -3712,10 +3719,26 @@ script City {
             level[c] = 0.0;
             variant[c] = 1.0 + (c * 7.0 + z) % 2.0;
         }
+        lay_starter_street();
         for c in 0..(size * size) {
-            if kind[c] == WATER || kind[c] == TREES { remodel(c); }
+            if kind[c] != EMPTY { remodel(c); }
         }
         count();
+    }
+
+    // Both map layouts reserve dry ground for the initial civic frontage.
+    fn lay_starter_street() {
+        let middle = size / 2.0;
+        var hall_x = middle;
+        var hall_z = middle - 2.0;
+        if this.classic {
+            hall_x = middle - 3.0;
+            hall_z = middle - 6.0;
+        }
+        kind[cell_of(hall_x, hall_z)] = TOWN_HALL;
+        for i in 0..3 {
+            kind[cell_of(hall_x + i - 1.0, hall_z + 1.0)] = ROAD;
+        }
     }
 
     fn water_mask(c: number) -> number {
@@ -4972,7 +4995,7 @@ script City {
             let k = KIND_CHARS.find(land.slice(c * 2.0, c * 2.0 + 1.0));
             let lv = KIND_CHARS.find(land.slice(c * 2.0 + 1.0, c * 2.0 + 2.0));
             let sh = KIND_CHARS.find(shapes.slice(c, c + 1.0));
-            if k < 0.0 || k >= 20.0 || lv < 0.0 || lv > 3.0 || sh < 0.0 || sh > 6.0 { return false; }
+            if k < 0.0 || k >= CELL_KINDS || lv < 0.0 || lv > 3.0 || sh < 0.0 || sh > 6.0 { return false; }
             if sh > 0.0 && !is_zone(k) && k != HOSPITAL { return false; }
             if sh >= 1.0 && sh <= 3.0 {
                 if lv == 0.0 { return false; }
@@ -5128,6 +5151,7 @@ script City {
             }
             recount_cursor = last;
             if last == size * size {
+                lay_starter_street();
                 recount_cursor = 0.0;
                 recount_phase = RESTORE_MODELS;
             }
@@ -5235,6 +5259,7 @@ script City {
     }
 
     fn place_prefab(k: number, alternate: bool) -> Prefab {
+        if k == TOWN_HALL { return this.town_hall; }
         if k == PARK {
             if rendered_season == SPRING { return this.park_spring; }
             if rendered_season == AUTUMN { return this.park_autumn; }

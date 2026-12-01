@@ -678,6 +678,23 @@ def water_tower(mesh, r):
     mesh.wedge("roof-slate", (0.25, 0.22, 0.27), (0.24, 0.08, 0.18), rotation=(0, 90, 0))
 
 
+def town_hall(mesh):
+    """Town hall with a clock tower and a paved approach to the street."""
+    mesh.box("path", (0, 0.009, -0.353), (0.29, 0.018, 0.214))
+    timber_gable(mesh, "timber-red", "roof-slate", 0, 0.055, 0.74, 0.49, 0.44, 0.16)
+    windows(mesh, 0, 0.055, 0.74, 0.49, 0.17, 0.104, 4)
+    windows(mesh, 0, 0.055, 0.74, 0.49, 0.345, 0.085, 4)
+    tower_z = -0.111
+    timber_gable(mesh, "timber-trim", "roof-slate", 0, tower_z, 0.25, 0.226, 0.72, 0.15)
+    door(mesh, 0, tower_z, 0.226, width=0.112, height=0.174)
+    mesh.box("kerb", (0, 0.022, -0.244), (0.165, 0.044, 0.066))
+    for z, side in ((-0.232, -1), (0.01, 1)):
+        mesh.cylinder("wall-white", (0, 0.642, z), 0.069, 0.012, segments=16,
+                      rotation=(90, 0, 0))
+        mesh.box("door", (0, 0.659, z + side * 0.009), (0.009, 0.041, 0.005))
+        mesh.box("door", (0.016, 0.640, z + side * 0.009), (0.038, 0.009, 0.005))
+
+
 def clinic(mesh, r, alternate=False):
     """A clinic: a white two-storey block, a red cross on its front."""
     mesh.box("wall-sand" if alternate else "wall-white", (0, 0.24, 0.04), (0.7, 0.48, 0.5), bevel=0.01)
@@ -1063,6 +1080,7 @@ def catalogue():
         items.append((name, "buildings", lambda m, n=name, b=make: b(m, rng_for(n))))
         if name in ("clinic", "school", "police", "fire-station"):
             items.append((f"{name}-alt", "buildings", lambda m, n=name, b=make: b(m, rng_for(n), True)))
+    items.append(("town-hall", "buildings", town_hall))
     items.append(("mark-water", "ui", mark_water))
     items.append(("handle", "ui", handle))
     items.append(("ground", "land", lambda m: ground(m, GROUND_SIZE)))

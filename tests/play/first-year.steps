@@ -202,7 +202,7 @@ key:ArrowRight
 key:ArrowRight
 key:ArrowRight
 key:Enter
-expect:roads=18
+expect:roads=21
 expect:lots=16
 expect:plants=2
 expect:unpowered=0
