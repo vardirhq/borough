@@ -93,6 +93,13 @@
     font-weight: bold;
 }
 
+.stat.clock { width: 51px; flex-shrink: 0; color: var(--muted); }
+.stat.clock .stat-value { color: var(--muted); }
+.stat.clock.night { background: #e3e9f2; }
+.stat.clock.night .stat-value { color: #415575; }
+.stat.clock.twilight { background: #fff0d7; }
+.stat.clock.twilight .stat-value { color: #805021; }
+
 .stat.money.danger { background: #fbe3df; }
 .stat.money.danger .stat-value { color: var(--danger); }
 
@@ -790,8 +797,15 @@
     .actions.undoing { anchor: bottom_right; x: -56px; y: 34px; }
 }
 
-@media (max-width: 350px) {
+@media (max-width: 375px) {
     .stat { padding: 0px 5px; gap: 3px; }
+    .stat.clock { width: 43px; }
+}
+
+@media (max-width: 350px) {
+    .topbar { gap: 3px; padding: 3px 4px; }
+    .stat { padding: 0px 4px; }
+    .stat-value { font-size: 12px; }
     .report { padding: 10px; }
     .report-title { font-size: 14px; }
     .report-toggle { width: 66px; }

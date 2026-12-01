@@ -90,8 +90,8 @@ Run("Smoke from a coal plant and works puts clouds over homes and costs happines
     .then("expect:roadless=1", "expect:unpowered=18") \
     .row("power", 8, 8, 10) \
     .then("expect:unpowered=0", "key:F", "wait:6",
-          "# Dismiss the milestone and let the factory model finish before looking for its chimney.",
-          "set:dialog=0", "set:speed=0", "wait:1.4",
+          "# Resume city time to finish the factory before pausing to inspect its chimney.",
+          "set:dialog=0", "wait:3", "set:speed=0", "wait:0.6",
           "expect:construction_foundations=0", "expect:construction_scaffolds=0",
           "expect:smoke_emitters>=2", "expect:smoky_homes>=3", "expect:hp_air<0", "expect:hp_target<60",
           "shot:factory-smoke", "click:civic", "expect:report=1", "shot:report",

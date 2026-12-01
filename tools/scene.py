@@ -18,6 +18,7 @@ import math
 from pathlib import Path
 
 import ui
+from buildings import VARIANTS
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -144,39 +145,46 @@ def game_scene(catalogue):
 
 
 def review_scene(catalogue):
-    """Every model in rows by kind, buildings by zone and density."""
-    entities = [environment(), sun(), camera(distance=28.0, script=False, target=(-0.6, -0.4))]
+    """Model families arranged to compare the silhouettes across variants."""
+    entities = [environment(), sun(), camera(distance=35.0, script=False, target=(0, -0.5))]
     rows = {"homes": 0, "shops": 1, "works": 2}
+    names = [item["name"] for item in catalogue["items"]]
+    services = [i["name"] for i in catalogue["items"] if i["kind"] == "buildings"
+                and i["name"].split("-")[0] not in rows]
+    cars = [name for name in names if name.startswith("car-")]
     roads = 0
-    singles = [i["name"] for i in catalogue["items"] if i["kind"] == "buildings" and i["name"].count("-") != 2
-               and not i["name"].startswith(("homes", "shops", "works"))]
     for item in catalogue["items"]:
         name, kind = item["name"], item["kind"]
         if kind == "large":
-            # Generous spacing: these models occupy two or four cells.
-            zone, shape = name.split("-")
-            x = (rows[zone] - 1) * 2.1 if zone in rows else 4.2
-            z = -5.0 if shape == "wide" else -7.2
-        elif name in singles:
-            # Parks, plants and services: a row behind the zones.
-            x, z = singles.index(name) - (len(singles) - 1) / 2, -2.6
+            zone, shape, *finish = name.split("-")
+            x = ((rows[zone] * 2 + bool(finish)) - 2.5) * 2.05 if zone in rows else 7.0
+            z = -6.0 if shape == "wide" else -8.15
+        elif name in services:
+            index = services.index(name)
+            x, z = (index % 10 - 4.5) * 1.10, -3.25 - index // 10 * 1.20
         elif kind == "buildings":
             zone, density, variant = name.split("-")
-            x = (int(density) - 1) * 2 + int(variant) - 1 - 2.5
-            z = rows[zone] * 1.3 - 1.3
+            slot = (int(density) - 1) * VARIANTS + int(variant) - 1
+            x = (slot - (3 * VARIANTS - 1) / 2) * 1.05
+            z = rows[zone] * 1.33 - 1.85
         elif kind == "roads":
-            x, z = roads % 8 - 3.5, 2.6 + roads // 8
+            x, z = roads % 8 - 3.5, 3.55 + roads // 8
             roads += 1
         elif kind == "construction":
-            x, z = 4.45, (1.3 if name == "site-foundation" else 2.6)
-        elif kind == "street":
-            x, z = -4.45, {"street-lamp": 2.7, "street-seat": 3.45,
-                            "walker-left": 4.15, "walker-right": 4.55}[name]
+            x, z = 4.80, (3.55 if name == "site-foundation" else 4.55)
+        elif name in ("street-lamp", "street-seat"):
+            x, z = -4.80, (3.55 if name == "street-lamp" else 4.55)
+        elif name.startswith("walker-"):
+            _, pose, *style = name.split("-")
+            index = int(style[0]) - 1 if style else 0
+            x, z = (-3.1 + index * 0.56), (5.70 if pose == "left" else 6.04)
+        elif name in cars:
+            x, z = 0.55 + cars.index(name) * 0.55, 5.87
         elif kind == "lots":
-            x, z = -4.5, ["lot-homes", "lot-shops", "lot-works"].index(name) * 1.3 - 1.3
+            x, z = -6.9, ["lot-homes", "lot-shops", "lot-works"].index(name) * 1.33 - 1.85
         else:
             continue
-        entities.append(model(name, item["model"], (x * 1.1, 0, z)))
+        entities.append(model(name, item["model"], (x, 0, z)))
     return scene("Building review", entities)
 
 

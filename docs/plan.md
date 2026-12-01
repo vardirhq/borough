@@ -128,6 +128,10 @@ These details come with the buildings and spaces as they are built. Straight
 sidewalks automatically get spaced lanterns near occupied houses, shops and
 public spaces. Shops and public spaces can also get benches and planters.
 Furniture follows changes to the street and stays clear of junctions.
+Each zoning density has four designs. Larger footprints and several civic
+buildings have alternate designs, selected by address. Residents wear
+different outfits with size based on age. Traffic includes compact cars,
+a coupe, an estate car, a pickup, and a van.
 As zones grow, foundations and scaffolding appear briefly before the
 finished building. The inspector shows the current stage. Population and jobs
 update as soon as growth occurs.
@@ -140,7 +144,8 @@ Tap a walker to open their household profile, see their destination, and
 follow them. You can also browse a household by inspecting a home and
 pressing H, then using the arrow keys or the card's buttons.
 
-The city clock drives the date, daylight, and seasonal scenery. The borough
+The city clock drives the date, daylight, seasons, construction, road
+traffic, and chimney smoke. The borough
 opens at 07:12 on its first morning. At 1× a day takes 24 real hours. The
 default 30× speed takes 48 minutes per day, and 120× takes 12. The city
 advances only while it is open and running. Spring brings pale
@@ -175,7 +180,7 @@ four land or zoned tiles next to a road and costs $300.
 | Zoom | pinch | Q / E |
 | Choose a tool | dock and trays | dock and trays, or 1 to 7 (a category's key steps through its tray) |
 | 1×, 30×, 120× and pause | the speed chip | F cycles running speeds, P pauses or resumes |
-| Borough report | tap happiness | click it, or R |
+| Borough report | tap Report | click Report, or R |
 | Planning views | Map, then a named view; Off hides it | the same |
 | Maximum zoned lot size | Lot size in Zones | Lot size in Zones, or B |
 
@@ -191,7 +196,8 @@ open buildings and goals with rewards come from looking at how mobile city
 builders such as Pocket City handle a phone; the rules, look and buildings
 are Borough's own.
 
-A single status strip shows cash, population, speed and Report. Open Report for
+A single status strip shows cash, population, city time (24-hour), speed
+and Report. The clock has warm colors at dawn and dusk and cool colors at night. Open Report for
 the date, jobs, happiness, finances and the current goal. On an upright phone,
 Build opens the tool dock, Done returns to browsing, and the map has its own
 button. A waiting plan puts Build and Cancel where the dock normally sits. The

@@ -115,6 +115,8 @@ def hud():
         chip = t.add(f"stat-{key}", ["stat", key], box(), top, 2)
         t.add(f"stat-{key}-icon", ["stat-icon"], image(icon), chip, 3)
         t.add(f"stat-{key}-value", ["stat-value"], text(value), chip, 3)
+    clock = t.add("stat-clock", ["stat", "clock"], box(), top, 2)
+    t.add("stat-clock-value", ["stat-value"], text("07:12"), clock, 3)
     speed = t.add("speed", ["stat", "speed"], with_button(box(), "Speed"), top, 2)
     t.add("speed-icon", ["stat-icon"], image("fast"), speed, 3)
     t.add("pause-icon", ["stat-icon"], image("pause"), speed, 3, disabled=True)

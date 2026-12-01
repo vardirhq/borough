@@ -28,18 +28,26 @@ class Generated(unittest.TestCase):
                 for variant in range(1, buildings.VARIANTS + 1):
                     self.assertIn(f"{zone}-{density}-{variant}", self.entries)
 
+    def test_architecture_varies_within_each_zone_and_density(self):
+        for zone in buildings.ZONES:
+            for density in buildings.DENSITIES:
+                entries = [self.entries[f"{zone}-{density}-{variant}"]
+                           for variant in range(1, buildings.VARIANTS + 1)]
+                shapes = {(tuple(e["min"]), tuple(e["max"]), e["triangles"]) for e in entries}
+                self.assertGreater(len(shapes), 2, (zone, density))
+
     def test_multi_tile_models_fit_their_footprints(self):
         for zone in buildings.ZONES:
             for shape, width, depth in (("wide", 2, 1), ("square", 2, 2)):
-                name = f"{zone}-{shape}"
-                self.assertIn(name, self.entries)
-                entry = self.entries[name]
-                self.assertEqual(entry["kind"], "large")
-                low, high = entry["min"], entry["max"]
-                self.assertGreaterEqual(low[1], 0.0, name)
-                self.assertLessEqual(max(-low[0], high[0]), width / 2 - 0.04, name)
-                self.assertLessEqual(max(-low[2], high[2]), depth / 2 - 0.04, name)
-                self.assertGreater(high[0] - low[0], 0.9, name)
+                for finish in ("", "-alt"):
+                    name = f"{zone}-{shape}{finish}"
+                    entry = self.entries[name]
+                    self.assertEqual(entry["kind"], "large")
+                    low, high = entry["min"], entry["max"]
+                    self.assertGreaterEqual(low[1], 0.0, name)
+                    self.assertLessEqual(max(-low[0], high[0]), width / 2 - 0.04, name)
+                    self.assertLessEqual(max(-low[2], high[2]), depth / 2 - 0.04, name)
+                    self.assertGreater(high[0] - low[0], 0.9, name)
 
     def test_street_furniture_stays_on_the_sidewalk(self):
         for name in ("street-lamp", "street-seat"):

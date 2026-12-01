@@ -55,3 +55,18 @@ wait:1.1
 expect:month=3
 expect:day=1
 expect:season=0
+
+# Fast-forward crosses sunset and darkness. Pause holds the night.
+set:speed=120
+set:second_of_day=64792
+wait:0.16
+expect:second_of_day>64800
+expect:sun_height<0
+expect:daylight>0.3
+expect:daylight<0.4
+set:second_of_day=82790
+wait:0.2
+expect:daylight<0.1
+key:P
+wait:0.3
+expect:daylight<0.1

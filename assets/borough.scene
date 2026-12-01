@@ -177,28 +177,52 @@
           "properties": {
             "homes_1_1": "prefabs/homes-1-1.prefab",
             "homes_1_2": "prefabs/homes-1-2.prefab",
+            "homes_1_3": "prefabs/homes-1-3.prefab",
+            "homes_1_4": "prefabs/homes-1-4.prefab",
             "homes_2_1": "prefabs/homes-2-1.prefab",
             "homes_2_2": "prefabs/homes-2-2.prefab",
+            "homes_2_3": "prefabs/homes-2-3.prefab",
+            "homes_2_4": "prefabs/homes-2-4.prefab",
             "homes_3_1": "prefabs/homes-3-1.prefab",
             "homes_3_2": "prefabs/homes-3-2.prefab",
+            "homes_3_3": "prefabs/homes-3-3.prefab",
+            "homes_3_4": "prefabs/homes-3-4.prefab",
             "shops_1_1": "prefabs/shops-1-1.prefab",
             "shops_1_2": "prefabs/shops-1-2.prefab",
+            "shops_1_3": "prefabs/shops-1-3.prefab",
+            "shops_1_4": "prefabs/shops-1-4.prefab",
             "shops_2_1": "prefabs/shops-2-1.prefab",
             "shops_2_2": "prefabs/shops-2-2.prefab",
+            "shops_2_3": "prefabs/shops-2-3.prefab",
+            "shops_2_4": "prefabs/shops-2-4.prefab",
             "shops_3_1": "prefabs/shops-3-1.prefab",
             "shops_3_2": "prefabs/shops-3-2.prefab",
+            "shops_3_3": "prefabs/shops-3-3.prefab",
+            "shops_3_4": "prefabs/shops-3-4.prefab",
             "works_1_1": "prefabs/works-1-1.prefab",
             "works_1_2": "prefabs/works-1-2.prefab",
+            "works_1_3": "prefabs/works-1-3.prefab",
+            "works_1_4": "prefabs/works-1-4.prefab",
             "works_2_1": "prefabs/works-2-1.prefab",
             "works_2_2": "prefabs/works-2-2.prefab",
+            "works_2_3": "prefabs/works-2-3.prefab",
+            "works_2_4": "prefabs/works-2-4.prefab",
             "works_3_1": "prefabs/works-3-1.prefab",
             "works_3_2": "prefabs/works-3-2.prefab",
+            "works_3_3": "prefabs/works-3-3.prefab",
+            "works_3_4": "prefabs/works-3-4.prefab",
             "homes_wide": "prefabs/homes-wide.prefab",
+            "homes_wide_alt": "prefabs/homes-wide-alt.prefab",
             "homes_square": "prefabs/homes-square.prefab",
+            "homes_square_alt": "prefabs/homes-square-alt.prefab",
             "shops_wide": "prefabs/shops-wide.prefab",
+            "shops_wide_alt": "prefabs/shops-wide-alt.prefab",
             "shops_square": "prefabs/shops-square.prefab",
+            "shops_square_alt": "prefabs/shops-square-alt.prefab",
             "works_wide": "prefabs/works-wide.prefab",
+            "works_wide_alt": "prefabs/works-wide-alt.prefab",
             "works_square": "prefabs/works-square.prefab",
+            "works_square_alt": "prefabs/works-square-alt.prefab",
             "hospital_square": "prefabs/hospital-square.prefab",
             "road_0": "prefabs/road-0.prefab",
             "road_1": "prefabs/road-1.prefab",
@@ -234,6 +258,16 @@
             "street_seat": "prefabs/street-seat.prefab",
             "walker_left": "prefabs/walker-left.prefab",
             "walker_right": "prefabs/walker-right.prefab",
+            "walker_left_2": "prefabs/walker-left-2.prefab",
+            "walker_right_2": "prefabs/walker-right-2.prefab",
+            "walker_left_3": "prefabs/walker-left-3.prefab",
+            "walker_right_3": "prefabs/walker-right-3.prefab",
+            "walker_left_4": "prefabs/walker-left-4.prefab",
+            "walker_right_4": "prefabs/walker-right-4.prefab",
+            "walker_left_5": "prefabs/walker-left-5.prefab",
+            "walker_right_5": "prefabs/walker-right-5.prefab",
+            "walker_left_6": "prefabs/walker-left-6.prefab",
+            "walker_right_6": "prefabs/walker-right-6.prefab",
             "park": "prefabs/park.prefab",
             "woods_1": "prefabs/woods-1.prefab",
             "woods_2": "prefabs/woods-2.prefab",
@@ -256,13 +290,21 @@
             "car_red": "prefabs/car-red.prefab",
             "car_blue": "prefabs/car-blue.prefab",
             "car_yellow": "prefabs/car-yellow.prefab",
+            "car_white": "prefabs/car-white.prefab",
+            "car_green": "prefabs/car-green.prefab",
+            "car_charcoal": "prefabs/car-charcoal.prefab",
+            "car_teal": "prefabs/car-teal.prefab",
             "power_plant": "prefabs/power-plant.prefab",
             "wind_turbine": "prefabs/wind-turbine.prefab",
             "water_tower": "prefabs/water-tower.prefab",
             "clinic": "prefabs/clinic.prefab",
+            "clinic_alt": "prefabs/clinic-alt.prefab",
             "school": "prefabs/school.prefab",
+            "school_alt": "prefabs/school-alt.prefab",
             "police": "prefabs/police.prefab",
+            "police_alt": "prefabs/police-alt.prefab",
             "fire_station": "prefabs/fire-station.prefab",
+            "fire_station_alt": "prefabs/fire-station-alt.prefab",
             "playground": "prefabs/playground.prefab",
             "plaza": "prefabs/plaza.prefab",
             "tree": "prefabs/tree.prefab",
@@ -577,6 +619,63 @@
         }
       },
       "parent": "stat-pop"
+    },
+    {
+      "id": "stat-clock",
+      "name": "stat-clock",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat",
+            "clock"
+          ]
+        }
+      },
+      "parent": "topbar"
+    },
+    {
+      "id": "stat-clock-value",
+      "name": "stat-clock-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "07:12",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-value"
+          ]
+        }
+      },
+      "parent": "stat-clock"
     },
     {
       "id": "speed",

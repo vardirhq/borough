@@ -12,6 +12,7 @@ script Hud {
     var toast: Entity = null;
     var toast_left: number = 0.0;
     var seen_serial: number = -1.0;
+    var shown_minute: number = -1.0;
     var inspector: Entity = null;
     var scrim: Entity = null;
     // Undo shows for a while after each build, not for ever.
@@ -59,6 +60,13 @@ script Hud {
         text("stat-money-value", money_text(true));
         mark("stat-money", "danger", Game.money < 0.0);
         text("stat-pop-value", Game.population.fixed(0));
+        let minute = floor(Game.second_of_day / 60.0);
+        if minute != shown_minute {
+            shown_minute = minute;
+            text("stat-clock-value", clock_text(Game.second_of_day));
+        }
+        mark("stat-clock", "night", Game.daylight < 0.25);
+        mark("stat-clock", "twilight", Game.daylight >= 0.25 && Game.golden > 0.30);
         let paused = Game.speed == 0.0;
         mark("speed", "fast", Game.speed == FAST_SPEED);
         mark("speed", "paused", paused);
@@ -297,10 +305,8 @@ script Hud {
                 + " to " + level_name(Game.level + 1.0);
         }
         text("report-level", milestone);
-        let hour = floor(Game.second_of_day / 3600.0);
-        let minute = floor(Game.second_of_day / 60.0) % 60.0;
         text("report-summary", month_name(Game.month) + " " + Game.day.fixed(0)
-            + " · Year " + Game.year.fixed(0) + " · " + hour.padded(2) + ":" + minute.padded(2)
+            + " · Year " + Game.year.fixed(0) + " · " + clock_text(Game.second_of_day)
             + " · " + Game.jobs.fixed(0) + " jobs");
         text("goal-count", Game.goal_now.fixed(0) + "/" + Game.goal_target.fixed(0));
         show("goal-count", Game.goal < 19.0);

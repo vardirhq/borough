@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "works-2-4"
+  },
+  "entities": [
+    {
+      "id": "works-2-4",
+      "name": "works-2-4",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/buildings/works-2-4.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}
