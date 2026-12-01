@@ -95,7 +95,8 @@ jobs:
         run: |
           for size in 390x844 844x390; do
             for name in hospital lot-size multi-square map-overlays inspect-footprint budget-breakdown inspect-coverage zone-road-resize growth-pollution-maps wind-smoke smoke-screen-edge timber-street timber-high-street street-furniture construction-stages pedestrians seasons utility-capacity resident-commute; do
-              if [ "$name" = zone-road-resize ] || [ "$name" = wind-smoke ] || [ "$name" = resident-commute ]; then
+              if [ "$name" = zone-road-resize ] || [ "$name" = wind-smoke ] ||
+                 [ "$name" = pedestrians ] || [ "$name" = resident-commute ]; then
                 # The camera uses a vertical field of view. Scale the fixture's
                 # pointer offsets from screen center by the viewport height.
                 steps="$(awk -v w="${size%x*}" -v h="${size#*x}" -F '[:,]' '
