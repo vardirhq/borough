@@ -43,6 +43,7 @@ script Hud {
         }
         show_dialog();
         show_report();
+        show_regions();
     }
 
     // --- Top bar ----------------------------------------------------------------
@@ -284,6 +285,16 @@ script Hud {
             && (Game.resident_retired == 0.0 || Game.resident_phase != RESIDENT_HOME));
         if Game.resident_follow > 0.0 { text("resident-follow-label", "Stop following"); }
         else { text("resident-follow-label", "Follow"); }
+    }
+
+    fn show_regions() {
+        let open = Game.region_panel > 0.0;
+        show("regions", open);
+        if !open { return; }
+        mark("regions-original", "selected", Game.world_region == REGION_ORIGINAL);
+        mark("regions-valley", "selected", Game.world_region == REGION_VALLEY);
+        mark("regions-coast", "selected", Game.world_region == REGION_COAST);
+        mark("regions-lakes", "selected", Game.world_region == REGION_LAKES);
     }
 
     fn show_dialog() {

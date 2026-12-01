@@ -1,0 +1,8885 @@
+{
+  "format_version": 10,
+  "metadata": {
+    "name": "Original Borough"
+  },
+  "entities": [
+    {
+      "id": "environment",
+      "name": "Environment",
+      "components": {
+        "sindri.script": {
+          "source": "scripts/sky.decay",
+          "script": "Sky"
+        },
+        "sindri.environment": {
+          "background": [
+            0.62,
+            0.8,
+            0.92,
+            1.0
+          ],
+          "ambient_color": [
+            0.86,
+            0.9,
+            1.0
+          ],
+          "ambient_intensity": 0.55,
+          "ambient_occlusion": {
+            "enabled": true,
+            "strength": 0.5
+          },
+          "shadows": {
+            "enabled": true,
+            "distance": 40.0,
+            "map_size": 2048,
+            "bias": 0.0015
+          },
+          "fog": {
+            "enabled": true,
+            "color": [
+              0.62,
+              0.8,
+              0.92
+            ],
+            "density": 0.0,
+            "distance": 70.0,
+            "start": 40.0,
+            "height": 0.0,
+            "height_falloff": 0.0
+          },
+          "post_process": {
+            "exposure": 0.0,
+            "contrast": 1.05,
+            "saturation": 1.08,
+            "tone_mapping": "aces",
+            "vignette": 0.12
+          },
+          "bloom": {
+            "enabled": true,
+            "threshold": 0.6,
+            "knee": 0.2,
+            "intensity": 0.15,
+            "passes": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "sun",
+      "name": "Sun",
+      "transform_3d": {
+        "position": [
+          0,
+          20,
+          0
+        ],
+        "rotation": [
+          -0.423434,
+          -0.232625,
+          -0.1134588,
+          0.8681684
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.light": {
+          "kind": "directional",
+          "color": [
+            1.0,
+            0.95,
+            0.86
+          ],
+          "intensity": 2.2
+        },
+        "sindri.script": {
+          "source": "scripts/sky.decay",
+          "script": "Sun"
+        }
+      }
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "transform_3d": {
+        "position": [
+          10.54507,
+          21.29795,
+          10.54507
+        ],
+        "rotation": [
+          -0.4266001,
+          0.3394444,
+          0.1767035,
+          0.8194912
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.camera": {
+          "projection": "perspective",
+          "vertical_fov_degrees": 32.0,
+          "near": 0.5,
+          "far": 120.0
+        },
+        "sindri.script": {
+          "source": "scripts/camera.decay",
+          "script": "CityCamera",
+          "properties": {
+            "distance": 26.0
+          }
+        }
+      }
+    },
+    {
+      "id": "ground",
+      "name": "Ground",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/land/ground.glb",
+          "layer": 0
+        }
+      }
+    },
+    {
+      "id": "city",
+      "name": "City",
+      "components": {
+        "sindri.script": {
+          "source": "scripts/city.decay",
+          "script": "City",
+          "properties": {
+            "homes_1_1": "prefabs/homes-1-1.prefab",
+            "homes_1_2": "prefabs/homes-1-2.prefab",
+            "homes_1_3": "prefabs/homes-1-3.prefab",
+            "homes_1_4": "prefabs/homes-1-4.prefab",
+            "homes_2_1": "prefabs/homes-2-1.prefab",
+            "homes_2_2": "prefabs/homes-2-2.prefab",
+            "homes_2_3": "prefabs/homes-2-3.prefab",
+            "homes_2_4": "prefabs/homes-2-4.prefab",
+            "homes_3_1": "prefabs/homes-3-1.prefab",
+            "homes_3_2": "prefabs/homes-3-2.prefab",
+            "homes_3_3": "prefabs/homes-3-3.prefab",
+            "homes_3_4": "prefabs/homes-3-4.prefab",
+            "shops_1_1": "prefabs/shops-1-1.prefab",
+            "shops_1_2": "prefabs/shops-1-2.prefab",
+            "shops_1_3": "prefabs/shops-1-3.prefab",
+            "shops_1_4": "prefabs/shops-1-4.prefab",
+            "shops_2_1": "prefabs/shops-2-1.prefab",
+            "shops_2_2": "prefabs/shops-2-2.prefab",
+            "shops_2_3": "prefabs/shops-2-3.prefab",
+            "shops_2_4": "prefabs/shops-2-4.prefab",
+            "shops_3_1": "prefabs/shops-3-1.prefab",
+            "shops_3_2": "prefabs/shops-3-2.prefab",
+            "shops_3_3": "prefabs/shops-3-3.prefab",
+            "shops_3_4": "prefabs/shops-3-4.prefab",
+            "works_1_1": "prefabs/works-1-1.prefab",
+            "works_1_2": "prefabs/works-1-2.prefab",
+            "works_1_3": "prefabs/works-1-3.prefab",
+            "works_1_4": "prefabs/works-1-4.prefab",
+            "works_2_1": "prefabs/works-2-1.prefab",
+            "works_2_2": "prefabs/works-2-2.prefab",
+            "works_2_3": "prefabs/works-2-3.prefab",
+            "works_2_4": "prefabs/works-2-4.prefab",
+            "works_3_1": "prefabs/works-3-1.prefab",
+            "works_3_2": "prefabs/works-3-2.prefab",
+            "works_3_3": "prefabs/works-3-3.prefab",
+            "works_3_4": "prefabs/works-3-4.prefab",
+            "homes_wide": "prefabs/homes-wide.prefab",
+            "homes_wide_alt": "prefabs/homes-wide-alt.prefab",
+            "homes_square": "prefabs/homes-square.prefab",
+            "homes_square_alt": "prefabs/homes-square-alt.prefab",
+            "shops_wide": "prefabs/shops-wide.prefab",
+            "shops_wide_alt": "prefabs/shops-wide-alt.prefab",
+            "shops_square": "prefabs/shops-square.prefab",
+            "shops_square_alt": "prefabs/shops-square-alt.prefab",
+            "works_wide": "prefabs/works-wide.prefab",
+            "works_wide_alt": "prefabs/works-wide-alt.prefab",
+            "works_square": "prefabs/works-square.prefab",
+            "works_square_alt": "prefabs/works-square-alt.prefab",
+            "hospital_square": "prefabs/hospital-square.prefab",
+            "road_0": "prefabs/road-0.prefab",
+            "road_1": "prefabs/road-1.prefab",
+            "road_2": "prefabs/road-2.prefab",
+            "road_3": "prefabs/road-3.prefab",
+            "road_4": "prefabs/road-4.prefab",
+            "road_5": "prefabs/road-5.prefab",
+            "road_6": "prefabs/road-6.prefab",
+            "road_7": "prefabs/road-7.prefab",
+            "road_8": "prefabs/road-8.prefab",
+            "road_9": "prefabs/road-9.prefab",
+            "road_10": "prefabs/road-10.prefab",
+            "road_11": "prefabs/road-11.prefab",
+            "road_12": "prefabs/road-12.prefab",
+            "road_13": "prefabs/road-13.prefab",
+            "road_14": "prefabs/road-14.prefab",
+            "road_15": "prefabs/road-15.prefab",
+            "lot_homes": "prefabs/lot-homes.prefab",
+            "lot_shops": "prefabs/lot-shops.prefab",
+            "lot_works": "prefabs/lot-works.prefab",
+            "cursor": "prefabs/cursor.prefab",
+            "cursor_bad": "prefabs/cursor-bad.prefab",
+            "map_covered": "prefabs/map-covered.prefab",
+            "map_new": "prefabs/map-new.prefab",
+            "mark_road": "prefabs/mark-road.prefab",
+            "mark_smoke": "prefabs/mark-smoke.prefab",
+            "smoke_puff": "prefabs/smoke-puff.prefab",
+            "mark_power": "prefabs/mark-power.prefab",
+            "mark_wait": "prefabs/mark-wait.prefab",
+            "site_foundation": "prefabs/site-foundation.prefab",
+            "site_scaffold": "prefabs/site-scaffold.prefab",
+            "street_lamp": "prefabs/street-lamp.prefab",
+            "street_seat": "prefabs/street-seat.prefab",
+            "walker_left": "prefabs/walker-left.prefab",
+            "walker_right": "prefabs/walker-right.prefab",
+            "walker_left_2": "prefabs/walker-left-2.prefab",
+            "walker_right_2": "prefabs/walker-right-2.prefab",
+            "walker_left_3": "prefabs/walker-left-3.prefab",
+            "walker_right_3": "prefabs/walker-right-3.prefab",
+            "walker_left_4": "prefabs/walker-left-4.prefab",
+            "walker_right_4": "prefabs/walker-right-4.prefab",
+            "walker_left_5": "prefabs/walker-left-5.prefab",
+            "walker_right_5": "prefabs/walker-right-5.prefab",
+            "walker_left_6": "prefabs/walker-left-6.prefab",
+            "walker_right_6": "prefabs/walker-right-6.prefab",
+            "park": "prefabs/park.prefab",
+            "woods_1": "prefabs/woods-1.prefab",
+            "woods_2": "prefabs/woods-2.prefab",
+            "water_0": "prefabs/water-0.prefab",
+            "water_1": "prefabs/water-1.prefab",
+            "water_2": "prefabs/water-2.prefab",
+            "water_3": "prefabs/water-3.prefab",
+            "water_4": "prefabs/water-4.prefab",
+            "water_5": "prefabs/water-5.prefab",
+            "water_6": "prefabs/water-6.prefab",
+            "water_7": "prefabs/water-7.prefab",
+            "water_8": "prefabs/water-8.prefab",
+            "water_9": "prefabs/water-9.prefab",
+            "water_10": "prefabs/water-10.prefab",
+            "water_11": "prefabs/water-11.prefab",
+            "water_12": "prefabs/water-12.prefab",
+            "water_13": "prefabs/water-13.prefab",
+            "water_14": "prefabs/water-14.prefab",
+            "water_15": "prefabs/water-15.prefab",
+            "ridge_1": "prefabs/ridge-1.prefab",
+            "ridge_2": "prefabs/ridge-2.prefab",
+            "car_red": "prefabs/car-red.prefab",
+            "car_blue": "prefabs/car-blue.prefab",
+            "car_yellow": "prefabs/car-yellow.prefab",
+            "car_white": "prefabs/car-white.prefab",
+            "car_green": "prefabs/car-green.prefab",
+            "car_charcoal": "prefabs/car-charcoal.prefab",
+            "car_teal": "prefabs/car-teal.prefab",
+            "power_plant": "prefabs/power-plant.prefab",
+            "wind_turbine": "prefabs/wind-turbine.prefab",
+            "water_tower": "prefabs/water-tower.prefab",
+            "clinic": "prefabs/clinic.prefab",
+            "clinic_alt": "prefabs/clinic-alt.prefab",
+            "school": "prefabs/school.prefab",
+            "school_alt": "prefabs/school-alt.prefab",
+            "police": "prefabs/police.prefab",
+            "police_alt": "prefabs/police-alt.prefab",
+            "fire_station": "prefabs/fire-station.prefab",
+            "fire_station_alt": "prefabs/fire-station-alt.prefab",
+            "playground": "prefabs/playground.prefab",
+            "plaza": "prefabs/plaza.prefab",
+            "tree": "prefabs/tree.prefab",
+            "mark_water": "prefabs/mark-water.prefab",
+            "handle": "prefabs/handle.prefab",
+            "park_spring": "prefabs/park-spring.prefab",
+            "woods_1_spring": "prefabs/woods-1-spring.prefab",
+            "woods_2_spring": "prefabs/woods-2-spring.prefab",
+            "tree_spring": "prefabs/tree-spring.prefab",
+            "park_autumn": "prefabs/park-autumn.prefab",
+            "woods_1_autumn": "prefabs/woods-1-autumn.prefab",
+            "woods_2_autumn": "prefabs/woods-2-autumn.prefab",
+            "tree_autumn": "prefabs/tree-autumn.prefab",
+            "park_winter": "prefabs/park-winter.prefab",
+            "woods_1_winter": "prefabs/woods-1-winter.prefab",
+            "woods_2_winter": "prefabs/woods-2-winter.prefab",
+            "tree_winter": "prefabs/tree-winter.prefab",
+            "classic": true
+          }
+        }
+      }
+    },
+    {
+      "id": "ground-spring",
+      "name": "ground-spring",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/seasonal/ground-spring.glb",
+          "layer": 0
+        }
+      },
+      "disabled": true
+    },
+    {
+      "id": "ground-autumn",
+      "name": "ground-autumn",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/seasonal/ground-autumn.glb",
+          "layer": 0
+        }
+      },
+      "disabled": true
+    },
+    {
+      "id": "ground-winter",
+      "name": "ground-winter",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/seasonal/ground-winter.glb",
+          "layer": 0
+        }
+      },
+      "disabled": true
+    },
+    {
+      "id": "hud",
+      "name": "hud",
+      "components": {
+        "sindri.script": {
+          "source": "scripts/hud.decay",
+          "script": "Hud"
+        },
+        "weave.style": {
+          "classes": [
+            "hud"
+          ]
+        }
+      }
+    },
+    {
+      "id": "topbar",
+      "name": "topbar",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 110,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "topbar",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud"
+    },
+    {
+      "id": "stat-money",
+      "name": "stat-money",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat",
+            "money"
+          ]
+        }
+      },
+      "parent": "topbar"
+    },
+    {
+      "id": "stat-money-icon",
+      "name": "stat-money-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/coin.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-icon"
+          ]
+        }
+      },
+      "parent": "stat-money"
+    },
+    {
+      "id": "stat-money-value",
+      "name": "stat-money-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$600",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-value"
+          ]
+        }
+      },
+      "parent": "stat-money"
+    },
+    {
+      "id": "stat-pop",
+      "name": "stat-pop",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat",
+            "pop"
+          ]
+        }
+      },
+      "parent": "topbar"
+    },
+    {
+      "id": "stat-pop-icon",
+      "name": "stat-pop-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/people.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-icon"
+          ]
+        }
+      },
+      "parent": "stat-pop"
+    },
+    {
+      "id": "stat-pop-value",
+      "name": "stat-pop-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-value"
+          ]
+        }
+      },
+      "parent": "stat-pop"
+    },
+    {
+      "id": "stat-clock",
+      "name": "stat-clock",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat",
+            "clock"
+          ]
+        }
+      },
+      "parent": "topbar"
+    },
+    {
+      "id": "stat-clock-value",
+      "name": "stat-clock-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "07:12",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-value"
+          ]
+        }
+      },
+      "parent": "stat-clock"
+    },
+    {
+      "id": "speed",
+      "name": "speed",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Speed"
+        },
+        "weave.style": {
+          "classes": [
+            "stat",
+            "speed"
+          ]
+        }
+      },
+      "parent": "topbar"
+    },
+    {
+      "id": "speed-icon",
+      "name": "speed-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/fast.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-icon"
+          ]
+        }
+      },
+      "parent": "speed"
+    },
+    {
+      "id": "pause-icon",
+      "name": "pause-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/pause.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-icon"
+          ]
+        }
+      },
+      "parent": "speed",
+      "disabled": true
+    },
+    {
+      "id": "speed-cost",
+      "name": "speed-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "30\u00d7",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-value"
+          ]
+        }
+      },
+      "parent": "speed"
+    },
+    {
+      "id": "civic",
+      "name": "civic",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Borough report"
+        },
+        "weave.style": {
+          "classes": [
+            "stat",
+            "civic"
+          ]
+        }
+      },
+      "parent": "topbar"
+    },
+    {
+      "id": "civic-label",
+      "name": "civic-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Report",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-value"
+          ]
+        }
+      },
+      "parent": "civic"
+    },
+    {
+      "id": "toast",
+      "name": "toast",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 410,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "toast",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud"
+    },
+    {
+      "id": "toast-icon",
+      "name": "toast-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/alert.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 421,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "toast-icon"
+          ]
+        }
+      },
+      "parent": "toast"
+    },
+    {
+      "id": "toast-good",
+      "name": "toast-good",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/check.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 421,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "toast-icon",
+            "good"
+          ]
+        }
+      },
+      "parent": "toast"
+    },
+    {
+      "id": "toast-text",
+      "name": "toast-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Drag to plan a road, then tap Build.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 421,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "toast-text"
+          ]
+        }
+      },
+      "parent": "toast"
+    },
+    {
+      "id": "map-status",
+      "name": "map-status",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 235,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-status",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "map-status-text",
+      "name": "map-status-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Map \u00b7 Green covered \u00b7 Red missing",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 246,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-status-text"
+          ]
+        }
+      },
+      "parent": "map-status"
+    },
+    {
+      "id": "inspector",
+      "name": "inspector",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 310,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "inspector",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "insp-head",
+      "name": "insp-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-head"
+          ]
+        }
+      },
+      "parent": "inspector"
+    },
+    {
+      "id": "insp-dot",
+      "name": "insp-dot",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-dot"
+          ]
+        }
+      },
+      "parent": "insp-head"
+    },
+    {
+      "id": "insp-title",
+      "name": "insp-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Homes \u00b7 Cottage",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-title"
+          ]
+        }
+      },
+      "parent": "insp-head"
+    },
+    {
+      "id": "insp-spacer",
+      "name": "insp-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "insp-head"
+    },
+    {
+      "id": "insp-close",
+      "name": "insp-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "insp-head"
+    },
+    {
+      "id": "insp-detail",
+      "name": "insp-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "4 residents",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "inspector"
+    },
+    {
+      "id": "insp-coverage",
+      "name": "insp-coverage",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Road: yes \u00b7 Power: yes \u00b7 Water: no",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-coverage"
+          ]
+        }
+      },
+      "parent": "inspector"
+    },
+    {
+      "id": "insp-status",
+      "name": "insp-status",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Growing: homes are wanted",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-status"
+          ]
+        }
+      },
+      "parent": "inspector"
+    },
+    {
+      "id": "insp-people",
+      "name": "insp-people",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-actions"
+          ]
+        }
+      },
+      "parent": "inspector",
+      "disabled": true
+    },
+    {
+      "id": "insp-household",
+      "name": "insp-household",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Open households"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button"
+          ]
+        }
+      },
+      "parent": "insp-people",
+      "disabled": true
+    },
+    {
+      "id": "insp-household-label",
+      "name": "insp-household-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Households",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "insp-household"
+    },
+    {
+      "id": "insp-resident",
+      "name": "insp-resident",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Open followable resident"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button"
+          ]
+        }
+      },
+      "parent": "insp-people",
+      "disabled": true
+    },
+    {
+      "id": "insp-resident-label",
+      "name": "insp-resident-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Ingrid Andersen",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "insp-resident"
+    },
+    {
+      "id": "resident-card",
+      "name": "resident-card",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 310,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "inspector",
+            "resident-card",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "resident-head",
+      "name": "resident-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-head"
+          ]
+        }
+      },
+      "parent": "resident-card"
+    },
+    {
+      "id": "resident-name",
+      "name": "resident-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Ingrid Andersen",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-title"
+          ]
+        }
+      },
+      "parent": "resident-head"
+    },
+    {
+      "id": "resident-spacer",
+      "name": "resident-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "resident-head"
+    },
+    {
+      "id": "resident-close",
+      "name": "resident-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close resident"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "resident-head"
+    },
+    {
+      "id": "resident-job",
+      "name": "resident-job",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Shop worker",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "resident-card"
+    },
+    {
+      "id": "resident-status",
+      "name": "resident-status",
+      "components": {
+        "sindri.ui.text": {
+          "text": "At home \u00b7 leaves at 08:00",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-status"
+          ]
+        }
+      },
+      "parent": "resident-card"
+    },
+    {
+      "id": "resident-actions",
+      "name": "resident-actions",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-actions"
+          ]
+        }
+      },
+      "parent": "resident-card"
+    },
+    {
+      "id": "resident-follow",
+      "name": "resident-follow",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Follow"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button"
+          ]
+        }
+      },
+      "parent": "resident-actions"
+    },
+    {
+      "id": "resident-follow-label",
+      "name": "resident-follow-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Follow",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "resident-follow"
+    },
+    {
+      "id": "resident-skip",
+      "name": "resident-skip",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Skip to event"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button"
+          ]
+        }
+      },
+      "parent": "resident-actions"
+    },
+    {
+      "id": "resident-skip-label",
+      "name": "resident-skip-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Skip to event",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "resident-skip"
+    },
+    {
+      "id": "registry-card",
+      "name": "registry-card",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 310,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "inspector",
+            "registry-card",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "registry-head",
+      "name": "registry-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-head"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-name",
+      "name": "registry-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Resident",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-title"
+          ]
+        }
+      },
+      "parent": "registry-head"
+    },
+    {
+      "id": "registry-spacer",
+      "name": "registry-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "registry-head"
+    },
+    {
+      "id": "registry-close",
+      "name": "registry-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close household"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "registry-head"
+    },
+    {
+      "id": "registry-education",
+      "name": "registry-education",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Education",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-family",
+      "name": "registry-family",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Family",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "registry-family"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-work",
+      "name": "registry-work",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Employment",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-school",
+      "name": "registry-school",
+      "components": {
+        "sindri.ui.text": {
+          "text": "School progress",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-routine",
+      "name": "registry-routine",
+      "components": {
+        "sindri.ui.text": {
+          "text": "At home",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-car",
+      "name": "registry-car",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Vehicle",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-detail"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-actions",
+      "name": "registry-actions",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-actions"
+          ]
+        }
+      },
+      "parent": "registry-card"
+    },
+    {
+      "id": "registry-prev",
+      "name": "registry-prev",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Previous resident"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button",
+            "registry-button"
+          ]
+        }
+      },
+      "parent": "registry-actions"
+    },
+    {
+      "id": "registry-prev-label",
+      "name": "registry-prev-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Previous",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "registry-prev"
+    },
+    {
+      "id": "registry-page",
+      "name": "registry-page",
+      "components": {
+        "sindri.ui.text": {
+          "text": "1 / 4",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "registry-page"
+          ]
+        }
+      },
+      "parent": "registry-actions"
+    },
+    {
+      "id": "registry-next",
+      "name": "registry-next",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Next resident"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button",
+            "registry-button"
+          ]
+        }
+      },
+      "parent": "registry-actions"
+    },
+    {
+      "id": "registry-next-label",
+      "name": "registry-next-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Next",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "registry-next"
+    },
+    {
+      "id": "registry-follow",
+      "name": "registry-follow",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Follow resident"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button",
+            "registry-button"
+          ]
+        }
+      },
+      "parent": "registry-actions"
+    },
+    {
+      "id": "registry-follow-label",
+      "name": "registry-follow-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Follow",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "resident-button-label"
+          ]
+        }
+      },
+      "parent": "registry-follow"
+    },
+    {
+      "id": "report",
+      "name": "report",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 310,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "report-head",
+      "name": "report-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-head"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-title",
+      "name": "report-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Borough report",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-title"
+          ]
+        }
+      },
+      "parent": "report-head"
+    },
+    {
+      "id": "report-spacer",
+      "name": "report-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-head"
+    },
+    {
+      "id": "pedestrians-toggle",
+      "name": "pedestrians-toggle",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Toggle pedestrians"
+        },
+        "weave.style": {
+          "classes": [
+            "report-toggle"
+          ]
+        }
+      },
+      "parent": "report-head"
+    },
+    {
+      "id": "pedestrians-label",
+      "name": "pedestrians-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Walkers on",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-toggle-label"
+          ]
+        }
+      },
+      "parent": "pedestrians-toggle"
+    },
+    {
+      "id": "seasons-toggle",
+      "name": "seasons-toggle",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Toggle seasons"
+        },
+        "weave.style": {
+          "classes": [
+            "report-toggle"
+          ]
+        }
+      },
+      "parent": "report-head"
+    },
+    {
+      "id": "seasons-label",
+      "name": "seasons-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Seasons on",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-toggle-label"
+          ]
+        }
+      },
+      "parent": "seasons-toggle"
+    },
+    {
+      "id": "report-close",
+      "name": "report-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "report-head"
+    },
+    {
+      "id": "report-level",
+      "name": "report-level",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Hamlet \u00b7 0 of 20 residents to Village",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-level"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-summary",
+      "name": "report-summary",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Jan 1 \u00b7 Year 1 \u00b7 07:12 \u00b7 0 jobs",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-caption"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-goal",
+      "name": "report-goal",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-goal"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "goal-icon",
+      "name": "goal-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/flag.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "stat-icon"
+          ]
+        }
+      },
+      "parent": "report-goal"
+    },
+    {
+      "id": "goal-text",
+      "name": "goal-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Lay 8 roads",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "goal-text"
+          ]
+        }
+      },
+      "parent": "report-goal"
+    },
+    {
+      "id": "goal-count",
+      "name": "goal-count",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0/8",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "goal-count"
+          ]
+        }
+      },
+      "parent": "report-goal"
+    },
+    {
+      "id": "report-lede",
+      "name": "report-lede",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Happiness 60% \u00b7 Target 60%",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-lede"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-worry",
+      "name": "report-worry",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Residents are content.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-worry"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-work",
+      "name": "report-work",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-work-label",
+      "name": "report-work-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Work for everyone",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-work"
+    },
+    {
+      "id": "report-work-spacer",
+      "name": "report-work-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-work"
+    },
+    {
+      "id": "report-work-value",
+      "name": "report-work-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-work"
+    },
+    {
+      "id": "report-air",
+      "name": "report-air",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-air-label",
+      "name": "report-air-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Clean air",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-air"
+    },
+    {
+      "id": "report-air-spacer",
+      "name": "report-air-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-air"
+    },
+    {
+      "id": "report-air-value",
+      "name": "report-air-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-air"
+    },
+    {
+      "id": "report-green",
+      "name": "report-green",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-green-label",
+      "name": "report-green-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Green space",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-green"
+    },
+    {
+      "id": "report-green-spacer",
+      "name": "report-green-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-green"
+    },
+    {
+      "id": "report-green-value",
+      "name": "report-green-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-green"
+    },
+    {
+      "id": "report-health",
+      "name": "report-health",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-health-label",
+      "name": "report-health-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Health care",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-health"
+    },
+    {
+      "id": "report-health-spacer",
+      "name": "report-health-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-health"
+    },
+    {
+      "id": "report-health-value",
+      "name": "report-health-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-health"
+    },
+    {
+      "id": "report-schools",
+      "name": "report-schools",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-schools-label",
+      "name": "report-schools-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Schools",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-schools"
+    },
+    {
+      "id": "report-schools-spacer",
+      "name": "report-schools-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-schools"
+    },
+    {
+      "id": "report-schools-value",
+      "name": "report-schools-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-schools"
+    },
+    {
+      "id": "report-safety",
+      "name": "report-safety",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-row"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-safety-label",
+      "name": "report-safety-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Safety",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-label"
+          ]
+        }
+      },
+      "parent": "report-safety"
+    },
+    {
+      "id": "report-safety-spacer",
+      "name": "report-safety-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "report-safety"
+    },
+    {
+      "id": "report-safety-value",
+      "name": "report-safety-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-value"
+          ]
+        }
+      },
+      "parent": "report-safety"
+    },
+    {
+      "id": "report-budget",
+      "name": "report-budget",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Balance $600 \u00b7 +$0/mo",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-caption"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "report-foot",
+      "name": "report-foot",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Monthly tax $0.0 \u00b7 upkeep $0.0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 321,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "report-caption"
+          ]
+        }
+      },
+      "parent": "report"
+    },
+    {
+      "id": "tray-zones",
+      "name": "tray-zones",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 210,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tray",
+            "card",
+            "zones"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "item-homes",
+      "name": "item-homes",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Homes"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "homes"
+          ]
+        }
+      },
+      "parent": "tray-zones"
+    },
+    {
+      "id": "item-homes-icon",
+      "name": "item-homes-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/homes.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-homes"
+    },
+    {
+      "id": "item-homes-label",
+      "name": "item-homes-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Homes",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-homes"
+    },
+    {
+      "id": "item-homes-cost",
+      "name": "item-homes-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$5",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-homes"
+    },
+    {
+      "id": "item-homes-want",
+      "name": "item-homes-want",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 230,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want"
+          ]
+        }
+      },
+      "parent": "item-homes"
+    },
+    {
+      "id": "item-homes-want-fill",
+      "name": "item-homes-want-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 241,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want-fill"
+          ]
+        }
+      },
+      "parent": "item-homes-want"
+    },
+    {
+      "id": "item-shops",
+      "name": "item-shops",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Shops"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "shops"
+          ]
+        }
+      },
+      "parent": "tray-zones"
+    },
+    {
+      "id": "item-shops-icon",
+      "name": "item-shops-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/shops.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-shops"
+    },
+    {
+      "id": "item-shops-label",
+      "name": "item-shops-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Shops",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-shops"
+    },
+    {
+      "id": "item-shops-cost",
+      "name": "item-shops-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$5",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-shops"
+    },
+    {
+      "id": "item-shops-want",
+      "name": "item-shops-want",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 230,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want"
+          ]
+        }
+      },
+      "parent": "item-shops"
+    },
+    {
+      "id": "item-shops-want-fill",
+      "name": "item-shops-want-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 241,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want-fill"
+          ]
+        }
+      },
+      "parent": "item-shops-want"
+    },
+    {
+      "id": "item-works",
+      "name": "item-works",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Works"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "works"
+          ]
+        }
+      },
+      "parent": "tray-zones"
+    },
+    {
+      "id": "item-works-icon",
+      "name": "item-works-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/works.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-works"
+    },
+    {
+      "id": "item-works-label",
+      "name": "item-works-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Works",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-works"
+    },
+    {
+      "id": "item-works-cost",
+      "name": "item-works-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$5",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-works"
+    },
+    {
+      "id": "item-works-want",
+      "name": "item-works-want",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 230,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want"
+          ]
+        }
+      },
+      "parent": "item-works"
+    },
+    {
+      "id": "item-works-want-fill",
+      "name": "item-works-want-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 241,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want-fill"
+          ]
+        }
+      },
+      "parent": "item-works-want"
+    },
+    {
+      "id": "tray-utilities",
+      "name": "tray-utilities",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 210,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tray",
+            "card",
+            "utilities"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "item-power",
+      "name": "item-power",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Power plant"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "power"
+          ]
+        }
+      },
+      "parent": "tray-utilities"
+    },
+    {
+      "id": "item-power-icon",
+      "name": "item-power-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/power.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-power"
+    },
+    {
+      "id": "item-power-label",
+      "name": "item-power-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Power plant",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-power"
+    },
+    {
+      "id": "item-power-cost",
+      "name": "item-power-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$100",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-power"
+    },
+    {
+      "id": "item-wind",
+      "name": "item-wind",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Wind turbine"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "wind"
+          ]
+        }
+      },
+      "parent": "tray-utilities"
+    },
+    {
+      "id": "item-wind-icon",
+      "name": "item-wind-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/wind.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-wind"
+    },
+    {
+      "id": "item-wind-lock",
+      "name": "item-wind-lock",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/lock.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-lock"
+          ]
+        }
+      },
+      "parent": "item-wind",
+      "disabled": true
+    },
+    {
+      "id": "item-wind-label",
+      "name": "item-wind-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Wind turbine",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-wind"
+    },
+    {
+      "id": "item-wind-cost",
+      "name": "item-wind-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$120",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-wind"
+    },
+    {
+      "id": "item-wind-needs",
+      "name": "item-wind-needs",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Village",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost",
+            "needs"
+          ]
+        }
+      },
+      "parent": "item-wind",
+      "disabled": true
+    },
+    {
+      "id": "item-tower",
+      "name": "item-tower",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Water tower"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "tower"
+          ]
+        }
+      },
+      "parent": "tray-utilities"
+    },
+    {
+      "id": "item-tower-icon",
+      "name": "item-tower-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/tower.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-tower"
+    },
+    {
+      "id": "item-tower-lock",
+      "name": "item-tower-lock",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/lock.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-lock"
+          ]
+        }
+      },
+      "parent": "item-tower",
+      "disabled": true
+    },
+    {
+      "id": "item-tower-label",
+      "name": "item-tower-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Water tower",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-tower"
+    },
+    {
+      "id": "item-tower-cost",
+      "name": "item-tower-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$80",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-tower"
+    },
+    {
+      "id": "item-tower-needs",
+      "name": "item-tower-needs",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Village",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost",
+            "needs"
+          ]
+        }
+      },
+      "parent": "item-tower",
+      "disabled": true
+    },
+    {
+      "id": "tray-services",
+      "name": "tray-services",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 210,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tray",
+            "card",
+            "services"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "item-clinic",
+      "name": "item-clinic",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Clinic"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "clinic"
+          ]
+        }
+      },
+      "parent": "tray-services"
+    },
+    {
+      "id": "item-clinic-icon",
+      "name": "item-clinic-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/clinic.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-clinic"
+    },
+    {
+      "id": "item-clinic-lock",
+      "name": "item-clinic-lock",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/lock.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-lock"
+          ]
+        }
+      },
+      "parent": "item-clinic",
+      "disabled": true
+    },
+    {
+      "id": "item-clinic-label",
+      "name": "item-clinic-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Clinic",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-clinic"
+    },
+    {
+      "id": "item-clinic-cost",
+      "name": "item-clinic-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$150",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-clinic"
+    },
+    {
+      "id": "item-clinic-needs",
+      "name": "item-clinic-needs",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Small town",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost",
+            "needs"
+          ]
+        }
+      },
+      "parent": "item-clinic",
+      "disabled": true
+    },
+    {
+      "id": "item-school",
+      "name": "item-school",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "School"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "school"
+          ]
+        }
+      },
+      "parent": "tray-services"
+    },
+    {
+      "id": "item-school-icon",
+      "name": "item-school-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/school.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-school"
+    },
+    {
+      "id": "item-school-lock",
+      "name": "item-school-lock",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/lock.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-lock"
+          ]
+        }
+      },
+      "parent": "item-school",
+      "disabled": true
+    },
+    {
+      "id": "item-school-label",
+      "name": "item-school-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "School",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-school"
+    },
+    {
+      "id": "item-school-cost",
+      "name": "item-school-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$180",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-school"
+    },
+    {
+      "id": "item-school-needs",
+      "name": "item-school-needs",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Small town",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost",
+            "needs"
+          ]
+        }
+      },
+      "parent": "item-school",
+      "disabled": true
+    },
+    {
+      "id": "item-police",
+      "name": "item-police",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Police"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "police"
+          ]
+        }
+      },
+      "parent": "tray-services"
+    },
+    {
+      "id": "item-police-icon",
+      "name": "item-police-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/police.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-police"
+    },
+    {
+      "id": "item-police-lock",
+      "name": "item-police-lock",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/lock.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-lock"
+          ]
+        }
+      },
+      "parent": "item-police",
+      "disabled": true
+    },
+    {
+      "id": "item-police-label",
+      "name": "item-police-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Police",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-police"
+    },
+    {
+      "id": "item-police-cost",
+      "name": "item-police-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$150",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-police"
+    },
+    {
+      "id": "item-police-needs",
+      "name": "item-police-needs",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Town",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost",
+            "needs"
+          ]
+        }
+      },
+      "parent": "item-police",
+      "disabled": true
+    },
+    {
+      "id": "item-fire",
+      "name": "item-fire",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Fire station"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "fire"
+          ]
+        }
+      },
+      "parent": "tray-services"
+    },
+    {
+      "id": "item-fire-icon",
+      "name": "item-fire-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/fire.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-fire"
+    },
+    {
+      "id": "item-fire-lock",
+      "name": "item-fire-lock",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/lock.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-lock"
+          ]
+        }
+      },
+      "parent": "item-fire",
+      "disabled": true
+    },
+    {
+      "id": "item-fire-label",
+      "name": "item-fire-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Fire station",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-fire"
+    },
+    {
+      "id": "item-fire-cost",
+      "name": "item-fire-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$150",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-fire"
+    },
+    {
+      "id": "item-fire-needs",
+      "name": "item-fire-needs",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Town",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost",
+            "needs"
+          ]
+        }
+      },
+      "parent": "item-fire",
+      "disabled": true
+    },
+    {
+      "id": "item-hospital",
+      "name": "item-hospital",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Hospital"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "hospital"
+          ]
+        }
+      },
+      "parent": "tray-services"
+    },
+    {
+      "id": "item-hospital-icon",
+      "name": "item-hospital-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/clinic.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-hospital"
+    },
+    {
+      "id": "item-hospital-lock",
+      "name": "item-hospital-lock",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/lock.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-lock"
+          ]
+        }
+      },
+      "parent": "item-hospital",
+      "disabled": true
+    },
+    {
+      "id": "item-hospital-label",
+      "name": "item-hospital-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Hospital",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-hospital"
+    },
+    {
+      "id": "item-hospital-cost",
+      "name": "item-hospital-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$300",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-hospital"
+    },
+    {
+      "id": "item-hospital-needs",
+      "name": "item-hospital-needs",
+      "components": {
+        "sindri.ui.text": {
+          "text": "City",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost",
+            "needs"
+          ]
+        }
+      },
+      "parent": "item-hospital",
+      "disabled": true
+    },
+    {
+      "id": "tray-leisure",
+      "name": "tray-leisure",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 210,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tray",
+            "card",
+            "leisure"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "item-park",
+      "name": "item-park",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Park"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "park"
+          ]
+        }
+      },
+      "parent": "tray-leisure"
+    },
+    {
+      "id": "item-park-icon",
+      "name": "item-park-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/park.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-park"
+    },
+    {
+      "id": "item-park-label",
+      "name": "item-park-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Park",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-park"
+    },
+    {
+      "id": "item-park-cost",
+      "name": "item-park-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$30",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-park"
+    },
+    {
+      "id": "item-playground",
+      "name": "item-playground",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Playground"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "playground"
+          ]
+        }
+      },
+      "parent": "tray-leisure"
+    },
+    {
+      "id": "item-playground-icon",
+      "name": "item-playground-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/playground.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-playground"
+    },
+    {
+      "id": "item-playground-lock",
+      "name": "item-playground-lock",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/lock.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-lock"
+          ]
+        }
+      },
+      "parent": "item-playground",
+      "disabled": true
+    },
+    {
+      "id": "item-playground-label",
+      "name": "item-playground-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Playground",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-playground"
+    },
+    {
+      "id": "item-playground-cost",
+      "name": "item-playground-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$40",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-playground"
+    },
+    {
+      "id": "item-playground-needs",
+      "name": "item-playground-needs",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Village",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost",
+            "needs"
+          ]
+        }
+      },
+      "parent": "item-playground",
+      "disabled": true
+    },
+    {
+      "id": "item-plaza",
+      "name": "item-plaza",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Plaza"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "plaza"
+          ]
+        }
+      },
+      "parent": "tray-leisure"
+    },
+    {
+      "id": "item-plaza-icon",
+      "name": "item-plaza-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/plaza.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-plaza"
+    },
+    {
+      "id": "item-plaza-lock",
+      "name": "item-plaza-lock",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/lock.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-lock"
+          ]
+        }
+      },
+      "parent": "item-plaza",
+      "disabled": true
+    },
+    {
+      "id": "item-plaza-label",
+      "name": "item-plaza-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Plaza",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-plaza"
+    },
+    {
+      "id": "item-plaza-cost",
+      "name": "item-plaza-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$60",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-plaza"
+    },
+    {
+      "id": "item-plaza-needs",
+      "name": "item-plaza-needs",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Small town",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost",
+            "needs"
+          ]
+        }
+      },
+      "parent": "item-plaza",
+      "disabled": true
+    },
+    {
+      "id": "item-tree",
+      "name": "item-tree",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Tree"
+        },
+        "weave.style": {
+          "classes": [
+            "item",
+            "tree"
+          ]
+        }
+      },
+      "parent": "tray-leisure"
+    },
+    {
+      "id": "item-tree-icon",
+      "name": "item-tree-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/tree.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "item-tree"
+    },
+    {
+      "id": "item-tree-label",
+      "name": "item-tree-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Tree",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "item-tree"
+    },
+    {
+      "id": "item-tree-cost",
+      "name": "item-tree-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$5",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "item-tree"
+    },
+    {
+      "id": "lot-size",
+      "name": "lot-size",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 220,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Lot size"
+        },
+        "weave.style": {
+          "classes": [
+            "item"
+          ]
+        }
+      },
+      "parent": "tray-zones"
+    },
+    {
+      "id": "lot-size-icon",
+      "name": "lot-size-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/zones.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-icon"
+          ]
+        }
+      },
+      "parent": "lot-size"
+    },
+    {
+      "id": "lot-size-label",
+      "name": "lot-size-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Lot size",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-label"
+          ]
+        }
+      },
+      "parent": "lot-size"
+    },
+    {
+      "id": "lot-size-value",
+      "name": "lot-size-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Auto",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 231,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-cost"
+          ]
+        }
+      },
+      "parent": "lot-size"
+    },
+    {
+      "id": "map-panel",
+      "name": "map-panel",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 230,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-panel",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "map-row",
+      "name": "map-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 240,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-row"
+          ]
+        }
+      },
+      "parent": "map-panel"
+    },
+    {
+      "id": "map-off",
+      "name": "map-off",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Off"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-off-label",
+      "name": "map-off-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Off",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-off"
+    },
+    {
+      "id": "map-road",
+      "name": "map-road",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Road"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-road-label",
+      "name": "map-road-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Road",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-road"
+    },
+    {
+      "id": "map-power",
+      "name": "map-power",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Power"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-power-label",
+      "name": "map-power-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Power",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-power"
+    },
+    {
+      "id": "map-water",
+      "name": "map-water",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Water"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-water-label",
+      "name": "map-water-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Water",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-water"
+    },
+    {
+      "id": "map-health",
+      "name": "map-health",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Health"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-health-label",
+      "name": "map-health-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Health",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-health"
+    },
+    {
+      "id": "map-school",
+      "name": "map-school",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "School"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row"
+    },
+    {
+      "id": "map-school-label",
+      "name": "map-school-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "School",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-school"
+    },
+    {
+      "id": "map-row-extra",
+      "name": "map-row-extra",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 240,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-row"
+          ]
+        }
+      },
+      "parent": "map-panel"
+    },
+    {
+      "id": "map-police",
+      "name": "map-police",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Police"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row-extra"
+    },
+    {
+      "id": "map-police-label",
+      "name": "map-police-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Police",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-police"
+    },
+    {
+      "id": "map-fire",
+      "name": "map-fire",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Fire"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row-extra"
+    },
+    {
+      "id": "map-fire-label",
+      "name": "map-fire-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Fire",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-fire"
+    },
+    {
+      "id": "map-green",
+      "name": "map-green",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Green"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row-extra"
+    },
+    {
+      "id": "map-green-label",
+      "name": "map-green-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Green",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-green"
+    },
+    {
+      "id": "map-pollution",
+      "name": "map-pollution",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Pollution"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row-extra"
+    },
+    {
+      "id": "map-pollution-label",
+      "name": "map-pollution-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Pollution",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-pollution"
+    },
+    {
+      "id": "map-growth",
+      "name": "map-growth",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Growth"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row-extra"
+    },
+    {
+      "id": "map-growth-label",
+      "name": "map-growth-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Growth",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-growth"
+    },
+    {
+      "id": "map-regions",
+      "name": "map-regions",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Regions"
+        },
+        "weave.style": {
+          "classes": [
+            "map-option"
+          ]
+        }
+      },
+      "parent": "map-row-extra"
+    },
+    {
+      "id": "map-regions-label",
+      "name": "map-regions-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Regions",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 261,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "map-label"
+          ]
+        }
+      },
+      "parent": "map-regions"
+    },
+    {
+      "id": "actions",
+      "name": "actions",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 260,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "actions",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "plan-cancel",
+      "name": "plan-cancel",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Cancel"
+        },
+        "weave.style": {
+          "classes": [
+            "action",
+            "cancel"
+          ]
+        }
+      },
+      "parent": "actions"
+    },
+    {
+      "id": "plan-cancel-icon",
+      "name": "plan-cancel-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "action-icon"
+          ]
+        }
+      },
+      "parent": "plan-cancel"
+    },
+    {
+      "id": "plan-cancel-label",
+      "name": "plan-cancel-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Cancel",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "action-label"
+          ]
+        }
+      },
+      "parent": "plan-cancel"
+    },
+    {
+      "id": "plan-build",
+      "name": "plan-build",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Build"
+        },
+        "weave.style": {
+          "classes": [
+            "action",
+            "build"
+          ]
+        }
+      },
+      "parent": "actions"
+    },
+    {
+      "id": "plan-build-icon",
+      "name": "plan-build-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/check.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "action-icon"
+          ]
+        }
+      },
+      "parent": "plan-build"
+    },
+    {
+      "id": "plan-build-label",
+      "name": "plan-build-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Build \u00b7 $0",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "action-label"
+          ]
+        }
+      },
+      "parent": "plan-build"
+    },
+    {
+      "id": "undo",
+      "name": "undo",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Undo"
+        },
+        "weave.style": {
+          "classes": [
+            "action",
+            "undo"
+          ]
+        }
+      },
+      "parent": "actions"
+    },
+    {
+      "id": "undo-icon",
+      "name": "undo-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/undo.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "action-icon"
+          ]
+        }
+      },
+      "parent": "undo"
+    },
+    {
+      "id": "undo-label",
+      "name": "undo-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Undo",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "action-label"
+          ]
+        }
+      },
+      "parent": "undo"
+    },
+    {
+      "id": "dock",
+      "name": "dock",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 110,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dock",
+            "card"
+          ]
+        }
+      },
+      "parent": "hud"
+    },
+    {
+      "id": "browse-build",
+      "name": "browse-build",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Build"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "browse-build"
+          ]
+        }
+      },
+      "parent": "dock",
+      "disabled": true
+    },
+    {
+      "id": "browse-build-icon",
+      "name": "browse-build-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/zones.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "browse-build"
+    },
+    {
+      "id": "browse-build-label",
+      "name": "browse-build-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Build",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "browse-build"
+    },
+    {
+      "id": "tool-look",
+      "name": "tool-look",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Look"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "look"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "tool-look-icon",
+      "name": "tool-look-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/look.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "tool-look"
+    },
+    {
+      "id": "tool-look-label",
+      "name": "tool-look-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Look",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "tool-look"
+    },
+    {
+      "id": "tool-road",
+      "name": "tool-road",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Road"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "road"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "tool-road-icon",
+      "name": "tool-road-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/road.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "tool-road"
+    },
+    {
+      "id": "tool-road-label",
+      "name": "tool-road-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Road",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "tool-road"
+    },
+    {
+      "id": "menu-zones",
+      "name": "menu-zones",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Zones"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "zones"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "menu-zones-icon",
+      "name": "menu-zones-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/zones.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "menu-zones"
+    },
+    {
+      "id": "menu-zones-label",
+      "name": "menu-zones-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Zones",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "menu-zones"
+    },
+    {
+      "id": "zone-wants",
+      "name": "zone-wants",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "zone-wants"
+          ]
+        }
+      },
+      "parent": "menu-zones"
+    },
+    {
+      "id": "want-homes",
+      "name": "want-homes",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 140,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want",
+            "mini",
+            "homes"
+          ]
+        }
+      },
+      "parent": "zone-wants"
+    },
+    {
+      "id": "want-homes-fill",
+      "name": "want-homes-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 151,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want-fill"
+          ]
+        }
+      },
+      "parent": "want-homes"
+    },
+    {
+      "id": "want-shops",
+      "name": "want-shops",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 140,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want",
+            "mini",
+            "shops"
+          ]
+        }
+      },
+      "parent": "zone-wants"
+    },
+    {
+      "id": "want-shops-fill",
+      "name": "want-shops-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 151,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want-fill"
+          ]
+        }
+      },
+      "parent": "want-shops"
+    },
+    {
+      "id": "want-works",
+      "name": "want-works",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 140,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want",
+            "mini",
+            "works"
+          ]
+        }
+      },
+      "parent": "zone-wants"
+    },
+    {
+      "id": "want-works-fill",
+      "name": "want-works-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 151,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "want-fill"
+          ]
+        }
+      },
+      "parent": "want-works"
+    },
+    {
+      "id": "menu-utilities",
+      "name": "menu-utilities",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Utilities"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "utilities"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "menu-utilities-icon",
+      "name": "menu-utilities-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/utilities.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "menu-utilities"
+    },
+    {
+      "id": "menu-utilities-label",
+      "name": "menu-utilities-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Utilities",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "menu-utilities"
+    },
+    {
+      "id": "menu-services",
+      "name": "menu-services",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Services"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "services"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "menu-services-icon",
+      "name": "menu-services-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/services.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "menu-services"
+    },
+    {
+      "id": "menu-services-label",
+      "name": "menu-services-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Services",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "menu-services"
+    },
+    {
+      "id": "menu-leisure",
+      "name": "menu-leisure",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Leisure"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "leisure"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "menu-leisure-icon",
+      "name": "menu-leisure-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/leisure.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "menu-leisure"
+    },
+    {
+      "id": "menu-leisure-label",
+      "name": "menu-leisure-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Leisure",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "menu-leisure"
+    },
+    {
+      "id": "tool-clear",
+      "name": "tool-clear",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Clear"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "clear"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "tool-clear-icon",
+      "name": "tool-clear-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/clear.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "tool-clear"
+    },
+    {
+      "id": "tool-clear-label",
+      "name": "tool-clear-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Clear",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "tool-clear"
+    },
+    {
+      "id": "menu-map",
+      "name": "menu-map",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Map"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "map"
+          ]
+        }
+      },
+      "parent": "dock"
+    },
+    {
+      "id": "menu-map-icon",
+      "name": "menu-map-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/look.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "menu-map"
+    },
+    {
+      "id": "menu-map-label",
+      "name": "menu-map-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Map",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "menu-map"
+    },
+    {
+      "id": "scrim",
+      "name": "scrim",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 550,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "scrim"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "dialog",
+      "name": "dialog",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 560,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dialog",
+            "card"
+          ]
+        }
+      },
+      "parent": "scrim"
+    },
+    {
+      "id": "dialog-icon",
+      "name": "dialog-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/star.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 571,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dialog-icon"
+          ]
+        }
+      },
+      "parent": "dialog"
+    },
+    {
+      "id": "dialog-title",
+      "name": "dialog-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Village!",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 571,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dialog-title"
+          ]
+        }
+      },
+      "parent": "dialog"
+    },
+    {
+      "id": "dialog-text",
+      "name": "dialog-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Your borough is now a village.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 571,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dialog-text"
+          ]
+        }
+      },
+      "parent": "dialog"
+    },
+    {
+      "id": "dialog-button",
+      "name": "dialog-button",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Continue"
+        },
+        "weave.style": {
+          "classes": [
+            "dialog-button"
+          ]
+        }
+      },
+      "parent": "dialog"
+    },
+    {
+      "id": "dialog-button-label",
+      "name": "dialog-button-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Let's build",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "dialog-button-label"
+          ]
+        }
+      },
+      "parent": "dialog-button"
+    },
+    {
+      "id": "regions",
+      "name": "regions",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 550,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "scrim"
+          ]
+        }
+      },
+      "parent": "hud",
+      "disabled": true
+    },
+    {
+      "id": "regions-card",
+      "name": "regions-card",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 560,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-card",
+            "card"
+          ]
+        }
+      },
+      "parent": "regions"
+    },
+    {
+      "id": "regions-header",
+      "name": "regions-header",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-head"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-title",
+      "name": "regions-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Regions",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-title"
+          ]
+        }
+      },
+      "parent": "regions-header"
+    },
+    {
+      "id": "regions-spacer",
+      "name": "regions-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 580,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "regions-header"
+    },
+    {
+      "id": "regions-close",
+      "name": "regions-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close regions"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "regions-header"
+    },
+    {
+      "id": "regions-valley",
+      "name": "regions-valley",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "River Valley"
+        },
+        "weave.style": {
+          "classes": [
+            "region-option"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-valley-title",
+      "name": "regions-valley-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "River Valley",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-valley"
+    },
+    {
+      "id": "regions-valley-detail",
+      "name": "regions-valley-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Meandering river and wooded ridges",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-detail"
+          ]
+        }
+      },
+      "parent": "regions-valley"
+    },
+    {
+      "id": "regions-coast",
+      "name": "regions-coast",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Coastal Inlets"
+        },
+        "weave.style": {
+          "classes": [
+            "region-option"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-coast-title",
+      "name": "regions-coast-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Coastal Inlets",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-coast"
+    },
+    {
+      "id": "regions-coast-detail",
+      "name": "regions-coast-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Bays, headlands and an offshore island",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-detail"
+          ]
+        }
+      },
+      "parent": "regions-coast"
+    },
+    {
+      "id": "regions-lakes",
+      "name": "regions-lakes",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Lake Country"
+        },
+        "weave.style": {
+          "classes": [
+            "region-option"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-lakes-title",
+      "name": "regions-lakes-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Lake Country",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-lakes"
+    },
+    {
+      "id": "regions-lakes-detail",
+      "name": "regions-lakes-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Inland lakes and forest clearings",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-detail"
+          ]
+        }
+      },
+      "parent": "regions-lakes"
+    },
+    {
+      "id": "regions-original",
+      "name": "regions-original",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Original Borough"
+        },
+        "weave.style": {
+          "classes": [
+            "region-option"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-original-title",
+      "name": "regions-original-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Original Borough",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-original"
+    },
+    {
+      "id": "regions-original-detail",
+      "name": "regions-original-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "24\u00d724 \u00b7 The original town map",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-detail"
+          ]
+        }
+      },
+      "parent": "regions-original"
+    },
+    {
+      "id": "regions-overview",
+      "name": "regions-overview",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Zoom out"
+        },
+        "weave.style": {
+          "classes": [
+            "region-overview"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-overview-label",
+      "name": "regions-overview-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Zoom to overview",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-overview"
+    },
+    {
+      "id": "regions-home",
+      "name": "regions-home",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 570,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Return to title"
+        },
+        "weave.style": {
+          "classes": [
+            "region-overview"
+          ]
+        }
+      },
+      "parent": "regions-card"
+    },
+    {
+      "id": "regions-home-label",
+      "name": "regions-home-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Title menu",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 581,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "region-name"
+          ]
+        }
+      },
+      "parent": "regions-home"
+    }
+  ]
+}

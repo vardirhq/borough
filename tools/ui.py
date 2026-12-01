@@ -244,7 +244,7 @@ def hud():
         (("off", "Off"), ("road", "Road"), ("power", "Power"), ("water", "Water"),
          ("health", "Health"), ("school", "School")),
         (("police", "Police"), ("fire", "Fire"), ("green", "Green"),
-         ("pollution", "Pollution"), ("growth", "Growth")),
+         ("pollution", "Pollution"), ("growth", "Growth"), ("regions", "Regions")),
     )
     for row, options in zip(("map-row", "map-row-extra"), map_groups):
         map_row = t.add(row, ["map-row"], box(), map_panel, 2)
@@ -289,4 +289,42 @@ def hud():
     t.add("dialog-text", ["dialog-text"], text("Your borough is now a village."), dialog, 7)
     t.add("dialog-button", ["dialog-button"], with_button(box(), "Continue"), dialog, 7)
     t.add("dialog-button-label", ["dialog-button-label"], text("Let's build"), "dialog-button", 8)
+    regions = t.add("regions", ["scrim"], box(), root, 5, disabled=True, lift=400)
+    picker = t.add("regions-card", ["region-card", "card"], box(), regions, 6)
+    header = t.add("regions-header", ["insp-head"], box(), picker, 7)
+    t.add("regions-title", ["insp-title"], text("Regions"), header, 8)
+    t.add("regions-spacer", ["spacer"], box(), header, 8)
+    t.add("regions-close", ["insp-close"], with_button(image("close"), "Close regions"), header, 8)
+    for key, label, detail in (
+            ("valley", "River Valley", "Meandering river and wooded ridges"),
+            ("coast", "Coastal Inlets", "Bays, headlands and an offshore island"),
+            ("lakes", "Lake Country", "Inland lakes and forest clearings"),
+            ("original", "Original Borough", "24×24 · The original town map")):
+        item = t.add(f"regions-{key}", ["region-option"], with_button(box(), label), picker, 7)
+        t.add(f"regions-{key}-title", ["region-name"], text(label), item, 8)
+        t.add(f"regions-{key}-detail", ["region-detail"], text(detail), item, 8)
+    preview = t.add("regions-overview", ["region-overview"], with_button(box(), "Zoom out"), picker, 7)
+    t.add("regions-overview-label", ["region-name"], text("Zoom to overview"), preview, 8)
+    home = t.add("regions-home", ["region-overview"], with_button(box(), "Return to title"), picker, 7)
+    t.add("regions-home-label", ["region-name"], text("Title menu"), home, 8)
+    return t.entities
+
+
+def launcher():
+    t = Tree()
+    root = t.add("launcher", ["hud"], {"sindri.script": {
+        "source": "scripts/launcher.decay", "script": "Launcher"}})
+    shade = t.add("launcher-shade", ["scrim", "launcher-shade"], box(), root, 5)
+    card = t.add("launcher-card", ["region-card", "launcher-card", "card"], box(), shade, 6)
+    t.add("launcher-title", ["launcher-title"], text("Borough", BRAND_FONT), card, 7)
+    primary = t.add("launcher-continue", ["launcher-continue"], with_button(box(), "Continue"), card, 7)
+    t.add("launcher-continue-label", ["launcher-continue-label"], text("Start in River Valley"), primary, 8)
+    for key, label, detail in (
+            ("valley", "River Valley", "48×48 · A meandering river and wooded ridges"),
+            ("coast", "Coastal Inlets", "48×48 · Bays, headlands and an offshore island"),
+            ("lakes", "Lake Country", "48×48 · Inland lakes and forest clearings"),
+            ("original", "Original Borough", "24×24 · The original town map")):
+        item = t.add(f"launcher-{key}", ["region-option"], with_button(box(), label), card, 7)
+        t.add(f"launcher-{key}-title", ["region-name"], text(label), item, 8)
+        t.add(f"launcher-{key}-detail", ["region-detail"], text(detail), item, 8)
     return t.entities

@@ -86,14 +86,19 @@ shared fn registry_credential_start(id: number, epoch: number) -> number {
     return registry_school_calendar(year, floor(birth / 100.0) % 100.0, birth % 100.0);
 }
 
-// A compact v1 school record holds the last credited weekday, school
-// address plus one, and credited days. Each part is an exact integer.
-shared fn school_record(weekday: number, school: number, days: number) -> number {
-    return weekday * 1000000.0 + (school + 1.0) * 1000.0 + days;
+// Days use three decimal places. Classic towns keep their original
+// 1,000-address field, while large regions need a wider address field.
+shared fn school_address_span() -> number {
+    if Game.world_size == ORIGINAL_SIZE { return 1000.0; }
+    return 4096.0;
 }
 
-shared fn school_day_of(record: number) -> number { return floor(record / 1000000.0); }
-shared fn school_site_of(record: number) -> number { return floor(record / 1000.0) % 1000.0 - 1.0; }
+shared fn school_record(weekday: number, school: number, days: number) -> number {
+    return (weekday * school_address_span() + school + 1.0) * 1000.0 + days;
+}
+
+shared fn school_day_of(record: number) -> number { return floor(record / (school_address_span() * 1000.0)); }
+shared fn school_site_of(record: number) -> number { return floor(record / 1000.0) % school_address_span() - 1.0; }
 shared fn school_credit_of(record: number) -> number { return record % 1000.0; }
 
 shared fn registry_earned_education(id: number, age: number, credit: number) -> number {

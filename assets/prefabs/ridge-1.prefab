@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "metadata": {
+    "name": "ridge-1"
+  },
+  "entities": [
+    {
+      "id": "ridge-1",
+      "name": "ridge-1",
+      "transform_3d": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "components": {
+        "sindri.model": {
+          "asset": "models/land/ridge-1.glb",
+          "layer": 0
+        }
+      }
+    }
+  ]
+}

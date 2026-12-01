@@ -1,0 +1,55 @@
+// Choose a region without loading or changing any town on the title screen.
+script Launcher {
+    var preferred: number = REGION_VALLEY;
+    var primary: Entity = null;
+    var choices: List<Entity> = [];
+    var time_at_menu: number = 0.0;
+
+    fn start() {
+        primary = World.find("launcher-continue");
+        for id in ["launcher-original", "launcher-valley", "launcher-coast", "launcher-lakes"] {
+            choices.push(World.find(id));
+        }
+        let selected = Save.number("borough.selected_world", -1.0);
+        if selected >= REGION_ORIGINAL && selected <= REGION_LAKES && floor(selected) == selected {
+            preferred = selected;
+        } else if Save.has("borough.land") {
+            preferred = REGION_ORIGINAL;
+        }
+        let label = World.find("launcher-continue-label");
+        let prefix = region_save_prefix(preferred);
+        var action = "Start in ";
+        if Save.has(prefix + "land") { action = "Continue "; }
+        if label != null { Ui.set_text(label, action + region_name(preferred)); }
+        let names = ["launcher-original-title", "launcher-valley-title", "launcher-coast-title", "launcher-lakes-title"];
+        for region in 0..names.length {
+            let entry = World.find(names[region]);
+            if entry == null { continue; }
+            let prefix = region_save_prefix(region);
+            var status = " · New town";
+            if Save.has(prefix + "land") { status = " · Saved town"; }
+            Ui.set_text(entry, region_name(region) + status);
+        }
+    }
+
+    fn update(dt: number) {
+        time_at_menu += dt;
+        if primary != null && (Ui.is_pressed(primary) || Input.Keyboard.just_pressed("Enter")) {
+            open_region(preferred);
+            return;
+        }
+        for region in 0..choices.length {
+            if choices[region] != null && Ui.is_pressed(choices[region]) {
+                open_region(region);
+                return;
+            }
+        }
+    }
+
+    fn open_region(region: number) {
+        prepare_region_seed(region, time_at_menu * 1000.0);
+        Save.set_number("borough.selected_world", region);
+        if region == REGION_ORIGINAL { Scene.go("classic.scene"); }
+        else { Scene.go("borough.scene"); }
+    }
+}

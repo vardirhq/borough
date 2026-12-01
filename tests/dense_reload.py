@@ -47,28 +47,54 @@ def education_cell(x, z):
     return {(9, 11): "21", (8, 11): "31", (9, 13): "41", (14, 11): "c0"}.get((x, z), "00")
 
 
-def prepare(project, layout):
+def expanded_cell(x, z):
+    if z == 44 and 41 <= x <= 45:
+        return "10"
+    if z == 45:
+        return {42: "21", 43: "31", 44: "41", 45: "c0"}.get(x, "00")
+    if not (8 <= x <= 39 and 24 <= z <= 43):
+        return "00"
+    if z % 4 == 0 or x in (8, 39):
+        return "10"
+    if (x + 2 * z) % 17 == 0:
+        return "c0"
+    if (x + z) % 9 == 0:
+        return "60"
+    if (x + z) % 7 == 0:
+        return "a0"
+    if x % 7 == 3:
+        return "43"
+    if x % 6 == 2:
+        return "33"
+    return "23" if (x + z) % 4 == 1 else "22"
+
+
+def prepare(project, layout, *, size=24, entry="classic.scene"):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
-    manifest = manifest.replace('main_scene = "assets/borough.scene"',
+    manifest = manifest.replace('main_scene = "assets/menu.scene"',
                                 'main_scene = "assets/dense-save-fixture.scene"')
-    manifest = manifest.replace('scenes = [', 'scenes = ["assets/borough.scene", ', 1)
+    manifest = manifest.replace('scenes = [', 'scenes = ["assets/menu.scene", ', 1)
     (project / "sindri.toml").write_text(manifest, encoding="utf-8")
     assets = project / "assets"
     shutil.copytree(ROOT / "assets", assets)
-    land = "".join(layout(x, z) for z in range(24) for x in range(24))
-    snapshot = "2" + land + "0" * 576
+    cells = size * size
+    prefix = "borough." if size == 24 else "borough.valley."
+    land = "".join(layout(x, z) for z in range(size) for x in range(size))
+    snapshot = "2" + land + "0" * cells
+    region = '' if size == 24 else 'Save.set_number("borough.selected_world", 1.0);'
     seed = assets / "scripts" / "dense-save-fixture.decay"
     seed.write_text(
         f"""script DenseSaveFixture {{
     fn start() {{
-        Save.set_text("borough.land", "{"00" * 576}");
-        Save.set_text("borough.land.v2", "{snapshot}");
-        Save.set_number("borough.money", 1543133.0);
-        Save.set_number("borough.year", 94.0);
-        Save.set_number("borough.month", 11.0);
-        Save.set_number("borough.level", 5.0);
-        Save.set_number("borough.goal", 16.0);
-        Scene.go("borough.scene");
+        {region}
+        Save.set_text("{prefix}land", "{"00" * cells}");
+        Save.set_text("{prefix}land.v2", "{snapshot}");
+        Save.set_number("{prefix}money", 1543133.0);
+        Save.set_number("{prefix}year", 94.0);
+        Save.set_number("{prefix}month", 11.0);
+        Save.set_number("{prefix}level", 5.0);
+        Save.set_number("{prefix}goal", 16.0);
+        Scene.go("{entry}");
     }}
 }}
 """,
@@ -89,13 +115,13 @@ def prepare(project, layout):
     (assets / "dense-save-fixture.scene").write_text(json.dumps(scene), encoding="utf-8")
 
 
-def play_fixture(sindri, shots, name, layout):
+def play_fixture(sindri, shots, name, layout, **options):
     steps_file = Path(__file__).with_name("play") / "fixtures" / f"{name}.steps"
     steps = " ".join(line.split("#", 1)[0].strip() for line in steps_file.read_text().splitlines())
     report = Path(shots) / f"{name}.json"
     with tempfile.TemporaryDirectory(prefix=f"borough-{name}-") as temp:
         project = Path(temp)
-        prepare(project, layout)
+        prepare(project, layout, **options)
         with report.open("w", encoding="utf-8") as out:
             run = subprocess.run(
                 [sindri, "play", "run", str(project), "--steps", steps, "--size", "390x844", "--shots", str(Path(shots) / name),
@@ -116,6 +142,8 @@ def main():
         play_fixture(sindri, shots, "dense-reload", cell),
         play_fixture(sindri, shots, "resident-registry", registry_cell),
         play_fixture(sindri, shots, "school-progression", education_cell),
+        play_fixture(sindri, shots, "expanded-region", expanded_cell, size=48, entry="borough.scene"),
+        play_fixture(sindri, shots, "legacy-launcher", education_cell, entry="menu.scene"),
     ]
     return int(any(results))
 

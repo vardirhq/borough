@@ -1,0 +1,10 @@
+# Continue recognizes a legacy town without a selected-region key.
+wait:0.5
+key:Enter
+wait:2
+expect:restored=1
+expect:world_region=0
+expect:world_size=24
+expect:money=1543133
+expect:population=4
+expect:school_capacity=48

@@ -2,8 +2,8 @@ format_version = 1
 
 [project]
 name = "Borough"
-main_scene = "assets/borough.scene"
-scenes = ["assets/review.scene", "assets/stress.scene"]
+main_scene = "assets/menu.scene"
+scenes = ["assets/borough.scene", "assets/classic.scene", "assets/review.scene", "assets/stress.scene"]
 
 [assets]
-include = ["ui/borough.weave", "scripts/registry.decay"]
+include = ["ui/borough.weave", "scripts/registry.decay", "scripts/terrain.decay"]

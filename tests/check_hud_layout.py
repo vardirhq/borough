@@ -10,8 +10,8 @@ PROJECT = Path(__file__).resolve().parents[1]
 TOLERANCE = 1.5  # Allow for pixel snapping at the edges of a box.
 
 
-def boxes(sindri, size, steps, *ids):
-    command = [sindri, "play", "run", str(PROJECT), "--size", size,
+def boxes(sindri, size, steps, *ids, scene="classic.scene"):
+    command = [sindri, "play", "run", str(PROJECT), "--scene", scene, "--size", size,
                "--steps", steps, "--format", "json"]
     for entity in ids:
         command.extend(("--track", entity))
@@ -50,8 +50,23 @@ def check_status(sindri, size):
             )
 
 
+def check_regions(sindri, size):
+    screens = (
+        ("menu.scene", "wait:0.2", "launcher-card", "launcher-continue", "launcher-original"),
+        ("borough.scene", "wait:2 key:Escape wait:0.2", "regions-card", "regions-close", "regions-home"),
+    )
+    width, height = map(int, size.split("x"))
+    viewport = {"x": 0, "y": 0, "width": width, "height": height}
+    for scene, steps, card, *controls in screens:
+        layout = boxes(sindri, size, steps, card, *controls, scene=scene)
+        assert contains(viewport, layout[card]), f"{size}: {card} spills out of the viewport"
+        for name in controls:
+            assert contains(layout[card], layout[name]), f"{size}: {name} spills out of {card}"
+
+
 def check(sindri, size):
     check_status(sindri, size)
+    check_regions(sindri, size)
     built = "wait:0.2 key:P key:Digit2 key:Enter"
     menu = boxes(sindri, size, built + " click:menu-map wait:0.1",
                  "map-panel", "map-off", "map-road", "map-pollution", "map-growth", "undo")

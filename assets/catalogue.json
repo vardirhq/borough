@@ -1906,6 +1906,40 @@
       "triangles": 120
     },
     {
+      "name": "ridge-1",
+      "kind": "land",
+      "model": "models/land/ridge-1.glb",
+      "prefab": "prefabs/ridge-1.prefab",
+      "min": [
+        -0.4001,
+        0.0,
+        -0.3878
+      ],
+      "max": [
+        0.3423,
+        0.5,
+        0.435
+      ],
+      "triangles": 26
+    },
+    {
+      "name": "ridge-2",
+      "kind": "land",
+      "model": "models/land/ridge-2.glb",
+      "prefab": "prefabs/ridge-2.prefab",
+      "min": [
+        -0.4001,
+        0.0,
+        -0.385
+      ],
+      "max": [
+        0.3918,
+        0.64,
+        0.435
+      ],
+      "triangles": 28
+    },
+    {
       "name": "car-red",
       "kind": "ui",
       "model": "models/ui/car-red.glb",
