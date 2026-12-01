@@ -294,6 +294,10 @@ state Game {
     var insp_shop_walk: number = -1.0;
     var insp_customer_walk: number = -1.0;
     var insp_growth_weight: number = 0.0;
+    var insp_road: number = 0.0;
+    var insp_school: number = 0.0;
+    var insp_well: number = 0.0;
+    var insp_response: number = 0.0;
     var insp_power: number = 0.0;
     var insp_power_short: number = 0.0;
     var insp_water_short: number = 0.0;
@@ -972,7 +976,7 @@ script City {
                 Game.overlay = i;
                 Game.map_menu = 0.0;
                 map_dirty = true;
-                if response_map_trip(i) >= 0.0 && Game.inspected >= 0.0 { inspect(Game.inspected); }
+                if Game.inspected >= 0.0 { inspect(Game.inspected); }
             }
         }
         for i in 0..tool_buttons.length {
@@ -2114,6 +2118,10 @@ script City {
         Game.insp_shop_walk = -1.0;
         Game.insp_customer_walk = -1.0;
         Game.insp_growth_weight = 0.0;
+        Game.insp_road = 0.0;
+        Game.insp_school = 0.0;
+        Game.insp_well = 0.0;
+        Game.insp_response = 0.0;
         Game.insp_power = 0.0;
         Game.insp_power_short = 0.0;
         Game.insp_water_short = 0.0;
@@ -2130,7 +2138,15 @@ script City {
         let selected_response = response_map_trip(Game.overlay);
         if is_zone(k) || (selected_response >= 0.0 && k != EMPTY && k != WATER && k != TREES && k != RIDGE) {
             inspect_response(c);
-            if !is_zone(k) { write("insp-coverage", response_words(selected_response)); }
+            if selected_response >= 0.0 || has_response_sources() {
+                Game.insp_response = 1.0;
+                if selected_response >= 0.0 { write("insp-response-value", response_words(selected_response)); }
+                else {
+                    write("insp-response-value", "Fire " + response_time_label(Game.insp_fire_seconds, "m")
+                        + " · Police " + response_time_label(Game.insp_police_seconds, "m")
+                        + " · Ambulance " + response_time_label(Game.insp_ambulance_seconds, "m"));
+                }
+            }
         }
         if k == EMPTY {
             write("insp-title", "Open land");
@@ -2171,7 +2187,6 @@ script City {
             var upkeep = "No upkeep.";
             if upkeep_of(k) > 0.0 { upkeep = "Upkeep $" + upkeep_of(k).fixed(0) + " a month."; }
             if k == PARK || k == PLAYGROUND || k == PLAZA { upkeep = "Upkeep $" + upkeep_of(k).fixed(2) + " a month."; }
-            if k == POWER { upkeep = upkeep + " Smoke drifts east."; }
             write("insp-detail", upkeep);
             if k == SCHOOL {
                 let occupied = SCHOOL_SEATS - school_current_seats.get(c, SCHOOL_SEATS);
@@ -2186,31 +2201,19 @@ script City {
                     source = "Groundwater well";
                     if water_mask(c) > 0.0 { source = "Lake intake"; Game.insp_lake_intake = 1.0; }
                 }
-                let load = Game.insp_load.fixed(0) + "/" + Game.insp_supply.fixed(0);
-                write("insp-detail", source + " · " + load + " used. " + upkeep);
+                write("insp-detail", source + " · " + upkeep);
             }
             write("insp-status", place_does(k, c));
             Game.insp_mood = MOOD_GOOD;
             return;
         }
-        var covered = "Road: no";
-        if access_mask(c) > 0.0 { covered = "Road: yes"; }
+        if access_mask(c) > 0.0 { Game.insp_road = 1.0; }
+        if has(c, HAS_SCHOOL) { Game.insp_school = 1.0; }
         if has(c, HAS_POWER) { Game.insp_power = 1.0; }
         if has(c, HAS_WATER) { Game.insp_water = 1.0; }
-        let power_issue = utility_constrained(c, HAS_POWER);
-        let water_issue = utility_constrained(c, HAS_WATER);
-        if power_issue { Game.insp_power_short = 1.0; }
-        if water_issue { Game.insp_water_short = 1.0; }
-        var power_label = "no";
-        var water_label = "no";
-        if Game.insp_power > 0.0 { power_label = "yes"; }
-        if Game.insp_water > 0.0 { water_label = "yes"; }
-        if power_issue { power_label = "short"; }
-        if water_issue { water_label = "short"; }
-        if lv == 1.0 && Game.insp_water == 0.0 { water_label = "well"; }
-        covered = covered + " · Power: " + power_label + " · Water: " + water_label;
-        if has(c, HAS_SCHOOL) { covered += " · School: yes"; }
-        else { covered += " · School: no"; }
+        if lv == 1.0 { Game.insp_well = 1.0; }
+        if utility_constrained(c, HAS_POWER) { Game.insp_power_short = 1.0; }
+        if water_short.contains(c) && Game.insp_water > 0.0 { Game.insp_water_short = 1.0; }
         if k == HOMES || k == SHOPS {
             let doors = entrances(c);
             Game.insp_growth_weight = neighborhood_weight(c, doors);
@@ -2218,21 +2221,14 @@ script City {
                 Game.insp_job_walk = trip_minutes(doors, TRIP_JOBS);
                 Game.insp_school_walk = trip_minutes(doors, TRIP_SCHOOL);
                 Game.insp_shop_walk = trip_minutes(doors, TRIP_SHOPS);
-                covered += "\nWalk · Work " + walk_minutes(Game.insp_job_walk) + " · School "
-                    + walk_minutes(Game.insp_school_walk) + " · Shops " + walk_minutes(Game.insp_shop_walk);
+                write("insp-walking-value", "Work " + walk_minutes(Game.insp_job_walk) + " · School "
+                    + walk_minutes(Game.insp_school_walk) + " · Shops " + walk_minutes(Game.insp_shop_walk));
             } else {
                 Game.insp_customer_walk = trip_minutes(doors, TRIP_HOMES);
-                if Game.insp_customer_walk < 0.0 { covered += "\nCustomers · No homes connected by street"; }
-                else { covered += "\nCustomers · Nearest homes " + walk_minutes(Game.insp_customer_walk); }
+                if Game.insp_customer_walk < 0.0 { write("insp-walking-value", "No connected homes"); }
+                else { write("insp-walking-value", "Homes " + walk_minutes(Game.insp_customer_walk)); }
             }
         }
-        if selected_response >= 0.0 { covered += "\n" + response_words(selected_response); }
-        else if has_response_sources() {
-            covered += "\nFire " + response_time_label(Game.insp_fire_seconds)
-                + " · Police " + response_time_label(Game.insp_police_seconds)
-                + " · Ambulance " + response_time_label(Game.insp_ambulance_seconds);
-        }
-        write("insp-coverage", covered);
         var title = zone_name(k) + " · " + size_name(k, lv);
         if footprint[c] > 0.0 { title = zone_name(k) + " · " + property_cells(c).length.fixed(0) + "-tile building"; }
         write("insp-title", title);
@@ -2288,15 +2284,15 @@ script City {
 
     fn why_words(c: number, why: String) -> String {
         let k = kind[c];
-        if why == "road" { return "No road access: zones need a road within two rows."; }
-        if why == "power" { return "No power: connect a plant or turbine by road."; }
-        if why == "power-capacity" { return "Power is short here. Add supply to this road network."; }
-        if why == "water-capacity" { return "Water is short here. Add a tower to this road network."; }
+        if why == "road" { return "Connect a road within two rows."; }
+        if why == "power" { return "Connect power through the road network."; }
+        if why == "power-capacity" { return "Power shortage. Add supply to this network."; }
+        if why == "water-capacity" { return "Water shortage. Add a tower to this network."; }
         if why == "full" { return "Fully grown."; }
         if why == "wanted" { return "Waiting: " + need_of(k) + "."; }
         if why == "water" {
             if Game.level < 1.0 { return "Grows again with water: towers open at Village."; }
-            return "Grows again with water from a road-connected tower.";
+            return "Add a connected water tower for growth.";
         }
         if why == "size2" { return "Grows again at " + SIZE_2_AT.fixed(0) + " residents."; }
         if why == "size3" { return "Grows again at " + SIZE_3_AT.fixed(0) + " residents."; }
@@ -4064,19 +4060,19 @@ script City {
         Game.insp_ambulance_seconds = response_seconds(ambulance.distance);
     }
 
-    fn response_time_label(seconds: number) -> String {
+    fn response_time_label(seconds: number, unit: String) -> String {
         if seconds < 0.0 { return "—"; }
-        return floor((seconds + 59.0) / 60.0).fixed(0) + " min";
+        return floor((seconds + 59.0) / 60.0).fixed(0) + unit;
     }
 
     fn response_words(purpose: number) -> String {
-        var label = "Fire response";
+        var label = "Fire";
         var seconds = Game.insp_fire_seconds;
-        if purpose == TRIP_POLICE { label = "Police response"; seconds = Game.insp_police_seconds; }
-        if purpose == TRIP_AMBULANCE { label = "Ambulance response"; seconds = Game.insp_ambulance_seconds; }
+        if purpose == TRIP_POLICE { label = "Police"; seconds = Game.insp_police_seconds; }
+        if purpose == TRIP_AMBULANCE { label = "Ambulance"; seconds = Game.insp_ambulance_seconds; }
         if response_sources[purpose - TRIP_FIRE] == 0.0 { return label + " · No facility"; }
         if seconds < 0.0 { return label + " · No road connection"; }
-        return label + " · " + response_time_label(seconds);
+        return label + " · " + response_time_label(seconds, " min");
     }
 
     fn response_quality(doors: Map<number, number>, purpose: number) -> number {

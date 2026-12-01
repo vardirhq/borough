@@ -218,6 +218,9 @@ script Hud {
         mark("actions", "map-raised", Game.map_menu > 0.0 && !planning);
         mark("actions", "inspect-raised", undoing && (Game.inspected >= 0.0 || Game.resident_card > 0.0 || Game.registry_card > 0.0) && Game.map_menu == 0.0);
         mark("actions", "resident-inspected", inspected_resident() || Game.registry_available > 0.0 || Game.registry_card > 0.0);
+        let place = Game.inspected >= 0.0 && Game.resident_card == 0.0 && Game.registry_card == 0.0;
+        mark("actions", "place-inspected", place);
+        place_card_layout("actions", place);
         mark("actions", "school-profile", Game.registry_card > 0.0 && Game.registry_school_visible > 0.0);
     }
 
@@ -262,9 +265,25 @@ script Hud {
         show("insp-household", household);
         show("insp-resident", resident);
         let k = Game.insp_kind;
-        let response_map = Game.overlay == MAP_FIRE || Game.overlay == MAP_POLICE || Game.overlay == MAP_HEALTH;
-        let response_card = response_map && k > 0.0 && k != 7.0 && k != 8.0 && k != 19.0;
-        show("insp-coverage", (k >= 2.0 && k <= 4.0) || response_card);
+        let zone = k >= 2.0 && k <= 4.0;
+        place_card_layout("inspector", true);
+        show("insp-utilities", zone);
+        show("insp-walking", k == 2.0 || k == 3.0);
+        show("insp-response", Game.insp_response > 0.0);
+        show("insp-capacity", Game.insp_supply > 0.0);
+        if zone {
+            text("insp-walking-label", "On foot");
+            if k == 3.0 { text("insp-walking-label", "Customers"); }
+            inspector_metric("road", "Access", "Missing", Game.insp_road, 0.0);
+            inspector_metric("power", "Connected", "Missing", Game.insp_power, Game.insp_power_short);
+            if Game.insp_well > 0.0 { inspector_metric("water", "Well", "Missing", 1.0, 0.0); }
+            else { inspector_metric("water", "Connected", "Missing", Game.insp_water, Game.insp_water_short); }
+            inspector_metric("school", "Covered", "No cover", Game.insp_school, 0.0);
+        }
+        if Game.insp_supply > 0.0 {
+            text("insp-load", Game.insp_load.fixed(0) + " / " + Game.insp_supply.fixed(0) + " used");
+            fill("insp-load-fill", Game.insp_load / Game.insp_supply);
+        }
         mark("insp-dot", "road", k == 1.0);
         mark("insp-dot", "homes", k == 2.0);
         mark("insp-dot", "shops", k == 3.0);
@@ -279,6 +298,25 @@ script Hud {
 
     fn inspected_resident() -> bool {
         return Game.inspected >= 0.0 && (Game.inspected == Game.resident_home_plot || Game.inspected == Game.resident_job_plot);
+    }
+
+    fn place_card_layout(id: String, active: bool) {
+        let k = Game.insp_kind;
+        mark(id, "zoned-place", active && k >= 2.0 && k <= 4.0);
+        mark(id, "with-walk", active && (k == 2.0 || k == 3.0));
+        mark(id, "with-response", active && Game.insp_response > 0.0);
+        mark(id, "with-capacity", active && Game.insp_supply > 0.0);
+        mark(id, "with-people", active && (inspected_resident() || Game.registry_available > 0.0));
+    }
+
+    fn inspector_metric(key: String, available: String, missing: String, ok: number, short: number) {
+        let id = "insp-" + key + "-value";
+        var label = missing;
+        if ok > 0.0 { label = available; }
+        if short > 0.0 { label = "Short"; }
+        text(id, label);
+        mark(id, "short", short > 0.0);
+        mark(id, "missing", ok == 0.0 && key != "school");
     }
 
     fn show_resident_card() {

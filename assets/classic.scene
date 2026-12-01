@@ -1036,6 +1036,7 @@
         "weave.style": {
           "classes": [
             "inspector",
+            "place-inspector",
             "card"
           ]
         }
@@ -1213,31 +1214,6 @@
       "parent": "inspector"
     },
     {
-      "id": "insp-coverage",
-      "name": "insp-coverage",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Road: yes \u00b7 Power: yes \u00b7 Water: no",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 321,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "insp-coverage"
-          ]
-        }
-      },
-      "parent": "inspector"
-    },
-    {
       "id": "insp-status",
       "name": "insp-status",
       "components": {
@@ -1261,6 +1237,641 @@
         }
       },
       "parent": "inspector"
+    },
+    {
+      "id": "insp-utilities",
+      "name": "insp-utilities",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-utilities"
+          ]
+        }
+      },
+      "parent": "inspector",
+      "disabled": true
+    },
+    {
+      "id": "insp-road",
+      "name": "insp-road",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric"
+          ]
+        }
+      },
+      "parent": "insp-utilities"
+    },
+    {
+      "id": "insp-road-label",
+      "name": "insp-road-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Road",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-label"
+          ]
+        }
+      },
+      "parent": "insp-road"
+    },
+    {
+      "id": "insp-road-value",
+      "name": "insp-road-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Connected",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-value"
+          ]
+        }
+      },
+      "parent": "insp-road"
+    },
+    {
+      "id": "insp-power",
+      "name": "insp-power",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric"
+          ]
+        }
+      },
+      "parent": "insp-utilities"
+    },
+    {
+      "id": "insp-power-label",
+      "name": "insp-power-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Power",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-label"
+          ]
+        }
+      },
+      "parent": "insp-power"
+    },
+    {
+      "id": "insp-power-value",
+      "name": "insp-power-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Connected",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-value"
+          ]
+        }
+      },
+      "parent": "insp-power"
+    },
+    {
+      "id": "insp-water",
+      "name": "insp-water",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric"
+          ]
+        }
+      },
+      "parent": "insp-utilities"
+    },
+    {
+      "id": "insp-water-label",
+      "name": "insp-water-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Water",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-label"
+          ]
+        }
+      },
+      "parent": "insp-water"
+    },
+    {
+      "id": "insp-water-value",
+      "name": "insp-water-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Connected",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-value"
+          ]
+        }
+      },
+      "parent": "insp-water"
+    },
+    {
+      "id": "insp-school",
+      "name": "insp-school",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric"
+          ]
+        }
+      },
+      "parent": "insp-utilities"
+    },
+    {
+      "id": "insp-school-label",
+      "name": "insp-school-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "School",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-label"
+          ]
+        }
+      },
+      "parent": "insp-school"
+    },
+    {
+      "id": "insp-school-value",
+      "name": "insp-school-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Connected",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-metric-value"
+          ]
+        }
+      },
+      "parent": "insp-school"
+    },
+    {
+      "id": "insp-walking",
+      "name": "insp-walking",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-fact"
+          ]
+        }
+      },
+      "parent": "inspector",
+      "disabled": true
+    },
+    {
+      "id": "insp-walking-label",
+      "name": "insp-walking-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "On foot",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-fact-label"
+          ]
+        }
+      },
+      "parent": "insp-walking"
+    },
+    {
+      "id": "insp-walking-value",
+      "name": "insp-walking-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-fact-value"
+          ]
+        }
+      },
+      "parent": "insp-walking"
+    },
+    {
+      "id": "insp-response",
+      "name": "insp-response",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-fact"
+          ]
+        }
+      },
+      "parent": "inspector",
+      "disabled": true
+    },
+    {
+      "id": "insp-response-label",
+      "name": "insp-response-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Response",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-fact-label"
+          ]
+        }
+      },
+      "parent": "insp-response"
+    },
+    {
+      "id": "insp-response-value",
+      "name": "insp-response-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-fact-value"
+          ]
+        }
+      },
+      "parent": "insp-response"
+    },
+    {
+      "id": "insp-capacity",
+      "name": "insp-capacity",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 320,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-capacity"
+          ]
+        }
+      },
+      "parent": "inspector",
+      "disabled": true
+    },
+    {
+      "id": "insp-load",
+      "name": "insp-load",
+      "components": {
+        "sindri.ui.text": {
+          "text": "13 / 144 used",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 331,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-load"
+          ]
+        }
+      },
+      "parent": "insp-capacity"
+    },
+    {
+      "id": "insp-load-meter",
+      "name": "insp-load-meter",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 330,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-load-meter"
+          ]
+        }
+      },
+      "parent": "insp-capacity"
+    },
+    {
+      "id": "insp-load-fill",
+      "name": "insp-load-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 341,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-load-fill"
+          ]
+        }
+      },
+      "parent": "insp-load-meter"
     },
     {
       "id": "insp-people",
