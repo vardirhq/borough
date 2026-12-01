@@ -110,7 +110,7 @@ Run("The Look tool explains a place: a lot with no road says so, then one",
     .row("road", 12, 12, 13) \
     .then("expect:roadless=0", "expect:unpowered=1") \
     .look(12, 12, "expect:inspected=300", "expect:insp_mood=3") \
-    .row("power", 16, 16, 12) \
+    .row("power", 12, 12, 14) \
     .then("expect:unpowered=0") \
     .look(12, 12, "expect:inspected=300", "expect:insp_mood<3", "key:Escape", "expect:inspected=-1") \
     .write("inspect")
@@ -119,7 +119,7 @@ Run("Parks make homes happier, and the borough is remembered: reloading",
     "(L) opens the scene again from the save, as starting the game does.") \
     .row("road", 6, 14, 12).row("clear", 6, 14, 11).row("homes", 6, 14, 11) \
     .row("clear", 6, 9, 13).row("shops", 6, 9, 13).row("clear", 12, 14, 13).row("works", 12, 14, 13) \
-    .row("power", 10, 10, 15).row("park", 8, 10, 10) \
+    .row("power", 10, 10, 14).row("park", 8, 10, 10) \
     .then("expect:parks=3", "key:F", "wait:3", "expect:hp_green>0",
           "expect:roads=9", "expect:lots=16", "set:dialog=0", "key:L", "wait:0.3",
           "expect:restored=1", "expect:roads=9", "expect:parks=3", "expect:plants=1") \
@@ -143,7 +143,7 @@ Run("Growth explains itself: too many homes for the jobs leaves lots waiting,",
     .then("key:F", "wait:3", "expect:waiting_homes>=6", "shot:waiting") \
     .row("works", 13, 19, 13) \
     .then("wait:6", "expect:waiting_homes<=4", "expect:population>=20", "expect:level>=1",
-          "set:dialog=0", "wait:3", "expect:dry>=2", "expect:tallest=1") \
+          "set:dialog=0", "wait:3", "expect:dry>=1", "expect:tallest=1") \
     .row("tower", 11, 11, 10) \
     .then("expect:dry=0", "wait:6", "expect:tallest>=2") \
     .write("growth")
@@ -180,7 +180,7 @@ street = Run("A short high street grows both small shop styles beside a park and
              "Switch to Look and zoom in so the frontages and public spaces are visible.")
 street.then("key:P", "key:B", "set:level=2") \
     .row("road", 10, 14, 12).row("clear", 10, 13, 13).row("homes", 10, 13, 13) \
-    .row("clear", 12, 13, 11).row("shops", 12, 13, 11).row("power", 12, 12, 17) \
+    .row("clear", 12, 13, 11).row("shops", 12, 13, 11).row("power", 12, 12, 14) \
     .row("park", 11, 11, 11).then("click:item-plaza")
 street.go(14, 11)
 street.then("key:Enter", "expect:parks=2", "key:P", "wait:4", "expect:population=16",
@@ -226,3 +226,22 @@ Run("Coal, wind, wells and a lake intake supply different amounts.",
           "expect:restored=1", "expect:power_capacity=328", "expect:water_capacity=270",
           "expect:power_delivered>40", "expect:water_delivered>0") \
     .write("utility-capacity")
+
+
+Run("Power and water use the same road corridor, including taps two tiles out.",
+    "A remote plant can supply a home outside its smoke footprint. A road cut isolates it.") \
+    .then("key:P", "set:level=2", "set:money=4000") \
+    .row("road", 3, 19, 12).row("clear", 3, 3, 10).row("power", 3, 3, 10) \
+    .row("clear", 3, 3, 14).row("tower", 3, 3, 14) \
+    .row("clear", 17, 18, 10).row("homes", 17, 18, 10).row("clear", 18, 18, 11).row("homes", 18, 18, 11) \
+    .row("clear", 18, 18, 14).row("homes", 18, 18, 14).row("clear", 19, 19, 9).row("homes", 19, 19, 9) \
+    .look(17, 10, "expect:insp_power=1", "expect:insp_water=1", "expect:insp_smoke=0") \
+    .look(18, 14, "expect:insp_power=1", "expect:insp_water=1") \
+    .look(19, 9, "expect:insp_power=0", "expect:insp_water=0") \
+    .look(18, 11, "expect:insp_power=1", "expect:insp_water=1", "expect:insp_smoke=0") \
+    .then("click:menu-map", "click:map-power", "expect:overlay_open>=17", "shot:road-utilities") \
+    .row("clear", 10, 10, 12).look(18, 11, "expect:insp_power=0", "expect:insp_water=0", "expect:insp_smoke=0") \
+    .then("key:U", "expect:insp_power=1", "expect:insp_water=1", "key:L", "wait:0.6", "expect:restored=1") \
+    .then("key:Digit1", "set:cursor_x=18", "set:cursor_z=11", "key:Enter",
+          "expect:insp_power=1", "expect:insp_water=1") \
+    .write("utility-roads")

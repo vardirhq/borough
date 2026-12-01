@@ -1,0 +1,42 @@
+# The wind turbine supplies one whole factory and part of the next. The
+# equal-distance tie resolves by address. The tower supplies the four
+# closest loads, despite the last factory appearing closer on the map.
+wait:0.8
+expect:restored=1
+expect:power_capacity=40
+expect:power_demand=208
+expect:power_delivered=40
+expect:water_capacity=90
+expect:water_demand=176
+expect:water_delivered=90
+key:P
+key:Digit1
+set:cursor_x=15
+set:cursor_z=11
+key:Enter
+expect:insp_power=1
+expect:insp_power_short=0
+expect:insp_water_short=0
+set:cursor_x=17
+key:Enter
+expect:insp_power=1
+expect:insp_power_short=1
+expect:insp_water_short=0
+set:cursor_x=10
+key:Enter
+expect:insp_water=1
+expect:insp_water_short=0
+set:cursor_x=16
+set:cursor_z=7
+key:Enter
+expect:insp_water=1
+expect:insp_water_short=1
+set:cursor_x=16
+set:cursor_z=13
+key:Enter
+expect:insp_supply=40
+expect:insp_load=40
+set:cursor_z=14
+key:Enter
+expect:insp_supply=90
+expect:insp_load=90

@@ -69,6 +69,20 @@ def expanded_cell(x, z):
     return "23" if (x + z) % 4 == 1 else "22"
 
 
+def utility_priority_cell(x, z):
+    if z in (8, 12) and 4 <= x <= 18:
+        return "10"
+    if x == 4 and 9 <= z <= 11:
+        return "10"
+    if (x, z) == (16, 13):
+        return "90"
+    if (x, z) == (16, 14):
+        return "a0"
+    if (x, z) == (16, 7) or (z == 11 and x in (5, 6, 8, 10, 14, 15, 17)):
+        return "43"
+    return "00"
+
+
 def prepare(project, layout, *, size=24, entry="classic.scene"):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/menu.scene"',
@@ -144,6 +158,7 @@ def main():
         play_fixture(sindri, shots, "school-progression", education_cell),
         play_fixture(sindri, shots, "expanded-region", expanded_cell, size=48, entry="borough.scene"),
         play_fixture(sindri, shots, "legacy-launcher", education_cell, entry="menu.scene"),
+        play_fixture(sindri, shots, "utility-priority", utility_priority_cell),
     ]
     return int(any(results))
 

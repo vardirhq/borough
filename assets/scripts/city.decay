@@ -134,6 +134,9 @@ const GENERATE_TERRAIN: number = 5.0;
 const RESTORE_MODELS: number = 1.0;
 const RECOUNT_COVERAGE: number = 2.0;
 const RECOUNT_UTILITIES: number = 3.0;
+const RECOUNT_ALLOCATION: number = 6.0;
+const RECOUNT_SHORTAGES: number = 7.0;
+const NO_UTILITY_ROUTE: number = 10000.0;
 const RECOUNT_TOTALS: number = 4.0;
 const START_MONEY: number = 600.0;
 // A home lot grows to a terrace once the borough has this many residents,
@@ -151,6 +154,7 @@ shared const MOOD_GOOD: number = 1.0;
 shared const MOOD_WARN: number = 2.0;
 shared const MOOD_DANGER: number = 3.0;
 
+struct UtilityOffer { source: number, site: number }
 struct DailyWalk { home: number, destination: number, leave: number, back: number, purpose: number }
 struct WalkRoute { cells: List<number>, first: number, length: number }
 struct WalkingView { position: Vec3, yaw: number, pose: number }
@@ -190,6 +194,7 @@ state Game {
     var overlay_served: number = 0.0;
     var overlay_short: number = 0.0;
     var utility_preview: number = 0.0;
+    var utility_preview_connected: number = 0.0;
     var preview_lake_intake: number = 0.0;
     var power_capacity: number = 0.0;
     var power_demand: number = 0.0;
@@ -594,6 +599,15 @@ script City {
     var power_sources: List<number> = [];
     var water_sources: List<number> = [];
     var utility_stock: Map<number, number> = [:];
+    var utility_sources: List<number> = [];
+    var utility_ports: Map<number, Map<number, number>> = [:];
+    var utility_routes: Map<number, Map<number, number>> = [:];
+    var utility_offers: Map<number, List<UtilityOffer>> = [:];
+    var utility_last_distance: number = 0.0;
+    var utility_offer_distance: number = 0.0;
+    var utility_offer_index: number = 0.0;
+    var power_remaining: Map<number, number> = [:];
+    var water_remaining: Map<number, number> = [:];
     var power_short: Map<number, number> = [:];
     var water_short: Map<number, number> = [:];
     var visible_stacks: List<number> = [];
@@ -2116,7 +2130,7 @@ script City {
                 let load = Game.insp_load.fixed(0) + "/" + Game.insp_supply.fixed(0);
                 write("insp-detail", source + " · " + load + " used. " + upkeep);
             }
-            write("insp-status", place_does(k));
+            write("insp-status", place_does(k, c));
             Game.insp_mood = MOOD_GOOD;
             return;
         }
@@ -2190,23 +2204,23 @@ script City {
         if lv == 2.0 && Game.money < 0.0 { return "debt"; }
         if lv == 2.0 && !pleasant(c) { return "pleasant"; }
         let power_increase = utility_demand(k, lv + 1.0, HAS_POWER) - utility_demand(k, lv, HAS_POWER);
-        if utility_draw(c, 0.0, power_sources, power_increase, false) < power_increase { return "power-capacity"; }
+        if utility_draw(c, 0.0, power_sources, power_increase) < power_increase { return "power-capacity"; }
         let water_increase = utility_demand(k, lv + 1.0, HAS_WATER) - utility_demand(k, lv, HAS_WATER);
-        if utility_draw(c, 0.0, water_sources, water_increase, false) < water_increase { return "water-capacity"; }
+        if utility_draw(c, 0.0, water_sources, water_increase) < water_increase { return "water-capacity"; }
         return "";
     }
 
     fn why_words(c: number, why: String) -> String {
         let k = kind[c];
         if why == "road" { return "No road access: zones need a road within two rows."; }
-        if why == "power" { return "No power: build a plant or turbine nearby."; }
-        if why == "power-capacity" { return "Power is short here. Add a nearby generator."; }
-        if why == "water-capacity" { return "Water is short here. Add a nearby tower."; }
+        if why == "power" { return "No power: connect a plant or turbine by road."; }
+        if why == "power-capacity" { return "Power is short here. Add supply to this road network."; }
+        if why == "water-capacity" { return "Water is short here. Add a tower to this road network."; }
         if why == "full" { return "Fully grown."; }
         if why == "wanted" { return "Waiting: " + need_of(k) + "."; }
         if why == "water" {
             if Game.level < 1.0 { return "Grows again with water: towers open at Village."; }
-            return "Grows again with water: build a water tower nearby.";
+            return "Grows again with water from a road-connected tower.";
         }
         if why == "size2" { return "Grows again at " + SIZE_2_AT.fixed(0) + " residents."; }
         if why == "size3" { return "Grows again at " + SIZE_3_AT.fixed(0) + " residents."; }
@@ -2256,11 +2270,14 @@ script City {
         return "Tree";
     }
 
-    fn place_does(k: number) -> String {
+    fn place_does(k: number, c: number) -> String {
         if k == PARK || k == PLAYGROUND || k == PLAZA { return "Green space for homes within " + reach_of(k).fixed(0) + " tiles."; }
-        if k == POWER { return "Burns imported coal. Supplies lots within " + reach_of(k).fixed(0) + " tiles."; }
-        if k == WIND { return "Clean power for lots within " + reach_of(k).fixed(0) + " tiles."; }
-        if k == TOWER { return "Shoreline intakes supply more water than wells. Reach: " + reach_of(k).fixed(0) + " tiles."; }
+        if k == POWER || k == WIND || k == TOWER {
+            if utility_taps(c).length == 0.0 { return "Needs a road within two tiles to supply buildings."; }
+            if k == POWER { return "Sends power along roads. Pollution drifts downwind."; }
+            if k == WIND { return "Sends clean power along connected roads."; }
+            return "Pipes follow roads. Shoreline intakes supply more water.";
+        }
         if k == CLINIC || k == HOSPITAL { return "Health care within " + reach_of(k).fixed(0) + " tiles."; }
         if k == SCHOOL { return "Schooling within " + reach_of(k).fixed(0) + " tiles."; }
         if k == POLICE { return "Safe streets within " + reach_of(k).fixed(0) + " tiles."; }
@@ -2387,9 +2404,6 @@ script City {
 
     // How far a building's reach goes, in streets.
     fn reach_of(k: number) -> number {
-        if k == POWER { return 6.0; }
-        if k == WIND { return 4.0; }
-        if k == TOWER { return 6.0; }
         if k == HOSPITAL { return 8.0; }
         if k == CLINIC || k == SCHOOL || k == POLICE { return 5.0; }
         if k == FIRE { return 6.0; }
@@ -2413,8 +2427,8 @@ script City {
         return floor(cover[c] / flag) % 2.0 == 1.0;
     }
 
-    // Works out what every cell is within reach of: each building that
-    // serves lights a square around it with its flag.
+    // Civic services and greenery have local coverage. Power and water
+    // collect road taps and demand here for the routing pass.
     fn begin_coverage() {
         smoke_sources = [];
         smoke_refresh = 0.0;
@@ -2423,6 +2437,15 @@ script City {
         power_sources = [];
         water_sources = [];
         utility_stock = [:];
+        utility_sources = [];
+        utility_ports = [:];
+        utility_routes = [:];
+        utility_offers = [:];
+        utility_last_distance = 0.0;
+        utility_offer_distance = 0.0;
+        utility_offer_index = 0.0;
+        power_remaining = [:];
+        water_remaining = [:];
         power_short = [:];
         water_short = [:];
         Game.power_capacity = 0.0;
@@ -2447,13 +2470,25 @@ script City {
             }
             if is_zone(k) {
                 zone_anchors.push(p);
-                if level[p] > 0.0 { utility_consumers.push(p); }
+                utility_ports[p] = utility_property_taps(p, footprint[p]);
+                let lv = level[p];
+                if lv > 0.0 {
+                    utility_consumers.push(p);
+                    let tiles = property_cells(p).length;
+                    let power = utility_demand(k, lv, HAS_POWER) * tiles;
+                    let water = utility_demand(k, lv, HAS_WATER) * tiles;
+                    power_remaining[p] = power;
+                    water_remaining[p] = water;
+                    Game.power_demand += power;
+                    Game.water_demand += water;
+                }
             }
             let flag = flag_of(k);
             if flag == 0.0 { continue; }
             if flag == HAS_POWER || flag == HAS_WATER {
                 let output = utility_output(k, p);
                 utility_stock[p] = output;
+                utility_sources.push(p);
                 if flag == HAS_WATER {
                     water_sources.push(p);
                     water_capacity += output;
@@ -2461,6 +2496,7 @@ script City {
                     power_sources.push(p);
                     power_capacity += output;
                 }
+                continue;
             }
             var extra_x = 0.0;
             var extra_z = 0.0;
@@ -2506,55 +2542,167 @@ script City {
         return 26.0;
     }
 
-    // A local source must reach the whole property. Multiple sources can
-    // share its load, and each unit assigned here is spent only once.
-    fn utility_draw(c: number, shape: number, sources: List<number>, need: number, reserve: bool) -> number {
-        if need <= 0.0 { return 0.0; }
+    // Utilities can tap an adjacent road or run a two-tile service line
+    // through dry land. This is independent of zoning's driveway rule.
+    fn utility_taps(c: number) -> Map<number, number> {
+        var taps: Map<number, number> = [:];
+        let offsets = [-size, 1.0, size, -1.0];
         let x = c % size;
         let z = floor(c / size);
-        var width = 0.0;
-        var depth = 0.0;
-        if shape == 1.0 || shape == 3.0 { width = 1.0; }
-        if shape == 2.0 || shape == 3.0 { depth = 1.0; }
-        var remaining = need;
-        for source in sources {
-            let reach = reach_of(kind[source]);
-            let sx = source % size;
-            let sz = floor(source / size);
-            if x < sx - reach || x + width > sx + reach || z < sz - reach || z + depth > sz + reach { continue; }
-            let supplied = min(remaining, utility_stock[source]);
-            if reserve { utility_stock[source] -= supplied; }
-            remaining -= supplied;
-            if remaining <= 0.0 { break; }
+        let limits = [z, size - 1.0 - x, size - 1.0 - z, x];
+        for i in 0..4 {
+            if limits[i] < 1.0 { continue; }
+            let across = c + offsets[i];
+            if kind[across] == ROAD { taps[across] = 1.0; continue; }
+            if limits[i] < 2.0 || kind[across] == WATER || kind[across] == RIDGE { continue; }
+            let road = across + offsets[i];
+            if kind[road] == ROAD { taps[road] = 2.0; }
         }
-        return need - remaining;
+        return taps;
     }
 
-    fn distribute_utilities(first: number, last: number) {
-        var power_demand = 0.0;
-        var water_demand = 0.0;
-        var power_delivered = 0.0;
-        var water_delivered = 0.0;
+    fn utility_property_taps(c: number, shape: number) -> Map<number, number> {
+        var result: Map<number, number> = [:];
+        var cells = [c];
+        if shape == 1.0 || shape == 3.0 { cells.push(c + 1.0); }
+        if shape == 2.0 || shape == 3.0 { cells.push(c + size); }
+        if shape == 3.0 { cells.push(c + size + 1.0); }
+        for cell in cells {
+            let taps = utility_taps(cell);
+            for road in taps.keys() {
+                result[road] = min(result.get(road, 3.0), taps[road]);
+            }
+        }
+        return result;
+    }
+
+    fn trace_utility_roads(source: number) -> Map<number, number> {
+        let taps = utility_taps(source);
+        var distance: Map<number, number> = taps;
+        var frontier: List<number> = [];
+        for hop in 1..3 {
+            for road in taps.keys() {
+                if taps[road] == hop { frontier.push(road); }
+            }
+        }
+        let offsets = [-size, 1.0, size, -1.0];
+        let bits = [1.0, 2.0, 4.0, 8.0];
+        var at = 0.0;
+        while at < frontier.length {
+            let road = frontier[at];
+            at += 1.0;
+            let mask = road_mask(road);
+            for i in 0..4 {
+                if floor(mask / bits[i]) % 2.0 == 0.0 { continue; }
+                let next = road + offsets[i];
+                if distance.contains(next) { continue; }
+                distance[next] = distance[road] + 1.0;
+                frontier.push(next);
+            }
+        }
+        return distance;
+    }
+
+    fn utility_distance(taps: Map<number, number>, roads: Map<number, number>) -> number {
+        var best = NO_UTILITY_ROUTE;
+        for road in taps.keys() {
+            best = min(best, roads.get(road, NO_UTILITY_ROUTE) + taps[road]);
+        }
+        return best;
+    }
+
+    fn connect_utility(c: number, flag: number) {
+        if !has(c, flag) { cover[c] += flag; }
+    }
+
+    // Visit each source once per recount, collecting offers in buckets by
+    // actual travel distance. A single full network cannot double-count stock.
+    fn route_utility(source: number) {
+        let flag = flag_of(kind[source]);
+        let roads = trace_utility_roads(source);
+        utility_routes[source] = roads;
+        if roads.length == 0.0 { return; }
+        for road in roads.keys() { connect_utility(road, flag); }
+        for c in zone_anchors {
+            let distance = utility_distance(utility_ports[c], roads);
+            if distance == NO_UTILITY_ROUTE { continue; }
+            for cell in property_cells(c) { connect_utility(cell, flag); }
+            if level[c] <= 0.0 { continue; }
+            if flag == HAS_WATER && level[c] == 1.0 { continue; }
+            var offers: List<UtilityOffer> = [];
+            if utility_offers.contains(distance) { offers = utility_offers[distance]; }
+            offers.push(UtilityOffer(source: source, site: c));
+            utility_offers[distance] = offers;
+            utility_last_distance = max(utility_last_distance, distance);
+        }
+    }
+
+    fn fulfill_utility(offer: UtilityOffer) {
+        let source = offer.source;
+        let stock = utility_stock[source];
+        if stock <= 0.0 { return; }
+        let c = offer.site;
+        if kind[source] == TOWER {
+            let delivered = min(stock, water_remaining[c]);
+            water_remaining[c] -= delivered;
+            utility_stock[source] -= delivered;
+            Game.water_delivered += delivered;
+        } else {
+            let delivered = min(stock, power_remaining[c]);
+            power_remaining[c] -= delivered;
+            utility_stock[source] -= delivered;
+            Game.power_delivered += delivered;
+        }
+    }
+
+    fn allocate_utility_offers(limit: number) -> bool {
+        var processed = 0.0;
+        while utility_offer_distance <= utility_last_distance {
+            if utility_offers.contains(utility_offer_distance) {
+                let offers = utility_offers[utility_offer_distance];
+                let last = min(offers.length, utility_offer_index + limit - processed);
+                for i in utility_offer_index..last { fulfill_utility(offers[i]); }
+                processed += last - utility_offer_index;
+                utility_offer_index = last;
+                if last < offers.length { return false; }
+            }
+            utility_offer_distance += 1.0;
+            utility_offer_index = 0.0;
+            if processed >= limit { return false; }
+        }
+        utility_offers = [:];
+        return true;
+    }
+
+    fn finish_utility_shortages(first: number, last: number) {
         for i in first..last {
             let c = utility_consumers[i];
-            let k = kind[c];
-            let lv = level[c];
             let tiles = property_cells(c).length;
-            let power = utility_demand(k, lv, HAS_POWER) * tiles;
-            let water = utility_demand(k, lv, HAS_WATER) * tiles;
-            let fed_power = utility_draw(c, footprint[c], power_sources, power, true);
-            let fed_water = utility_draw(c, footprint[c], water_sources, water, true);
-            if fed_power < power { power_short[c] = 1.0 - fed_power / power; }
-            if fed_water < water { water_short[c] = 1.0 - fed_water / water; }
-            power_demand += power;
-            water_demand += water;
-            power_delivered += fed_power;
-            water_delivered += fed_water;
+            if power_remaining[c] > 0.0 {
+                power_short[c] = power_remaining[c] / (utility_demand(kind[c], level[c], HAS_POWER) * tiles);
+            }
+            if water_remaining[c] > 0.0 {
+                water_short[c] = water_remaining[c] / (utility_demand(kind[c], level[c], HAS_WATER) * tiles);
+            }
         }
-        Game.power_demand += power_demand;
-        Game.water_demand += water_demand;
-        Game.power_delivered += power_delivered;
-        Game.water_delivered += water_delivered;
+    }
+
+    // Existing demand has already been assigned. Growth or a new footprint
+    // can use the spare capacity of any source reachable from the property.
+    fn utility_draw(c: number, shape: number, sources: List<number>, need: number) -> number {
+        if need <= 0.0 { return 0.0; }
+        var taps: Map<number, number> = [:];
+        if shape == footprint[c] && utility_ports.contains(c) { taps = utility_ports[c]; }
+        else { taps = utility_property_taps(c, shape); }
+        var spare = 0.0;
+        for source in sources {
+            let stock = utility_stock[source];
+            if stock <= 0.0 { continue; }
+            if utility_distance(taps, utility_routes[source]) == NO_UTILITY_ROUTE { continue; }
+            spare += stock;
+            if spare >= need { return need; }
+        }
+        return spare;
     }
 
     // The map distinguishes a reachable but overloaded supply from no reach.
@@ -2563,12 +2711,12 @@ script City {
         if flag == HAS_POWER {
             if power_short.contains(c) { return true; }
             let need = utility_demand(kind[c], 1.0, flag);
-            return level[c] == 0.0 && utility_draw(c, 0.0, power_sources, need, false) < need;
+            return level[c] == 0.0 && utility_draw(c, 0.0, power_sources, need) < need;
         }
         if flag == HAS_WATER {
             if water_short.contains(c) { return true; }
             let need = utility_demand(kind[c], 2.0, flag);
-            return level[c] == 1.0 && utility_draw(c, footprint[c], water_sources, need, false) < need;
+            return level[c] == 1.0 && utility_draw(c, footprint[c], water_sources, need) < need;
         }
         return false;
     }
@@ -2678,6 +2826,14 @@ script City {
         return false;
     }
 
+    fn preview_network_reaches(c: number, roads: Map<number, number>) -> bool {
+        if kind[c] == ROAD { return roads.contains(c); }
+        if !is_zone(kind[c]) { return false; }
+        let anchor = owner(c);
+        if !utility_ports.contains(anchor) { return false; }
+        return utility_distance(utility_ports[anchor], roads) < NO_UTILITY_ROUTE;
+    }
+
     fn update_map() {
         map_dirty = false;
         Game.overlay_total = 0.0;
@@ -2685,6 +2841,7 @@ script City {
         Game.overlay_served = 0.0;
         Game.overlay_short = 0.0;
         Game.utility_preview = 0.0;
+        Game.utility_preview_connected = 0.0;
         Game.preview_lake_intake = 0.0;
         Game.overlay_new = 0.0;
         Game.overlay_existing = 0.0;
@@ -2703,14 +2860,26 @@ script City {
         let flag = overlay_flag(Game.overlay);
         var subtract_source = false;
         var sources: List<number> = [];
+        var proposed_roads: Map<number, number> = [:];
+        let network_preview = preview_flag == HAS_POWER || preview_flag == HAS_WATER;
         if preview_flag > 0.0 {
             Game.utility_preview = utility_output(k, line[0]);
+            if network_preview {
+                proposed_roads = trace_utility_roads(line[0]);
+                if proposed_roads.length > 0.0 { Game.utility_preview_connected = 1.0; }
+            }
             if k == TOWER && water_mask(line[0]) > 0.0 { Game.preview_lake_intake = 1.0; }
             let replaced = owner(line[0]);
             subtract_source = flag_of(kind[replaced]) == preview_flag;
             if subtract_source {
-                for p in 0..(size * size) {
-                    if p != replaced && owner(p) == p && flag_of(kind[p]) == preview_flag { sources.push(p); }
+                if network_preview {
+                    for p in utility_sources {
+                        if p != replaced && flag_of(kind[p]) == preview_flag { sources.push(p); }
+                    }
+                } else {
+                    for p in 0..(size * size) {
+                        if p != replaced && owner(p) == p && flag_of(kind[p]) == preview_flag { sources.push(p); }
+                    }
                 }
             }
         }
@@ -2719,11 +2888,22 @@ script City {
             if zone_preview {
                 if zone_preview_styles.contains(c) { style = zone_preview_styles[c]; }
             } else if preview_flag > 0.0 {
-                let proposed = planned_cover(c, k);
+                var proposed = false;
                 var existing = has(c, preview_flag);
-                if existing && subtract_source { existing = covered_by_sources(c, sources); }
+                if network_preview {
+                    proposed = preview_network_reaches(c, proposed_roads);
+                    if existing && subtract_source {
+                        existing = false;
+                        for p in sources {
+                            if preview_network_reaches(c, utility_routes[p]) { existing = true; break; }
+                        }
+                    }
+                } else {
+                    proposed = planned_cover(c, k);
+                    if existing && subtract_source { existing = covered_by_sources(c, sources); }
+                }
                 if proposed && !existing { style = 3.0; Game.overlay_new += 1.0; }
-                else if existing && (proposed || is_zone(kind[c])) { style = 1.0; Game.overlay_existing += 1.0; }
+                else if existing && (network_preview || proposed || is_zone(kind[c])) { style = 1.0; Game.overlay_existing += 1.0; }
             } else if Game.overlay == MAP_POLLUTION {
                 if kind[c] != WATER && has(c, HAS_SMOKE) {
                     style = 2.0;
@@ -2799,7 +2979,9 @@ script City {
             return;
         }
         spread_cover(0.0, size * size);
-        distribute_utilities(0.0, utility_consumers.length);
+        for source in utility_sources { route_utility(source); }
+        allocate_utility_offers(10000.0);
+        finish_utility_shortages(0.0, utility_consumers.length);
         count_covered();
         finish_count();
     }
@@ -3250,7 +3432,7 @@ script City {
         if shape == 2.0 && !east && !west { return false; }
         if shape == 3.0 && !north && !east && !south && !west { return false; }
         let power = utility_demand(k, 1.0, HAS_POWER) * cells.length;
-        if utility_draw(a, shape, power_sources, power, false) < power { return false; }
+        if utility_draw(a, shape, power_sources, power) < power { return false; }
         footprint[a] = shape;
         if shape == 1.0 || shape == 3.0 { footprint[a + 1.0] = 4.0; }
         if shape == 2.0 || shape == 3.0 { footprint[a + size] = 5.0; }
@@ -4975,8 +5157,22 @@ script City {
             return;
         }
         if recount_phase == RECOUNT_UTILITIES {
-            let last = recount_end(utility_consumers.length, 24.0);
-            distribute_utilities(recount_cursor, last);
+            let last = recount_end(utility_sources.length, 8.0);
+            for i in recount_cursor..last { route_utility(utility_sources[i]); }
+            recount_cursor = last;
+            if last == utility_sources.length {
+                recount_cursor = 0.0;
+                recount_phase = RECOUNT_ALLOCATION;
+            }
+            return;
+        }
+        if recount_phase == RECOUNT_ALLOCATION {
+            if allocate_utility_offers(768.0) { recount_phase = RECOUNT_SHORTAGES; }
+            return;
+        }
+        if recount_phase == RECOUNT_SHORTAGES {
+            let last = recount_end(utility_consumers.length, 48.0);
+            finish_utility_shortages(recount_cursor, last);
             recount_cursor = last;
             if last == utility_consumers.length { recount_phase = RECOUNT_TOTALS; }
             return;

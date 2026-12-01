@@ -20,8 +20,10 @@ key:Digit3
 set:cursor_x=14
 key:Enter
 key:Digit4
-set:cursor_x=12
+set:cursor_x=11
 set:cursor_z=13
+key:Enter
+set:cursor_x=13
 key:Enter
 key:F
 wait:3

@@ -136,7 +136,7 @@ expect:population>=20
 expect:level>=1
 set:dialog=0
 wait:3
-expect:dry>=2
+expect:dry>=1
 expect:tallest=1
 key:Digit1
 key:Digit4

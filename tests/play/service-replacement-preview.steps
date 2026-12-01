@@ -2,6 +2,13 @@
 # plant's coverage as existing coverage in the preview.
 wait:0.2
 key:P
+key:Digit2
+set:cursor_x=11
+set:cursor_z=12
+key:Enter
+key:Digit1
+set:cursor_x=12
+set:cursor_z=12
 key:Digit4
 key:Enter
 expect:plants=1

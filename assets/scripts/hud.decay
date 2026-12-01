@@ -142,7 +142,9 @@ script Hud {
             if Game.tool == TOOL_WIND { source = "Wind"; }
             if Game.tool == TOOL_TOWER { source = "Well"; }
             if Game.preview_lake_intake > 0.0 { source = "Lake intake"; }
-            legend = source + " · " + Game.utility_preview.fixed(0) + " capacity · Blue new reach";
+            legend = source + " · " + Game.utility_preview.fixed(0) + " capacity";
+            if Game.utility_preview_connected > 0.0 { legend += " · Blue new road connections"; }
+            else { legend += " · Needs a road within 2 tiles"; }
         }
         if zoning_preview { legend = "Green direct · Blue second row · Pin needs road"; }
         text("map-status-text", legend);
