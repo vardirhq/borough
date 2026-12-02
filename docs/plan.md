@@ -52,8 +52,14 @@ infrastructure cost.
 
 The planning office estimates first-stage buildout and compares power needs
 to spare capacity on the connected network. A developer can propose an area
-before the municipality has enough power, so the application gives the mayor
-a reason to extend supply. School access is advisory. Reduce shortens the
+before the municipality has enough power. The office recommends an open
+site on that street network and shows the project's cost, capacity, and smoke
+forecast. It prefers a wind turbine once unlocked if one can cover the estimated
+shortfall. Coal sites are ranked by smoke exposure and distance, and proposals
+for homes or shops keep their site clear of the plant's plume. **Plan power**
+previews the municipal project. Build confirms the expense, Cancel leaves the
+land alone, and both return to the application. If no site is suitable, extend
+the district's street network. School access is advisory. Reduce shortens the
 district by a full frontage column and drops a proposed road segment if it
 no longer serves the site. Decline leaves the land available.
 

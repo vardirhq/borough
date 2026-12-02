@@ -10930,6 +10930,67 @@
       "parent": "planning-approve"
     },
     {
+      "id": "planning-power-project",
+      "name": "planning-power-project",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 490,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Plan power"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-button",
+            "planning-primary"
+          ]
+        }
+      },
+      "parent": "planning-actions",
+      "disabled": true
+    },
+    {
+      "id": "planning-power-project-label",
+      "name": "planning-power-project-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Plan power",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-label"
+          ]
+        }
+      },
+      "parent": "planning-power-project"
+    },
+    {
       "id": "planning-counter",
       "name": "planning-counter",
       "components": {

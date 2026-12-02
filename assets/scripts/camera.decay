@@ -39,13 +39,18 @@ script CityCamera {
             distance = farthest;
         }
         if Game.planning_focus > 0.0 {
+            let power_site = Game.planning_focus == 2.0;
             Game.planning_focus = 0.0;
             Game.resident_follow = 0.0;
             Game.walk_follow = -1.0;
-            let has_smoke_impact = Game.planning_smoke_residents + Game.planning_smoke_home_lots > 0.0;
-            if Viewport.aspect < 1.0 {
+            let has_wider_preview = Game.planning_smoke_residents + Game.planning_smoke_home_lots + Game.planning_power_option > 0.0;
+            if power_site {
+                distance = 16.0;
+                target_x = Game.planning_x;
+                target_z = Game.planning_z;
+            } else if Viewport.aspect < 1.0 {
                 distance = max(16.0, 12.0 + Game.planning_span * 2.0);
-                if has_smoke_impact { distance = min(farthest, max(distance, 13.0 + Game.planning_span * 3.0)); }
+                if has_wider_preview { distance = min(farthest, max(distance, 13.0 + Game.planning_span * 3.0)); }
                 target_x = Game.planning_x + distance * 0.14;
                 target_z = Game.planning_z + distance * 0.14;
             } else {
@@ -53,7 +58,7 @@ script CityCamera {
                 var offset = distance * Viewport.aspect * 0.115;
                 if Viewport.aspect >= 2.0 {
                     offset = distance * 0.32;
-                    if has_smoke_impact { offset = distance * 0.27; }
+                    if has_wider_preview { offset = distance * 0.27; }
                 }
                 target_x = Game.planning_x + offset;
                 target_z = Game.planning_z - offset;
