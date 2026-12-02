@@ -71,8 +71,11 @@ demand, utility, and construction simulation.
 Municipal planners watch the borough and file costed projects in the same
 inbox. One search runs at a time, a bounded slice each frame:
 
-- **Utility planners** respond to a district blocked on power or to properties
-  short of power or water. They search the land beside the connected streets,
+- **Utility planners** respond to a district blocked on power, or to
+  properties whose growth is held back by power or water: unconnected, short,
+  or without the capacity to grow. Growth past the first size needs mains
+  water, so water demand only appears once a tower exists; buildings waiting
+  to grow are what tell the planners one is needed. They search the land beside the connected streets,
   as the power recommendation did before: a wind turbine once unlocked if it
   covers the shortfall, otherwise a coal plant ranked by smoke exposure and
   distance and kept clear of a waiting homes or shops district; water towers

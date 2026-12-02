@@ -239,6 +239,7 @@ const PLANNER_STREET: number = 2.0;
 const PLANNER_SERVICE: number = 3.0;
 const SERVICE_NEED: number = 6.0;
 
+struct UtilityWait { road: number, properties: number, need: number }
 struct SmokeImpact { residents: number, home_lots: number, sites: List<number> }
 struct DistrictDraft { spine: List<number>, streets: List<number>, parcels: List<number>, depth: number }
 struct PlanningEntry {
@@ -4568,8 +4569,10 @@ script City {
             if Game.power_demand == 0.0 { reason = "No power supply yet"; }
             if waiting > 0.0 { reason += " · " + plural(waiting, "district") + " waiting"; }
         } else if k == TOWER {
+            let waiting = utility_waiting(HAS_WATER).properties;
             reason = "Water " + Game.water_delivered.fixed(0) + " of " + Game.water_demand.fixed(0) + " delivered";
             if Game.water_demand == 0.0 { reason = "No mains water yet"; }
+            if waiting > 0.0 { reason += " · " + plural(waiting, "building") + " can't grow"; }
         } else if k == ROAD {
             reason = "Developers found no free frontage";
             if origin == ORIGIN_MAYOR { reason = "Opens land for new districts"; }
@@ -4929,6 +4932,29 @@ script City {
         return -1.0;
     }
 
+    // Properties held back by a utility: already short, unconnected, or
+    // wanting to grow without the capacity for it. Growth past the first
+    // size needs mains water, so water demand only appears once a tower
+    // exists; waiting growth is what tells the planners it is needed.
+    fn utility_waiting(flag: number) -> UtilityWait {
+        var wait = UtilityWait(road: -1.0, properties: 0.0, need: 0.0);
+        var words = ["power", "power-capacity"];
+        if flag == HAS_WATER { words = ["water", "water-capacity"]; }
+        for c in zone_anchors {
+            if !words.contains(blocked(c)) { continue; }
+            let tiles = property_cells(c).length;
+            wait.properties += 1.0;
+            wait.need += (utility_demand(kind[c], level[c] + 1.0, flag) - utility_demand(kind[c], level[c], flag)) * tiles;
+            if wait.road >= 0.0 { continue; }
+            for tile in property_cells(c) {
+                for side in planning_neighbors(tile) {
+                    if wait.road < 0.0 && kind[side] == ROAD { wait.road = side; }
+                }
+            }
+        }
+        return wait;
+    }
+
     fn start_request(tool: number) {
         planner_origin = ORIGIN_MAYOR;
         planner_tool = tool;
@@ -4965,16 +4991,17 @@ script City {
                 start_utility_search(TOOL_POWER, entry.spine[0], entry.lots, entry.use, need + max(0.0, Game.power_demand - Game.power_delivered));
                 return;
             }
-            let short = short_road(power_short);
-            if short >= 0.0 {
-                start_utility_search(TOOL_POWER, short, [], EMPTY, Game.power_demand - Game.power_delivered);
+            let waiting_power = utility_waiting(HAS_POWER);
+            if waiting_power.road >= 0.0 {
+                start_utility_search(TOOL_POWER, waiting_power.road, [], EMPTY,
+                    waiting_power.need + max(0.0, Game.power_demand - Game.power_delivered));
                 return;
             }
         }
         if Game.level >= unlock_level(TOOL_TOWER) && pending_public(TOWER) == 0.0 && !planner_resting(TOWER) {
-            let short = short_road(water_short);
-            if short >= 0.0 {
-                start_utility_search(TOOL_TOWER, short, [], EMPTY, Game.water_demand - Game.water_delivered);
+            let waiting_water = utility_waiting(HAS_WATER);
+            if waiting_water.road >= 0.0 {
+                start_utility_search(TOOL_TOWER, waiting_water.road, [], EMPTY, waiting_water.need);
                 return;
             }
         }

@@ -224,6 +224,18 @@ def service_planning_cell(x, z):
     return {(13, 11): "60"}.get((x, z), "00")
 
 
+def water_planning_cell(x, z):
+    # Small homes beside powered works: homes are wanted, but none can grow
+    # past their wells because the borough has no tower.
+    if z == 10 and 2 <= x <= 16:
+        return "10"
+    if z == 11 and 3 <= x <= 6:
+        return "21"
+    if z == 11 and 8 <= x <= 14:
+        return "41"
+    return {(15, 11): "60"}.get((x, z), "00")
+
+
 def prepare(project, layout, *, size=24, entry="classic.scene", planning=False, auto_districts=False):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/menu.scene"',
@@ -318,6 +330,7 @@ def main():
         play_fixture(sindri, shots, "planning-market", planning_market_cell, planning=True),
         play_fixture(sindri, shots, "automatic-planning", planning_infill_cell, planning=True, auto_districts=True),
         play_fixture(sindri, shots, "service-planning", service_planning_cell, planning=True),
+        play_fixture(sindri, shots, "water-planning", water_planning_cell, planning=True),
     ]
     return int(any(results))
 
