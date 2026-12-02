@@ -81,7 +81,7 @@ script Hud {
     // --- Dock, trays and actions ------------------------------------------------
 
     fn show_dock() {
-        let browsing = Game.tool == TOOL_LOOK;
+        let browsing = Game.tool == TOOL_LOOK && Game.commission == 0.0;
         let covered = Game.report > 0.0 || Game.planned > 0.0 || Game.painting > 0.0;
         show("dock", !covered && Game.planning_panel == 0.0);
         mark("dock", "browsing", browsing);
@@ -357,7 +357,7 @@ script Hud {
         let pending = Game.planning_status == 1.0;
         show("planning-content", selected);
         show("planning-empty", !selected);
-        show("planning-environment", pending && Game.planning_kind == 4.0);
+        show("planning-environment", pending && (Game.planning_kind == 4.0 || (Game.planning_public > 0.0 && Game.planning_kind == 6.0)));
         mark("planning-environment", "danger", Game.planning_smoke_residents > 0.0 || Game.planning_smoke_home_lots > 0.0);
         text("planning-inbox-label", "Inbox " + Game.planning_inbox_count.fixed(0));
         text("planning-districts-label", "Districts " + Game.planning_district_count.fixed(0));
@@ -378,22 +378,28 @@ script Hud {
         var empty = "Switch to Governing to receive development proposals.";
         if Game.planning_mode > 0.0 {
             mode = "Governing";
-            empty = "Developers are looking for sites. New applications appear here.";
+            empty = "Developers and planners are looking for sites. New proposals appear here.";
         }
         if Game.planning_tab == 1.0 { empty = "Approved districts appear here as builders develop them."; }
         if Game.planning_tab == 2.0 { empty = "Approved and declined applications appear here."; }
         if Game.planning_loading > 0.0 { empty = "Loading applications…"; }
-        var policy = "Small districts · Review";
-        if Game.planning_auto > 0.0 { policy = "Small districts · Auto"; }
+        var policy = "Districts · Review";
+        if Game.planning_auto == 1.0 { policy = "Districts · Small auto"; }
+        if Game.planning_auto == 2.0 { policy = "Districts · All auto"; }
+        var works = "Projects · Review";
+        if Game.planning_works_auto > 0.0 { works = "Projects · ≤ $" + Game.planning_works_auto.fixed(0); }
+        let priorities = ["Priority · Balanced", "Priority · Homes", "Priority · Jobs"];
         text("planning-mode-text", mode);
         text("planning-policy-text", policy);
+        text("planning-works-text", works);
+        text("planning-priority-text", priorities[Game.planning_priority]);
+        mark("planning-works", "selected", Game.planning_works_auto > 0.0);
+        mark("planning-priority", "selected", Game.planning_priority > 0.0);
         text("planning-empty", empty);
         mark("planning-mode", "selected", Game.planning_mode > 0.0);
         mark("planning-policy", "selected", Game.planning_auto > 0.0);
-        let power_project = pending && Game.planning_power_option > 0.0;
-        show("planning-approve", pending && !power_project);
-        show("planning-power-project", power_project);
-        show("planning-counter", pending);
+        show("planning-approve", pending);
+        show("planning-counter", pending && Game.planning_public == 0.0);
         show("planning-decline", pending);
         mark("planning-approve", "unavailable", Game.planning_ready == 0.0);
         mark("planning-counter", "unavailable", Game.planning_can_trim == 0.0);

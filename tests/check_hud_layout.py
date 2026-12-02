@@ -118,7 +118,7 @@ def check(sindri, size):
     )
     assert separated, f"{size}: Undo overlaps the Map menu"
 
-    planning_controls = ("planning-mode", "planning-policy", "planning-close",
+    planning_controls = ("planning-mode", "planning-policy", "planning-works", "planning-priority", "planning-close",
                          "planning-inbox", "planning-districts", "planning-decisions", "planning-empty")
     nav = ("browse-build", "menu-plan", "menu-map")
     dock = boxes(sindri, size, "wait:0.2 expect:tool=0", "dock", *nav)

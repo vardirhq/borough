@@ -21,15 +21,19 @@ Both accrue as the city clock advances. The report estimates the monthly rates.
 
 ### Planning office
 
-New regions start in **Governing** mode. Open **Plan** (or press J) to review
-applications. Original Borough and existing saves can switch to Governing
-in the office. Sandbox zoning is available from the same switch.
+In **Governing** mode the borough is run, not built by hand: developers and
+the municipal planners propose, and the mayor decides. New regions start in
+Governing. Open **Plan** (or press J) to review proposals. Original Borough
+and existing saves can switch to Governing in the office; **Sandbox** keeps
+hands-on zoning and building.
 
-The **Inbox** holds up to four live applications. Each has a case number, and its
-proposed land and streets are reserved while the case is open so two developers
-cannot claim the same site. Selecting a case locates its boundary on the map.
-**Districts** tracks how much of each approved area has been developed.
-**Decisions** keeps the approved and declined applications for later review.
+The **Inbox** holds up to four live district applications and three public
+projects. Each has a case number, and its land is reserved while the case is
+open so two proposals cannot claim the same site. Selecting a case locates it
+on the map. **Districts** tracks how much of each approved area has been
+developed. **Decisions** keeps every approved, built and declined case.
+
+#### Private districts
 
 Developers use housing, shopping, and employment demand to propose whole
 residential, commercial, and industrial districts. Housing comes first in an
@@ -51,24 +55,61 @@ properties. Exposure is advisory so a mayor can weigh it against jobs and
 infrastructure cost.
 
 The planning office estimates first-stage buildout and compares power needs
-to spare capacity on the connected network. A developer can propose an area
-before the municipality has enough power. The office recommends an open
-site on that street network and shows the project's cost, capacity, and smoke
-forecast. It prefers a wind turbine once unlocked if one can cover the estimated
-shortfall. Coal sites are ranked by smoke exposure and distance, and proposals
-for homes or shops keep their site clear of the plant's plume. **Plan power**
-previews the municipal project. Build confirms the expense, Cancel leaves the
-land alone, and both return to the application. If no site is suitable, extend
-the district's street network. School access is advisory. Reduce shortens the
-district by a full frontage column and drops a proposed road segment if it
-no longer serves the site. Decline leaves the land available.
+to spare capacity on the connected network. A district that would overload
+the network cannot be approved; its review names the power project it waits
+on. School access is advisory. Reduce shortens the district by a full
+frontage column and drops a proposed road segment if it no longer serves the
+site. Decline leaves the land available and keeps developers off that street
+for a while.
 
 Approval designates the entire area and completes any private street without
 an upfront municipal charge. Buildings then appear gradually through the normal
-demand, utility, and construction simulation. In Governing mode all new zoning
-comes through proposals. The optional policy automatically approves powered
-residential districts of up to six tiles on existing streets. The application
-register, approved zones, and policies are saved with the town.
+demand, utility, and construction simulation.
+
+#### Public works
+
+Municipal planners watch the borough and file costed projects in the same
+inbox. One search runs at a time, a bounded slice each frame:
+
+- **Utility planners** respond to a district blocked on power or to properties
+  short of power or water. They search the land beside the connected streets,
+  as the power recommendation did before: a wind turbine once unlocked if it
+  covers the shortfall, otherwise a coal plant ranked by smoke exposure and
+  distance and kept clear of a waiting homes or shops district; water towers
+  prefer the lakeside, where they pump twice as much.
+- **Street planners** respond when developers want land but no street has
+  room. They propose a straight extension of three or four tiles from an
+  existing road where it opens the most free roadside land.
+- **Service planners** propose a school, park, clinic, fire or police station
+  once it is unlocked and at least six developed home tiles lack it, at the
+  roadside site that would reach the most of them.
+
+Each project shows who proposed it and why, its cost now, upkeep, and its
+effect from the same rules the simulation uses: power or water added, roadside
+tiles opened, or home tiles newly reached. A coal plant also shows its smoke
+forecast. Approving spends the money and builds through the ordinary build
+path; a project the treasury cannot cover waits. Declining a project rests
+that planner for a while and keeps them off that site.
+
+#### Commissioning
+
+In Governing the build menu commissions projects instead of placing them. The
+dock's Build opens the menus; tapping a road or a building asks the planners
+for one, and they choose the site and send the costed project to Plan. Clear
+and trees stay direct. Zoning only comes through developers.
+
+#### Standing rules
+
+The office's lower rows set how it runs without the mayor:
+
+- **Priority** · Balanced, Homes or Jobs decides which land use developers are
+  invited to propose first; the others keep their turns after it.
+- **Districts** · Review, Small auto (powered housing of up to six tiles on
+  existing streets) or All auto (every district once it is ready, including
+  those that were waiting on power).
+- **Projects** · Review, or approve projects up to $100 or $200 automatically.
+
+The application register, approved zones, and rules are saved with the town.
 
 ### A calm builder
 
@@ -315,7 +356,7 @@ A single status strip shows cash, population, city time (24-hour), speed
 and Report. The clock has warm colors at dawn and dusk and cool colors at night. Open Report for
 the date, jobs, happiness, finances and the current goal. The bottom dock has
 **Build**, **Plan**, and **Map**. Build opens the construction tools, Done
-returns to browsing, and Plan opens the Planning Office. A waiting plan puts Build and Cancel where the dock normally sits. The
+returns to browsing, and Plan opens the Planning Office. In Governing, Build opens the menus for commissioning. A waiting plan puts Build and Cancel where the dock normally sits. The
 layout follows the viewport as the phone rotates or the browser window changes.
 
 ## Regions and title menu

@@ -10931,67 +10931,6 @@
       "parent": "planning-approve"
     },
     {
-      "id": "planning-power-project",
-      "name": "planning-power-project",
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke_width": 0.0,
-          "corner_radius": 0.0,
-          "layer": 490,
-          "anchor": "center"
-        },
-        "sindri.ui.button": {
-          "label": "Plan power"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-button",
-            "planning-primary"
-          ]
-        }
-      },
-      "parent": "planning-actions",
-      "disabled": true
-    },
-    {
-      "id": "planning-power-project-label",
-      "name": "planning-power-project-label",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Plan power",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 501,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-label"
-          ]
-        }
-      },
-      "parent": "planning-power-project"
-    },
-    {
       "id": "planning-counter",
       "name": "planning-counter",
       "components": {
@@ -11260,6 +11199,97 @@
       "parent": "planning-mode"
     },
     {
+      "id": "planning-priority",
+      "name": "planning-priority",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 460,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Priority \u00b7 Balanced"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-button"
+          ]
+        }
+      },
+      "parent": "planning-settings"
+    },
+    {
+      "id": "planning-priority-text",
+      "name": "planning-priority-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Priority \u00b7 Balanced",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 471,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-label"
+          ]
+        }
+      },
+      "parent": "planning-priority"
+    },
+    {
+      "id": "planning-rules",
+      "name": "planning-rules",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 450,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-row",
+            "planning-settings"
+          ]
+        }
+      },
+      "parent": "planning-panel"
+    },
+    {
       "id": "planning-policy",
       "name": "planning-policy",
       "components": {
@@ -11283,7 +11313,7 @@
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Small districts \u00b7 Review"
+          "label": "Districts \u00b7 Review"
         },
         "weave.style": {
           "classes": [
@@ -11291,14 +11321,14 @@
           ]
         }
       },
-      "parent": "planning-settings"
+      "parent": "planning-rules"
     },
     {
       "id": "planning-policy-text",
       "name": "planning-policy-text",
       "components": {
         "sindri.ui.text": {
-          "text": "Small districts \u00b7 Review",
+          "text": "Districts \u00b7 Review",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -11317,6 +11347,65 @@
         }
       },
       "parent": "planning-policy"
+    },
+    {
+      "id": "planning-works",
+      "name": "planning-works",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 460,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Projects \u00b7 Review"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-button"
+          ]
+        }
+      },
+      "parent": "planning-rules"
+    },
+    {
+      "id": "planning-works-text",
+      "name": "planning-works-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Projects \u00b7 Review",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 471,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-label"
+          ]
+        }
+      },
+      "parent": "planning-works"
     }
   ]
 }

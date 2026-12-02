@@ -368,17 +368,22 @@ def hud():
             classes.append("planning-case")
         t.add(f"planning-{key}", classes, text(placeholder), proposal, 5)
     actions = t.add("planning-actions", ["planning-row"], box(), proposal, 5)
-    for key, label in (("approve", "Approve"), ("power-project", "Plan power"), ("counter", "Reduce"),
+    for key, label in (("approve", "Approve"), ("counter", "Reduce"),
                        ("decline", "Decline"), ("focus", "Locate")):
-        classes = ["planning-button", "planning-primary"] if key in ("approve", "power-project") else ["planning-button"]
-        item = t.add(f"planning-{key}", classes, with_button(box(), label), actions, 6,
-                     disabled=key == "power-project")
+        classes = ["planning-button", "planning-primary"] if key == "approve" else ["planning-button"]
+        item = t.add(f"planning-{key}", classes, with_button(box(), label), actions, 6)
         t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 7)
 
-    policy = t.add("planning-settings", ["planning-row", "planning-settings"], box(), planning, 2)
-    for key, label in (("mode", "Sandbox zoning"), ("policy", "Small districts · Review")):
-        item = t.add(f"planning-{key}", ["planning-button"], with_button(box(), label), policy, 3)
-        t.add(f"planning-{key}-text", ["planning-label"], text(label), item, 4)
+    # Standing rules: how the office runs, then what it approves by itself.
+    rules = (
+        ("planning-settings", (("mode", "Sandbox zoning"), ("priority", "Priority · Balanced"))),
+        ("planning-rules", (("policy", "Districts · Review"), ("works", "Projects · Review"))),
+    )
+    for row_id, buttons in rules:
+        policy = t.add(row_id, ["planning-row", "planning-settings"], box(), planning, 2)
+        for key, label in buttons:
+            item = t.add(f"planning-{key}", ["planning-button"], with_button(box(), label), policy, 3)
+            t.add(f"planning-{key}-text", ["planning-label"], text(label), item, 4)
     return t.entities
 
 
