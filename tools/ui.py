@@ -355,7 +355,7 @@ def hud():
     for key, placeholder in (
         ("case", "#001 · Pending"),
         ("proposal", "Residential district"),
-        ("applicant", "Applicant"),
+        ("environment", "Smoke forecast"),
         ("private", "At buildout"),
         ("finance", "Monthly tax and upkeep"),
         ("capacity", "Spare power"),

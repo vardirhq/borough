@@ -172,3 +172,26 @@ wondering why land does not grow.
    `decay-lsp --check .`, Python tests and the three prescribed captures.
 4. Commit and open a reviewable PR. If the pinned engine is unavailable, record
    exactly which checks could not run; never present unverified play as passed.
+
+
+### Planning staff and public investment
+
+Developers continue to propose private districts. The planning office evaluates
+their impact, and the player authorizes the site. Extend that evaluation before
+introducing staff salaries. The first additional assessments should cover
+walking access to shops, industrial access to freight routes, and whether an
+application uses capacity already earmarked for another project.
+
+Public projects use a separate source of proposals. Utility staff can flag a
+specific overloaded network and propose a site for an expansion. Schools,
+emergency services, and parks can propose sites based on who would gain access.
+For each project, show capital cost, upkeep, and coverage change, then let the
+mayor choose whether and when to fund it.
+
+When staffing becomes part of the game, planners can differ in salary, search
+budget, and specialties. A junior planner might stop at the first feasible
+site. A more experienced planner can compare alternatives and catch a service
+bottleneck. Forecasts should use the same simulation rules for every planner.
+Skill affects what they considered and how well they rank options. Mandatory
+capacity checks stay in force. The simulation can then track how residents and
+businesses respond to the approved decisions.

@@ -10714,11 +10714,11 @@
       "parent": "planning-content"
     },
     {
-      "id": "planning-applicant",
-      "name": "planning-applicant",
+      "id": "planning-environment",
+      "name": "planning-environment",
       "components": {
         "sindri.ui.text": {
-          "text": "Applicant",
+          "text": "Smoke forecast",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [

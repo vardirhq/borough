@@ -1,0 +1,13 @@
+# The developer passes over a powered site upwind of homes for the clean site.
+wait:0.25
+key:P
+wait:0.6
+expect:population=16
+expect:planning_kind=4
+expect:planning_lots=6
+click:classic.scene/menu-plan
+expect:planning_x>0
+expect:planning_smoke_residents=0
+expect:planning_smoke_home_lots=0
+expect:planning_ready=1
+shot:low-exposure

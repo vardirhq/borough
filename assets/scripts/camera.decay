@@ -42,14 +42,19 @@ script CityCamera {
             Game.planning_focus = 0.0;
             Game.resident_follow = 0.0;
             Game.walk_follow = -1.0;
+            let has_smoke_impact = Game.planning_smoke_residents + Game.planning_smoke_home_lots > 0.0;
             if Viewport.aspect < 1.0 {
                 distance = max(16.0, 12.0 + Game.planning_span * 2.0);
+                if has_smoke_impact { distance = min(farthest, max(distance, 13.0 + Game.planning_span * 3.0)); }
                 target_x = Game.planning_x + distance * 0.14;
                 target_z = Game.planning_z + distance * 0.14;
             } else {
                 distance = max(12.0, 8.0 + Game.planning_span * 1.75);
                 var offset = distance * Viewport.aspect * 0.115;
-                if Viewport.aspect >= 2.0 { offset = distance * 0.32; }
+                if Viewport.aspect >= 2.0 {
+                    offset = distance * 0.32;
+                    if has_smoke_impact { offset = distance * 0.27; }
+                }
                 target_x = Game.planning_x + offset;
                 target_z = Game.planning_z - offset;
             }
