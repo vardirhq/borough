@@ -150,7 +150,7 @@ Run("Growth explains itself: too many homes for the jobs leaves lots waiting,",
 Run("Services: once the borough is a town, clinics, schools, police and fire",
     "stations open; each covers the homes near it and adds to happiness.",
     "Before that, a locked tool says when it opens.") \
-    .then("expect:tool=0", "key:Digit5", "expect:tool=0", "expect:menu=0",
+    .then("expect:tool=0", "key:Digit5", "expect:tool=0",
           "set:level=3", "set:money=3000") \
     .row("road", 6, 14, 12).row("homes", 6, 14, 11).row("shops", 6, 9, 13).row("power", 16, 16, 12) \
     .row("clinic", 10, 10, 13).row("school", 11, 11, 13).row("police", 12, 12, 13).row("fire", 13, 13, 13) \

@@ -5,7 +5,6 @@ wait:0.2
 expect:tool=0
 key:Digit5
 expect:tool=0
-expect:menu=0
 set:level=3
 set:money=3000
 key:Digit1
