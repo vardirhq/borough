@@ -9870,7 +9870,7 @@
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Applications off"
+          "label": "Sandbox zoning"
         },
         "weave.style": {
           "classes": [
@@ -9885,7 +9885,7 @@
       "name": "planning-mode-text",
       "components": {
         "sindri.ui.text": {
-          "text": "Applications off",
+          "text": "Sandbox zoning",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -9929,7 +9929,7 @@
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Small homes \u00b7 Review"
+          "label": "Small districts \u00b7 Review"
         },
         "weave.style": {
           "classes": [
@@ -9944,7 +9944,7 @@
       "name": "planning-policy-text",
       "components": {
         "sindri.ui.text": {
-          "text": "Small homes \u00b7 Review",
+          "text": "Small districts \u00b7 Review",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -10026,7 +10026,7 @@
       "name": "planning-proposal",
       "components": {
         "sindri.ui.text": {
-          "text": "Homes",
+          "text": "Residential district",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -10048,11 +10048,36 @@
       "parent": "planning-content"
     },
     {
+      "id": "planning-applicant",
+      "name": "planning-applicant",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Applicant",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 461,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-detail"
+          ]
+        }
+      },
+      "parent": "planning-content"
+    },
+    {
       "id": "planning-private",
       "name": "planning-private",
       "components": {
         "sindri.ui.text": {
-          "text": "The builder pays for construction.",
+          "text": "At buildout",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [

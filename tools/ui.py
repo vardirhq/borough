@@ -326,15 +326,16 @@ def hud():
     t.add("planning-close", ["insp-close"], with_button(image("close"), "Close planning office"), head, 3)
 
     policy = t.add("planning-settings", ["planning-row"], box(), planning, 2)
-    for key, label in (("mode", "Applications off"), ("policy", "Small homes · Review")):
+    for key, label in (("mode", "Sandbox zoning"), ("policy", "Small districts · Review")):
         item = t.add(f"planning-{key}", ["planning-button"], with_button(box(), label), policy, 3)
         t.add(f"planning-{key}-text", ["planning-label"], text(label), item, 4)
 
     t.add("planning-empty", ["planning-notice"], text("No applications pending."), planning, 2)
     proposal = t.add("planning-content", ["planning-content"], box(), planning, 2, disabled=True)
     for key, placeholder in (
-        ("proposal", "Homes"),
-        ("private", "The builder pays for construction."),
+        ("proposal", "Residential district"),
+        ("applicant", "Applicant"),
+        ("private", "At buildout"),
         ("finance", "Monthly tax and upkeep"),
         ("capacity", "Spare power"),
         ("assessment", "Planning assessment"),

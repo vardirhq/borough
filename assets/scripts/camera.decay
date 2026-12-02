@@ -45,11 +45,11 @@ script CityCamera {
             if Viewport.aspect < 1.0 {
                 target_x = Game.planning_x + 1.6;
                 target_z = Game.planning_z + 1.6;
-                distance = 15.0;
+                distance = max(16.0, 12.0 + Game.planning_span * 2.0);
             } else {
                 target_x = Game.planning_x + 2.6;
                 target_z = Game.planning_z - 2.6;
-                distance = 12.0;
+                distance = max(12.0, 8.0 + Game.planning_span * 1.75);
             }
         }
         // Screen right and screen up, as directions on the ground.

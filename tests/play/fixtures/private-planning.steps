@@ -1,14 +1,18 @@
-# A builder finds enough room for three homes by adding one private street tile.
+# The government receives a district and its street as one application.
 wait:0.7
 key:P
 expect:planning_mode=1
-expect:planning_lots=3
-expect:planning_street=321
+expect:planning_lots=6
+expect:planning_road_tiles=2
 expect:planning_ready=1
-expect:planning_power=6
-expect:roads=4
-expect:buildings=0
-# Review uses the live power network even after the application has arrived.
+expect:planning_power=12
+expect:roads=1
+expect:lots=0
+key:Digit1
+key:Digit3
+expect:tool=0
+expect:lots=0
+# A power cut blocks the existing application.
 key:Digit7
 set:cursor_x=9
 set:cursor_z=11
@@ -16,47 +20,47 @@ key:Enter
 expect:planning_ready=0
 key:J
 key:Enter
-expect:planning_lots=3
-expect:roads=4
+expect:planning_lots=6
+expect:roads=1
 key:J
 key:U
 expect:planning_ready=1
 key:J
 expect:planning_panel=1
-shot:planning-offer
+shot:district-application
+# Reduce the boundary by one column and shorten its road.
 key:C
-expect:planning_lots=2
-expect:planning_power=4
+expect:planning_lots=4
+expect:planning_road_tiles=1
+expect:planning_power=8
 key:C
-expect:planning_lots=2
-# A pending, countered application survives reload.
+expect:planning_lots=4
+# The counteroffer survives reload.
 key:J
 key:L
 wait:0.7
 expect:restored=1
-expect:planning_lots=2
-expect:planning_street=321
+expect:planning_lots=4
+expect:planning_road_tiles=1
 key:J
 key:Enter
 wait:0.2
 expect:planning_lots=0
 expect:planning_approved=1
-expect:roads=5
-expect:population=8
+expect:roads=2
+expect:lots=4
+expect:population=0
+expect:buildings=0
 expect:money=1543133
 key:J
 key:L
 wait:0.7
 expect:restored=1
-expect:roads=5
-expect:population=8
-expect:planning_lots=0
-# The next business application can be declined without altering the town.
-set:second_of_day=26200
-wait:0.3
-expect:planning_lots>0
-key:J
-key:Delete
-expect:planning_lots=0
-expect:roads=5
-expect:population=8
+expect:roads=2
+expect:lots=4
+expect:population=0
+set:speed=120
+wait:0.65
+set:speed=0
+expect:population>0
+expect:roads=2

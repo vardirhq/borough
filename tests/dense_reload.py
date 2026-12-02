@@ -131,13 +131,19 @@ def local_delivery_cell(x, z):
 
 
 def planning_cell(x, z):
-    if z == 12 and 9 <= x <= 12:
+    if (x, z) == (9, 12):
         return "10"
     return {(8, 12): "70", (9, 11): "90"}.get((x, z), "00")
 
 
+def planning_infill_cell(x, z):
+    if z == 12 and 9 <= x <= 12:
+        return "10"
+    return planning_cell(x, z)
 
-def prepare(project, layout, *, size=24, entry="classic.scene", planning=False, auto_homes=False):
+
+
+def prepare(project, layout, *, size=24, entry="classic.scene", planning=False, auto_districts=False):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/menu.scene"',
                                 'main_scene = "assets/dense-save-fixture.scene"')
@@ -151,7 +157,7 @@ def prepare(project, layout, *, size=24, entry="classic.scene", planning=False, 
     snapshot = "2" + land + "0" * cells
     region = '' if size == 24 else 'Save.set_number("borough.selected_world", 1.0);'
     planning_mode = int(planning)
-    automatic_homes = int(auto_homes)
+    automatic_districts = int(auto_districts)
     seed = assets / "scripts" / "dense-save-fixture.decay"
     seed.write_text(
         f"""script DenseSaveFixture {{
@@ -165,7 +171,7 @@ def prepare(project, layout, *, size=24, entry="classic.scene", planning=False, 
         Save.set_number("{prefix}level", 5.0);
         Save.set_number("{prefix}goal", 16.0);
         Save.set_number("{prefix}planning.mode", {planning_mode}.0);
-        Save.set_number("{prefix}planning.auto", {automatic_homes}.0);
+        Save.set_number("{prefix}planning.district_auto", {automatic_districts}.0);
         Scene.go("{entry}");
     }}
 }}
@@ -223,7 +229,7 @@ def main():
         play_fixture(sindri, shots, "commuter-traffic", commuter_cell, size=48, entry="borough.scene"),
         play_fixture(sindri, shots, "local-delivery", local_delivery_cell),
         play_fixture(sindri, shots, "private-planning", planning_cell, planning=True),
-        play_fixture(sindri, shots, "automatic-planning", planning_cell, planning=True, auto_homes=True),
+        play_fixture(sindri, shots, "automatic-planning", planning_infill_cell, planning=True, auto_districts=True),
     ]
     return int(any(results))
 

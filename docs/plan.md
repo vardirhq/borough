@@ -21,26 +21,30 @@ Both accrue as the city clock advances. The report estimates the monthly rates.
 
 ### Planning office
 
-New regions open with private development applications enabled. In an
-existing town or the Original Borough, **Map → Plans** (or J) opens the
-office and lets you enable applications. The office stays available if you
-prefer to place and zone things yourself.
+New regions start in **Governing** mode. Open **Map → Plans** (or J) to review
+applications. Original Borough and existing saves can switch to Governing
+in the office. Sandbox zoning is available from the same switch.
 
-Demand for homes and shops prompts builders to propose vacant roadside land.
-An application can include a short connecting street when it serves more
-homes than existing frontage. Blue tiles show building sites and green
-shows the builder-funded street. The application estimates residents or
-jobs, monthly tax and upkeep, and spare power on the connected network.
-School access is advisory. Occupied land, trees, water, and polluted
-frontage are excluded.
+Developers use housing, shopping, and employment demand to propose whole
+residential, commercial, and industrial districts. Each proposal defines
+a rectangular area along a street, at least four tiles across the entire
+site, with up to two rows of developable land. When existing frontage is too
+short, a developer can include up to two new connecting street tiles.
+Blue outlines the district boundary and green shows private road work.
 
-Approve starts private construction without an upfront municipal charge.
-Reduce asks for one fewer home. A builder needs at least two homes to pay
-for a new street. Decline leaves the land available and gives that frontage
-time before another application. The small-homes policy can automatically
-approve a single home on an existing street if it has enough spare power.
-Larger sites and shops go through the office. Pending plans and policies
-are saved with the town.
+The planning office estimates first-stage buildout and compares power needs
+to spare capacity on the connected network. A developer can propose an area
+before the municipality has enough power, so the application gives the mayor
+a reason to extend supply. School access is advisory. Reduce shortens the
+district by a full frontage column and drops a proposed road segment if it
+no longer serves the site. Decline leaves the land available.
+
+Approval designates the entire area and completes any private street without
+an upfront municipal charge. Buildings then appear gradually through the normal
+demand, utility, and construction simulation. In Governing mode all new zoning
+comes through proposals. The optional policy automatically approves powered
+residential districts of up to six tiles on existing streets. Approved zones,
+pending applications, and policies are saved with the town.
 
 ### A calm builder
 
