@@ -1,0 +1,39 @@
+# This small powered town has a shop and an occupied home, but no driving commuters.
+wait:0.5
+expect:restored=1
+expect:driving_commuters=0
+expect:delivery_routes=1
+key:P
+set:second_of_day=25976
+wait:0.3
+expect:driving_active=1
+expect:cars=1
+shot:local-delivery
+set:second_of_day=26000
+wait:0.3
+expect:deliveries_completed=1
+expect:driving_parked=1
+# The van returns to its shop and runs again midday.
+set:second_of_day=26160
+wait:0.6
+expect:driving_active=0
+set:second_of_day=43200
+wait:0.4
+expect:delivery_routes=1
+set:second_of_day=43240
+wait:0.3
+expect:driving_active=1
+expect:cars=1
+set:second_of_day=43280
+wait:0.3
+expect:deliveries_completed=2
+# The same two driveways stop working when their shared street is cut.
+key:Digit7
+set:cursor_x=11
+set:cursor_z=12
+key:Enter
+wait:0.4
+expect:delivery_routes=0
+key:U
+wait:0.4
+expect:delivery_routes=1

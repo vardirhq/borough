@@ -155,6 +155,11 @@ without cars walk. Open a household and follow a driver, or tap their car
 on the street to open their profile. The same car registration and model are
 used for each trip.
 
+Powered shops and workshops also send local delivery vans to connected
+occupied homes from 07:00 to 20:00. Vans pull in to unload and then return to
+their business. These trips keep traffic going between the work rushes,
+including in small towns where residents can walk to work.
+
 Cars keep left and hold their distance in a lane. A driver waits behind the
 car ahead or when there is no space on the far side of a junction. Drivers
 take turns at junctions and merge from driveways when the road is clear.

@@ -122,6 +122,14 @@ def commuter_cell(x, z):
 
 
 
+def local_delivery_cell(x, z):
+    if z == 12 and 9 <= x <= 14:
+        return "10"
+    # Both driveways meet the same street tile: the van needs to turn around.
+    return {(11, 11): "21", (11, 13): "31", (12, 13): "60"}.get((x, z), "00")
+
+
+
 def prepare(project, layout, *, size=24, entry="classic.scene"):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/menu.scene"',
@@ -202,6 +210,7 @@ def main():
         play_fixture(sindri, shots, "fire-response", fire_response_cell),
         play_fixture(sindri, shots, "police-ambulance", police_ambulance_cell),
         play_fixture(sindri, shots, "commuter-traffic", commuter_cell, size=48, entry="borough.scene"),
+        play_fixture(sindri, shots, "local-delivery", local_delivery_cell),
     ]
     return int(any(results))
 
