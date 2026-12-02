@@ -1,0 +1,30 @@
+// Compact, version-independent planning records. Four base-36 digits keep
+// cell addresses and application identities exact; malformed rows are ignored.
+shared fn encode_planning_record(fields: List<number>) -> String {
+    let digits = "0123456789abcdefghijklmnopqrstuvwxyz";
+    var encoded = "";
+    for value in fields {
+        for unit in [46656.0, 1296.0, 36.0, 1.0] {
+            let digit = floor(value / unit) % 36.0;
+            encoded += digits.slice(digit, digit + 1.0);
+        }
+    }
+    return encoded;
+}
+
+shared fn decode_planning_record(encoded: String) -> List<number> {
+    let digits = "0123456789abcdefghijklmnopqrstuvwxyz";
+    var result: List<number> = [];
+    if encoded.length % 4.0 != 0.0 || encoded.length > 108.0 { return result; }
+    for field in 0..(encoded.length / 4.0) {
+        var value = 0.0;
+        for offset in 0..4 {
+            let start = field * 4.0 + offset;
+            let digit = digits.find(encoded.slice(start, start + 1.0));
+            if digit < 0.0 { return []; }
+            value = value * 36.0 + digit;
+        }
+        result.push(value);
+    }
+    return result;
+}

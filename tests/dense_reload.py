@@ -143,6 +143,16 @@ def planning_infill_cell(x, z):
 
 
 
+def planning_office_cell(x, z):
+    if z == 12 and 5 <= x <= 19:
+        return "10"
+    if z == 12 and x == 4:
+        return "70"
+    if z == 11 and x in (5, 18):
+        return "90"
+    return "00"
+
+
 def prepare(project, layout, *, size=24, entry="classic.scene", planning=False, auto_districts=False):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/menu.scene"',
@@ -229,6 +239,7 @@ def main():
         play_fixture(sindri, shots, "commuter-traffic", commuter_cell, size=48, entry="borough.scene"),
         play_fixture(sindri, shots, "local-delivery", local_delivery_cell),
         play_fixture(sindri, shots, "private-planning", planning_cell, planning=True),
+        play_fixture(sindri, shots, "planning-office", planning_office_cell, planning=True),
         play_fixture(sindri, shots, "automatic-planning", planning_infill_cell, planning=True, auto_districts=True),
     ]
     return int(any(results))

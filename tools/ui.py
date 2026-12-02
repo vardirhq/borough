@@ -325,14 +325,31 @@ def hud():
     t.add("planning-spacer", ["spacer"], box(), head, 3)
     t.add("planning-close", ["insp-close"], with_button(image("close"), "Close planning office"), head, 3)
 
-    policy = t.add("planning-settings", ["planning-row"], box(), planning, 2)
-    for key, label in (("mode", "Sandbox zoning"), ("policy", "Small districts · Review")):
-        item = t.add(f"planning-{key}", ["planning-button"], with_button(box(), label), policy, 3)
-        t.add(f"planning-{key}-text", ["planning-label"], text(label), item, 4)
+    tabs = t.add("planning-tabs", ["planning-row"], box(), planning, 2)
+    for key, label in (("inbox", "Inbox"), ("districts", "Districts"), ("decisions", "Decisions")):
+        item = t.add(f"planning-{key}", ["planning-button", "planning-tab"], with_button(box(), label), tabs, 3)
+        t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 4)
 
-    t.add("planning-empty", ["planning-notice"], text("No applications pending."), planning, 2)
-    proposal = t.add("planning-content", ["planning-content"], box(), planning, 2, disabled=True)
+    work = t.add("planning-workspace", ["planning-workspace"], box(), planning, 2)
+    rail = t.add("planning-rail", ["planning-rail"], box(), work, 3)
+    rows = t.add("planning-records", ["planning-records"], box(), rail, 4)
+    for i in range(3):
+        card = t.add(f"planning-record-{i}", ["planning-record"], with_button(box(), f"Select application {i + 1}"),
+                     rows, 5, disabled=True)
+        t.add(f"planning-record-{i}-title", ["planning-record-title"], text("District"), card, 6)
+        t.add(f"planning-record-{i}-detail", ["planning-record-detail"], text("Pending"), card, 6)
+    pages = t.add("planning-pages", ["planning-pages"], box(), rail, 4)
+    for key, label in (("prev", "‹"), ("next", "›")):
+        if key == "next":
+            t.add("planning-page-label", ["planning-page-label"], text("1 / 1"), pages, 5)
+        item = t.add(f"planning-{key}", ["planning-button"], with_button(box(), label), pages, 5)
+        t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 6)
+
+    pane = t.add("planning-pane", ["planning-pane"], box(), work, 3)
+    t.add("planning-empty", ["planning-notice"], text("No applications pending."), pane, 4)
+    proposal = t.add("planning-content", ["planning-content"], box(), pane, 4, disabled=True)
     for key, placeholder in (
+        ("case", "#001 · Pending"),
         ("proposal", "Residential district"),
         ("applicant", "Applicant"),
         ("private", "At buildout"),
@@ -343,11 +360,19 @@ def hud():
         classes = ["planning-notice"] if key == "assessment" else ["planning-detail"]
         if key == "proposal":
             classes.append("planning-strong")
-        t.add(f"planning-{key}", classes, text(placeholder), proposal, 3)
-    actions = t.add("planning-actions", ["planning-row"], box(), proposal, 3)
+        if key == "case":
+            classes.append("planning-case")
+        t.add(f"planning-{key}", classes, text(placeholder), proposal, 5)
+    actions = t.add("planning-actions", ["planning-row"], box(), proposal, 5)
     for key, label in (("approve", "Approve"), ("counter", "Reduce"), ("decline", "Decline"), ("focus", "Locate")):
-        item = t.add(f"planning-{key}", ["planning-button"], with_button(box(), label), actions, 4)
-        t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 5)
+        classes = ["planning-button", "planning-primary"] if key == "approve" else ["planning-button"]
+        item = t.add(f"planning-{key}", classes, with_button(box(), label), actions, 6)
+        t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 7)
+
+    policy = t.add("planning-settings", ["planning-row", "planning-settings"], box(), planning, 2)
+    for key, label in (("mode", "Sandbox zoning"), ("policy", "Small districts · Review")):
+        item = t.add(f"planning-{key}", ["planning-button"], with_button(box(), label), policy, 3)
+        t.add(f"planning-{key}-text", ["planning-label"], text(label), item, 4)
     return t.entities
 
 

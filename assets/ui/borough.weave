@@ -675,24 +675,50 @@
 
 /* --- Planning office ------------------------------------------------------- */
 
-.planning-card { anchor: bottom_right; x: -192px; y: 173px; width: min(calc(100vw - 20px), 360px);
-    height: 318px; padding: 12px; display: flex; direction: column; gap: 7px; background: var(--paper-solid); }
-.planning-content { width: 100%; height: auto; display: flex; direction: column; gap: 6px; }
-.planning-row { width: 100%; height: 38px; display: flex; direction: row; gap: 5px; }
-.planning-button { width: 0px; height: 36px; flex-grow: 1; background: #f3eee5; border-radius: 7px;
+.planning-card { anchor: bottom_right; x: -288px; y: 183px; width: min(calc(100vw - 20px), 552px);
+    height: 342px; padding: 11px; display: flex; direction: column; gap: 6px; background: var(--paper-solid); }
+.planning-workspace { width: 100%; height: 214px; display: flex; direction: row; gap: 9px; }
+.planning-rail { width: 136px; height: 100%; display: flex; direction: column; gap: 4px; }
+.planning-records { width: 100%; height: 134px; display: flex; direction: column; gap: 4px; }
+.planning-record { width: 100%; height: 41px; display: flex; direction: column; justify-content: center;
+    align-items: center; background: #f3eee5; border-radius: 7px; }
+.planning-record.selected { background: var(--accent-soft); border-width: 1px; border-color: var(--accent); }
+.planning-record-title { width: 100%; height: 17px; font-size: 11px; font-weight: bold; }
+.planning-record-detail { width: 100%; height: 15px; font-size: 10px; color: var(--muted); }
+.planning-pages { width: 100%; height: 28px; display: flex; direction: row; gap: 4px; }
+.planning-pages .planning-button { height: 27px; }
+.planning-page-label { width: 48px; height: 25px; font-size: 11px; color: var(--muted); }
+.planning-pane { width: calc(100% - 145px); height: 100%; background: #f8f5ee; border-radius: 8px; padding: 7px; }
+.planning-content { width: 100%; height: auto; display: flex; direction: column; gap: 3px; }
+.planning-row { width: 100%; height: 32px; display: flex; direction: row; gap: 5px; }
+.planning-button { width: 0px; height: 32px; flex-grow: 1; background: #f3eee5; border-radius: 7px;
     display: flex; align-items: center; justify-content: center; }
-.planning-button:hover { background: var(--accent-soft); }
-.planning-button.selected { background: var(--accent-soft); }
-.planning-button.unavailable { background: #eeeeeb; }
+.planning-button:hover, .planning-button.selected { background: var(--accent-soft); }
+.planning-tab.selected, .planning-button.planning-primary { background: var(--accent-soft); border-width: 1px; border-color: var(--accent); }
+.planning-button.unavailable { background: #eeeeeb; border-color: transparent; }
 .planning-button.unavailable .planning-label { color: var(--muted); }
 .planning-label { width: 100%; height: 18px; font-size: 11px; }
-.planning-detail { width: 100%; height: 20px; text-align: start; font-size: 13px; }
-.planning-detail.planning-strong { font-weight: bold; font-size: 16px; height: 24px; }
-.planning-notice { width: 100%; height: 40px; text-align: start; text-wrap: word; font-size: 13px;
-    color: var(--muted); }
+.planning-detail { width: 100%; height: 17px; font-size: 12px; }
+.planning-detail.planning-case { font-size: 11px; color: var(--muted); }
+.planning-detail.planning-strong { font-weight: bold; font-size: 16px; height: 23px; }
+.planning-notice { width: 100%; height: 33px; text-wrap: word; font-size: 12px; color: var(--muted); }
+.planning-settings .planning-button { height: 30px; }
 
 @media (max-width: 540px) {
-    .planning-card { anchor: bottom; x: 0px; y: 172px; }
+    .planning-card { anchor: bottom; x: 0px; y: 217px; height: 412px; }
+    .planning-workspace { direction: column; height: 282px; gap: 3px; }
+    .planning-rail { width: 100%; height: 73px; gap: 2px; }
+    .planning-records { height: 42px; direction: row; }
+    .planning-record { width: 0px; flex-grow: 1; }
+    .planning-pages { justify-content: center; }
+    .planning-pages .planning-button { width: 35px; flex-grow: 0; }
+    .planning-pane { width: 100%; height: 206px; flex-grow: 0; padding: 6px; }
+}
+
+@media (orientation: landscape) and (max-height: 460px) {
+    .planning-card { y: 173px; height: 324px; gap: 4px; padding: 8px; }
+    .planning-workspace { height: 204px; }
+    .planning-content { gap: 2px; }
 }
 
 /* --- Region picker ---------------------------------------------------------- */

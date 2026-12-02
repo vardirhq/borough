@@ -118,7 +118,8 @@ def check(sindri, size):
     )
     assert separated, f"{size}: Undo overlaps the Map menu"
 
-    planning_controls = ("planning-mode", "planning-policy", "planning-close")
+    planning_controls = ("planning-mode", "planning-policy", "planning-close",
+                         "planning-inbox", "planning-districts", "planning-decisions", "planning-empty")
     planning_steps = built + " click:menu-map click:map-planning expect:planning_panel=1"
     office = boxes(sindri, size, planning_steps, "planning-panel", *planning_controls)
     width, height = map(int, size.split("x"))

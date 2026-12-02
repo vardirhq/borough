@@ -346,21 +346,40 @@ script Hud {
     }
 
     fn show_planning() {
+        var map_label = "Plans";
+        if Game.planning_inbox_count > 0.0 { map_label += " " + Game.planning_inbox_count.fixed(0); }
+        text("map-planning-label", map_label);
         let open = Game.planning_panel > 0.0;
         show("planning-panel", open);
         if !open { return; }
-        let pending = Game.planning_lots > 0.0;
-        show("planning-content", pending);
-        show("planning-empty", !pending);
-        var title = "Planning office";
-        if pending { title = "District application " + Game.planning_number.padded(3); }
-        text("planning-title", title);
+        let selected = Game.planning_selected > 0.0;
+        let pending = Game.planning_status == 1.0;
+        show("planning-content", selected);
+        show("planning-empty", !selected);
+        text("planning-inbox-label", "Inbox " + Game.planning_inbox_count.fixed(0));
+        text("planning-districts-label", "Districts " + Game.planning_district_count.fixed(0));
+        text("planning-decisions-label", "Decisions " + Game.planning_decision_count.fixed(0));
+        mark("planning-inbox", "selected", Game.planning_tab == 0.0);
+        mark("planning-districts", "selected", Game.planning_tab == 1.0);
+        mark("planning-decisions", "selected", Game.planning_tab == 2.0);
+        for i in 0..3 {
+            let id = "planning-record-" + i.fixed(0);
+            show(id, i < Game.planning_rows);
+            mark(id, "selected", Game.planning_row == i);
+        }
+        show("planning-pages", Game.planning_page_count > 1.0);
+        text("planning-page-label", (Game.planning_page + 1.0).fixed(0) + " / " + Game.planning_page_count.fixed(0));
+        mark("planning-prev", "unavailable", Game.planning_page == 0.0);
+        mark("planning-next", "unavailable", Game.planning_page + 1.0 >= Game.planning_page_count);
         var mode = "Sandbox zoning";
-        var empty = "Switch to governing to review developer-proposed districts.";
+        var empty = "Switch to Governing to receive development proposals.";
         if Game.planning_mode > 0.0 {
             mode = "Governing";
-            empty = "No districts pending. Builders are looking for suitable land.";
+            empty = "Developers are looking for sites. New applications appear here.";
         }
+        if Game.planning_tab == 1.0 { empty = "Approved districts appear here as builders develop them."; }
+        if Game.planning_tab == 2.0 { empty = "Approved and declined applications appear here."; }
+        if Game.planning_loading > 0.0 { empty = "Loading applications…"; }
         var policy = "Small districts · Review";
         if Game.planning_auto > 0.0 { policy = "Small districts · Auto"; }
         text("planning-mode-text", mode);
@@ -368,6 +387,7 @@ script Hud {
         text("planning-empty", empty);
         mark("planning-mode", "selected", Game.planning_mode > 0.0);
         mark("planning-policy", "selected", Game.planning_auto > 0.0);
+        for id in ["planning-approve", "planning-counter", "planning-decline"] { show(id, pending); }
         mark("planning-approve", "unavailable", Game.planning_ready == 0.0);
         mark("planning-counter", "unavailable", Game.planning_can_trim == 0.0);
     }
