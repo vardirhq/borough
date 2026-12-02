@@ -2,8 +2,10 @@
 # stations open; each covers the homes near it and adds to happiness.
 # Before that, a locked tool says when it opens.
 wait:0.2
+expect:tool=0
 key:Digit5
-expect:tool=1
+expect:tool=0
+expect:menu=0
 set:level=3
 set:money=3000
 key:Digit1
