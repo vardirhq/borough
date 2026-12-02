@@ -795,6 +795,8 @@ script City {
     var planning_records: List<PlanningEntry> = [];
     var planning_view: List<number> = [];
     var planning_reserved: Map<number, bool> = [:];
+    var planning_pending_lots: List<number> = [0.0, 0.0, 0.0];
+    var planning_vacant_lots: List<number> = [0.0, 0.0, 0.0];
     var planning_owners: Map<number, number> = [:];
     var planning_selected: number = -1.0;
     var planning_dirty_rows: List<number> = [];
@@ -3335,6 +3337,7 @@ script City {
         var homes_built = 0.0;
         var polluted = 0.0;
         var cells_of_road: List<number> = [];
+        planning_vacant_lots = [0.0, 0.0, 0.0];
         var green = 0.0;
         var health = 0.0;
         var schooled = 0.0;
@@ -3352,7 +3355,12 @@ script City {
             if owner(c) == c || is_zone(k) { counts[k] += 1.0; upkeep += upkeep_of(k); }
             if owner(c) == c { service_jobs += place_jobs(k); }
             if k == ROAD { cells_of_road.push(c); }
-            if is_zone(k) { lots += 1.0; }
+            if is_zone(k) {
+                lots += 1.0;
+                if lv == 0.0 && footprint[c] == 0.0 && access_mask(c) != 0.0 {
+                    planning_vacant_lots[k - HOMES] += 1.0;
+                }
+            }
             if owner(c) != c { continue; }
             if footprint[c] > 0.0 { multi_buildings += 1.0; }
             if is_zone(k) && lv > 0.0 {
@@ -3931,6 +3939,7 @@ script City {
     fn refresh_planning(preferred: number) {
         planning_view = [];
         planning_reserved = [:];
+        planning_pending_lots = [0.0, 0.0, 0.0];
         Game.planning_inbox_count = 0.0;
         Game.planning_district_count = 0.0;
         Game.planning_decision_count = 0.0;
@@ -3939,6 +3948,7 @@ script City {
             let entry = planning_records[index];
             if entry.status == PLAN_PENDING {
                 Game.planning_inbox_count += 1.0;
+                planning_pending_lots[entry.use - HOMES] += entry.lots.length;
                 for c in entry.lots { planning_reserved[c] = true; }
                 for c in entry.streets { planning_reserved[c] = true; }
                 if Game.planning_tab == 0.0 { planning_view.push(index); }
@@ -4350,6 +4360,24 @@ script City {
         tell("District approved. Builders can start developing.", MOOD_GOOD);
     }
 
+    fn district_use_in_demand() -> number {
+        // Rotate from the last applicant so each unmet use gets a turn.
+        var previous = WORKS;
+        if planning_records.length > 0.0 {
+            let last = planning_records[planning_records.length - 1.0];
+            if last.status > 0.0 { previous = last.use; }
+        }
+        let first_buildout = [residents(1.0), shop_jobs(1.0), works_jobs(1.0)];
+        for offset in 1..4 {
+            let i = (previous - HOMES + offset) % 3.0;
+            let use = HOMES + i;
+            if use != HOMES && Game.population == 0.0 { continue; }
+            let pipeline = planning_vacant_lots[i] + planning_pending_lots[i];
+            if wanted(use) > pipeline * first_buildout[i] { return use; }
+        }
+        return EMPTY;
+    }
+
     fn step_applications() {
         if Game.planning_mode == 0.0 || save_locked || Game.planning_loading > 0.0
             || Game.planning_inbox_count >= PLANNING_INBOX_LIMIT || planning_now() < planning_due { return; }
@@ -4358,11 +4386,8 @@ script City {
         // populated towns. The same scan resumes when both have settled.
         if Game.planning_panel == 0.0 && Game.population > 0.0
             && (Game.registry_ready == 0.0 || traffic_cursor >= 0.0) { return; }
-        var k = HOMES;
-        if Game.want_works > 0.0 && (Game.want_homes <= 0.0 && Game.want_shops <= 0.0 || Game.planning_number % 4.0 == 3.0) {
-            k = WORKS;
-        } else if Game.want_shops > 0.0 && (Game.want_homes <= 0.0 || Game.planning_number % 4.0 == 1.0) { k = SHOPS; }
-        if k == HOMES && Game.want_homes <= 0.0 { return; }
+        let k = district_use_in_demand();
+        if k == EMPTY { return; }
         var width_limit = MAX_DISTRICT_COLUMNS;
         if k != HOMES || (Game.planning_auto > 0.0 && Game.planning_number % 4.0 != 2.0) { width_limit = 3.0; }
         let batch_end = min(planning_cursor + 4.0, road_cells.length);
@@ -4370,7 +4395,11 @@ script City {
             let road = road_cells[planning_cursor];
             planning_cursor += 1.0;
             if kind[road] != ROAD || (road == planning_rejected && planning_now() < planning_reject_until) { continue; }
-            let draft = first_open_district(road, width_limit);
+            var draft = first_open_district(road, width_limit);
+            // Four tiles in one row can fit where a compact two-row district cannot.
+            if width_limit == 3.0 && draft.parcels.length == 0.0 {
+                draft = best_district(road, 4.0, false);
+            }
             if draft.parcels.length == 0.0 { continue; }
             Game.planning_number += 1.0;
             let index = planning_records.length;
@@ -4388,7 +4417,7 @@ script City {
             }
             refresh_planning(preferred);
             save_planning();
-            tell("New district · Map → Plans", MOOD_FINE);
+            tell("New " + planning_use_name(k).lowercase + " district · Map → Plans", MOOD_FINE);
             return;
         }
         if planning_cursor >= road_cells.length {

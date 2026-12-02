@@ -32,7 +32,10 @@ cannot claim the same site. Selecting a case locates its boundary on the map.
 **Decisions** keeps the approved and declined applications for later review.
 
 Developers use housing, shopping, and employment demand to propose whole
-residential, commercial, and industrial districts. Each proposal defines
+residential, commercial, and industrial districts. Housing comes first in an
+empty borough. Once residents arrive, developers take turns proposing each
+land use with unmet demand, accounting for pending applications and vacant lots
+already connected to the street. Each proposal defines
 a rectangular area along a street, at least four tiles across the entire
 site, with up to two rows of developable land. When existing frontage is too
 short, a developer can include up to two new connecting street tiles.

@@ -153,6 +153,17 @@ def planning_office_cell(x, z):
     return "00"
 
 
+def planning_market_cell(x, z):
+    # An existing small town with housing already approved beyond its population.
+    if z == 12 and 5 <= x <= 19:
+        return "10"
+    if z == 13 and 6 <= x <= 9:
+        return "21"
+    if z == 13 and 10 <= x <= 17:
+        return "20"
+    return {(4, 12): "70", (5, 11): "90", (18, 11): "90"}.get((x, z), "00")
+
+
 def prepare(project, layout, *, size=24, entry="classic.scene", planning=False, auto_districts=False):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/menu.scene"',
@@ -240,6 +251,7 @@ def main():
         play_fixture(sindri, shots, "local-delivery", local_delivery_cell),
         play_fixture(sindri, shots, "private-planning", planning_cell, planning=True),
         play_fixture(sindri, shots, "planning-office", planning_office_cell, planning=True),
+        play_fixture(sindri, shots, "planning-market", planning_market_cell, planning=True),
         play_fixture(sindri, shots, "automatic-planning", planning_infill_cell, planning=True, auto_districts=True),
     ]
     return int(any(results))
