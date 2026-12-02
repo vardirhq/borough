@@ -368,9 +368,11 @@ def hud():
             classes.append("planning-case")
         t.add(f"planning-{key}", classes, text(placeholder), proposal, 5)
     actions = t.add("planning-actions", ["planning-row"], box(), proposal, 5)
-    for key, label in (("approve", "Approve"), ("counter", "Reduce"), ("decline", "Decline"), ("focus", "Locate")):
-        classes = ["planning-button", "planning-primary"] if key == "approve" else ["planning-button"]
-        item = t.add(f"planning-{key}", classes, with_button(box(), label), actions, 6)
+    for key, label in (("approve", "Approve"), ("power-project", "Plan power"), ("counter", "Reduce"),
+                       ("decline", "Decline"), ("focus", "Locate")):
+        classes = ["planning-button", "planning-primary"] if key in ("approve", "power-project") else ["planning-button"]
+        item = t.add(f"planning-{key}", classes, with_button(box(), label), actions, 6,
+                     disabled=key == "power-project")
         t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 7)
 
     policy = t.add("planning-settings", ["planning-row", "planning-settings"], box(), planning, 2)

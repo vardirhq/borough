@@ -206,6 +206,15 @@ def housing_siting_cell(x, z):
     return {(7, 7): "40", (6, 16): "90"}.get((x, z), "70")
 
 
+def power_network_cell(x, z):
+    # The coal plant already powers a different, disconnected street.
+    if (z == 10 and 4 <= x <= 8) or (z == 12 and 14 <= x <= 17):
+        return "10"
+    if z in (13, 14) and 14 <= x <= 17:
+        return "00"
+    return {(6, 9): "60", (15, 11): "00"}.get((x, z), "70")
+
+
 def prepare(project, layout, *, size=24, entry="classic.scene", planning=False, auto_districts=False):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/menu.scene"',
@@ -296,6 +305,7 @@ def main():
         play_fixture(sindri, shots, "industrial-siting", industrial_safe_cell, planning=True),
         play_fixture(sindri, shots, "industrial-exposure", industrial_exposed_cell, planning=True),
         play_fixture(sindri, shots, "housing-siting", housing_siting_cell, planning=True),
+        play_fixture(sindri, shots, "planning-power-network", power_network_cell, planning=True),
         play_fixture(sindri, shots, "planning-market", planning_market_cell, planning=True),
         play_fixture(sindri, shots, "automatic-planning", planning_infill_cell, planning=True, auto_districts=True),
     ]

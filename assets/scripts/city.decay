@@ -246,6 +246,9 @@ state Game {
     var planning_ready: number = 0.0;
     var planning_power: number = 0.0;
     var planning_spare: number = 0.0;
+    var planning_power_site: number = -1.0;
+    var planning_power_tool: number = 0.0;
+    var planning_power_option: number = 0.0;
     var planning_number: number = 0.0;
     var planning_selected: number = 0.0;
     var planning_status: number = 0.0;
@@ -820,6 +823,16 @@ script City {
     var planning_reject_until: number = 0.0;
     var planning_due: number = 0.0;
     var planning_cursor: number = 0.0;
+    var power_site_roads: List<number> = [];
+    var power_site_distances: Map<number, number> = [:];
+    var power_site_checked: Map<number, number> = [:];
+    var power_site_cursor: number = 0.0;
+    var power_site_tool: number = 0.0;
+    var power_site_score: number = 0.0;
+    var power_site_exposure: number = 0.0;
+    var power_site_risk: String = "";
+    var power_site_draft: bool = false;
+    var power_site_return: bool = false;
     var planning_save_after_land: bool = false;
     var commute_dirty: bool = true;
     var commute: List<number> = [];
@@ -4220,10 +4233,14 @@ script City {
     }
 
     fn industrial_impact(lots: List<number>) -> SmokeImpact {
+        return smoke_impact(smoke_footprint(lots, size, WIND_EAST, SMOKE_REACH));
+    }
+
+    fn smoke_impact(cells: List<number>) -> SmokeImpact {
         var impact = SmokeImpact(residents: 0.0, home_lots: 0.0, sites: []);
         var properties: Map<number, bool> = [:];
         var sites: List<number> = [];
-        for c in smoke_footprint(lots, size, WIND_EAST, SMOKE_REACH) {
+        for c in cells {
             if kind[c] == HOMES {
                 let home = owner(c);
                 if properties.contains(home) { continue; }
@@ -4258,6 +4275,10 @@ script City {
     }
 
     fn assess_application() {
+        Game.planning_power_site = -1.0;
+        Game.planning_power_tool = TOOL_LOOK;
+        Game.planning_power_option = 0.0;
+        power_site_tool = TOOL_LOOK;
         Game.planning_ready = 0.0;
         Game.planning_can_trim = 0.0;
         Game.planning_developed = 0.0;
@@ -4344,11 +4365,136 @@ script City {
                     if planned_industry_exposes(c) { assessment = "Downwind of planned industry. Review this siting."; break; }
                 }
             }
-        } else if spare < Game.planning_power { assessment = "Connect more power before approving."; }
-        else if Game.planning_mode == 0.0 { assessment = "Switch to Governing to approve."; }
+        } else if Game.planning_mode == 0.0 { assessment = "Switch to Governing to approve."; }
         else if save_locked { assessment = "This save needs repair before approval."; }
-        else { Game.planning_ready = 1.0; }
+        else if spare < Game.planning_power {
+            assessment = "Looking for a power site on this network…";
+            start_power_site_search();
+        } else { Game.planning_ready = 1.0; }
         write("planning-assessment", assessment);
+    }
+
+    fn start_power_site_search() {
+        power_site_tool = TOOL_POWER;
+        // Use a conservative estimate for wind: cover the shortfall even if
+        // all current unmet demand could draw from this network.
+        let required = Game.planning_power - Game.planning_spare + max(0.0, Game.power_demand - Game.power_delivered);
+        if Game.level >= unlock_level(TOOL_WIND) && Game.money >= cost_of(TOOL_WIND)
+            && utility_output(WIND, planning_link) >= required {
+            power_site_tool = TOOL_WIND;
+        }
+        power_site_roads = [planning_link];
+        power_site_distances = [:];
+        power_site_distances[planning_link] = 0.0;
+        power_site_checked = [:];
+        power_site_cursor = 0.0;
+        power_site_score = NO_UTILITY_ROUTE;
+        power_site_exposure = 0.0;
+        power_site_risk = "";
+    }
+
+    fn consider_power_site(cell: number, distance: number) {
+        if power_site_checked.get(cell, NO_UTILITY_ROUTE) <= distance { return; }
+        power_site_checked[cell] = distance;
+        if kind[cell] != EMPTY && kind[cell] != TREES && kind[cell] != TREE { return; }
+        if planning_reserved.contains(cell) || planning_lots.contains(cell) || planning_streets.contains(cell) { return; }
+        var exposure = 0.0;
+        var risk = "No homes in smoke";
+        if power_site_tool == TOOL_POWER {
+            let smoke = smoke_footprint([cell], size, WIND_EAST, SMOKE_REACH);
+            if Game.planning_kind != WORKS {
+                for lot in planning_lots { if smoke.contains(lot) { return; } }
+            }
+            let impact = smoke_impact(smoke);
+            exposure = impact.residents * 2.0 + impact.home_lots;
+            if exposure > 0.0 { risk = "Smoke risk · " + plural(impact.residents, "resident") + " · " + plural(impact.home_lots, "home lot"); }
+        } else { risk = "No smoke"; }
+        // Exposure outweighs road distance. Break ties in favor of open land.
+        var score = exposure * (size * size + 4.0) + distance;
+        if kind[cell] != EMPTY { score += 0.5; }
+        if Game.planning_power_site >= 0.0 && score >= power_site_score { return; }
+        Game.planning_power_site = cell;
+        power_site_score = score;
+        power_site_exposure = exposure;
+        power_site_risk = risk;
+    }
+
+    fn step_power_site_search() {
+        if power_site_tool == TOOL_LOOK { return; }
+        // Follow the same four-way roads as utility routing. Visit the land
+        // alongside each road or one further tile through dry ground.
+        let end = power_site_cursor + 6.0;
+        while power_site_cursor < min(end, power_site_roads.length) {
+            let road = power_site_roads[power_site_cursor];
+            let distance = power_site_distances[road];
+            if Game.planning_power_site >= 0.0 && power_site_exposure == 0.0 && distance + 1.0 > power_site_score {
+                power_site_cursor = power_site_roads.length;
+                break;
+            }
+            power_site_cursor += 1.0;
+            for direction in 0..4 {
+                let side = district_neighbor(road, direction);
+                if side < 0.0 || kind[side] == WATER || kind[side] == RIDGE { continue; }
+                if kind[side] == ROAD {
+                    if !power_site_distances.contains(side) {
+                        power_site_distances[side] = distance + 1.0;
+                        power_site_roads.push(side);
+                    }
+                } else {
+                    consider_power_site(side, distance + 1.0);
+                    let beyond = district_neighbor(side, direction);
+                    if beyond >= 0.0 { consider_power_site(beyond, distance + 2.0); }
+                }
+            }
+        }
+        if power_site_cursor < power_site_roads.length { return; }
+        Game.planning_power_tool = power_site_tool;
+        power_site_tool = TOOL_LOOK;
+        let site = Game.planning_power_site;
+        if site < 0.0 {
+            write("planning-assessment", "Extend this street network to open a suitable power site.");
+            return;
+        }
+        Game.planning_power_option = 1.0;
+        let tool = Game.planning_power_tool;
+        let output = utility_output(kind_of(tool), site);
+        write("planning-assessment", tool_name(tool) + " · $" + cost_of(tool).fixed(0) + " · +" + output.fixed(0) + " power\n" + power_site_risk);
+        show_application();
+        focus_application();
+    }
+
+    fn draft_power_site() {
+        let site = Game.planning_power_site;
+        if Game.planning_power_option == 0.0 || site < 0.0 { return; }
+        let tool = Game.planning_power_tool;
+        if Game.money < cost_of(tool) {
+            tell("This power project costs $" + cost_of(tool).fixed(0) + ".", MOOD_WARN);
+            return;
+        }
+        choose(tool);
+        Game.planning_panel = 0.0;
+        show_application();
+        start_cell = site;
+        end_cell = site;
+        plan();
+        Game.planned = line.length;
+        tell_plan();
+        let point = cell_position(site);
+        Game.planning_x = point.x;
+        Game.planning_z = point.z;
+        Game.planning_focus = 2.0;
+        power_site_draft = true;
+    }
+
+    fn handle_power_site_draft() -> bool {
+        let build = planning_pressed("plan-build") || Input.Keyboard.just_pressed("Enter") || Input.Keyboard.just_pressed("Space");
+        let cancel = planning_pressed("plan-cancel") || Input.Keyboard.just_pressed("Escape") || Input.Keyboard.just_pressed("J");
+        if !build && !cancel { return true; }
+        if build { confirm_plan(); }
+        choose(TOOL_LOOK);
+        power_site_draft = false;
+        power_site_return = true;
+        return true;
     }
 
     fn show_application() {
@@ -4371,6 +4517,15 @@ script City {
         outline.transform.position = Vec3((left + right) / 2.0, 0.05, (near + far) / 2.0);
         outline.transform.scale = Vec3(right - left + 1.0, 1.0, far - near + 1.0);
         planning_markers.push(outline);
+        if Game.planning_power_option > 0.0 {
+            let point = cell_position(Game.planning_power_site);
+            let site = World.spawn(this.map_covered);
+            site.transform.position = point + Vec3(0.0, 0.07, 0.0);
+            planning_markers.push(site);
+            let power = World.spawn(this.mark_power);
+            power.transform.position = point + Vec3(0.0, 0.48, 0.0);
+            planning_markers.push(power);
+        }
         for cell in planning_smoke_sites {
             let marker = World.spawn(this.cursor_bad);
             marker.transform.position = cell_position(cell) + Vec3(0.0, 0.065, 0.0);
@@ -4401,13 +4556,13 @@ script City {
         let points = 1.0 + planning_lots.length + planning_streets.length;
         Game.planning_x = center.x / points;
         Game.planning_z = center.z / points;
-        if planning_smoke_sites.length > 0.0 {
-            // Locate fits both the development and the highlighted homes.
+        if planning_smoke_sites.length > 0.0 || Game.planning_power_option > 0.0 {
+            // Frame the site with its highlighted homes or proposed source.
             var left = anchor.x;
             var right = anchor.x;
             var near = anchor.z;
             var far = anchor.z;
-            for cells in [planning_lots, planning_streets, planning_smoke_sites] {
+            for cells in [planning_lots, planning_streets, planning_smoke_sites, [Game.planning_power_site]] {
                 for cell in cells {
                     if cell < 0.0 || cell >= size * size { continue; }
                     let point = cell_position(cell);
@@ -4426,6 +4581,10 @@ script City {
     }
 
     fn clear_application() {
+        Game.planning_power_site = -1.0;
+        Game.planning_power_tool = TOOL_LOOK;
+        Game.planning_power_option = 0.0;
+        power_site_tool = TOOL_LOOK;
         planning_lots = [];
         planning_spine = [];
         planning_streets = [];
@@ -4600,9 +4759,11 @@ script City {
     }
 
     fn handle_planning() -> bool {
+        if power_site_draft { return handle_power_site_draft(); }
         if Game.planning_panel == 0.0 {
             if Game.dialog > 0.0 { return false; }
-            if !Input.Keyboard.just_pressed("J") && !planning_pressed("menu-plan") { return false; }
+            if !power_site_return && !Input.Keyboard.just_pressed("J") && !planning_pressed("menu-plan") { return false; }
+            power_site_return = false;
             cancel_paint();
             Game.map_menu = 0.0;
             Game.menu = MENU_NONE;
@@ -4642,6 +4803,8 @@ script City {
         } else if planning_pressed("planning-policy") {
             Game.planning_auto = 1.0 - Game.planning_auto;
             save_planning();
+        } else if planning_pressed("planning-power-project") {
+            draft_power_site();
         } else if Input.Keyboard.just_pressed("Enter") || planning_pressed("planning-approve") {
             approve_application(-1.0);
         } else if Input.Keyboard.just_pressed("C") || planning_pressed("planning-counter") {
@@ -4667,6 +4830,7 @@ script City {
                 }
             }
             step_applications();
+            step_power_site_search();
         }
         return true;
     }
