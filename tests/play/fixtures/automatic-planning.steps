@@ -1,0 +1,18 @@
+# The policy grants zoning to a small residential district as a unit.
+wait:0.4
+key:P
+expect:restored=1
+expect:planning_auto=1
+expect:planning_approved=1
+expect:planning_lots=0
+expect:roads=4
+expect:lots=6
+expect:population=0
+expect:money=1543133
+key:L
+wait:0.7
+expect:restored=1
+expect:planning_auto=1
+expect:roads=4
+expect:lots=6
+expect:population=0

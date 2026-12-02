@@ -19,6 +19,33 @@ and keeps growing, up to three sizes, while it still is:
 Residents and jobs pay taxes, and everything built costs a little upkeep.
 Both accrue as the city clock advances. The report estimates the monthly rates.
 
+### Planning office
+
+New regions start in **Governing** mode. Open **Map → Plans** (or J) to review
+applications. Original Borough and existing saves can switch to Governing
+in the office. Sandbox zoning is available from the same switch.
+
+Developers use housing, shopping, and employment demand to propose whole
+residential, commercial, and industrial districts. Each proposal defines
+a rectangular area along a street, at least four tiles across the entire
+site, with up to two rows of developable land. When existing frontage is too
+short, a developer can include up to two new connecting street tiles.
+Blue outlines the district boundary and green shows private road work.
+
+The planning office estimates first-stage buildout and compares power needs
+to spare capacity on the connected network. A developer can propose an area
+before the municipality has enough power, so the application gives the mayor
+a reason to extend supply. School access is advisory. Reduce shortens the
+district by a full frontage column and drops a proposed road segment if it
+no longer serves the site. Decline leaves the land available.
+
+Approval designates the entire area and completes any private street without
+an upfront municipal charge. Buildings then appear gradually through the normal
+demand, utility, and construction simulation. In Governing mode all new zoning
+comes through proposals. The optional policy automatically approves powered
+residential districts of up to six tiles on existing streets. Approved zones,
+pending applications, and policies are saved with the town.
+
 ### A calm builder
 
 Borough is meant to be calm: a place to build at your own pace, not a race

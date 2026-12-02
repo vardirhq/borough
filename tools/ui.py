@@ -254,7 +254,7 @@ def hud():
     map_panel = t.add("map-panel", ["map-panel", "card"], box(), root, 1, disabled=True, lift=120)
     map_groups = (
         (("off", "Off"), ("road", "Road"), ("power", "Power"), ("water", "Water"),
-         ("health", "Health"), ("school", "School"), ("traffic", "Traffic")),
+         ("health", "Health"), ("school", "School"), ("traffic", "Traffic"), ("planning", "Plans")),
         (("police", "Police"), ("fire", "Fire"), ("green", "Green"),
          ("pollution", "Pollution"), ("growth", "Growth"), ("rush", "Rush"), ("regions", "Regions")),
     )
@@ -319,6 +319,35 @@ def hud():
     t.add("regions-overview-label", ["region-name"], text("Zoom to overview"), preview, 8)
     home = t.add("regions-home", ["region-overview"], with_button(box(), "Return to title"), picker, 7)
     t.add("regions-home-label", ["region-name"], text("Title menu"), home, 8)
+    planning = t.add("planning-panel", ["planning-card", "card"], box(), root, 1, disabled=True, lift=330)
+    head = t.add("planning-head", ["insp-head"], box(), planning, 2)
+    t.add("planning-title", ["insp-title"], text("Planning office"), head, 3)
+    t.add("planning-spacer", ["spacer"], box(), head, 3)
+    t.add("planning-close", ["insp-close"], with_button(image("close"), "Close planning office"), head, 3)
+
+    policy = t.add("planning-settings", ["planning-row"], box(), planning, 2)
+    for key, label in (("mode", "Sandbox zoning"), ("policy", "Small districts · Review")):
+        item = t.add(f"planning-{key}", ["planning-button"], with_button(box(), label), policy, 3)
+        t.add(f"planning-{key}-text", ["planning-label"], text(label), item, 4)
+
+    t.add("planning-empty", ["planning-notice"], text("No applications pending."), planning, 2)
+    proposal = t.add("planning-content", ["planning-content"], box(), planning, 2, disabled=True)
+    for key, placeholder in (
+        ("proposal", "Residential district"),
+        ("applicant", "Applicant"),
+        ("private", "At buildout"),
+        ("finance", "Monthly tax and upkeep"),
+        ("capacity", "Spare power"),
+        ("assessment", "Planning assessment"),
+    ):
+        classes = ["planning-notice"] if key == "assessment" else ["planning-detail"]
+        if key == "proposal":
+            classes.append("planning-strong")
+        t.add(f"planning-{key}", classes, text(placeholder), proposal, 3)
+    actions = t.add("planning-actions", ["planning-row"], box(), proposal, 3)
+    for key, label in (("approve", "Approve"), ("counter", "Reduce"), ("decline", "Decline"), ("focus", "Locate")):
+        item = t.add(f"planning-{key}", ["planning-button"], with_button(box(), label), actions, 4)
+        t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 5)
     return t.entities
 
 
