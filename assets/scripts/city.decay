@@ -222,8 +222,16 @@ shared fn clock_text(seconds: number) -> String {
 
 const MIN_DISTRICT_TILES: number = 4.0;
 const MAX_DISTRICT_COLUMNS: number = 6.0;
+const PLANNING_INBOX_LIMIT: number = 4.0;
+const PLAN_PENDING: number = 1.0;
+const PLAN_APPROVED: number = 2.0;
+const PLAN_DECLINED: number = 3.0;
 
 struct DistrictDraft { spine: List<number>, streets: List<number>, parcels: List<number>, depth: number }
+struct PlanningEntry {
+    number: number, use: number, status: number, depth: number, revision: number,
+    spine: List<number>, streets: List<number>, lots: List<number>
+}
 
 state Game {
     var planning_mode: number = 0.0;
@@ -238,6 +246,19 @@ state Game {
     var planning_power: number = 0.0;
     var planning_spare: number = 0.0;
     var planning_number: number = 0.0;
+    var planning_selected: number = 0.0;
+    var planning_status: number = 0.0;
+    var planning_revision: number = 0.0;
+    var planning_developed: number = 0.0;
+    var planning_inbox_count: number = 0.0;
+    var planning_district_count: number = 0.0;
+    var planning_decision_count: number = 0.0;
+    var planning_tab: number = 0.0;
+    var planning_rows: number = 0.0;
+    var planning_row: number = -1.0;
+    var planning_page: number = 0.0;
+    var planning_page_count: number = 1.0;
+    var planning_loading: number = 0.0;
     var planning_approved: number = 0.0;
     var planning_focus: number = 0.0;
     var planning_x: number = 0.0;
@@ -771,6 +792,14 @@ script City {
     var response_cursor: number = -1.0;
     var road_cells: List<number> = [];
     var planning_lots: List<number> = [];
+    var planning_records: List<PlanningEntry> = [];
+    var planning_view: List<number> = [];
+    var planning_reserved: Map<number, bool> = [:];
+    var planning_owners: Map<number, number> = [:];
+    var planning_selected: number = -1.0;
+    var planning_dirty_rows: List<number> = [];
+    var planning_load_cursor: number = 0.0;
+    var planning_load_count: number = 0.0;
     var planning_spine: List<number> = [];
     var planning_streets: List<number> = [];
     var planning_depth: number = 0.0;
@@ -1051,6 +1080,7 @@ script City {
             return;
         }
         if handle_region_controls() { return; }
+        read_planning_rows();
         if handle_planning() { return; }
         handle_buttons();
         if recount_phase > 0.0 { return; }
@@ -3791,6 +3821,197 @@ script City {
         return registry_day_ordinal(Game.year, Game.month, Game.day) * DAY_SECONDS + Game.second_of_day;
     }
 
+    fn planning_record_key(index: number) -> String {
+        return "borough.planning.record." + index.fixed(0);
+    }
+
+    fn pack_application(entry: PlanningEntry) -> String {
+        var fields = [entry.number, entry.use, entry.status, entry.depth, entry.revision, entry.spine.length, entry.streets.length];
+        for c in entry.spine { fields.push(c); }
+        for c in entry.streets { fields.push(c); }
+        for c in entry.lots { fields.push(c); }
+        return encode_planning_record(fields);
+    }
+
+    fn read_planning_rows() {
+        if planning_load_cursor >= planning_load_count { return; }
+        let end = min(planning_load_cursor + 16.0, planning_load_count);
+        while planning_load_cursor < end {
+            let fields = decode_planning_record(city_text(planning_record_key(planning_load_cursor), ""));
+            var entry = PlanningEntry(number: 0.0, use: 0.0, status: 0.0, depth: 0.0, revision: 0.0, spine: [], streets: [], lots: []);
+            if fields.length >= 7.0 {
+                let use = fields[1];
+                let status = fields[2];
+                let columns = fields[5];
+                let road_count = fields[6];
+                let depth = fields[3];
+                let start = 7.0 + columns + road_count;
+                if fields[0] > 0.0 && use >= HOMES && use <= WORKS && status >= PLAN_PENDING && status <= PLAN_DECLINED
+                    && columns >= 2.0 && columns <= MAX_DISTRICT_COLUMNS && road_count <= 2.0 && depth >= 1.0 && depth <= 2.0
+                    && fields.length == start + columns * depth {
+                    var valid = true;
+                    for i in 7..fields.length {
+                        if fields[i] >= size * size { valid = false; }
+                    }
+                    if valid {
+                        entry.number = fields[0];
+                        entry.use = use;
+                        entry.status = status;
+                        entry.depth = depth;
+                        entry.revision = fields[4];
+                        var spine: List<number> = [];
+                        var streets: List<number> = [];
+                        var lots: List<number> = [];
+                        for i in 7..(7.0 + columns) { spine.push(fields[i]); }
+                        for i in (7.0 + columns)..start { streets.push(fields[i]); }
+                        for i in start..fields.length { lots.push(fields[i]); }
+                        entry.spine = spine;
+                        entry.streets = streets;
+                        entry.lots = lots;
+                        Game.planning_number = max(Game.planning_number, entry.number);
+                    }
+                }
+            }
+            planning_records.push(entry);
+            if entry.status == PLAN_APPROVED { register_district(entry); }
+            planning_load_cursor += 1.0;
+        }
+        if planning_load_cursor == planning_load_count {
+            Game.planning_loading = 0.0;
+            refresh_planning(-1.0);
+        }
+    }
+
+    fn register_district(entry: PlanningEntry) {
+        for c in entry.lots { planning_owners[c] = max(planning_owners.get(c, 0.0), entry.number); }
+    }
+
+    fn draft_entry(number: number, use: number, draft: DistrictDraft) -> PlanningEntry {
+        return PlanningEntry(number: number, use: use, status: PLAN_PENDING, depth: draft.depth,
+            revision: 0.0, spine: draft.spine, streets: draft.streets, lots: draft.parcels);
+    }
+
+    fn record_changed(index: number) {
+        if !planning_dirty_rows.contains(index) { planning_dirty_rows.push(index); }
+    }
+
+    fn apply_selection(index: number) {
+        if index < 0.0 {
+            planning_selected = -1.0;
+            Game.planning_selected = 0.0;
+            Game.planning_status = 0.0;
+            Game.planning_revision = 0.0;
+            clear_application();
+            return;
+        }
+        let entry = planning_records[index];
+        planning_selected = index;
+        Game.planning_selected = entry.number;
+        Game.planning_status = entry.status;
+        Game.planning_revision = entry.revision;
+        Game.planning_kind = entry.use;
+        planning_link = entry.spine[0];
+        planning_depth = entry.depth;
+        planning_spine = entry.spine;
+        planning_streets = entry.streets;
+        planning_lots = entry.lots;
+        Game.planning_lots = planning_lots.length;
+        Game.planning_road_tiles = planning_streets.length;
+        Game.planning_street = -1.0;
+        if planning_streets.length > 0.0 { Game.planning_street = planning_streets[0]; }
+        assess_application();
+    }
+
+    fn planning_use_name(use: number) -> String {
+        if use == SHOPS { return "Commercial"; }
+        if use == WORKS { return "Industrial"; }
+        return "Residential";
+    }
+
+    fn refresh_planning(preferred: number) {
+        planning_view = [];
+        planning_reserved = [:];
+        Game.planning_inbox_count = 0.0;
+        Game.planning_district_count = 0.0;
+        Game.planning_decision_count = 0.0;
+        for i in 0..planning_records.length {
+            let index = planning_records.length - 1.0 - i;
+            let entry = planning_records[index];
+            if entry.status == PLAN_PENDING {
+                Game.planning_inbox_count += 1.0;
+                for c in entry.lots { planning_reserved[c] = true; }
+                for c in entry.streets { planning_reserved[c] = true; }
+                if Game.planning_tab == 0.0 { planning_view.push(index); }
+            } else if entry.status > PLAN_PENDING {
+                Game.planning_decision_count += 1.0;
+                if entry.status == PLAN_APPROVED { Game.planning_district_count += 1.0; }
+                if Game.planning_tab == 2.0 || (Game.planning_tab == 1.0 && entry.status == PLAN_APPROVED) {
+                    planning_view.push(index);
+                }
+            }
+        }
+        let count = planning_view.length;
+        Game.planning_page_count = max(1.0, ceil(count / 3.0));
+        Game.planning_page = clamp(Game.planning_page, 0.0, Game.planning_page_count - 1.0);
+        var begin = Game.planning_page * 3.0;
+        if planning_view.contains(preferred) {
+            for i in 0..count {
+                if planning_view[i] != preferred { continue; }
+                Game.planning_page = floor(i / 3.0);
+                begin = Game.planning_page * 3.0;
+                break;
+            }
+        }
+        Game.planning_rows = min(3.0, count - begin);
+        var selected = preferred;
+        if !planning_view.contains(selected) {
+            selected = -1.0;
+            if begin < count { selected = planning_view[begin]; }
+        }
+        apply_selection(selected);
+        update_planning_rows();
+        show_application();
+    }
+
+    fn update_planning_rows() {
+        Game.planning_row = -1.0;
+        let begin = Game.planning_page * 3.0;
+        for i in 0..Game.planning_rows {
+            let index = planning_view[begin + i];
+            let entry = planning_records[index];
+            let suffix = i.fixed(0);
+            write("planning-record-" + suffix + "-title", planning_use_name(entry.use) + " " + entry.number.padded(3));
+            var detail = plural(entry.lots.length, "tile");
+            if entry.status == PLAN_APPROVED { detail = "Approved"; }
+            if entry.status == PLAN_DECLINED { detail = "Declined"; }
+            write("planning-record-" + suffix + "-detail", detail);
+            if index == planning_selected { Game.planning_row = i; }
+        }
+    }
+
+    fn navigate_planning(tab: number, page: number) {
+        Game.planning_tab = tab;
+        Game.planning_page = page;
+        refresh_planning(-1.0);
+        focus_application();
+    }
+
+    fn decide_application(status: number) {
+        let index = planning_selected;
+        if index < 0.0 || Game.planning_status != PLAN_PENDING { return; }
+        var entry = planning_records[index];
+        entry.status = status;
+        planning_records[index] = entry;
+        record_changed(index);
+        if status == PLAN_APPROVED { register_district(entry); }
+    }
+
+    fn first_open_district(road: number, width_limit: number) -> DistrictDraft {
+        var draft = best_district(road, width_limit, false);
+        if draft.parcels.length == 0.0 { draft = best_district(road, width_limit, true); }
+        return draft;
+    }
+
     fn read_planning(default_mode: number) {
         Game.planning_mode = clamp(floor(city_number("borough.planning.mode", default_mode)), 0.0, 1.0);
         Game.planning_auto = clamp(floor(city_number("borough.planning.district_auto", 0.0)), 0.0, 1.0);
@@ -3798,6 +4019,11 @@ script City {
         planning_due = city_number("borough.planning.due", 0.0);
         planning_rejected = city_number("borough.planning.rejected", -1.0);
         planning_reject_until = city_number("borough.planning.reject_until", 0.0);
+        if city_has("borough.planning.records") {
+            planning_load_count = clamp(floor(city_number("borough.planning.records", 0.0)), 0.0, 10000.0);
+            if planning_load_count > 0.0 { Game.planning_loading = 1.0; }
+            return;
+        }
         Game.planning_kind = city_number("borough.planning.kind", 0.0);
         planning_link = city_number("borough.planning.link", -1.0);
         planning_depth = clamp(floor(city_number("borough.planning.depth", 0.0)), 0.0, 2.0);
@@ -3819,7 +4045,14 @@ script City {
         if !valid_kind || planning_depth == 0.0 || columns < 2.0
             || planning_lots.length != columns * planning_depth || planning_link < 0.0 || planning_link >= size * size {
             clear_application();
+            return;
         }
+        // Old saves contained one pending proposal rather than an inbox.
+        Game.planning_number = max(1.0, Game.planning_number);
+        let draft = DistrictDraft(spine: planning_spine, streets: planning_streets, parcels: planning_lots, depth: planning_depth);
+        planning_records.push(draft_entry(Game.planning_number, Game.planning_kind, draft));
+        record_changed(0.0);
+        refresh_planning(0.0);
     }
 
     fn save_planning() {
@@ -3830,14 +4063,12 @@ script City {
         store_number("borough.planning.due", planning_due);
         store_number("borough.planning.rejected", planning_rejected);
         store_number("borough.planning.reject_until", planning_reject_until);
-        store_number("borough.planning.kind", Game.planning_kind);
-        store_number("borough.planning.link", planning_link);
-        store_number("borough.planning.depth", planning_depth);
-        store_number("borough.planning.columns", planning_spine.length);
-        store_number("borough.planning.road_count", planning_streets.length);
-        for i in 0..planning_spine.length { store_number("borough.planning.column." + i.fixed(0), planning_spine[i]); }
-        for i in 0..planning_streets.length { store_number("borough.planning.road." + i.fixed(0), planning_streets[i]); }
-        for i in 0..planning_lots.length { store_number("borough.planning.lot." + i.fixed(0), planning_lots[i]); }
+        if Game.planning_loading > 0.0 { return; }
+        for index in planning_dirty_rows {
+            store_text(planning_record_key(index), pack_application(planning_records[index]));
+        }
+        store_number("borough.planning.records", planning_records.length);
+        planning_dirty_rows = [];
     }
 
     fn planning_neighbors(cell: number) -> List<number> {
@@ -3870,12 +4101,12 @@ script City {
             if road < 0.0 { break; }
             let borrowed = kind[road] == ROAD;
             if borrowed && streets.length > 0.0 { break; }
-            if !borrowed && (!extend || kind[road] != EMPTY || streets.length >= 2.0) { break; }
+            if !borrowed && (!extend || kind[road] != EMPTY || streets.length >= 2.0 || planning_reserved.contains(road)) { break; }
             var row: List<number> = [];
             var land = road;
             for i in 0..depth {
                 land = district_neighbor(land, across);
-                if land < 0.0 || kind[land] != EMPTY || has(land, HAS_SMOKE) { break; }
+                if land < 0.0 || kind[land] != EMPTY || has(land, HAS_SMOKE) || planning_reserved.contains(land) { break; }
                 row.push(land);
             }
             if row.length < depth { break; }
@@ -3905,24 +4136,6 @@ script City {
         return best;
     }
 
-    fn find_application(road: number, k: number, width_limit: number) -> bool {
-        if kind[road] != ROAD || (road == planning_rejected && planning_now() < planning_reject_until) { return false; }
-        var draft = best_district(road, width_limit, false);
-        if draft.parcels.length == 0.0 { draft = best_district(road, width_limit, true); }
-        if draft.parcels.length == 0.0 { return false; }
-        planning_link = road;
-        planning_lots = draft.parcels;
-        planning_spine = draft.spine;
-        planning_streets = draft.streets;
-        planning_depth = draft.depth;
-        Game.planning_lots = draft.parcels.length;
-        Game.planning_kind = k;
-        Game.planning_street = -1.0;
-        Game.planning_road_tiles = planning_streets.length;
-        if planning_streets.length > 0.0 { Game.planning_street = planning_streets[0]; }
-        return true;
-    }
-
     fn valid_district() -> bool {
         let count = planning_spine.length;
         if count < 2.0 || planning_lots.length < MIN_DISTRICT_TILES
@@ -3950,28 +4163,33 @@ script City {
     }
 
     fn trim_application() {
+        if planning_selected < 0.0 || Game.planning_status != PLAN_PENDING { return; }
         if planning_spine.length <= 2.0 || planning_lots.length - planning_depth < MIN_DISTRICT_TILES { return; }
         let end = planning_spine[planning_spine.length - 1.0];
         if planning_streets.length > 0.0 && planning_streets[planning_streets.length - 1.0] == end { planning_streets.pop(); }
         planning_spine.pop();
         for i in 0..planning_depth { planning_lots.pop(); }
-        Game.planning_lots = planning_lots.length;
-        Game.planning_road_tiles = planning_streets.length;
-        Game.planning_street = -1.0;
-        if planning_streets.length > 0.0 { Game.planning_street = planning_streets[0]; }
-        assess_application();
-        show_application();
+        var entry = planning_records[planning_selected];
+        entry.lots = planning_lots;
+        entry.spine = planning_spine;
+        entry.streets = planning_streets;
+        entry.revision += 1.0;
+        planning_records[planning_selected] = entry;
+        record_changed(planning_selected);
+        refresh_planning(planning_selected);
         save_planning();
     }
 
     fn assess_application() {
         Game.planning_ready = 0.0;
+        Game.planning_can_trim = 0.0;
+        Game.planning_developed = 0.0;
         if planning_lots.length == 0.0 { return; }
         let lots = planning_lots.length;
         let k = Game.planning_kind;
-        let valid = valid_district();
-        Game.planning_can_trim = 0.0;
-        if planning_spine.length > 2.0 && lots - planning_depth >= MIN_DISTRICT_TILES { Game.planning_can_trim = 1.0; }
+        let pending = Game.planning_status == PLAN_PENDING;
+        let valid = pending && valid_district();
+        if pending && planning_spine.length > 2.0 && lots - planning_depth >= MIN_DISTRICT_TILES { Game.planning_can_trim = 1.0; }
         Game.planning_power = utility_demand(k, 1.0, HAS_POWER) * lots;
         var spare = 0.0;
         if valid {
@@ -3994,15 +4212,39 @@ script City {
         }
         let impact = use + " · " + plural(lots, "tile");
         let upkeep = upkeep_of(k) * lots + upkeep_of(ROAD) * planning_streets.length;
-        var private_work = "At buildout · " + benefit;
+        var private_work = "First phase · " + benefit;
         if planning_streets.length > 0.0 { private_work += " · Private street"; }
         write("planning-proposal", impact);
+        var stage = "Pending";
+        if Game.planning_status == PLAN_APPROVED { stage = "Approved"; }
+        if Game.planning_status == PLAN_DECLINED { stage = "Declined"; }
+        if pending && Game.planning_revision > 0.0 { stage = "Revised " + Game.planning_revision.fixed(0); }
+        write("planning-case", "#" + Game.planning_selected.padded(3) + "  ·  " + stage);
         let builders = ["Holm & Andersen", "Myran Development", "Lind Properties"];
         write("planning-applicant", "Proposed by " + builders[max(0.0, planning_link) % builders.length]);
-        write("planning-finance", "$" + tax.fixed(2) + " tax · $" + upkeep.fixed(2) + " upkeep per month");
+        write("planning-finance", "At buildout · $" + tax.fixed(2) + " tax · $" + upkeep.fixed(2) + " upkeep /mo");
         write("planning-private", private_work);
+        if !pending {
+            if Game.planning_status == PLAN_APPROVED {
+                var remaining = 0.0;
+                for c in planning_lots {
+                    if planning_owners.get(c, 0.0) != Game.planning_selected || kind[c] != k { continue; }
+                    remaining += 1.0;
+                    if level[owner(c)] > 0.0 { Game.planning_developed += 1.0; }
+                }
+                write("planning-capacity", Game.planning_developed.fixed(0) + " / " + lots.fixed(0) + " tiles developed");
+                var note = "Builders develop as demand and services allow.";
+                if remaining < lots { note = "Part of the approved area has since changed use."; }
+                else if Game.planning_developed == lots { note = "The full approved area has been developed."; }
+                write("planning-assessment", note);
+            } else {
+                write("planning-capacity", "Application closed");
+                write("planning-assessment", "The district was declined.");
+            }
+            return;
+        }
         write("planning-capacity", "Power " + Game.planning_power.fixed(0) + " of " + spare.fixed(0) + " spare on this network");
-        var assessment = "Ready for construction.";
+        var assessment = "Ready for approval.";
         if k == HOMES {
             var school_reach = 0.0;
             for cell in planning_lots { if has(cell, HAS_SCHOOL) { school_reach += 1.0; } }
@@ -4011,6 +4253,7 @@ script City {
         }
         if !valid { assessment = "Site changed. Restore access or decline."; }
         else if spare < Game.planning_power { assessment = "Connect more power before approving."; }
+        else if Game.planning_mode == 0.0 { assessment = "Switch to Governing to approve."; }
         else if save_locked { assessment = "This save needs repair before approval."; }
         else { Game.planning_ready = 1.0; }
         write("planning-assessment", assessment);
@@ -4076,13 +4319,15 @@ script City {
         Game.planning_power = 0.0;
         Game.planning_spare = 0.0;
         Game.planning_lots = 0.0;
+        Game.planning_developed = 0.0;
         Game.planning_kind = 0.0;
         Game.planning_street = -1.0;
         Game.planning_ready = 0.0;
         show_application();
     }
 
-    fn approve_application() {
+    fn approve_application(preferred: number) {
+        if Game.planning_status != PLAN_PENDING { return; }
         assess_application();
         if Game.planning_ready == 0.0 { return; }
         let lots = planning_lots;
@@ -4097,15 +4342,17 @@ script City {
         Game.planning_approved += 1.0;
         Game.can_undo = 0.0;
         planning_due = planning_now() + 120.0;
-        clear_application();
+        decide_application(PLAN_APPROVED);
         planning_save_after_land = true;
+        refresh_planning(preferred);
         count();
         save();
         tell("District approved. Builders can start developing.", MOOD_GOOD);
     }
 
     fn step_applications() {
-        if Game.planning_mode == 0.0 || save_locked || planning_lots.length > 0.0 || planning_now() < planning_due { return; }
+        if Game.planning_mode == 0.0 || save_locked || Game.planning_loading > 0.0
+            || Game.planning_inbox_count >= PLANNING_INBOX_LIMIT || planning_now() < planning_due { return; }
         if road_cells.length == 0.0 { return; }
         // Leave the census and its scheduled trip routing a full frame in
         // populated towns. The same scan resumes when both have settled.
@@ -4122,17 +4369,26 @@ script City {
         while planning_cursor < batch_end {
             let road = road_cells[planning_cursor];
             planning_cursor += 1.0;
-            if !find_application(road, k, width_limit) { continue; }
+            if kind[road] != ROAD || (road == planning_rejected && planning_now() < planning_reject_until) { continue; }
+            let draft = first_open_district(road, width_limit);
+            if draft.parcels.length == 0.0 { continue; }
             Game.planning_number += 1.0;
-            assess_application();
-            if Game.planning_auto > 0.0 && k == HOMES && planning_lots.length <= 6.0
-                && planning_streets.length == 0.0 && Game.planning_ready > 0.0 { approve_application(); }
-            else {
-                show_application();
-                if Game.planning_panel > 0.0 { focus_application(); }
-                save_planning();
-                tell("New application · Map → Plans", MOOD_FINE);
+            let index = planning_records.length;
+            planning_records.push(draft_entry(Game.planning_number, k, draft));
+            record_changed(index);
+            planning_due = planning_now() + 120.0;
+            let preferred = planning_selected;
+            if Game.planning_auto > 0.0 && k == HOMES && draft.parcels.length <= 6.0
+                && draft.streets.length == 0.0 {
+                apply_selection(index);
+                if Game.planning_ready > 0.0 {
+                    approve_application(preferred);
+                    return;
+                }
             }
+            refresh_planning(preferred);
+            save_planning();
+            tell("New district · Map → Plans", MOOD_FINE);
             return;
         }
         if planning_cursor >= road_cells.length {
@@ -4169,30 +4425,52 @@ script City {
             show_application();
         } else if planning_pressed("planning-mode") {
             Game.planning_mode = 1.0 - Game.planning_mode;
-            if Game.planning_mode == 0.0 { clear_application(); }
-            else {
+            if Game.planning_mode > 0.0 {
                 planning_due = planning_now();
                 if Game.tool >= TOOL_HOMES && Game.tool <= TOOL_WORKS { choose(TOOL_LOOK); }
             }
+            assess_application();
             save_planning();
             step_applications();
+        } else if planning_pressed("planning-inbox") {
+            navigate_planning(0.0, 0.0);
+        } else if planning_pressed("planning-districts") {
+            navigate_planning(1.0, 0.0);
+        } else if planning_pressed("planning-decisions") {
+            navigate_planning(2.0, 0.0);
+        } else if Input.Keyboard.just_pressed("ArrowLeft") || planning_pressed("planning-prev") {
+            navigate_planning(Game.planning_tab, max(0.0, Game.planning_page - 1.0));
+        } else if Input.Keyboard.just_pressed("ArrowRight") || planning_pressed("planning-next") {
+            navigate_planning(Game.planning_tab, min(Game.planning_page_count - 1.0, Game.planning_page + 1.0));
         } else if planning_pressed("planning-policy") {
             Game.planning_auto = 1.0 - Game.planning_auto;
             save_planning();
         } else if Input.Keyboard.just_pressed("Enter") || planning_pressed("planning-approve") {
-            approve_application();
+            approve_application(-1.0);
         } else if Input.Keyboard.just_pressed("C") || planning_pressed("planning-counter") {
             trim_application();
         } else if Input.Keyboard.just_pressed("Delete") || planning_pressed("planning-decline") {
-            if planning_lots.length == 0.0 { return true; }
+            if Game.planning_status != PLAN_PENDING { return true; }
             planning_rejected = planning_link;
             planning_due = planning_now() + 300.0;
             planning_reject_until = planning_now() + 2100.0;
-            clear_application();
+            decide_application(PLAN_DECLINED);
+            refresh_planning(-1.0);
             save_planning();
             tell("Application declined.", MOOD_FINE);
         } else if planning_pressed("planning-focus") { focus_application(); }
-        else { step_applications(); }
+        else {
+            for i in 0..Game.planning_rows {
+                if planning_pressed("planning-record-" + i.fixed(0)) {
+                    apply_selection(planning_view[Game.planning_page * 3.0 + i]);
+                    update_planning_rows();
+                    show_application();
+                    focus_application();
+                    return true;
+                }
+            }
+            step_applications();
+        }
         return true;
     }
 

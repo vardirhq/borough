@@ -25,6 +25,12 @@ New regions start in **Governing** mode. Open **Map → Plans** (or J) to review
 applications. Original Borough and existing saves can switch to Governing
 in the office. Sandbox zoning is available from the same switch.
 
+The **Inbox** holds up to four live applications. Each has a case number, and its
+proposed land and streets are reserved while the case is open so two developers
+cannot claim the same site. Selecting a case locates its boundary on the map.
+**Districts** tracks how much of each approved area has been developed.
+**Decisions** keeps the approved and declined applications for later review.
+
 Developers use housing, shopping, and employment demand to propose whole
 residential, commercial, and industrial districts. Each proposal defines
 a rectangular area along a street, at least four tiles across the entire
@@ -43,8 +49,8 @@ Approval designates the entire area and completes any private street without
 an upfront municipal charge. Buildings then appear gradually through the normal
 demand, utility, and construction simulation. In Governing mode all new zoning
 comes through proposals. The optional policy automatically approves powered
-residential districts of up to six tiles on existing streets. Approved zones,
-pending applications, and policies are saved with the town.
+residential districts of up to six tiles on existing streets. The application
+register, approved zones, and policies are saved with the town.
 
 ### A calm builder
 

@@ -43,13 +43,15 @@ script CityCamera {
             Game.resident_follow = 0.0;
             Game.walk_follow = -1.0;
             if Viewport.aspect < 1.0 {
-                target_x = Game.planning_x + 1.6;
-                target_z = Game.planning_z + 1.6;
                 distance = max(16.0, 12.0 + Game.planning_span * 2.0);
+                target_x = Game.planning_x + distance * 0.14;
+                target_z = Game.planning_z + distance * 0.14;
             } else {
-                target_x = Game.planning_x + 2.6;
-                target_z = Game.planning_z - 2.6;
                 distance = max(12.0, 8.0 + Game.planning_span * 1.75);
+                var offset = distance * Viewport.aspect * 0.115;
+                if Viewport.aspect >= 2.0 { offset = distance * 0.32; }
+                target_x = Game.planning_x + offset;
+                target_z = Game.planning_z - offset;
             }
         }
         // Screen right and screen up, as directions on the ground.
