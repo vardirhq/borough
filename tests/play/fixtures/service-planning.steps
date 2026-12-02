@@ -1,0 +1,15 @@
+# Service planners notice homes without green space and propose a park at
+# the roadside site that reaches the most of them.
+wait:1
+key:P
+expect:planning_public_count>=1
+click:classic.scene/menu-plan
+shot:inbox
+click:classic.scene/planning-record-0
+expect:planning_public=1
+expect:planning_ready=1
+# The borough is big enough for a school, which comes first.
+expect:planning_kind=12
+expect:planning_cost=180
+wait:0.5
+shot:proposal

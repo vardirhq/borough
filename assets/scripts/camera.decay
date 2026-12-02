@@ -43,7 +43,7 @@ script CityCamera {
             Game.planning_focus = 0.0;
             Game.resident_follow = 0.0;
             Game.walk_follow = -1.0;
-            let has_wider_preview = Game.planning_smoke_residents + Game.planning_smoke_home_lots + Game.planning_power_option > 0.0;
+            let has_wider_preview = Game.planning_smoke_residents + Game.planning_smoke_home_lots > 0.0;
             if power_site {
                 distance = 16.0;
                 target_x = Game.planning_x;

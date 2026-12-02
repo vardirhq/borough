@@ -182,11 +182,12 @@ introducing staff salaries. The first additional assessments should cover
 walking access to shops, industrial access to freight routes, and whether an
 application uses capacity already earmarked for another project.
 
-Public projects use a separate source of proposals. Utility staff can flag a
-specific overloaded network and propose a site for an expansion. Schools,
-emergency services, and parks can propose sites based on who would gain access.
-For each project, show capital cost, upkeep, and coverage change, then let the
-mayor choose whether and when to fund it.
+Public projects now come from municipal planners (see the plan): utility,
+street and service planners propose costed sites, the mayor commissions or
+approves them, and standing rules can approve within a budget. Next: let a
+blocked district name a specific project on its own network rather than the
+first pending one, weigh service sites by street travel time instead of a
+square reach, and let declined developers lose interest in the borough.
 
 When staffing becomes part of the game, planners can differ in salary, search
 budget, and specialties. A junior planner might stop at the first feasible

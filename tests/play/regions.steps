@@ -25,18 +25,21 @@ wait:0.1
 expect:camera_distance=112
 shot:coastal-inlets
 key:P
-key:Digit2
+# New regions are governed: roads are commissioned, but trees are planted by hand.
+expect:planning_mode=1
+key:Digit6
+expect:tool=16
 set:cursor_x=5
 set:cursor_z=24
 key:Enter
 wait:0.7
-expect:roads=4
-expect:money=590
+expect:roads=3
+expect:money=595
 key:L
 wait:2
 expect:restored=1
-expect:roads=4
-expect:money=590
+expect:roads=3
+expect:money=595
 # The runner's named clicks only resolve in its starting scene. These
 # positions are relative to the centered desktop region/title panels.
 key:Escape
@@ -60,16 +63,18 @@ key:V
 wait:0.1
 shot:lake-country
 key:P
-key:Digit2
+key:Digit6
 set:cursor_x=47
 set:cursor_z=24
 key:Enter
 wait:0.7
 expect:cursor_x=47
-expect:roads=4
+expect:money=595
 key:U
 wait:0.7
-expect:roads=3
+expect:money=600
+# The first Escape closes the Leisure tray.
+key:Escape
 key:Escape
 expect:region_panel=1
 move:640,491
@@ -82,5 +87,5 @@ up
 wait:2
 expect:world_region=2
 expect:restored=1
-expect:roads=4
-expect:money=590
+expect:roads=3
+expect:money=595

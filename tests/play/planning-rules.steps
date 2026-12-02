@@ -1,0 +1,30 @@
+# Standing rules: projects up to $100 and every ready district are approved
+# without asking, so the power plant is built and the waiting district follows.
+wait:0.2
+key:P
+click:menu-plan
+click:planning-works
+expect:planning_works_auto=100
+click:planning-policy
+click:planning-policy
+expect:planning_auto=2
+click:planning-priority
+expect:planning_priority=1
+click:planning-mode
+wait:0.5
+expect:plants=1
+expect:money=500
+expect:planning_public_count=0
+expect:planning_district_count=1
+expect:planning_approved=2
+shot:rules
+click:planning-works
+click:planning-works
+expect:planning_works_auto=0
+key:J
+key:L
+wait:0.8
+expect:restored=1
+expect:planning_auto=2
+expect:planning_priority=1
+expect:planning_decision_count=2
