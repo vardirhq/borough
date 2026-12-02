@@ -357,6 +357,8 @@ script Hud {
         let pending = Game.planning_status == 1.0;
         show("planning-content", selected);
         show("planning-empty", !selected);
+        show("planning-environment", pending && Game.planning_kind == 4.0);
+        mark("planning-environment", "danger", Game.planning_smoke_residents > 0.0 || Game.planning_smoke_home_lots > 0.0);
         text("planning-inbox-label", "Inbox " + Game.planning_inbox_count.fixed(0));
         text("planning-districts-label", "Districts " + Game.planning_district_count.fixed(0));
         text("planning-decisions-label", "Decisions " + Game.planning_decision_count.fixed(0));

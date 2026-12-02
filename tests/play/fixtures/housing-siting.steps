@@ -1,0 +1,9 @@
+# Housing avoids the downwind site before a vacant industrial lot emits smoke.
+wait:0.25
+key:P
+wait:0.6
+expect:smoke_emitters=0
+expect:planning_kind=2
+click:classic.scene/menu-plan
+expect:planning_z>0
+expect:planning_ready=1

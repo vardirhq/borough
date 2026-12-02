@@ -41,6 +41,15 @@ site, with up to two rows of developable land. When existing frontage is too
 short, a developer can include up to two new connecting street tiles.
 Blue outlines the district boundary and green shows private road work.
 
+Industrial applicants compare nearby sites using the same downwind smoke model
+that factories will use once built. They favor fewer exposed households and
+home lots, spare power, and less new street work. They can reuse already smoky
+land. New housing also avoids the projected plumes of proposed and zoned
+industry, including vacant industrial lots. The review shows how many current residents and planned home lots would
+be exposed if the entire site emitted smoke. Red frames highlight the affected
+properties. Exposure is advisory so a mayor can weigh it against jobs and
+infrastructure cost.
+
 The planning office estimates first-stage buildout and compares power needs
 to spare capacity on the connected network. A developer can propose an area
 before the municipality has enough power, so the application gives the mayor
