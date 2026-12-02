@@ -44,6 +44,7 @@ script Hud {
         show_dialog();
         show_report();
         show_regions();
+        show_planning();
     }
 
     // --- Top bar ----------------------------------------------------------------
@@ -83,7 +84,7 @@ script Hud {
         let portrait = Viewport.aspect < 1.0;
         let browsing = portrait && Game.tool == TOOL_LOOK;
         let covered = Game.report > 0.0 || Game.planned > 0.0 || Game.painting > 0.0;
-        show("dock", !covered);
+        show("dock", !covered && Game.planning_panel == 0.0);
         mark("dock", "browsing", browsing);
         show("browse-build", browsing);
         for id in ["tool-look", "tool-road", "menu-zones", "menu-utilities", "menu-services", "menu-leisure", "tool-clear"] {
@@ -341,6 +342,33 @@ script Hud {
             && (Game.resident_retired == 0.0 || Game.resident_phase != RESIDENT_HOME));
         if Game.resident_follow > 0.0 { text("resident-follow-label", "Stop following"); }
         else { text("resident-follow-label", "Follow"); }
+    }
+
+    fn show_planning() {
+        let open = Game.planning_panel > 0.0;
+        show("planning-panel", open);
+        if !open { return; }
+        let pending = Game.planning_lots > 0.0;
+        show("planning-content", pending);
+        show("planning-empty", !pending);
+        var title = "Planning office";
+        if pending { title = "Application " + Game.planning_number.padded(3); }
+        text("planning-title", title);
+        var mode = "Applications off";
+        var empty = "Enable applications to let private builders propose projects.";
+        if Game.planning_mode > 0.0 {
+            mode = "Applications on";
+            empty = "No applications pending. Builders look for usable roadside land.";
+        }
+        var policy = "Small homes · Review";
+        if Game.planning_auto > 0.0 { policy = "Small homes · Auto"; }
+        text("planning-mode-text", mode);
+        text("planning-policy-text", policy);
+        text("planning-empty", empty);
+        mark("planning-mode", "selected", Game.planning_mode > 0.0);
+        mark("planning-policy", "selected", Game.planning_auto > 0.0);
+        mark("planning-approve", "unavailable", Game.planning_ready == 0.0);
+        mark("planning-counter", "unavailable", Game.planning_lots <= 1.0);
     }
 
     fn show_regions() {

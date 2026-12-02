@@ -130,7 +130,14 @@ def local_delivery_cell(x, z):
 
 
 
-def prepare(project, layout, *, size=24, entry="classic.scene"):
+def planning_cell(x, z):
+    if z == 12 and 9 <= x <= 12:
+        return "10"
+    return {(8, 12): "70", (9, 11): "90"}.get((x, z), "00")
+
+
+
+def prepare(project, layout, *, size=24, entry="classic.scene", planning=False, auto_homes=False):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/menu.scene"',
                                 'main_scene = "assets/dense-save-fixture.scene"')
@@ -143,6 +150,8 @@ def prepare(project, layout, *, size=24, entry="classic.scene"):
     land = "".join(layout(x, z) for z in range(size) for x in range(size))
     snapshot = "2" + land + "0" * cells
     region = '' if size == 24 else 'Save.set_number("borough.selected_world", 1.0);'
+    planning_mode = int(planning)
+    automatic_homes = int(auto_homes)
     seed = assets / "scripts" / "dense-save-fixture.decay"
     seed.write_text(
         f"""script DenseSaveFixture {{
@@ -155,6 +164,8 @@ def prepare(project, layout, *, size=24, entry="classic.scene"):
         Save.set_number("{prefix}month", 11.0);
         Save.set_number("{prefix}level", 5.0);
         Save.set_number("{prefix}goal", 16.0);
+        Save.set_number("{prefix}planning.mode", {planning_mode}.0);
+        Save.set_number("{prefix}planning.auto", {automatic_homes}.0);
         Scene.go("{entry}");
     }}
 }}
@@ -211,6 +222,8 @@ def main():
         play_fixture(sindri, shots, "police-ambulance", police_ambulance_cell),
         play_fixture(sindri, shots, "commuter-traffic", commuter_cell, size=48, entry="borough.scene"),
         play_fixture(sindri, shots, "local-delivery", local_delivery_cell),
+        play_fixture(sindri, shots, "private-planning", planning_cell, planning=True),
+        play_fixture(sindri, shots, "automatic-planning", planning_cell, planning=True, auto_homes=True),
     ]
     return int(any(results))
 

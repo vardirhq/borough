@@ -1,0 +1,22 @@
+# Ordinary infill uses existing frontage, including in a separate older save.
+wait:0.7
+key:P
+expect:restored=1
+expect:planning_auto=1
+expect:planning_approved=1
+expect:planning_lots=0
+expect:roads=4
+expect:population=4
+expect:money=1543133
+key:L
+wait:0.7
+expect:restored=1
+expect:planning_auto=1
+expect:roads=4
+expect:population=4
+# A commercial application still waits for review.
+set:second_of_day=26200
+wait:0.4
+expect:planning_kind=3
+expect:planning_lots=1
+expect:population=4

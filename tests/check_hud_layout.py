@@ -102,7 +102,7 @@ def check(sindri, size):
     check_regions(sindri, size)
     check_inspector(sindri, size)
     built = "wait:0.2 key:P key:Digit2 key:Enter"
-    map_options = ("map-off", "map-road", "map-pollution", "map-growth", "map-traffic", "map-rush")
+    map_options = ("map-off", "map-road", "map-pollution", "map-growth", "map-traffic", "map-rush", "map-planning")
     menu = boxes(sindri, size, built + " click:menu-map wait:0.1", "map-panel", *map_options, "undo")
     panel = menu["map-panel"]
     for name in map_options:
@@ -117,6 +117,17 @@ def check(sindri, size):
         or panel["x"] + panel["width"] <= undo["x"] + TOLERANCE
     )
     assert separated, f"{size}: Undo overlaps the Map menu"
+
+    planning_controls = ("planning-mode", "planning-policy", "planning-close")
+    planning_steps = built + " click:menu-map click:map-planning expect:planning_panel=1"
+    office = boxes(sindri, size, planning_steps, "planning-panel", *planning_controls)
+    width, height = map(int, size.split("x"))
+    viewport = {"x": 0, "y": 0, "width": width, "height": height}
+    assert contains(viewport, office["planning-panel"]), f"{size}: planning office spills outside the viewport"
+    for name in planning_controls:
+        assert contains(office["planning-panel"], office[name]), f"{size}: {name} spills outside the planning office"
+    boxes(sindri, size, planning_steps + " click:planning-mode expect:planning_mode=1",
+          "planning-panel", "planning-mode")
 
     report_header = ("report-title", "pedestrians-toggle", "seasons-toggle", "report-close")
     report = boxes(sindri, size, built + " key:R wait:0.1", "report", "report-summary", "report-foot", *report_header)

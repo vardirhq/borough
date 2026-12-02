@@ -19,6 +19,29 @@ and keeps growing, up to three sizes, while it still is:
 Residents and jobs pay taxes, and everything built costs a little upkeep.
 Both accrue as the city clock advances. The report estimates the monthly rates.
 
+### Planning office
+
+New regions open with private development applications enabled. In an
+existing town or the Original Borough, **Map → Plans** (or J) opens the
+office and lets you enable applications. The office stays available if you
+prefer to place and zone things yourself.
+
+Demand for homes and shops prompts builders to propose vacant roadside land.
+An application can include a short connecting street when it serves more
+homes than existing frontage. Blue tiles show building sites and green
+shows the builder-funded street. The application estimates residents or
+jobs, monthly tax and upkeep, and spare power on the connected network.
+School access is advisory. Occupied land, trees, water, and polluted
+frontage are excluded.
+
+Approve starts private construction without an upfront municipal charge.
+Reduce asks for one fewer home. A builder needs at least two homes to pay
+for a new street. Decline leaves the land available and gives that frontage
+time before another application. The small-homes policy can automatically
+approve a single home on an existing street if it has enough spare power.
+Larger sites and shops go through the office. Pending plans and policies
+are saved with the town.
+
 ### A calm builder
 
 Borough is meant to be calm: a place to build at your own pace, not a race
