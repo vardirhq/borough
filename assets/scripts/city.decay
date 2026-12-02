@@ -383,7 +383,7 @@ state Game {
     var insp_smoke: number = 0.0;
     var insp_water: number = 0.0;
     var tallest: number = 0.0;
-    var tool: number = 1.0;
+    var tool: number = 0.0;
     var menu: number = 0.0;
     var cursor_x: number = 12.0;
     var cursor_z: number = 12.0;
@@ -991,8 +991,7 @@ script City {
         if !this.classic { Game.month = 6.0; }
         Game.day = 1.0;
         Game.second_of_day = MORNING_SECONDS;
-        Game.tool = TOOL_ROAD;
-        if Viewport.aspect < 1.0 { Game.tool = TOOL_LOOK; }
+        Game.tool = TOOL_LOOK;
         Game.menu = MENU_NONE;
         Game.painting = 0.0;
         Game.preview = 0.0;
@@ -1284,7 +1283,7 @@ script City {
 
     fn choose(tool: number) {
         if Game.planning_mode > 0.0 && tool >= TOOL_HOMES && tool <= TOOL_WORKS {
-            tell("Developers propose districts in Map → Plans.", MOOD_FINE);
+            tell("Open Plan to review district proposals.", MOOD_FINE);
             return;
         }
         Game.map_menu = 0.0;
@@ -1304,7 +1303,7 @@ script City {
     // again, it closes the tray.
     fn open_menu(m: number) {
         if m == MENU_ZONES && Game.planning_mode > 0.0 {
-            tell("Developers propose districts in Map → Plans.", MOOD_FINE);
+            tell("Open Plan to review district proposals.", MOOD_FINE);
             return;
         }
         Game.map_menu = 0.0;
@@ -1319,7 +1318,7 @@ script City {
     // From the keyboard, a category's key steps through its open tools.
     fn key_menu(m: number) {
         if m == MENU_ZONES && Game.planning_mode > 0.0 {
-            tell("Developers propose districts in Map → Plans.", MOOD_FINE);
+            tell("Open Plan to review district proposals.", MOOD_FINE);
             return;
         }
         if Game.menu != m || menu_of(Game.tool) != m {
@@ -4417,7 +4416,7 @@ script City {
             }
             refresh_planning(preferred);
             save_planning();
-            tell("New " + planning_use_name(k).lowercase + " district · Map → Plans", MOOD_FINE);
+            tell("New " + planning_use_name(k).lowercase + " district · Plan", MOOD_FINE);
             return;
         }
         if planning_cursor >= road_cells.length {
@@ -4434,7 +4433,7 @@ script City {
     fn handle_planning() -> bool {
         if Game.planning_panel == 0.0 {
             if Game.dialog > 0.0 { return false; }
-            if !Input.Keyboard.just_pressed("J") && !(Game.map_menu > 0.0 && planning_pressed("map-planning")) { return false; }
+            if !Input.Keyboard.just_pressed("J") && !planning_pressed("menu-plan") { return false; }
             cancel_paint();
             Game.map_menu = 0.0;
             Game.menu = MENU_NONE;

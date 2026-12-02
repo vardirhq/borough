@@ -102,7 +102,7 @@ def check(sindri, size):
     check_regions(sindri, size)
     check_inspector(sindri, size)
     built = "wait:0.2 key:P key:Digit2 key:Enter"
-    map_options = ("map-off", "map-road", "map-pollution", "map-growth", "map-traffic", "map-rush", "map-planning")
+    map_options = ("map-off", "map-road", "map-pollution", "map-growth", "map-traffic", "map-rush")
     menu = boxes(sindri, size, built + " click:menu-map wait:0.1", "map-panel", *map_options, "undo")
     panel = menu["map-panel"]
     for name in map_options:
@@ -120,7 +120,14 @@ def check(sindri, size):
 
     planning_controls = ("planning-mode", "planning-policy", "planning-close",
                          "planning-inbox", "planning-districts", "planning-decisions", "planning-empty")
-    planning_steps = built + " click:menu-map click:map-planning expect:planning_panel=1"
+    nav = ("browse-build", "menu-plan", "menu-map")
+    dock = boxes(sindri, size, "wait:0.2 expect:tool=0", "dock", *nav)
+    for button in nav:
+        assert contains(dock["dock"], dock[button]), f"{size}: {button} spills out of the dock"
+        assert min(dock[button]["width"], dock[button]["height"]) >= 44, f"{size}: {button} tap target is too small"
+    for left, right in zip(nav, nav[1:]):
+        assert dock[left]["x"] + dock[left]["width"] <= dock[right]["x"] + TOLERANCE, f"{size}: dock overlaps"
+    planning_steps = "wait:0.2 click:menu-map expect:map_menu=1 click:menu-plan expect:planning_panel=1 expect:map_menu=0"
     office = boxes(sindri, size, planning_steps, "planning-panel", *planning_controls)
     width, height = map(int, size.split("x"))
     viewport = {"x": 0, "y": 0, "width": width, "height": height}

@@ -25,6 +25,10 @@ click:plan-build
 expect:roads=4
 click:tool-look
 expect:tool=0
+click:menu-plan
+expect:planning_panel=1
+click:planning-close
+expect:planning_panel=0
 click:menu-map
 expect:map_menu=1
 click:map-power

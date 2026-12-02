@@ -21,7 +21,7 @@ Both accrue as the city clock advances. The report estimates the monthly rates.
 
 ### Planning office
 
-New regions start in **Governing** mode. Open **Map → Plans** (or J) to review
+New regions start in **Governing** mode. Open **Plan** (or press J) to review
 applications. Original Borough and existing saves can switch to Governing
 in the office. Sandbox zoning is available from the same switch.
 
@@ -298,9 +298,9 @@ are Borough's own.
 
 A single status strip shows cash, population, city time (24-hour), speed
 and Report. The clock has warm colors at dawn and dusk and cool colors at night. Open Report for
-the date, jobs, happiness, finances and the current goal. On an upright phone,
-Build opens the tool dock, Done returns to browsing, and the map has its own
-button. A waiting plan puts Build and Cancel where the dock normally sits. The
+the date, jobs, happiness, finances and the current goal. The bottom dock has
+**Build**, **Plan**, and **Map**. Build opens the construction tools, Done
+returns to browsing, and Plan opens the Planning Office. A waiting plan puts Build and Cancel where the dock normally sits. The
 layout follows the viewport as the phone rotates or the browser window changes.
 
 ## Regions and title menu

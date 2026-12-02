@@ -57,6 +57,13 @@ def look(d):
     line(d, [(15, 15), (20.5, 20.5)], 3)
 
 
+def clipboard(d):
+    box(d, 5, 4, 19, 22, 2)
+    box(d, 9, 2, 15, 5, 1)
+    for y in (9, 13, 17):
+        box(d, 8, y, 16, y + 1.5, 0.6, fill=(0, 0, 0, 0))
+
+
 def road(d):
     poly(d, [(8, 3), (16, 3), (21, 21), (3, 21)])
     for y0, y1 in ((5, 8), (10.5, 13.5), (16, 19.5)):
@@ -313,7 +320,7 @@ def water(d):
 
 
 ICONS = {
-    "look": look, "road": road, "homes": homes, "shops": shops, "works": works,
+    "look": look, "clipboard": clipboard, "road": road, "homes": homes, "shops": shops, "works": works,
     "clear": clear, "park": park, "power": power, "fast": fast, "play": play,
     "coin": coin, "people": people, "jobs": jobs, "heart": heart, "ballot": ballot,
     "smoke": smoke, "alert": alert, "close": close, "trend-up": trend_up, "check": check,

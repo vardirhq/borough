@@ -461,6 +461,7 @@
 .dock.browsing .tool, .dock.browsing .tool-label { width: 65px; }
 .dock.browsing .browse-build { background: var(--accent-soft); }
 .browse-build .tool-icon { tint: var(--accent); }
+.tool.plan.selected .tool-icon { tint: var(--accent); }
 
 .tool:hover { background: #f1ebde; }
 .tool:active { background: #e6dece; }

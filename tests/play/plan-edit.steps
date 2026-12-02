@@ -1,6 +1,7 @@
 # A waiting plan can be changed before it is built: dragging its end handle
 # makes a road longer, dragging its middle moves the whole of it.
 wait:0.2
+click:browse-build
 move:560,420
 down
 move:600,450

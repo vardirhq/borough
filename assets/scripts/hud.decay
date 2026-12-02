@@ -81,18 +81,22 @@ script Hud {
     // --- Dock, trays and actions ------------------------------------------------
 
     fn show_dock() {
-        let portrait = Viewport.aspect < 1.0;
-        let browsing = portrait && Game.tool == TOOL_LOOK;
+        let browsing = Game.tool == TOOL_LOOK;
         let covered = Game.report > 0.0 || Game.planned > 0.0 || Game.painting > 0.0;
         show("dock", !covered && Game.planning_panel == 0.0);
         mark("dock", "browsing", browsing);
         show("browse-build", browsing);
+        show("menu-plan", browsing);
+        if browsing {
+            var label = "Plan";
+            if Game.planning_inbox_count > 0.0 { label += " · " + Game.planning_inbox_count.fixed(0); }
+            text("menu-plan-label", label);
+            mark("menu-plan", "selected", Game.planning_inbox_count > 0.0);
+        }
         for id in ["tool-look", "tool-road", "menu-utilities", "menu-services", "menu-leisure", "tool-clear"] {
             show(id, !browsing);
         }
         show("menu-zones", !browsing && Game.planning_mode == 0.0);
-        if portrait { text("tool-look-label", "Done"); }
-        else { text("tool-look-label", "Look"); }
         let bare = Game.menu == MENU_NONE;
         mark("tool-look", "selected", bare && Game.tool == TOOL_LOOK);
         mark("tool-road", "selected", bare && Game.tool == TOOL_ROAD);
@@ -346,9 +350,6 @@ script Hud {
     }
 
     fn show_planning() {
-        var map_label = "Plans";
-        if Game.planning_inbox_count > 0.0 { map_label += " " + Game.planning_inbox_count.fixed(0); }
-        text("map-planning-label", map_label);
         let open = Game.planning_panel > 0.0;
         show("planning-panel", open);
         if !open { return; }
