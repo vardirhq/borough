@@ -140,7 +140,7 @@ script Hud {
         }
         if Game.overlay == MAP_POLLUTION { legend = "Wind blows east ↘ · Red shows smoke reach"; }
         if Game.overlay == MAP_GROWTH { legend = "Growth · Green ready · Red waiting"; }
-        if Game.overlay == MAP_TRAFFIC { legend = "Traffic now · Green clear · Blue busy · Red heavy"; }
+        if Game.overlay == MAP_TRAFFIC { legend = "Live traffic · Blue busy · Red heavy"; }
         if Game.overlay == MAP_RUSH { legend = "Rush hour · Green clear · Blue busy · Red heavy"; }
         if Game.response_route_tiles > 0.0 { legend = labels[Game.overlay] + " · White route · Blue slow · Red no route"; }
         if showing_preview { legend = "Coverage · Green existing · Blue new"; }

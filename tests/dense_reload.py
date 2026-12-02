@@ -112,11 +112,13 @@ def commuter_cell(x, z):
         return "10"
     if x in (6, 40) and 25 <= z <= 31:
         return "10"
-    if z == 23 and 7 <= x <= 16:
+    if (x, z) == (20, 23):
+        return "b0"
+    if z in (23, 25) and 7 <= x <= 21:
         return "23"
-    if z == 23 and 31 <= x <= 39:
+    if z in (23, 25) and 29 <= x <= 39:
         return "33"
-    return {(6, 23): "b0", (5, 24): "d0", (5, 25): "e0"}.get((x, z), "00")
+    return {(5, 24): "d0", (5, 25): "e0"}.get((x, z), "00")
 
 
 

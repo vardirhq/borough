@@ -40,12 +40,18 @@ const WALK_ROSTER_PAGE: number = 512.0;
 const WALK_LOOKAHEAD: number = 180.0;
 const WALK_MAX_SECONDS: number = 14000.0;
 const WALK_ROUTE_BUDGET: number = 4.0;
-const CAR_LIMIT: number = 14.0;
+// Three positions per directional lane keep bumpers apart even when stopped.
+const LANE_POSITIONS: number = 3.0;
+const TRAFFIC_STEP: number = 4.0;
+const TRAFFIC_TICKS_PER_DAY: number = DAY_SECONDS / TRAFFIC_STEP;
+const TRAFFIC_TICKS_PER_FRAME: number = 5.0;
+const TRAFFIC_SAMPLE: number = 5.0;
+const CAR_STYLE_LIMIT: number = 13.0;
+const PARKING_TICKS: number = 2.0;
 const CAR_STYLES: number = 7.0;
 const DRIVE_TILE_SECONDS: number = 12.0;
 const TRAFFIC_INTERVAL: number = 300.0;
 const TRAFFIC_BUCKETS: number = DAY_SECONDS / TRAFFIC_INTERVAL;
-const MINUTES_PER_DAY: number = DAY_SECONDS / 60.0;
 const TRAFFIC_SCAN_BATCH: number = 24.0;
 const WALK_WORK: number = 1.0;
 const WALK_SCHOOL: number = 2.0;
@@ -188,7 +194,19 @@ struct ResponseQueueEntry { road: number, distance: number, previous: number }
 struct UtilityOffer { source: number, site: number }
 struct DailyWalk { home: number, destination: number, leave: number, back: number, purpose: number }
 struct WalkRoute { cells: List<number>, first: number, length: number }
-struct DriveTiming { ends: List<number>, duration: number }
+struct TrafficDeparture { person: number, road_path: List<number>, destination: number, returning: bool }
+struct TrafficCar {
+    trip: TrafficDeparture,
+    step: number,
+    moved: number,
+    waited: number,
+    previous: WalkingView,
+    view: WalkingView,
+    park: bool,
+    starting: bool
+}
+struct ParkedCar { door: number, view: WalkingView }
+struct LanePosition { step: number, lane: number }
 struct WalkingView { position: Vec3, yaw: number, pose: number }
 struct WalkResident { person: number, weekday: DailyWalk, weekend: DailyWalk, can_drive: bool }
 struct WalkCandidate { person: number, plan: DailyWalk, priority: number }
@@ -394,6 +412,11 @@ state Game {
     var water: number = 0.0;
     var cars: number = 0.0;
     var driving_active: number = 0.0;
+    var driving_queued: number = 0.0;
+    var driving_yields: number = 0.0;
+    var driving_waits_for_leader: number = 0.0;
+    var driving_arrived: number = 0.0;
+    var driving_parked: number = 0.0;
     var commute_drive_seconds: number = 0.0;
     var driving_commuters: number = 0.0;
     var traffic_ready: number = 0.0;
@@ -682,23 +705,32 @@ script City {
     var car_models: Map<number, Entity> = [:];
     var car_ids: Map<number, number> = [:];
     var cars_drawn: List<number> = [];
-    var car_style_use: List<number> = [];
-    var drive_sweep: List<WalkCandidate> = [];
-    var drive_visible: List<WalkCandidate> = [];
-    var drive_sweep_active: number = 0.0;
+    var car_slots: Map<number, number> = [:];
+    var car_slot_owners: List<number> = [];
+    var traffic_departures: Map<number, List<TrafficDeparture>> = [:];
+    var traffic_departures_build: Map<number, List<TrafficDeparture>> = [:];
+    var traffic_active: List<TrafficCar> = [];
+    var traffic_index: Map<number, number> = [:];
+    var parked: Map<number, ParkedCar> = [:];
+    var parking_owner: Map<number, number> = [:];
+    var lane_first: List<number> = [];
+    var lane_middle: List<number> = [];
+    var lane_last: List<number> = [];
+    var junction_entered: List<number> = [];
+    var junction_exclusive: List<bool> = [];
+    var traffic_clock: number = -1.0;
+    var previous_traffic_target: number = -1.0;
+    var traffic_sample: number = -1.0;
     // One sparse map per five-minute band keeps the forecast within the
     // collection limit even when the town spans the full region.
-    var traffic_forecast: Map<number, Map<number, number>> = [:];
     var traffic_peak: Map<number, number> = [:];
     var traffic_current: Map<number, number> = [:];
     var traffic_build: Map<number, Map<number, number>> = [:];
     var traffic_build_peak: Map<number, number> = [:];
     var traffic_build_count: number = 0.0;
     var traffic_cursor: number = -1.0;
-    var traffic_bucket: number = -1.0;
     var traffic_delays: Map<number, number> = [:];
     var response_road_delays: List<number> = [];
-    var drive_timings: Map<number, DriveTiming> = [:];
     var live_response: Map<number, List<TripAccess>> = [:];
     var response_build: Map<number, List<TripAccess>> = [:];
     var response_cursor: number = -1.0;
@@ -922,8 +954,14 @@ script City {
         Game.goals_done = 0.0;
         car_prefabs = [this.car_red, this.car_white, this.car_blue, this.car_green,
             this.car_yellow, this.car_charcoal, this.car_teal];
+        for i in 0..(CAR_STYLES * CAR_STYLE_LIMIT) { car_slot_owners.push(-1.0); }
         Game.cars = 0.0;
         Game.driving_active = 0.0;
+        Game.driving_queued = 0.0;
+        Game.driving_yields = 0.0;
+        Game.driving_waits_for_leader = 0.0;
+        Game.driving_parked = 0.0;
+        Game.driving_arrived = 0.0;
         Game.driving_commuters = 0.0;
         Game.traffic_ready = 0.0;
         if restore() {
@@ -992,7 +1030,6 @@ script City {
         update_construction(city_dt);
         animate_smoke(dt);
         walk();
-        update_traffic();
         if !refreshing_map { step_live_response(); }
     }
 
@@ -1957,11 +1994,14 @@ script City {
     }
 
     fn set_cell(c: number, k: number) {
+        if kind[c] != k && parking_owner.contains(c) {
+            parked.remove(parking_owner[c]);
+            parking_owner.remove(c);
+        }
         if (kind[c] == ROAD) != (k == ROAD) {
-            traffic_forecast = [:];
             traffic_peak = [:];
             traffic_current = [:];
-            traffic_bucket = -1.0;
+            traffic_sample = -1.0;
             Game.traffic_ready = 0.0;
             Game.driving_commuters = 0.0;
             Game.traffic_rush_roads = 0.0;
@@ -3277,11 +3317,9 @@ script City {
     fn finish_count() {
         walk_routes = [:];
         walk_route_trees = [:];
-        drive_timings = [:];
         walk_visible = [];
-        drive_visible = [];
         traffic_cursor = -1.0;
-        traffic_bucket = -1.0;
+        traffic_sample = -1.0;
         reset_walk_sweep();
         commute_dirty = true;
         registry_dirty = true;
@@ -4843,8 +4881,8 @@ script City {
         walk_people = walk_roster;
         walk_people_count = walk_roster_count;
         walk_visible = [];
-        drive_visible = [];
         traffic_cursor = 0.0;
+        traffic_departures_build = [:];
         traffic_build = [:];
         traffic_build_peak = [:];
         traffic_build_count = 0.0;
@@ -5035,63 +5073,349 @@ script City {
         return (route.cells.length - 3.0) * DRIVE_TILE_SECONDS;
     }
 
-    fn drive_timing(plan: DailyWalk, route: WalkRoute, returning: bool) -> DriveTiming {
-        var departure = plan.leave;
-        if returning { departure = plan.back; }
-        let minute = floor(departure / 60.0);
-        let trip = plan.home * size * size + plan.destination;
-        var key = trip * (2.0 * MINUTES_PER_DAY) + minute;
-        if returning { key += MINUTES_PER_DAY; }
-        if drive_timings.contains(key) { return drive_timings[key]; }
-        let roads = route.cells;
-        var ends: List<number> = [];
-        var duration = 0.0;
-        let steps = roads.length - 3.0;
-        for step in 0..steps {
-            var edge = step + 1.0;
-            if returning { edge = steps - step; }
-            let bucket = floor((minute * 60.0 + step * DRIVE_TILE_SECONDS) / TRAFFIC_INTERVAL) % TRAFFIC_BUCKETS;
-            let load = traffic_forecast.get(bucket, [:]);
-            let delay = max(traffic_delay(load.get(roads[edge], 0.0)), traffic_delay(load.get(roads[edge + 1.0], 0.0)));
-            duration += (1.0 + delay) * DRIVE_TILE_SECONDS;
-            ends.push(duration);
-        }
-        let timing = DriveTiming(ends: ends, duration: duration);
-        if drive_timings.length >= 512.0 { drive_timings = [:]; }
-        drive_timings[key] = timing;
-        return timing;
+    fn schedule_driver(id: number, plan: DailyWalk, route: WalkRoute) {
+        let route_cells = route.cells;
+        var reversed: List<number> = [];
+        for i in 0..route_cells.length { reversed.push(route_cells[route_cells.length - i - 1.0]); }
+        add_departure(plan.leave, TrafficDeparture(person: id, road_path: route_cells, destination: plan.destination, returning: false));
+        add_departure(plan.back, TrafficDeparture(person: id, road_path: reversed, destination: plan.home, returning: true));
     }
 
-    fn drive_view(route: WalkRoute, timing: DriveTiming, elapsed: number, returning: bool) -> WalkingView {
-        let time = clamp(elapsed, 0.0, timing.duration);
-        var step = 0.0;
-        var last = timing.ends.length - 1.0;
-        while step < last {
-            let middle = floor((step + last) / 2.0);
-            if timing.ends[middle] <= time { step = middle + 1.0; }
-            else { last = middle; }
+    fn add_departure(seconds: number, trip: TrafficDeparture) {
+        let tick = floor((seconds + TRAFFIC_STEP - 1.0) / TRAFFIC_STEP);
+        var band = traffic_departures_build.get(tick, []);
+        band.push(trip);
+        traffic_departures_build[tick] = band;
+    }
+
+    fn current_traffic_tick() -> number {
+        let day = registry_day_ordinal(Game.year, Game.month, Game.day);
+        return day * TRAFFIC_TICKS_PER_DAY + floor(Game.second_of_day / TRAFFIC_STEP);
+    }
+
+    fn clear_traffic_lanes() {
+        lane_first = [];
+        lane_middle = [];
+        lane_last = [];
+        junction_entered = [];
+        junction_exclusive = [];
+        for c in 0..(size * size) {
+            junction_entered.push(-1.0);
+            junction_exclusive.push(false);
+            for direction in 0..4 {
+                lane_first.push(0.0);
+                lane_middle.push(0.0);
+                lane_last.push(0.0);
+            }
         }
-        var start = 0.0;
-        if step > 0.0 { start = timing.ends[step - 1.0]; }
-        var edge = step + 1.0;
-        var direction = 1.0;
-        if returning {
-            edge = route.cells.length - 2.0 - step;
-            direction = -1.0;
-        }
-        let a = cell_position(route.cells[edge]);
-        let b = cell_position(route.cells[edge + direction]);
-        let t = (time - start) / (timing.ends[step] - start);
+    }
+
+    fn seek_traffic(target: number) {
+        traffic_active = [];
+        traffic_index = [:];
+        parked = [:];
+        parking_owner = [:];
+        clear_traffic_lanes();
+        Game.driving_active = 0.0;
+        Game.driving_queued = 0.0;
+        Game.driving_parked = 0.0;
+        traffic_sample = -1.0;
+        let seconds = Game.second_of_day;
+        let day = target - target % TRAFFIC_TICKS_PER_DAY;
+        // Replay the current rush on load or a clock jump so a loaded
+        // morning still has queues where they have already formed.
+        traffic_clock = target - 1.0;
+        if seconds >= 27000.0 && seconds < 39600.0 { traffic_clock = day + 27000.0 / TRAFFIC_STEP - 1.0; }
+        if seconds >= SHIFT_END && seconds < 72000.0 { traffic_clock = day + SHIFT_END / TRAFFIC_STEP - 1.0; }
+    }
+
+    fn street_steps(trip: TrafficDeparture) -> number {
+        return (trip.road_path.length - 3.0) * LANE_POSITIONS;
+    }
+
+    fn road_lane(a: number, b: number) -> number {
+        let delta = b - a;
+        var direction = 0.0;
+        if delta == 1.0 { direction = 1.0; }
+        if delta == size { direction = 2.0; }
+        if delta == -1.0 { direction = 3.0; }
+        return a * 4.0 + direction;
+    }
+
+    fn lane_position(path: List<number>, step: number) -> LanePosition {
+        let edge = floor(step / LANE_POSITIONS) + 1.0;
+        return LanePosition(step: step % LANE_POSITIONS, lane: road_lane(path[edge], path[edge + 1.0]));
+    }
+
+    fn lane_blocked(slot: LanePosition) -> bool {
+        if slot.step == 0.0 { return lane_first[slot.lane] > 0.0; }
+        if slot.step == 1.0 { return lane_middle[slot.lane] > 0.0; }
+        return lane_last[slot.lane] > 0.0;
+    }
+
+    fn set_lane(slot: LanePosition, person: number) {
+        if slot.step == 0.0 { lane_first[slot.lane] = person; }
+        else if slot.step == 1.0 { lane_middle[slot.lane] = person; }
+        else { lane_last[slot.lane] = person; }
+    }
+
+    fn drive_lane_view(path: List<number>, step: number) -> WalkingView {
+        let edge = floor(step / LANE_POSITIONS) + 1.0;
+        let a = cell_position(path[edge]);
+        let b = cell_position(path[edge + 1.0]);
+        let along = (step % LANE_POSITIONS + 0.5) / LANE_POSITIONS;
         let dx = b.x - a.x;
         let dz = b.z - a.z;
-        let position = Vec3(a.x + dx * t + dz * 0.13, 0.03, a.z + dz * t - dx * 0.13);
-        return WalkingView(position: position, yaw: atan2(-dx, -dz), pose: 0.0);
+        let p = Vec3(a.x + dx * along + dz * 0.13, 0.03, a.z + dz * along - dx * 0.13);
+        return WalkingView(position: p, yaw: atan2(-dx, -dz), pose: 0.0);
+    }
+
+    fn driveway(path: List<number>, arrival: bool, curb: bool) -> WalkingView {
+        var road = path[1];
+        var door = path[0];
+        var facing = drive_lane_view(path, 0.0).yaw;
+        if arrival {
+            road = path[path.length - 2.0];
+            door = path[path.length - 1.0];
+            facing = drive_lane_view(path, (path.length - 3.0) * LANE_POSITIONS - 1.0).yaw;
+        }
+        let a = cell_position(road);
+        let b = cell_position(door);
+        let normal = b - a;
+        let distance = max(1.0, abs(normal.x) + abs(normal.z));
+        var out = 0.78;
+        if !curb {
+            out = distance;
+            facing = atan2(-normal.x, -normal.z);
+            if !arrival { facing += 3.1415927; }
+        }
+        let point = a + normal * (out / distance);
+        return WalkingView(position: Vec3(point.x, 0.03, point.z), yaw: facing, pose: 0.0);
+    }
+
+    // A slot stays occupied for everyone else until the entire tick has
+    // decided its moves. Following cars therefore cannot enter it early.
+    fn enter_junction(road: number, tick: number, continuing: bool) -> bool {
+        let mask = road_mask(road);
+        let straight = continuing && (mask == 5.0 || mask == 10.0);
+        if junction_entered[road] == tick { return straight && !junction_exclusive[road]; }
+        junction_entered[road] = tick;
+        junction_exclusive[road] = !straight;
+        return true;
+    }
+
+    fn traffic_view(car: TrafficCar) -> WalkingView {
+        var duration = 1.0;
+        let pulling_in = car.step == street_steps(car.trip);
+        if pulling_in { duration = PARKING_TICKS; }
+        let fraction = clamp(Game.second_of_day / TRAFFIC_STEP - traffic_clock % TRAFFIC_TICKS_PER_DAY, 0.0, 1.0);
+        let elapsed = traffic_clock - car.moved + fraction;
+        if elapsed >= duration { return car.view; }
+        let a = car.previous;
+        let b = car.view;
+        let turn = atan2(sin(b.yaw - a.yaw), cos(b.yaw - a.yaw));
+        var t = elapsed / duration;
+        if car.starting { t = t * t * (2.0 - t); }
+        if pulling_in { t = t + t * (1.0 - t) * (1.0 - t); }
+        var position = a.position + (b.position - a.position) * t;
+        if abs(turn) > 0.1 {
+            let length = min(0.46, abs(b.position.x - a.position.x) + abs(b.position.z - a.position.z));
+            let in_tangent = Vec3(-sin(a.yaw), 0.0, -cos(a.yaw)) * length;
+            let out_tangent = Vec3(-sin(b.yaw), 0.0, -cos(b.yaw)) * length;
+            let blend = t * t * (3.0 - 2.0 * t);
+            position = a.position + (b.position - a.position) * blend
+                + in_tangent * (t * (1.0 - t) * (1.0 - t)) - out_tangent * (t * t * (1.0 - t));
+        }
+        return WalkingView(position: position, yaw: a.yaw + turn * t, pose: 0.0);
+    }
+
+    fn queue_departures(tick: number) {
+        for trip in traffic_departures.get(tick % TRAFFIC_TICKS_PER_DAY, []) {
+            if traffic_index.contains(trip.person) { continue; }
+            let view = driveway(trip.road_path, false, false);
+            traffic_index[trip.person] = traffic_active.length;
+            traffic_active.push(TrafficCar(trip: trip, step: -1.0, moved: tick, waited: 0.0,
+                previous: view, view: view, park: false, starting: true));
+        }
+    }
+
+    fn reroute_traffic(trip: TrafficDeparture, junction: number, edge: number) -> List<number> {
+        let destination = trip.destination;
+        let targets = entrances(destination);
+        if !walk_route_trees.contains(destination) {
+            if walk_tree_built { return []; }
+            search_commute(targets);
+            if walk_route_trees.length >= 48.0 { walk_route_trees = [:]; }
+            walk_route_trees[destination] = commute_links;
+            walk_tree_built = true;
+        }
+        let links = walk_route_trees[destination];
+        if !links.contains(junction) { return []; }
+        var path: List<number> = [];
+        for i in 0..(edge + 2.0) { path.push(trip.road_path[i]); }
+        var next = junction;
+        while links[next] != next {
+            next = links[next];
+            path.push(next);
+        }
+        path.push(targets[next]);
+        return path;
+    }
+
+    fn drive_one(index: number, tick: number) -> bool {
+        var car = traffic_active[index];
+        let id = car.trip.person;
+        var path = car.trip.road_path;
+        var limit = street_steps(car.trip);
+        let next = car.step + 1.0;
+        if next > limit {
+            if tick < car.moved + PARKING_TICKS { return false; }
+            let door = path[path.length - 1.0];
+            if car.park && parking_owner.get(door, -1.0) == id {
+                parked[id] = ParkedCar(door: door, view: car.view);
+            }
+            Game.driving_arrived += 1.0;
+            return true;
+        }
+        if car.step < 0.0 && (kind[path[1]] != ROAD || kind[path[2]] != ROAD) { return true; }
+        if car.step >= 0.0 {
+            let edge = floor(car.step / LANE_POSITIONS) + 1.0;
+            if kind[path[edge]] != ROAD || kind[path[edge + 1.0]] != ROAD { return true; }
+            if next < limit && next % LANE_POSITIONS == 0.0 && kind[path[edge + 2.0]] != ROAD {
+                let replacement = reroute_traffic(car.trip, path[edge + 1.0], edge);
+                if replacement.length == 0.0 {
+                    car.waited += 1.0;
+                    traffic_active[index] = car;
+                    return false;
+                }
+                path = replacement;
+                car.trip.road_path = replacement;
+                limit = street_steps(car.trip);
+            }
+        }
+        var can_move = true;
+        var slot = LanePosition(step: 0.0, lane: 0.0);
+        if next < limit {
+            slot = lane_position(path, next);
+            can_move = !lane_blocked(slot);
+            if !can_move && car.step >= 0.0 { Game.driving_waits_for_leader += 1.0; }
+        }
+        if next % LANE_POSITIONS == 0.0 {
+            let road = path[floor(next / LANE_POSITIONS) + 1.0];
+            var continuing = false;
+            if next > 0.0 && next < limit {
+                let pivot = floor(next / LANE_POSITIONS) + 1.0;
+                continuing = path[pivot + 1.0] - road == road - path[pivot - 1.0];
+            }
+            if can_move { can_move = enter_junction(road, tick, continuing); }
+            if !can_move && (!continuing || bits(road_mask(road)) > 2.0) { Game.driving_yields += 1.0; }
+        }
+        if !can_move {
+            car.waited += 1.0;
+            traffic_active[index] = car;
+            return false;
+        }
+        car.previous = car.view;
+        car.moved = tick;
+        car.starting = car.waited > 0.0 || car.step < 0.0;
+        car.waited = 0.0;
+        car.step = next;
+        if next < limit {
+            if next == 0.0 && parked.contains(id) {
+                let previous_park = parked[id];
+                if previous_park.door == path[0] { car.previous = previous_park.view; }
+                parking_owner.remove(previous_park.door);
+                parked.remove(id);
+            }
+            set_lane(slot, id);
+            car.view = drive_lane_view(path, next);
+        } else {
+            let door = path[path.length - 1.0];
+            let distance = abs(door - path[path.length - 2.0]);
+            let frontage = distance == 1.0 || distance == size;
+            car.park = frontage && !parking_owner.contains(door) && kind[door] != ROAD && kind[door] != EMPTY;
+            if car.park { parking_owner[door] = id; }
+            car.view = driveway(path, true, car.park);
+        }
+        traffic_active[index] = car;
+        return false;
+    }
+
+    fn step_traffic(tick: number) {
+        queue_departures(tick);
+        var release: List<LanePosition> = [];
+        var retired: List<number> = [];
+        let count = traffic_active.length;
+        Game.driving_queued = 0.0;
+        for i in 0..count {
+            // Rotate which approach is considered first so a busy through
+            // street doesn't permanently lock out traffic at a side road.
+            let index = (i + tick) % count;
+            let before = traffic_active[index];
+            let done = drive_one(index, tick);
+            let after = traffic_active[index];
+            if before.step >= 0.0 && before.step < street_steps(before.trip) && (done || after.step != before.step) {
+                release.push(lane_position(before.trip.road_path, before.step));
+            }
+            if done { retired.push(before.trip.person); }
+            else if after.step >= 0.0 && after.waited > 0.0 { Game.driving_queued += 1.0; }
+        }
+        for slot in release { set_lane(slot, 0.0); }
+        for id in retired {
+            let index = traffic_index[id];
+            let last = traffic_active.length - 1.0;
+            if index != last {
+                let tail = traffic_active[last];
+                traffic_active[index] = tail;
+                traffic_index[tail.trip.person] = index;
+            }
+            traffic_active.pop();
+            traffic_index.remove(id);
+        }
+        Game.driving_active = traffic_active.length;
+        Game.driving_parked = parked.length;
+    }
+
+    fn advance_traffic() {
+        if Game.traffic_ready == 0.0 && traffic_clock < 0.0 { return; }
+        let target = current_traffic_tick();
+        // Ordinary frames advance the same integer simulation at any game
+        // speed. Only discontinuities such as a save reload replay a rush.
+        if traffic_clock < 0.0 || target < previous_traffic_target {
+            seek_traffic(target);
+        } else if target - previous_traffic_target > 225.0 {
+            let now = target % TRAFFIC_TICKS_PER_DAY;
+            let before = previous_traffic_target % TRAFFIC_TICKS_PER_DAY;
+            let same_day = target - now == previous_traffic_target - before;
+            if same_day && traffic_active.length == 0.0 && before * TRAFFIC_STEP > 28200.0 && now * TRAFFIC_STEP < SHIFT_END {
+                // Skipping a quiet afternoon keeps the cars parked at work.
+                traffic_clock = target - 1.0;
+            } else { seek_traffic(target); }
+        }
+        previous_traffic_target = target;
+        let ticks = clamp(floor(1200.0 / max(1.0, traffic_active.length)), 1.0, TRAFFIC_TICKS_PER_FRAME);
+        let end = min(target, traffic_clock + ticks);
+        while traffic_clock < end {
+            traffic_clock += 1.0;
+            step_traffic(traffic_clock);
+        }
+        update_traffic();
     }
 
     fn show_commuter(id: number, view: WalkingView) {
-        let style = (registry_vehicle_at(id, life_age(id)) - 1.0) % CAR_STYLES;
-        let slot = style * CAR_LIMIT + car_style_use[style];
-        car_style_use[style] += 1.0;
+        let style = (id - 1.0) % CAR_STYLES;
+        let base = style * CAR_STYLE_LIMIT;
+        var slot = car_slots.get(id, -1.0);
+        if slot < 0.0 {
+            var end = base + CAR_STYLE_LIMIT - 1.0;
+            if Game.walk_follow == id { end += 1.0; }
+            for candidate in base..end {
+                if car_slot_owners[candidate] < 0.0 { slot = candidate; break; }
+            }
+            if slot < 0.0 { return; }
+            car_slots[id] = slot;
+            car_slot_owners[slot] = id;
+        }
         if !car_models.contains(slot) { car_models[slot] = World.spawn(car_prefabs[style]); }
         let model = car_models[slot];
         World.set_active(model, true);
@@ -5099,6 +5423,65 @@ script City {
         model.transform.rotation = Quat(x: 0.0, y: sin(view.yaw / 2.0), z: 0.0, w: cos(view.yaw / 2.0));
         cars_drawn.push(slot);
         car_ids[slot] = id;
+    }
+
+    fn draw_traffic() {
+        let previously_drawn = cars_drawn;
+        let aspect = max(0.1, Viewport.aspect);
+        cars_drawn = [];
+        for car in traffic_active {
+            if car.step < 0.0 { continue; }
+            let id = car.trip.person;
+            if id == Game.walk_follow || walk_priority(car.view.position, aspect) >= 0.0
+                || (car.moved == traffic_clock && walk_priority(car.previous.position, aspect) >= 0.0) {
+                show_commuter(id, traffic_view(car));
+            }
+        }
+        for id in parked.keys() {
+            let view = parked[id].view;
+            if id == Game.walk_follow || walk_priority(view.position, aspect) >= 0.0 { show_commuter(id, view); }
+        }
+        for slot in previously_drawn {
+            if cars_drawn.contains(slot) { continue; }
+            World.set_active(car_models[slot], false);
+            car_slots.remove(car_slot_owners[slot]);
+            car_slot_owners[slot] = -1.0;
+        }
+        Game.cars = cars_drawn.length;
+    }
+
+    fn describe_driver(id: number, plan: DailyWalk, route: WalkRoute, now: number) {
+        let parking = parked.get(id, ParkedCar(door: -1.0, view: driveway(route.cells, false, true)));
+        let place = walk_place_name(plan);
+        var position = cell_position(plan.home);
+        var status = "At home";
+        Game.commute_drive_seconds = free_drive_seconds(route);
+        if now < plan.leave {
+            status = "Drives at " + clock_text(plan.leave) + " · " + response_time_label(Game.commute_drive_seconds, " min") + " clear roads";
+        } else if now < plan.back {
+            Game.walk_selected_phase = RESIDENT_WORK;
+            position = cell_position(plan.destination);
+            status = "At " + place;
+        }
+        if parking.door >= 0.0 {
+            position = parking.view.position;
+            if now >= plan.leave && now < plan.back { status = "Parked at " + place; }
+        }
+        if traffic_index.contains(id) {
+            let car = traffic_active[traffic_index[id]];
+            Game.walk_selected_phase = RESIDENT_TO_WORK;
+            status = "Driving to " + place;
+            if car.trip.returning {
+                Game.walk_selected_phase = RESIDENT_TO_HOME;
+                status = "Driving home";
+            }
+            if car.step < 0.0 { status = "Waiting to merge"; }
+            else if car.step == street_steps(car.trip) { status = "Pulling in"; }
+            else if car.waited > 0.0 { status = "Waiting in traffic"; }
+            if car.step >= 0.0 { position = traffic_view(car).position; }
+        }
+        write_walk_status(status);
+        if Game.walk_follow == id { set_walk_target(position); }
     }
 
     fn traffic_delay(load: number) -> number {
@@ -5134,6 +5517,7 @@ script City {
                 if !walk_routes.get(plan.home, [:]).contains(plan.destination) { return; }
                 if drives_to_work(plan, route, true) {
                     traffic_build_count += 1.0;
+                    schedule_driver(member.person, plan, route);
                     let back = walk_return_time(plan, free_drive_seconds(route));
                     for i in 1..(route.cells.length - 1.0) {
                         count_car_at(route.cells[i], plan.leave + (i - 1.0) * DRIVE_TILE_SECONDS);
@@ -5145,8 +5529,7 @@ script City {
         }
         if traffic_cursor < walk_people_count { return; }
         traffic_cursor = -1.0;
-        traffic_forecast = traffic_build;
-        drive_timings = [:];
+        traffic_departures = traffic_departures_build;
         traffic_peak = traffic_build_peak;
         Game.driving_commuters = traffic_build_count;
         Game.traffic_ready = 1.0;
@@ -5154,14 +5537,23 @@ script City {
         for road in traffic_peak.keys() {
             if traffic_delay(traffic_peak[road]) > 0.0 { Game.traffic_rush_roads += 1.0; }
         }
-        traffic_bucket = -1.0;
+        if Game.overlay == MAP_RUSH { map_dirty = true; }
+        if Game.inspected >= 0.0 && kind[Game.inspected] == ROAD { inspect(Game.inspected); }
     }
 
     fn update_traffic() {
-        let bucket = floor(Game.second_of_day / TRAFFIC_INTERVAL);
-        if bucket == traffic_bucket { return; }
-        traffic_bucket = bucket;
-        traffic_current = traffic_forecast.get(bucket, [:]);
+        let sample = floor(traffic_clock / TRAFFIC_SAMPLE);
+        if sample == traffic_sample { return; }
+        traffic_sample = sample;
+        traffic_current = [:];
+        for car in traffic_active {
+            if car.step < 0.0 || car.step >= street_steps(car.trip) { continue; }
+            let road = car.trip.road_path[floor(car.step / LANE_POSITIONS) + 1.0];
+            var load = 1.0;
+            if car.waited >= 2.0 { load = 4.0; }
+            if car.waited >= 5.0 { load = 8.0; }
+            traffic_current[road] = traffic_current.get(road, 0.0) + load;
+        }
         var delays: Map<number, number> = [:];
         var changed = false;
         for road in traffic_current.keys() {
@@ -5172,6 +5564,7 @@ script City {
         }
         Game.traffic_busy_roads = delays.length;
         if changed || delays.length != traffic_delays.length {
+            if Game.overlay == MAP_TRAFFIC { map_dirty = true; }
             traffic_delays = delays;
             response_road_delays = [];
             if delays.length > 0.0 {
@@ -5187,8 +5580,8 @@ script City {
                 if response_map_trip(Game.overlay) >= 0.0 { map_dirty = true; }
             }
         }
-        if Game.overlay == MAP_TRAFFIC || Game.overlay == MAP_RUSH { map_dirty = true; }
-        if Game.inspected >= 0.0 && kind[Game.inspected] == ROAD { inspect(Game.inspected); }
+        let c = Game.inspected;
+        if c >= 0.0 && kind[c] == ROAD && traffic_current.get(c, 0.0) != Game.insp_traffic_now { inspect(c); }
     }
 
     // The registry runs in batches. Publish the roster only after assignments
@@ -5324,31 +5717,20 @@ script City {
             || now >= max(plan.back, plan.leave + WALK_MAX_SECONDS + 600.0) + WALK_MAX_SECONDS { return; }
         let route = walk_route(plan);
         if route.length <= 0.0 { return; }
-        let driving = drives_to_work(plan, route, can_drive);
-        var duration = route.length * WALK_TILE_SECONDS;
-        var back = walk_return_time(plan, duration);
-        if driving {
-            // A work shift is longer than any supported commute.
-            back = plan.back;
-            let maximum = free_drive_seconds(route) * 3.0;
-            if now >= back + maximum || (now >= plan.leave + maximum && now < back - WALK_LOOKAHEAD) { return; }
-            duration = drive_timing(plan, route, now >= back - WALK_LOOKAHEAD).duration;
-        }
-        let returning = now >= max(plan.leave + duration, back - WALK_LOOKAHEAD);
+        if can_drive && (drives_to_work(plan, route, true) || traffic_index.contains(id)) { return; }
+        let duration = route.length * WALK_TILE_SECONDS;
+        let back = walk_return_time(plan, duration);
         var elapsed = now - plan.leave;
+        let returning = now >= max(plan.leave + duration, back - WALK_LOOKAHEAD);
         if returning { elapsed = now - back; }
         if elapsed >= duration { return; }
-        var view = walking_view(route, elapsed, returning);
-        if driving {
-            if elapsed >= 0.0 { drive_sweep_active += 1.0; }
-            view = drive_view(route, drive_timing(plan, route, returning), elapsed, returning);
-        } else if elapsed >= 0.0 { walk_sweep_active += 1.0; }
+        let view = walking_view(route, elapsed, returning);
+        if elapsed >= 0.0 { walk_sweep_active += 1.0; }
         var priority = walk_priority(view.position, aspect);
         if priority < 0.0 { return; }
         if elapsed < 0.0 { priority += 1000.0; }
         let candidate = WalkCandidate(person: id, plan: plan, priority: priority);
-        if driving { drive_sweep = nearer_traveler(drive_sweep, candidate, CAR_LIMIT); }
-        else { walk_sweep = nearer_traveler(walk_sweep, candidate, PEDESTRIAN_LIMIT); }
+        walk_sweep = nearer_traveler(walk_sweep, candidate, PEDESTRIAN_LIMIT);
     }
 
     fn nearer_traveler(pool: List<WalkCandidate>, candidate: WalkCandidate, limit: number) -> List<WalkCandidate> {
@@ -5379,8 +5761,6 @@ script City {
         if stop < walk_people_count { return; }
         Game.walking_active = walk_sweep_active;
         walk_visible = walk_sweep;
-        Game.driving_active = drive_sweep_active;
-        drive_visible = drive_sweep;
         reset_walk_sweep();
     }
 
@@ -5388,8 +5768,6 @@ script City {
         walk_cursor = 0.0;
         walk_sweep = [];
         walk_sweep_active = 0.0;
-        drive_sweep = [];
-        drive_sweep_active = 0.0;
     }
 
     fn resident_style(id: number) -> number {
@@ -5429,13 +5807,12 @@ script City {
 
     fn walk() {
         let previous = walkers_drawn;
-        let previous_cars = cars_drawn;
         walkers_drawn = [];
-        cars_drawn = [];
-        car_style_use = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         walker_style_use = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         walk_tree_built = false;
         walk_route_budget = WALK_ROUTE_BUDGET;
+        if Game.registry_ready > 0.0 { forecast_commutes(); }
+        advance_traffic();
         var shown = 0.0;
         if Game.registry_ready > 0.0 {
             let now = Game.second_of_day;
@@ -5443,25 +5820,10 @@ script City {
             if school_day != walk_school_day {
                 walk_school_day = school_day;
                 walk_visible = [];
-                drive_visible = [];
                 reset_walk_sweep();
             }
             shown = update_walking_profile(now);
-            forecast_commutes();
             scan_walkers(now);
-            for candidate in drive_visible {
-                if cars_drawn.length >= CAR_LIMIT { break; }
-                if candidate.person == Game.walk_follow { continue; }
-                let route = walk_route(candidate.plan);
-                if route.length <= 0.0 { continue; }
-                let returning = now >= candidate.plan.back;
-                var elapsed = now - candidate.plan.leave;
-                if returning { elapsed = now - candidate.plan.back; }
-                let timing = drive_timing(candidate.plan, route, returning);
-                if elapsed >= 0.0 && elapsed < timing.duration {
-                    show_commuter(candidate.person, drive_view(route, timing, elapsed, returning));
-                }
-            }
             if Game.pedestrians_enabled > 0.0 {
                 for candidate in walk_visible {
                     if shown >= PEDESTRIAN_LIMIT { break; }
@@ -5470,12 +5832,8 @@ script City {
             }
         } else {
             Game.walking_active = 0.0;
-            Game.driving_active = 0.0;
         }
-        Game.cars = cars_drawn.length;
-        for slot in previous_cars {
-            if !cars_drawn.contains(slot) { World.set_active(car_models[slot], false); }
-        }
+        draw_traffic();
         Game.pedestrians = shown;
         for slot in previous {
             if !walkers_drawn.contains(slot) { show_walk_pose(slot, -1.0); }
@@ -5501,50 +5859,30 @@ script City {
         Game.walk_selected_phase = RESIDENT_HOME;
         var position = cell_position(plan.home);
         var status = "At home";
-        var driving = false;
-        var traveling = false;
-        var view = WalkingView(position: position, yaw: 0.0, pose: 0.0);
         if plan.destination >= 0.0 {
             let route = walk_route(plan);
             if route.length > 0.0 {
-                driving = drives_to_work(plan, route, Game.registry_selected_vehicle > 0.0);
-                var away = route.length * WALK_TILE_SECONDS;
-                var returning_time = away;
-                if driving {
-                    away = drive_timing(plan, route, false).duration;
-                    returning_time = away;
-                    if now >= plan.back { returning_time = drive_timing(plan, route, true).duration; }
-                    Game.commute_drive_seconds = away;
+                if drives_to_work(plan, route, Game.registry_selected_vehicle > 0.0) || traffic_index.contains(id) {
+                    describe_driver(id, plan, route, now);
+                    return 0.0;
                 }
+                let away = route.length * WALK_TILE_SECONDS;
                 let back = walk_return_time(plan, away);
                 let place = walk_place_name(plan);
-                if now >= back && now < back + returning_time {
+                if now >= back && now < back + away {
                     Game.walk_selected_phase = RESIDENT_TO_HOME;
                     status = "Walking home";
-                    traveling = true;
-                    view = walking_view(route, now - back, true);
-                    if driving {
-                        status = "Driving home";
-                        view = drive_view(route, drive_timing(plan, route, true), now - back, true);
-                    }
-                    position = view.position;
+                    position = walking_view(route, now - back, true).position;
                 } else if now >= plan.leave && now < plan.leave + away {
                     Game.walk_selected_phase = RESIDENT_TO_WORK;
                     status = "Walking to " + place;
-                    traveling = true;
-                    view = walking_view(route, now - plan.leave, false);
-                    if driving {
-                        status = "Driving to " + place;
-                        view = drive_view(route, drive_timing(plan, route, false), now - plan.leave, false);
-                    }
-                    position = view.position;
+                    position = walking_view(route, now - plan.leave, false).position;
                 } else if now >= plan.leave + away && now < back {
                     Game.walk_selected_phase = RESIDENT_WORK;
                     status = "At " + place;
                     position = cell_position(plan.destination);
                 } else if now < plan.leave {
                     status = "At home · " + place + " at " + clock_text(plan.leave);
-                    if driving { status = "Drives at " + clock_text(plan.leave) + " · " + response_time_label(away, " min"); }
                 }
             } else {
                 status = "At home · waiting for a route";
@@ -5553,8 +5891,7 @@ script City {
         write_walk_status(status);
         if Game.walk_follow == id {
             set_walk_target(position);
-            if traveling && driving { show_commuter(id, view); }
-            if !driving && Game.pedestrians_enabled > 0.0 && show_city_walker(id, plan, now) { return 1.0; }
+            if Game.pedestrians_enabled > 0.0 && show_city_walker(id, plan, now) { return 1.0; }
         }
         return 0.0;
     }
