@@ -74,7 +74,7 @@ def with_button(components, label):
 # The dock: tools that act at once, and categories that open a tray.
 DOCK = [
     # id, label, icon, kind ("tool" or "menu")
-    ("tool-look", "Look", "look", "tool"),
+    ("tool-look", "Done", "check", "tool"),
     ("tool-road", "Road", "road", "tool"),
     ("menu-zones", "Zones", "zones", "menu"),
     ("menu-utilities", "Utilities", "utilities", "menu"),
@@ -254,7 +254,7 @@ def hud():
     map_panel = t.add("map-panel", ["map-panel", "card"], box(), root, 1, disabled=True, lift=120)
     map_groups = (
         (("off", "Off"), ("road", "Road"), ("power", "Power"), ("water", "Water"),
-         ("health", "Health"), ("school", "School"), ("traffic", "Traffic"), ("planning", "Plans")),
+         ("health", "Health"), ("school", "School"), ("traffic", "Traffic")),
         (("police", "Police"), ("fire", "Fire"), ("green", "Green"),
          ("pollution", "Pollution"), ("growth", "Growth"), ("rush", "Rush"), ("regions", "Regions")),
     )
@@ -283,6 +283,10 @@ def hud():
     t.add("browse-build-label", ["tool-label"], text("Build"), browse, 3)
     for ident, label, icon, _ in DOCK:
         key = ident.split("-", 1)[1]
+        if key == "map":
+            plan = t.add("menu-plan", ["tool", "plan"], with_button(box(), "Plan"), dock, 2, disabled=True)
+            t.add("menu-plan-icon", ["tool-icon"], image("clipboard"), plan, 3)
+            t.add("menu-plan-label", ["tool-label"], text("Plan"), plan, 3)
         tool = t.add(ident, ["tool", key], with_button(box(), label), dock, 2)
         t.add(f"{ident}-icon", ["tool-icon"], image(icon), tool, 3)
         t.add(f"{ident}-label", ["tool-label"], text(label), tool, 3)
@@ -351,7 +355,7 @@ def hud():
     for key, placeholder in (
         ("case", "#001 · Pending"),
         ("proposal", "Residential district"),
-        ("applicant", "Applicant"),
+        ("environment", "Smoke forecast"),
         ("private", "At buildout"),
         ("finance", "Monthly tax and upkeep"),
         ("capacity", "Spare power"),

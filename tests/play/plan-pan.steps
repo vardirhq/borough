@@ -1,5 +1,6 @@
 # After a road plan is drawn, dragging away from it pans without replacing it.
 wait:0.2
+click:browse-build
 move:640,360
 down
 up

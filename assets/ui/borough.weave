@@ -461,6 +461,7 @@
 .dock.browsing .tool, .dock.browsing .tool-label { width: 65px; }
 .dock.browsing .browse-build { background: var(--accent-soft); }
 .browse-build .tool-icon { tint: var(--accent); }
+.tool.plan.selected .tool-icon { tint: var(--accent); }
 
 .tool:hover { background: #f1ebde; }
 .tool:active { background: #e6dece; }
@@ -700,6 +701,7 @@
 .planning-label { width: 100%; height: 18px; font-size: 11px; }
 .planning-detail { width: 100%; height: 17px; font-size: 12px; }
 .planning-detail.planning-case { font-size: 11px; color: var(--muted); }
+.planning-detail.danger { color: var(--clear); font-weight: bold; }
 .planning-detail.planning-strong { font-weight: bold; font-size: 16px; height: 23px; }
 .planning-notice { width: 100%; height: 33px; text-wrap: word; font-size: 12px; color: var(--muted); }
 .planning-settings .planning-button { height: 30px; }

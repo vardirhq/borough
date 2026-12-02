@@ -153,6 +153,59 @@ def planning_office_cell(x, z):
     return "00"
 
 
+def planning_market_cell(x, z):
+    # An existing small town with housing already approved beyond its population.
+    if z == 12 and 5 <= x <= 19:
+        return "10"
+    if z == 13 and 6 <= x <= 9:
+        return "21"
+    if z == 13 and 10 <= x <= 17:
+        return "20"
+    return {(4, 12): "70", (5, 11): "90", (18, 11): "90"}.get((x, z), "00")
+
+
+def industrial_siting_cell(x, z, *, alternate_site):
+    # Reserve two feasible sites. The first is upwind of the homes.
+    if z == 12 and 5 <= x <= 7:
+        return "10"
+    if 5 <= x <= 7 and z in (13, 14):
+        return "00"
+    if (x, z) == (6, 11):
+        return "90"
+    if x == 5 and z in (10, 11):
+        return "20"
+    if z == 13 and 8 <= x <= 11:
+        return "21"
+    if (x, z) == (8, 14):
+        return "20"
+    if z == 12 and 9 <= x <= 11:
+        return "31"
+    if alternate_site:
+        if z == 16 and 15 <= x <= 17:
+            return "10"
+        if 15 <= x <= 17 and z in (17, 18):
+            return "00"
+        if (x, z) == (16, 15):
+            return "90"
+    return "70"
+
+
+def industrial_safe_cell(x, z):
+    return industrial_siting_cell(x, z, alternate_site=True)
+
+
+def industrial_exposed_cell(x, z):
+    return industrial_siting_cell(x, z, alternate_site=False)
+
+
+def housing_siting_cell(x, z):
+    if (z == 7 and 8 <= x <= 10) or (z == 17 and 5 <= x <= 7):
+        return "10"
+    if (z in (8, 9) and 8 <= x <= 10) or (z in (18, 19) and 5 <= x <= 7):
+        return "00"
+    return {(7, 7): "40", (6, 16): "90"}.get((x, z), "70")
+
+
 def prepare(project, layout, *, size=24, entry="classic.scene", planning=False, auto_districts=False):
     manifest = (ROOT / "sindri.toml").read_text(encoding="utf-8")
     manifest = manifest.replace('main_scene = "assets/menu.scene"',
@@ -240,6 +293,10 @@ def main():
         play_fixture(sindri, shots, "local-delivery", local_delivery_cell),
         play_fixture(sindri, shots, "private-planning", planning_cell, planning=True),
         play_fixture(sindri, shots, "planning-office", planning_office_cell, planning=True),
+        play_fixture(sindri, shots, "industrial-siting", industrial_safe_cell, planning=True),
+        play_fixture(sindri, shots, "industrial-exposure", industrial_exposed_cell, planning=True),
+        play_fixture(sindri, shots, "housing-siting", housing_siting_cell, planning=True),
+        play_fixture(sindri, shots, "planning-market", planning_market_cell, planning=True),
         play_fixture(sindri, shots, "automatic-planning", planning_infill_cell, planning=True, auto_districts=True),
     ]
     return int(any(results))

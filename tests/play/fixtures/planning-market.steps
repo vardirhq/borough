@@ -1,0 +1,41 @@
+# Shops and works should both apply in a 16-resident town with vacant housing.
+wait:0.7
+key:P
+expect:population=16
+expect:planning_kind=3
+expect:planning_inbox_count=1
+click:classic.scene/menu-plan
+set:second_of_day=26100
+wait:0.25
+expect:planning_inbox_count=2
+click:classic.scene/planning-record-0
+expect:planning_kind=4
+expect:planning_ready=1
+# Pending capacity already meets both business forecasts.
+set:second_of_day=26300
+wait:0.25
+expect:planning_inbox_count=2
+shot:business-applications
+click:classic.scene/planning-approve
+expect:planning_district_count=1
+expect:planning_kind=3
+expect:planning_ready=1
+click:classic.scene/planning-approve
+expect:planning_inbox_count=0
+expect:planning_district_count=2
+expect:population=16
+# Vacant approved sites also count toward supply. Keep existing housing.
+set:second_of_day=26500
+wait:0.25
+expect:planning_number=2
+expect:planning_inbox_count=0
+click:classic.scene/planning-districts
+expect:planning_kind=4
+click:classic.scene/planning-record-1
+expect:planning_kind=3
+key:J
+key:L
+wait:0.7
+expect:restored=1
+expect:planning_district_count=2
+expect:planning_inbox_count=0

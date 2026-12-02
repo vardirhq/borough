@@ -21,7 +21,7 @@ Both accrue as the city clock advances. The report estimates the monthly rates.
 
 ### Planning office
 
-New regions start in **Governing** mode. Open **Map → Plans** (or J) to review
+New regions start in **Governing** mode. Open **Plan** (or press J) to review
 applications. Original Borough and existing saves can switch to Governing
 in the office. Sandbox zoning is available from the same switch.
 
@@ -32,11 +32,23 @@ cannot claim the same site. Selecting a case locates its boundary on the map.
 **Decisions** keeps the approved and declined applications for later review.
 
 Developers use housing, shopping, and employment demand to propose whole
-residential, commercial, and industrial districts. Each proposal defines
+residential, commercial, and industrial districts. Housing comes first in an
+empty borough. Once residents arrive, developers take turns proposing each
+land use with unmet demand, accounting for pending applications and vacant lots
+already connected to the street. Each proposal defines
 a rectangular area along a street, at least four tiles across the entire
 site, with up to two rows of developable land. When existing frontage is too
 short, a developer can include up to two new connecting street tiles.
 Blue outlines the district boundary and green shows private road work.
+
+Industrial applicants compare nearby sites using the same downwind smoke model
+that factories will use once built. They favor fewer exposed households and
+home lots, spare power, and less new street work. They can reuse already smoky
+land. New housing also avoids the projected plumes of proposed and zoned
+industry, including vacant industrial lots. The review shows how many current residents and planned home lots would
+be exposed if the entire site emitted smoke. Red frames highlight the affected
+properties. Exposure is advisory so a mayor can weigh it against jobs and
+infrastructure cost.
 
 The planning office estimates first-stage buildout and compares power needs
 to spare capacity on the connected network. A developer can propose an area
@@ -295,9 +307,9 @@ are Borough's own.
 
 A single status strip shows cash, population, city time (24-hour), speed
 and Report. The clock has warm colors at dawn and dusk and cool colors at night. Open Report for
-the date, jobs, happiness, finances and the current goal. On an upright phone,
-Build opens the tool dock, Done returns to browsing, and the map has its own
-button. A waiting plan puts Build and Cancel where the dock normally sits. The
+the date, jobs, happiness, finances and the current goal. The bottom dock has
+**Build**, **Plan**, and **Map**. Build opens the construction tools, Done
+returns to browsing, and Plan opens the Planning Office. A waiting plan puts Build and Cancel where the dock normally sits. The
 layout follows the viewport as the phone rotates or the browser window changes.
 
 ## Regions and title menu

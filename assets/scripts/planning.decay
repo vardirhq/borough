@@ -28,3 +28,36 @@ shared fn decode_planning_record(encoded: String) -> List<number> {
     }
     return result;
 }
+
+shared fn smoke_half_width(along: number) -> number {
+    if along > 2.0 { return 2.0; }
+    return 1.0;
+}
+
+// The plume is the union of the smoke from each tile in a rectangular site.
+// Wind direction uses the same east/west sign as the live smoke animation.
+shared fn smoke_footprint(sources: List<number>, size: number, wind: number, reach: number) -> List<number> {
+    var cells: List<number> = [];
+    if sources.length == 0.0 { return cells; }
+    var left = size;
+    var right = -size;
+    var north = size;
+    var south = -1.0;
+    for source in sources {
+        let x = (source % size) * wind;
+        let z = floor(source / size);
+        left = min(left, x);
+        right = max(right, x);
+        north = min(north, z);
+        south = max(south, z);
+    }
+    for x in (left - 1.0)..(right + reach + 1.0) {
+        let world_x = x * wind;
+        if world_x < 0.0 || world_x >= size { continue; }
+        let width = smoke_half_width(x - left);
+        for z in max(0.0, north - width)..min(size, south + width + 1.0) {
+            cells.push(z * size + world_x);
+        }
+    }
+    return cells;
+}

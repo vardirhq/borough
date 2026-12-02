@@ -3,6 +3,7 @@ wait:0.7
 key:P
 expect:planning_inbox_count=1
 expect:planning_selected=1
+set:want_homes=160
 set:second_of_day=26100
 wait:0.25
 set:second_of_day=26300

@@ -7068,65 +7068,6 @@
       "parent": "map-traffic"
     },
     {
-      "id": "map-planning",
-      "name": "map-planning",
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke_width": 0.0,
-          "corner_radius": 0.0,
-          "layer": 250,
-          "anchor": "center"
-        },
-        "sindri.ui.button": {
-          "label": "Plans"
-        },
-        "weave.style": {
-          "classes": [
-            "map-option"
-          ]
-        }
-      },
-      "parent": "map-row"
-    },
-    {
-      "id": "map-planning-label",
-      "name": "map-planning-label",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Plans",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 261,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "map-label"
-          ]
-        }
-      },
-      "parent": "map-planning"
-    },
-    {
       "id": "map-row-extra",
       "name": "map-row-extra",
       "components": {
@@ -7992,7 +7933,7 @@
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Look"
+          "label": "Done"
         },
         "weave.style": {
           "classes": [
@@ -8008,7 +7949,7 @@
       "name": "tool-look-icon",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/look.png",
+          "texture": "textures/icons/check.png",
           "tint": [
             1,
             1,
@@ -8031,7 +7972,7 @@
       "name": "tool-look-label",
       "components": {
         "sindri.ui.text": {
-          "text": "Look",
+          "text": "Done",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -8759,6 +8700,90 @@
         }
       },
       "parent": "tool-clear"
+    },
+    {
+      "id": "menu-plan",
+      "name": "menu-plan",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Plan"
+        },
+        "weave.style": {
+          "classes": [
+            "tool",
+            "plan"
+          ]
+        }
+      },
+      "parent": "dock",
+      "disabled": true
+    },
+    {
+      "id": "menu-plan-icon",
+      "name": "menu-plan-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/clipboard.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-icon"
+          ]
+        }
+      },
+      "parent": "menu-plan"
+    },
+    {
+      "id": "menu-plan-label",
+      "name": "menu-plan-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Plan",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-label"
+          ]
+        }
+      },
+      "parent": "menu-plan"
     },
     {
       "id": "menu-map",
@@ -10690,11 +10715,11 @@
       "parent": "planning-content"
     },
     {
-      "id": "planning-applicant",
-      "name": "planning-applicant",
+      "id": "planning-environment",
+      "name": "planning-environment",
       "components": {
         "sindri.ui.text": {
-          "text": "Applicant",
+          "text": "Smoke forecast",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [

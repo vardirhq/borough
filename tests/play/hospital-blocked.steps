@@ -1,5 +1,6 @@
 # A hospital without road access or on the map edge cannot charge or build.
 wait:0.2
+click:browse-build
 key:P
 set:level=4
 click:menu-services

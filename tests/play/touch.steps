@@ -4,6 +4,7 @@
 # back. With the Look tool a drag pans and builds nothing.
 # The screen's centre looks at the middle of the land, cell (12, 12).
 wait:0.2
+click:browse-build
 move:560,420
 down
 move:600,450

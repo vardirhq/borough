@@ -3,8 +3,12 @@
 # picks its tool; a locked one says when it opens. The speed chip steps
 # building, fast, paused, real time, building.
 wait:0.2
-expect:tool=1
+expect:tool=0
+click:menu-plan        expect:planning_panel=1
+click:planning-close  expect:planning_panel=0
+click:browse-build    expect:tool=1
 click:tool-look       expect:tool=0  expect:menu=0
+click:browse-build    expect:tool=1
 click:menu-zones      expect:menu=1  expect:tool=2
 click:item-shops      expect:tool=3
 click:item-works      expect:tool=4
