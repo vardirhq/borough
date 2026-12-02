@@ -1044,7 +1044,7 @@ script City {
         bob_marks();
         update_construction(city_dt);
         animate_smoke(dt);
-        walk();
+        walk(!refreshing_map);
         if !refreshing_map { step_live_response(); }
     }
 
@@ -5932,14 +5932,18 @@ script City {
         return true;
     }
 
-    fn walk() {
+    fn walk(delivery_budget: bool) {
         let previous = walkers_drawn;
         walkers_drawn = [];
         walker_style_use = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
         walk_tree_built = false;
         walk_route_budget = WALK_ROUTE_BUDGET;
-        if Game.registry_ready > 0.0 { forecast_commutes(); }
-        build_delivery_routes();
+        if Game.registry_ready > 0.0 {
+            // Registry publication, commute routing and full-map redraws
+            // already use much of the script budget in a populated region.
+            if traffic_cursor >= 0.0 { forecast_commutes(); }
+            else if delivery_budget { build_delivery_routes(); }
+        }
         advance_traffic();
         var shown = 0.0;
         if Game.registry_ready > 0.0 {
