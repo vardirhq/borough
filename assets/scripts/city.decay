@@ -46,6 +46,11 @@ const TRAFFIC_STEP: number = 4.0;
 const TRAFFIC_TICKS_PER_DAY: number = DAY_SECONDS / TRAFFIC_STEP;
 const TRAFFIC_TICKS_PER_FRAME: number = 5.0;
 const TRAFFIC_SAMPLE: number = 5.0;
+const DELIVERY_OPEN: number = 25200.0;
+const DELIVERY_CLOSE: number = 72000.0;
+const DELIVERY_INTERVAL: number = 1200.0;
+const DELIVERY_SCAN_BATCH: number = 24.0;
+const DELIVERY_VAN_STYLE: number = 1.0;
 const CAR_STYLE_LIMIT: number = 13.0;
 const PARKING_TICKS: number = 2.0;
 const CAR_STYLES: number = 7.0;
@@ -419,6 +424,8 @@ state Game {
     var driving_parked: number = 0.0;
     var commute_drive_seconds: number = 0.0;
     var driving_commuters: number = 0.0;
+    var delivery_routes: number = 0.0;
+    var deliveries_completed: number = 0.0;
     var traffic_ready: number = 0.0;
     var traffic_busy_roads: number = 0.0;
     var traffic_rush_roads: number = 0.0;
@@ -708,6 +715,12 @@ script City {
     var car_slots: Map<number, number> = [:];
     var car_slot_owners: List<number> = [];
     var traffic_departures: Map<number, List<TrafficDeparture>> = [:];
+    var delivery_scan: number = -1.0;
+    var delivery_routes_build: List<TrafficDeparture> = [];
+    var delivery_runs: List<TrafficDeparture> = [];
+    var delivery_due: Map<number, number> = [:];
+    var delivery_homebound: Map<number, TrafficDeparture> = [:];
+    var delivery_cursor: number = 0.0;
     var traffic_departures_build: Map<number, List<TrafficDeparture>> = [:];
     var traffic_active: List<TrafficCar> = [];
     var traffic_index: Map<number, number> = [:];
@@ -963,6 +976,8 @@ script City {
         Game.driving_parked = 0.0;
         Game.driving_arrived = 0.0;
         Game.driving_commuters = 0.0;
+        Game.delivery_routes = 0.0;
+        Game.deliveries_completed = 0.0;
         Game.traffic_ready = 0.0;
         if restore() {
             restoring = true;
@@ -3320,6 +3335,8 @@ script City {
         walk_visible = [];
         traffic_cursor = -1.0;
         traffic_sample = -1.0;
+        delivery_scan = 0.0;
+        delivery_routes_build = [];
         reset_walk_sweep();
         commute_dirty = true;
         registry_dirty = true;
@@ -5075,10 +5092,120 @@ script City {
 
     fn schedule_driver(id: number, plan: DailyWalk, route: WalkRoute) {
         let route_cells = route.cells;
-        var reversed: List<number> = [];
-        for i in 0..route_cells.length { reversed.push(route_cells[route_cells.length - i - 1.0]); }
+        let reversed = reverse_road_path(route_cells);
         add_departure(plan.leave, TrafficDeparture(person: id, road_path: route_cells, destination: plan.destination, returning: false));
         add_departure(plan.back, TrafficDeparture(person: id, road_path: reversed, destination: plan.home, returning: true));
+    }
+
+    fn reverse_road_path(path: List<number>) -> List<number> {
+        var reversed: List<number> = [];
+        for i in 0..path.length { reversed.push(path[path.length - i - 1.0]); }
+        return reversed;
+    }
+
+    fn delivery_id_base() -> number {
+        return size * size * REGISTRY_SLOTS + 1.0;
+    }
+
+    fn delivery_business(site: number) -> bool {
+        let k = kind[site];
+        return (k == SHOPS || k == WORKS) && level[site] > 0.0 && has(site, HAS_POWER);
+    }
+
+    fn delivery_path(route: WalkRoute) -> List<number> {
+        let path = route.cells;
+        if path.length != 3.0 { return path; }
+        // Both driveways meet the same road tile. Use a connected arm
+        // to turn the van round rather than cutting across the sidewalk.
+        let road = path[1];
+        let mask = road_mask(road);
+        let offsets = [-size, 1.0, size, -1.0];
+        let bits = [1.0, 2.0, 4.0, 8.0];
+        for side in 0..4 {
+            if floor(mask / bits[side]) % 2.0 > 0.0 {
+                return [path[0], road, road + offsets[side], road, path[2]];
+            }
+        }
+        return [];
+    }
+
+    fn build_delivery_routes() {
+        if delivery_scan < 0.0 { return; }
+        let end = min(delivery_scan + DELIVERY_SCAN_BATCH, zone_anchors.length);
+        while delivery_scan < end {
+            let site = zone_anchors[delivery_scan];
+            if delivery_business(site) {
+                let home = best_trip(entrances(site), TRIP_HOMES).site;
+                if home >= 0.0 {
+                    let plan = DailyWalk(home: site, destination: home, leave: 0.0, back: 0.0, purpose: WALK_VISIT);
+                    let route = walk_route(plan);
+                    if !walk_routes.get(site, [:]).contains(home) { return; }
+                    let path = delivery_path(route);
+                    if path.length > 3.0 {
+                        let id = delivery_id_base() + site;
+                        delivery_routes_build.push(TrafficDeparture(person: id, road_path: path, destination: home, returning: false));
+                    }
+                }
+            }
+            delivery_scan += 1.0;
+        }
+        if delivery_scan < zone_anchors.length { return; }
+        delivery_runs = delivery_routes_build;
+        Game.delivery_routes = delivery_runs.length;
+        delivery_scan = -1.0;
+    }
+
+    fn queue_car(trip: TrafficDeparture, tick: number) {
+        if traffic_index.contains(trip.person) { return; }
+        let view = driveway(trip.road_path, false, false);
+        traffic_index[trip.person] = traffic_active.length;
+        traffic_active.push(TrafficCar(trip: trip, step: -1.0, moved: tick, waited: 0.0,
+            previous: view, view: view, park: false, starting: true));
+    }
+
+    fn dispatch_deliveries(tick: number) {
+        let count = delivery_runs.length;
+        if count == 0.0 { return; }
+        let seconds = tick % TRAFFIC_TICKS_PER_DAY * TRAFFIC_STEP;
+        let target = current_traffic_tick();
+        let batch = min(DELIVERY_SCAN_BATCH, count);
+        let startup_spread = clamp(count, 15.0, 240.0);
+        for i in 0..batch {
+            let run = delivery_runs[(delivery_cursor + i) % count];
+            let id = run.person;
+            if traffic_index.contains(id) { continue; }
+            let returning = delivery_homebound.contains(id);
+            if !returning && (seconds < DELIVERY_OPEN || seconds >= DELIVERY_CLOSE) { continue; }
+            if !delivery_due.contains(id) {
+                delivery_due[id] = target + registry_mix(id, 43.0) % startup_spread;
+            }
+            if tick < delivery_due[id] { continue; }
+            var trip = run;
+            if returning { trip = delivery_homebound[id]; }
+            else {
+                let home = run.destination;
+                if kind[home] != HOMES || level[home] == 0.0 || !delivery_business(id - delivery_id_base()) { continue; }
+            }
+            // Leave a short retry interval if construction invalidates
+            // the route before the van reaches its stop.
+            delivery_due[id] = tick + 60.0 / TRAFFIC_STEP;
+            queue_car(trip, tick);
+        }
+        delivery_cursor = (delivery_cursor + batch) % count;
+    }
+
+    fn finish_delivery(trip: TrafficDeparture, tick: number) {
+        let id = trip.person;
+        if trip.returning {
+            delivery_homebound.remove(id);
+            delivery_due[id] = tick + (DELIVERY_INTERVAL + registry_mix(id, 44.0) % 600.0) / TRAFFIC_STEP;
+        } else {
+            let depot = id - delivery_id_base();
+            delivery_homebound[id] = TrafficDeparture(person: id, road_path: reverse_road_path(trip.road_path),
+                destination: depot, returning: true);
+            Game.deliveries_completed += 1.0;
+            delivery_due[id] = tick + 60.0 / TRAFFIC_STEP;
+        }
     }
 
     fn add_departure(seconds: number, trip: TrafficDeparture) {
@@ -5115,6 +5242,8 @@ script City {
         traffic_index = [:];
         parked = [:];
         parking_owner = [:];
+        delivery_due = [:];
+        delivery_homebound = [:];
         clear_traffic_lanes();
         Game.driving_active = 0.0;
         Game.driving_queued = 0.0;
@@ -5230,13 +5359,8 @@ script City {
     }
 
     fn queue_departures(tick: number) {
-        for trip in traffic_departures.get(tick % TRAFFIC_TICKS_PER_DAY, []) {
-            if traffic_index.contains(trip.person) { continue; }
-            let view = driveway(trip.road_path, false, false);
-            traffic_index[trip.person] = traffic_active.length;
-            traffic_active.push(TrafficCar(trip: trip, step: -1.0, moved: tick, waited: 0.0,
-                previous: view, view: view, park: false, starting: true));
-        }
+        for trip in traffic_departures.get(tick % TRAFFIC_TICKS_PER_DAY, []) { queue_car(trip, tick); }
+        dispatch_deliveries(tick);
     }
 
     fn reroute_traffic(trip: TrafficDeparture, junction: number, edge: number) -> List<number> {
@@ -5274,7 +5398,9 @@ script City {
             if car.park && parking_owner.get(door, -1.0) == id {
                 parked[id] = ParkedCar(door: door, view: car.view);
             }
-            Game.driving_arrived += 1.0;
+            if id >= delivery_id_base() {
+                finish_delivery(car.trip, tick);
+            } else { Game.driving_arrived += 1.0; }
             return true;
         }
         if car.step < 0.0 && (kind[path[1]] != ROAD || kind[path[2]] != ROAD) { return true; }
@@ -5403,7 +5529,8 @@ script City {
     }
 
     fn show_commuter(id: number, view: WalkingView) {
-        let style = (id - 1.0) % CAR_STYLES;
+        var style = (id - 1.0) % CAR_STYLES;
+        if id >= delivery_id_base() { style = DELIVERY_VAN_STYLE; }
         let base = style * CAR_STYLE_LIMIT;
         var slot = car_slots.get(id, -1.0);
         if slot < 0.0 {
@@ -5812,6 +5939,7 @@ script City {
         walk_tree_built = false;
         walk_route_budget = WALK_ROUTE_BUDGET;
         if Game.registry_ready > 0.0 { forecast_commutes(); }
+        build_delivery_routes();
         advance_traffic();
         var shown = 0.0;
         if Game.registry_ready > 0.0 {
@@ -5954,6 +6082,12 @@ script City {
             person = car_ids[i];
         }
         if person < 0.0 { return false; }
+        if person >= delivery_id_base() {
+            let site = person - delivery_id_base();
+            if !delivery_business(site) { return false; }
+            inspect(site);
+            return true;
+        }
         let cell = floor((person - 1.0) / REGISTRY_SLOTS);
         let plot = owner(cell);
         let per_tile = registry_counts.get(cell, 0.0);

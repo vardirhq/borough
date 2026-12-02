@@ -126,13 +126,13 @@ Run("Parks make homes happier, and the borough is remembered: reloading",
     .write("parks-and-saves")
 
 Run("Life: a new borough has copses and a lake; the lake refuses building,",
-    "a road over a copse clears it, and the day turns before the morning commute.") \
+    "a road over a copse clears it, and the first businesses send out delivery vans.") \
     .then("expect:water>10", "expect:trees>3", "expect:second_of_day>25920", "expect:second_of_day<25930") \
     .row("road", 3, 3, 20) \
     .then("expect:roads=3", "expect:printed=Borough") \
     .row("road", 6, 18, 12).row("homes", 6, 12, 11).row("shops", 13, 16, 11).row("power", 12, 12, 14) \
     .then("expect:roads=16", "expect:cars=0", "key:F", "wait:3", "expect:buildings>=3",
-          "expect:cars=0", "expect:second_of_day>26200", "shot:life") \
+          "expect:delivery_routes>0", "expect:cars>0", "expect:second_of_day>26200", "shot:life") \
     .write("life")
 
 Run("Growth explains itself: too many homes for the jobs leaves lots waiting,",

@@ -1,5 +1,5 @@
 # Life: a new borough has copses and a lake; the lake refuses building,
-# a road over a copse clears it, and the day turns before the morning commute.
+# a road over a copse clears it, and the first businesses send out delivery vans.
 wait:0.2
 expect:water>10
 expect:trees>3
@@ -119,6 +119,7 @@ expect:cars=0
 key:F
 wait:3
 expect:buildings>=3
-expect:cars=0
+expect:delivery_routes>0
+expect:cars>0
 expect:second_of_day>26200
 shot:life
