@@ -6224,7 +6224,10 @@ script City {
     // borough while it is open, as the planning office does.
     fn handle_settings() -> bool {
         if Game.settings_panel == 0.0 {
-            if Game.dialog > 0.0 || !planning_pressed("settings-open") { return false; }
+            // The arrows and Enter steer the cursor and build, but they also
+            // move the interface's focus and press what it lands on: only a
+            // pointer opens Settings.
+            if Game.dialog > 0.0 || !planning_pressed("settings-open") || Input.Keyboard.just_pressed("Enter") { return false; }
             Game.planning_panel = 0.0;
             Game.report = 0.0;
             Game.map_menu = 0.0;
@@ -6255,9 +6258,12 @@ script City {
         } else if planning_pressed("pedestrians-toggle") {
             Game.pedestrians_enabled = 1.0 - Game.pedestrians_enabled;
             store_number("borough.pedestrians", Game.pedestrians_enabled);
+            // The card holds the borough, so show the change behind it now.
+            walk(false);
         } else if planning_pressed("seasons-toggle") {
             Game.seasons_enabled = 1.0 - Game.seasons_enabled;
             store_number("borough.seasons", Game.seasons_enabled);
+            sync_season();
         } else if planning_pressed("settings-home") {
             checkpoint();
             Scene.go("menu.scene");

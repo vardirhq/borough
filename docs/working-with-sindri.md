@@ -244,6 +244,18 @@ together at 1280×720, 390×844 and 844×390.
     Borough sets each text's font on its component in `tools/ui.py` instead
     (`docs/interface-design.md`).
 
+13. *Confirmed, at engine `7fe6f8a`.* **The arrow keys move the interface's
+    focus, and Enter presses the focused button.** After a click, the
+    arrows move focus from button to button, and `Ui.is_pressed` is true for
+    the button that Enter presses. Borough also uses the arrows to move its
+    cursor and Enter to build. So a play run (or a player) that clicks a tray
+    item, moves the cursor up twice and builds pressed the Settings gear
+    instead: the `hospital` steps failed when the status strip moved to the
+    top left. No button can opt out of focus, and a script can't clear it.
+    Borough ignores a press on the gear in a frame where Enter went down.
+    Buttons that would do harm when pressed by mistake need the same guard
+    until the engine lets a game turn off focus navigation.
+
 ## Assets and rendering
 
 - Generating every model in Python and writing GLB with a small writer (copied
