@@ -12,11 +12,11 @@ wait:1
 expect:second_of_day>43318
 expect:second_of_day<43324
 key:F
-expect:speed=720
+expect:speed=3600
 set:second_of_day=43200
 wait:1
-expect:second_of_day>43910
-expect:second_of_day<43945
+expect:second_of_day>46740
+expect:second_of_day<46880
 key:F
 expect:speed=1
 set:second_of_day=43200

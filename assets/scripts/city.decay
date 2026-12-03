@@ -13,8 +13,9 @@ shared const DAY_SECONDS: number = 86400.0;
 const MORNING_SECONDS: number = 25920.0;
 const BUILD_SPEED: number = 30.0;
 shared const FAST_SPEED: number = 120.0;
-// Fast-forward: a day in two minutes, for watching the borough grow.
-shared const FASTEST_SPEED: number = 720.0;
+// Fast-forward: a game hour each real second, so a day passes in 24
+// seconds while the borough runs on its standing rules.
+shared const FASTEST_SPEED: number = 3600.0;
 const GROW_SECONDS: number = 15.0;
 const CHECKPOINT_SECONDS: number = 5.0;
 const ADVICE_SECONDS: number = 900.0;
@@ -2718,8 +2719,10 @@ script City {
         advance_city_clock(dt);
         grow_clock += dt;
         advice_clock += dt;
-        while grow_clock >= GROW_SECONDS {
-            grow_clock -= GROW_SECONDS;
+        // Each growth step recounts the whole borough, so at most one runs a
+        // frame. Demand, not this clock, limits growth at fast speeds.
+        if grow_clock >= GROW_SECONDS {
+            grow_clock = grow_clock % GROW_SECONDS;
             grow();
             if recount_phase > 0.0 || Game.dialog > 0.0 { return; }
         }

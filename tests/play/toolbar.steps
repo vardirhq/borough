@@ -22,7 +22,7 @@ click:tool-clear      expect:tool=7  expect:menu=0
 click:tool-road       expect:tool=1
 expect:speed=30
 click:speed           expect:speed=120
-click:speed           expect:speed=720
+click:speed           expect:speed=3600
 click:speed           expect:speed=0
 click:speed           expect:speed=1
 click:speed           expect:speed=30

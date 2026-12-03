@@ -307,9 +307,11 @@ pressing H, then using the arrow keys or the card's buttons.
 The city clock drives the date, daylight, seasons, construction, road
 traffic, and chimney smoke. The borough
 opens at 07:12 on its first morning. At 1× a day takes 24 real hours. The
-default 30× speed takes 48 minutes per day, 120× takes 12, and the 720×
-fast-forward takes two, for watching the borough grow under its standing
-rules. The city
+default 30× speed takes 48 minutes per day, 120× takes 12, and the 3600×
+fast-forward, a game hour each second, takes 24 seconds, for running the
+borough on its standing rules. At that speed at most one lot grows a frame,
+since each growth step recounts the borough; demand limits growth long
+before that does. The city
 advances only while it is open and running. Spring brings pale
 grass and blossom, summer greens deepen, autumn turns foliage copper and gold,
 and winter brings snow to open ground, parks, and trees. Turning off Seasons in
@@ -341,7 +343,7 @@ four land or zoned tiles next to a road and costs $300.
 | Pan | two fingers, drag with Look, or drag away from a waiting plan | right-drag, WASD, drag with Look, or drag away from a waiting plan |
 | Zoom | pinch | Q / E |
 | Choose a tool | dock and trays | dock and trays, or 1 to 7 (a category's key steps through its tray) |
-| 1×, 30×, 120×, 720× and pause | the speed chip | F cycles running speeds, P pauses or resumes |
+| 1×, 30×, 120×, 3600× and pause | the speed chip | F cycles running speeds, P pauses or resumes |
 | Borough report | tap Report | click Report, or R |
 | Planning views | Map, then a named view; Off hides it | the same |
 | Maximum zoned lot size | Lot size in Zones | Lot size in Zones, or B |
