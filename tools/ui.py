@@ -103,6 +103,14 @@ TRAYS = {
 }
 
 
+# The kinds an agenda item can be, by the icon its pill shows (Decay's
+# record_icon numbers them in this order), and the icon each option's card
+# shows (option_icon in Decay).
+RECORD_ICONS = ["power", "water", "road", "services", "leisure", "homes", "shops", "works"]
+OPTION_ICONS = ["power", "wind", "tower", "road", "school", "park", "clinic", "fire", "police",
+                "playground", "plaza", "homes", "shops", "works"]
+
+
 def hud():
     t = Tree()
     # A bare root: no shape, so it declares no anchor and each card anchors
@@ -110,7 +118,10 @@ def hud():
     root = t.add("hud", ["hud"], {"sindri.script": {"source": "scripts/hud.decay", "script": "Hud"}})
 
     # --- Status strip: what matters while looking at the city --------------------
-    top = t.add("topbar", ["topbar", "card"], box(), root, 1)
+    # The strip and, under it, the pill that says the council is sitting: a
+    # column at the top, to the left on a desk and centred on a phone.
+    stack = t.add("topstack", ["topstack"], box(), root, 1)
+    top = t.add("topbar", ["topbar", "card"], box(), stack, 2)
     for key, icon, value, detail in (("money", "coin", "$600", "+$0 a day"), ("pop", "people", "0", "60% happy")):
         chip = t.add(f"stat-{key}", ["stat", key], box(), top, 2)
         badge = t.add(f"stat-{key}-badge", ["medal", key], box(), chip, 3)
@@ -136,9 +147,13 @@ def hud():
     t.add("civic-label", ["stat-value"], text("Report"), civic, 3)
     gear = t.add("settings-open", ["stat", "settings-open"], with_button(box(), "Settings"), top, 2)
     t.add("settings-open-icon", ["civic-icon"], image("gear"), gear, 3)
+    pill = t.add("meeting-pill", ["meeting-pill"], box(), stack, 2, disabled=True)
+    badge = t.add("meeting-pill-badge", ["medal", "meeting-pill-badge"], box(), pill, 3)
+    t.add("meeting-pill-icon", ["meeting-pill-icon"], image("pause"), badge, 4)
+    t.add("meeting-pill-text", ["meeting-pill-text"], text("Time is paused while the council sits"), pill, 3)
 
     # --- Toast: what just happened, or why it could not ---------------------------
-    toast = t.add("toast", ["toast", "card"], box(), root, 1, lift=300)
+    toast = t.add("toast", ["toast", "card"], box(), "topstack", 2, lift=300)
     badge = t.add("toast-badge", ["medal", "toast-badge"], box(), toast, 2)
     t.add("toast-icon", ["toast-icon"], image("alert"), badge, 3)
     t.add("toast-good", ["toast-icon", "good"], image("check"), badge, 3)
@@ -330,9 +345,12 @@ def hud():
     for ident, label, icon, _ in DOCK:
         key = ident.split("-", 1)[1]
         if key == "map":
-            plan = t.add("menu-plan", ["tool", "plan"], with_button(box(), "Plan"), dock, 2, disabled=True)
+            plan = t.add("menu-plan", ["tool", "plan"], with_button(box(), "Council"), dock, 2, disabled=True)
             t.add("menu-plan-icon", ["tool-icon"], image("clipboard"), plan, 3)
-            t.add("menu-plan-label", ["tool-label"], text("Plan"), plan, 3)
+            t.add("menu-plan-label", ["tool-label"], text("Council"), plan, 3)
+            # How many items wait on the agenda.
+            badge = t.add("menu-plan-badge", ["tool-badge"], box(), plan, 4, disabled=True)
+            t.add("menu-plan-badge-count", ["tool-badge-count"], text("3"), badge, 5)
         tool = t.add(ident, ["tool", key], with_button(box(), label), dock, 2)
         t.add(f"{ident}-icon", ["tool-icon"], image(icon), tool, 3)
         t.add(f"{ident}-label", ["tool-label"], text(label), tool, 3)
@@ -369,78 +387,112 @@ def hud():
     t.add("regions-overview-label", ["region-name"], text("Zoom to overview"), preview, 8)
     home = t.add("regions-home", ["region-overview"], with_button(box(), "Return to title"), picker, 7)
     t.add("regions-home-label", ["region-name"], text("Title menu"), home, 8)
+    # --- Council: a side sheet (a bottom sheet on a phone) -------------------------
     planning = t.add("planning-panel", ["planning-card", "card"], box(), root, 1, disabled=True, lift=330)
-    head = t.add("planning-head", ["insp-head", "panel-head"], box(), planning, 2)
+    head = t.add("planning-head", ["insp-head", "panel-head", "planning-head"], box(), planning, 2)
     seal = t.add("planning-seal", ["medal", "seal"], box(), head, 3)
     t.add("planning-seal-icon", ["seal-icon"], image("hall"), seal, 4)
-    t.add("planning-title", ["insp-title"], text("Planning office", BRAND_FONT), head, 3)
+    heading = t.add("planning-heading", ["planning-heading"], box(), head, 3)
+    t.add("planning-title", ["insp-title"], text("Council meeting", BRAND_FONT), heading, 4)
+    t.add("planning-subtitle", ["planning-subtitle"], text("The council meets at 09:00"), heading, 4)
     t.add("planning-spacer", ["spacer"], box(), head, 3)
-    t.add("planning-close", ["insp-close"], with_button(image("close"), "Close planning office"), head, 3)
+    rules_open = t.add("planning-rules-open", ["head-button"], with_button(box(), "Standing rules"), head, 3)
+    t.add("planning-rules-open-icon", ["head-button-icon"], image("sliders"), rules_open, 4)
+    close = t.add("planning-close", ["head-button"], with_button(box(), "Close the council"), head, 3)
+    t.add("planning-close-icon", ["head-button-icon"], image("close"), close, 4)
 
-    tabs = t.add("planning-tabs", ["planning-row"], box(), planning, 2)
-    for key, label in (("inbox", "Agenda"), ("districts", "Districts"), ("decisions", "Decisions")):
-        item = t.add(f"planning-{key}", ["planning-button", "planning-tab"], with_button(box(), label), tabs, 3)
-        t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 4)
-
-    # Minutes: what changed since the last council meeting, and the mayor's
-    # right to call one early.
-    minutes = t.add("planning-minutes-row", ["planning-minutes-row"], box(), planning, 2)
-    t.add("planning-minutes", ["planning-minutes"], text("No council meeting yet"), minutes, 3)
+    body = t.add("planning-body", ["planning-body"], box(), planning, 2)
+    # Minutes: what changed since the last meeting, and the mayor's right to
+    # call one early.
+    minutes = t.add("planning-minutes-row", ["planning-minutes-box"], box(), body, 3)
+    line = t.add("planning-minutes-line", ["planning-minutes-line"], box(), minutes, 4)
+    t.add("planning-minutes", ["small-caps"], text("Since last meeting"), line, 5)
     meet = t.add("planning-meet", ["planning-button", "planning-meet"], with_button(box(), "Call a council meeting now"),
-                 minutes, 3)
-    t.add("planning-meet-label", ["planning-label"], text("Call meeting"), meet, 4)
+                 line, 5)
+    t.add("planning-meet-label", ["planning-label"], text("Call meeting"), meet, 6)
+    notes = t.add("planning-notes", ["planning-notes"], box(), minutes, 4)
+    for i in range(4):
+        chip = t.add(f"planning-note-{i}", ["note-chip"], box(), notes, 5, disabled=True)
+        t.add(f"planning-note-{i}-text", ["note-chip-text"], text("No change"), chip, 6)
 
-    work = t.add("planning-workspace", ["planning-workspace"], box(), planning, 2)
-    rail = t.add("planning-rail", ["planning-rail"], box(), work, 3)
-    rows = t.add("planning-records", ["planning-records"], box(), rail, 4)
+    tabs = t.add("planning-tabs", ["planning-tabs"], box(), body, 3)
+    for key, label in (("inbox", "Agenda"), ("districts", "Districts"), ("decisions", "Decisions")):
+        item = t.add(f"planning-{key}", ["planning-button", "planning-tab"], with_button(box(), label), tabs, 4)
+        t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 5)
+
+    work = t.add("planning-workspace", ["planning-workspace"], box(), body, 3)
+    # The items on this page, as pills, and the pages.
+    rail = t.add("planning-rail", ["planning-rail"], box(), work, 4)
     for i in range(3):
-        card = t.add(f"planning-record-{i}", ["planning-record"], with_button(box(), f"Select application {i + 1}"),
-                     rows, 5, disabled=True)
-        t.add(f"planning-record-{i}-title", ["planning-record-title"], text("District"), card, 6)
-        t.add(f"planning-record-{i}-detail", ["planning-record-detail"], text("Pending"), card, 6)
-    pages = t.add("planning-pages", ["planning-pages"], box(), rail, 4)
-    for key, label in (("prev", "‹"), ("next", "›")):
+        pill = t.add(f"planning-record-{i}", ["planning-record"], with_button(box(), f"Select item {i + 1}"),
+                     rail, 5, disabled=True)
+        badge = t.add(f"planning-record-{i}-badge", ["medal", "record-badge"], box(), pill, 6)
+        for icon in RECORD_ICONS:
+            t.add(f"planning-record-{i}-{icon}", ["record-icon"], image(icon), badge, 7, disabled=True)
+        t.add(f"planning-record-{i}-title", ["planning-record-title"], text("Power"), pill, 6)
+    t.add("planning-rail-spacer", ["spacer"], box(), rail, 5)
+    pages = t.add("planning-pages", ["planning-pages"], box(), rail, 5)
+    for key, label in (("prev", "Previous page"), ("next", "Next page")):
         if key == "next":
-            t.add("planning-page-label", ["planning-page-label"], text("1 / 1"), pages, 5)
-        item = t.add(f"planning-{key}", ["planning-button"], with_button(box(), label), pages, 5)
-        t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 6)
+            t.add("planning-page-label", ["planning-page-label"], text("1/1"), pages, 6)
+        item = t.add(f"planning-{key}", ["planning-button", "page-button"], with_button(box(), label), pages, 6)
+        t.add(f"planning-{key}-icon", ["page-icon"], image(key), item, 7)
 
-    pane = t.add("planning-pane", ["planning-pane"], box(), work, 3)
-    t.add("planning-empty", ["planning-notice"], text("Nothing to decide."), pane, 4)
-    proposal = t.add("planning-content", ["planning-content"], box(), pane, 4, disabled=True)
-    for key, placeholder in (
-        ("case", "#001 · Pending"),
-        ("proposal", "Residential district"),
-        ("environment", "Smoke forecast"),
-        ("private", "At buildout"),
-        ("finance", "Daily tax and upkeep"),
-        ("capacity", "Spare power"),
-        ("assessment", "Planning assessment"),
-    ):
-        classes = ["planning-notice"] if key == "assessment" else ["planning-detail"]
-        if key == "proposal":
-            classes.append("planning-strong")
-        if key == "case":
-            classes.append("planning-case")
-        t.add(f"planning-{key}", classes, text(placeholder, BRAND_FONT if key == "proposal" else UI_FONT),
-              proposal, 5)
-    actions = t.add("planning-actions", ["planning-row"], box(), proposal, 5)
-    for key, label in (("approve", "Approve"), ("counter", "Reduce"),
-                       ("decline", "Decline"), ("focus", "Locate")):
-        classes = ["planning-button", "planning-primary"] if key == "approve" else ["planning-button"]
-        item = t.add(f"planning-{key}", classes, with_button(box(), label), actions, 6)
-        t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 7)
+    pane = t.add("planning-pane", ["planning-pane"], box(), work, 4)
+    t.add("planning-empty", ["planning-notice"], text("Nothing to decide."), pane, 5)
+    item = t.add("planning-content", ["planning-content"], box(), pane, 5, disabled=True)
+    t.add("planning-case", ["small-caps", "planning-case"], text("#001 · Agenda"), item, 6)
+    title = t.add("planning-title-row", ["planning-title-row"], box(), item, 6)
+    t.add("planning-proposal", ["planning-proposal"], text("Power shortage", BRAND_FONT), title, 7)
+    t.add("planning-title-spacer", ["spacer"], box(), title, 7)
+    for key, classes, words in (("open", ["item-chip"], "Open 3 days"), ("raised", ["item-chip", "warn"], "Put off once")):
+        chip = t.add(f"planning-{key}", classes, box(), title, 7, disabled=True)
+        t.add(f"planning-{key}-text", ["item-chip-text"], text(words), chip, 8)
+    t.add("planning-private", ["planning-evidence"], text("6 buildings can't grow"), item, 6)
+    meter = t.add("planning-meter", ["planning-meter"], box(), item, 6, disabled=True)
+    t.add("planning-meter-fill", ["planning-meter-fill"], bar(), meter, 7)
+    # The choices: each a card with what it costs, what it gives, what it
+    # harms, and the button that decides it.
+    options = t.add("planning-options", ["planning-options"], box(), item, 6)
+    for key, button, label in (("a", "approve", "Build A"), ("b", "counter", "Build B")):
+        card = t.add(f"planning-option-{key}", ["option-card"], box(), options, 7)
+        top = t.add(f"planning-{key}-top", ["option-top"], box(), card, 8)
+        badge = t.add(f"planning-{key}-badge", ["medal", "option-badge"], box(), top, 9)
+        for icon in OPTION_ICONS:
+            t.add(f"planning-{key}-{icon}", ["option-icon"], image(icon), badge, 10, disabled=True)
+        words = t.add(f"planning-{key}-words", ["option-words"], box(), top, 9)
+        t.add(f"planning-{key}-label", ["small-caps", "option-label"], text(f"Option {key.upper()}"), words, 10)
+        t.add(f"planning-{key}-name", ["option-name"], text("Coal plant", BRAND_FONT), words, 10)
+        t.add(f"planning-{key}-cost", ["option-cost"], text("$100"), card, 8)
+        t.add(f"planning-{key}-effect", ["option-effect"], text("+144 power"), card, 8)
+        chip = t.add(f"planning-{key}-impact", ["item-chip", "option-impact"], box(), card, 8)
+        t.add(f"planning-{key}-impact-text", ["item-chip-text"], text("Clean"), chip, 9)
+        t.add(f"planning-{key}-upkeep", ["option-upkeep"], text("Upkeep $3.00 a day"), card, 8)
+        t.add(f"planning-{key}-spacer", ["spacer"], box(), card, 8)
+        classes = ["planning-button", "option-button"] + (["planning-primary"] if key == "a" else [])
+        act = t.add(f"planning-{button}", classes, with_button(box(), label), card, 8)
+        t.add(f"planning-{button}-label", ["planning-label"], text(label), act, 9)
+    foot = t.add("planning-foot", ["planning-foot"], box(), item, 6)
+    decline = t.add("planning-decline", ["planning-button", "planning-decline"], with_button(box(), "Not now"), foot, 7)
+    t.add("planning-decline-label", ["planning-label"], text("Not now"), decline, 8)
+    t.add("planning-assessment", ["planning-assessment"], text("Waiting holds back taxes."), foot, 7)
+    focus = t.add("planning-focus", ["planning-button", "planning-focus"], with_button(box(), "Locate"), foot, 7)
+    t.add("planning-focus-icon", ["planning-focus-icon"], image("pin"), focus, 8)
 
-    # Standing rules: how the office runs, then what it approves by itself.
-    rules = (
-        ("planning-rules", (("priority", "Priority · Balanced"), ("policy", "Districts · Review"),
-                            ("works", "Projects · Review"))),
-    )
-    for row_id, buttons in rules:
-        policy = t.add(row_id, ["planning-row", "planning-settings"], box(), planning, 2)
-        for key, label in buttons:
-            item = t.add(f"planning-{key}", ["planning-button"], with_button(box(), label), policy, 3)
-            t.add(f"planning-{key}-text", ["planning-label"], text(label), item, 4)
+    # Standing rules: how the office runs, and what it decides by itself.
+    rules = t.add("planning-rules", ["planning-rules"], box(), body, 3, disabled=True)
+    for key, name, detail, value in (
+            ("priority", "Priority", "What the planners put first", "Balanced"),
+            ("policy", "Districts", "Approve developers' districts without asking", "Review"),
+            ("works", "Projects", "Build cheap projects without a vote", "Review")):
+        row = t.add(f"planning-{key}-row", ["settings-row"], box(), rules, 4)
+        words = t.add(f"planning-{key}-words", ["settings-words"], box(), row, 5)
+        t.add(f"planning-{key}-name", ["settings-name"], text(name), words, 6)
+        t.add(f"planning-{key}-detail", ["settings-detail"], text(detail), words, 6)
+        button = t.add(f"planning-{key}", ["settings-value"], with_button(box(), name), row, 5)
+        t.add(f"planning-{key}-text", ["settings-value-label"], text(value), button, 6)
+    t.add("planning-rules-note", ["settings-detail", "planning-rules-note"],
+          text("Rules apply at every meeting. Press the sliders again to return to the agenda."), rules, 4)
     return t.entities
 
 

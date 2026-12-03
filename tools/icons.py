@@ -343,6 +343,26 @@ def water(d):
     circle(d, 12, 14.5, 6.5)
 
 
+def sliders(d):
+    for y, knob in ((6, 15.5), (12, 8.5), (18, 14)):
+        line(d, [(3.5, y), (20.5, y)], 2)
+        circle(d, knob, y, 3.1)
+
+
+def pin(d):
+    circle(d, 12, 9.5, 7)
+    poly(d, [(6.2, 13.2), (17.8, 13.2), (12, 22)])
+    cut(d, lambda d, c: circle(d, 12, 9.5, 2.8, fill=c))
+
+
+def prev(d):
+    line(d, [(15, 4.5), (7.5, 12), (15, 19.5)], 3)
+
+
+def next_(d):
+    line(d, [(9, 4.5), (16.5, 12), (9, 19.5)], 3)
+
+
 ICONS = {
     "look": look, "clipboard": clipboard, "road": road, "homes": homes, "shops": shops, "works": works,
     "clear": clear, "park": park, "power": power, "fast": fast, "play": play,
@@ -352,6 +372,7 @@ ICONS = {
     "wind": wind, "tower": tower, "clinic": clinic, "school": school, "police": police,
     "fire": fire, "playground": playground, "plaza": plaza, "tree": tree, "lock": lock,
     "pause": pause, "star": star, "flag": flag, "water": water, "undo": undo, "hall": hall, "chart": chart, "gear": gear,
+    "sliders": sliders, "pin": pin, "prev": prev, "next": next_,
 }
 
 

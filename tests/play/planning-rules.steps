@@ -1,8 +1,9 @@
-# Standing rules: at the council meeting, projects up to $100 are built
+# Standing rules, behind the sliders: at the council meeting, projects up to $100 are built
 # without asking, and every district that is then ready goes through.
 wait:0.2
 key:P
 click:menu-plan
+click:planning-rules-open
 click:planning-works
 expect:planning_works_auto=100
 click:planning-policy
@@ -25,6 +26,7 @@ expect:planning_public_count=0
 expect:planning_district_count=1
 expect:planning_approved=2
 shot:rules
+click:planning-rules-open
 click:planning-works
 click:planning-works
 expect:planning_works_auto=0

@@ -77,6 +77,27 @@ It does not replace it.
 
 Regenerate the scenes after changing the tree: `python3 tools/scene.py`.
 
+Things the engine does differently from a browser, met while building the
+council's sheet:
+
+- **A position names the element's middle.** `anchor` picks the screen
+  point; `x` and `y` place the element's centre from it, and a positive `y`
+  moves it up. A card of known size is easy (`anchor: right; x: -250px` for
+  a 468px sheet 16px from the edge). Something sized to its contents, like
+  the status strip, goes in a full-width flex column (`.topstack`) that lines
+  it up instead.
+- **Only a shape has a background.** A chip is a box with a text inside it,
+  not a styled text.
+- **Weave can't change a picture.** An element that shows one of several
+  icons (an option's kind, a pill's category) holds one image per icon, and
+  Decay shows the one that applies (`OPTION_ICONS` and `RECORD_ICONS` in
+  `tools/ui.py`, numbered the same in `city.decay`).
+- **Inter has no arrows** (→, ‹, ›). Write "to", or draw a chevron icon.
+- **Hidden things leave the layout** when Decay deactivates them, so a card
+  that drops its second option can widen the first (`.single`).
+- **Children of a plain box sit in its middle.** Give a pane `display: flex;
+  direction: column; align-items: start` so its content starts at the top.
+
 `sindri import html PAGE.html --out DIR` can turn a page into a scene and a
 stylesheet. It is useful for a new, self-contained screen. For a screen that
 exists, it gives you an element tree to read, not one to keep: it knows
@@ -114,4 +135,5 @@ taller headers all take space:
 - **Phone (≤ 760px wide):** take the space back in that size's `@media` rule.
   Don't give up the look everywhere for one size.
 - **Below 350px:** the status medallions fold back to bare glyphs.
-- **Landscape:** the planning office uses a compact header.
+- **Landscape:** the council uses a compact header, hides the minutes'
+  chips, and stacks its option cards as rows.

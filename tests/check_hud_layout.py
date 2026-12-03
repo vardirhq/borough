@@ -121,9 +121,9 @@ def check(sindri, size):
     )
     assert separated, f"{size}: Undo overlaps the Map menu"
 
-    planning_controls = ("planning-policy", "planning-works", "planning-priority",
-                         "planning-close",
+    planning_controls = ("planning-close", "planning-rules-open",
                          "planning-inbox", "planning-districts", "planning-decisions", "planning-empty")
+    rules_controls = ("planning-priority", "planning-policy", "planning-works")
     nav = ("browse-build", "menu-plan", "menu-map")
     dock = boxes(sindri, size, "wait:0.2 expect:tool=0", "dock", *nav)
     for button in nav:
@@ -138,6 +138,10 @@ def check(sindri, size):
     assert contains(viewport, office["planning-panel"]), f"{size}: planning office spills outside the viewport"
     for name in planning_controls:
         assert contains(office["planning-panel"], office[name]), f"{size}: {name} spills outside the planning office"
+    rules = boxes(sindri, size, planning_steps + " click:planning-rules-open expect:planning_rules=1",
+                  "planning-panel", *rules_controls)
+    for name in rules_controls:
+        assert contains(rules["planning-panel"], rules[name]), f"{size}: {name} spills outside the standing rules"
     governed = ("wait:0.2 click:settings-open click:planning-mode expect:planning_mode=1 click:settings-close"
                 " click:menu-plan expect:planning_panel=1")
     governing = boxes(sindri, size, governed, "planning-panel", "planning-minutes", "planning-meet")

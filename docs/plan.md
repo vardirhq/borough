@@ -22,11 +22,25 @@ the pace of the day rather than waiting on a month that takes hours of play.
 
 ### Planning office
 
-In **Governing** mode the borough is run, not built by hand: developers and
-the municipal planners propose, and the mayor decides. New regions start in
-Governing. Open **Plan** (or press J) to review proposals. Original Borough
-and existing saves can switch to Governing in the office; **Sandbox** keeps
-hands-on zoning and building.
+In **Council** mode (once called Governing) the borough is run, not built by
+hand: developers and the municipal planners propose, and the mayor decides.
+New regions start in Council. Open **Council** in the dock (or press J) to
+review proposals; its badge counts what waits on the agenda. The mode, the
+hour the council sits and whether a meeting pauses the clock are in
+**Settings** (the gear in the status strip, or on the title menu for new
+towns); **Sandbox** keeps hands-on zoning and building.
+
+The council is a side sheet on a desk and a bottom sheet on a phone. Its
+header gives the date, hour and sitting; the sliders button swaps the agenda
+for the **standing rules** (priority, which districts and which projects go
+through without asking). Each item has a heading, the evidence for it and,
+for a shortage, a meter of how much of the need is met. Its choices are cards
+side by side (stacked rows with the phone on its side): Option A and B for a
+project, **As proposed** and **Reduced** for a district. A card shows what it
+costs (or, for a district, who it brings), what it gives, a chip for what it
+harms or spares (smoke on home lots, clean, school gaps) and its upkeep, and
+its own button decides it. Under the cards are **Not now** or **Decline**,
+what waiting costs, and Locate.
 
 The **Agenda** holds what needs the mayor's decision: up to four live district
 applications from developers, which arrive quietly as they are filed, and the
@@ -39,22 +53,25 @@ built and declined case.
 #### Council meetings
 
 Public works do not arrive one proposal at a time. The council sits **once a
-day at 09:00**; the mayor can also **Call meeting** early from the office. At
+day**, at 09:00 unless Settings chooses 07:00, 12:00 or 17:00; the mayor can
+also **Call meeting** early. At
 a meeting:
 
 - Projects still undecided from the last meeting lapse. Their issues stay
   open and come back with fresh options.
-- The **minutes** line compares the borough with the last meeting: residents,
-  each issue that appeared, changed or was resolved, and any open issue the
-  planners found no site for.
+- The **minutes** compare the borough with the last meeting, as chips:
+  residents, each issue that appeared, changed or was resolved (green when
+  better, amber when worse), and any open issue the planners found no site
+  for.
 - The most pressing issues come up, at most two from the planners plus every
   project the mayor commissioned. Rank comes from what an issue holds back,
   how many days it has been open, and how often it was put off.
 - Standing rules settle routine projects at the meeting itself; the minutes
-  name what they built.
+  lead with what they built.
 - One message says how many projects need a decision. By default the meeting
-  pauses the clock and opens the agenda, and closing the office resumes it;
-  **Meetings · Keep time** lets the clock run instead.
+  pauses the clock, opens the agenda and shows "Time is paused while the
+  council sits" under the status strip; closing the council resumes it.
+  **During a meeting · Keep time** in Settings lets the clock run instead.
 
 #### Private districts
 
@@ -130,7 +147,7 @@ agenda; the issue stays open and returns at a later meeting with more weight.
 
 #### Commissioning
 
-In Governing the build menu commissions projects instead of placing them. The
+In Council mode the build menu commissions projects instead of placing them. The
 dock's Build opens the menus; tapping a road or a building asks the planners
 for one. They prepare sites and the request comes up at the next council
 meeting ahead of the planners' own issues. Clear
@@ -400,8 +417,10 @@ are Borough's own.
 A single status strip shows cash, population, city time (24-hour), speed
 and Report. The clock has warm colors at dawn and dusk and cool colors at night. Open Report for
 the date, jobs, happiness, finances and the current goal. The bottom dock has
-**Build**, **Plan**, and **Map**. Build opens the construction tools, Done
-returns to browsing, and Plan opens the Planning Office. In Governing, Build opens the menus for commissioning. A waiting plan puts Build and Cancel where the dock normally sits. The
+**Build**, **Council**, and **Map** as three large tiles. Build opens the
+construction tools, Done returns to browsing, and Council opens the council.
+On a desk the status strip and its messages sit at the top left, leaving the
+right for the council's sheet; a phone centres them. In Council mode, Build opens the menus for commissioning. A waiting plan puts Build and Cancel where the dock normally sits. The
 layout follows the viewport as the phone rotates or the browser window changes.
 
 ## Regions and title menu

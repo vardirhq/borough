@@ -77,11 +77,25 @@
 
 /* --- Top bar -------------------------------------------------------------- */
 
-.topbar {
+/* The strip and the sitting pill under it: a column at the top, to the left
+   on a desk. A position names an element's middle, so the column is placed
+   by its full width and its children line up inside it. */
+.topstack {
     anchor: top;
+    width: 100vw;
+    height: 150px;
+    y: -75px;
+    padding: 12px 16px;
+    display: flex;
+    direction: column;
+    align-items: start;
+    gap: 8px;
+}
+
+.topbar {
     width: auto;
     height: 48px;
-    y: -30px;
+    flex-shrink: 0;
     padding: 4px;
     display: flex;
     direction: row;
@@ -251,10 +265,9 @@
 /* --- Toast ------------------------------------------------------------------- */
 
 .toast {
-    anchor: top;
     width: auto;
     height: 36px;
-    y: -79px;
+    flex-shrink: 0;
     padding: 0px 16px 0px 5px;
     display: flex;
     direction: row;
@@ -609,10 +622,14 @@
     transition: background 120ms ease-out, border-color 120ms ease-out;
 }
 
-.dock.browsing { height: 56px; y: 35px; }
-.dock.browsing .tool, .dock.browsing .tool-label { width: 65px; }
-.dock.browsing .browse-build { background: var(--accent); border-color: var(--accent-dark); }
-.dock.browsing .browse-build .tool-icon, .dock.browsing .browse-build .tool-label { tint: #ffffff; color: #ffffff; }
+/* Browsing: three big tiles, Build, Council (with its count) and Map. */
+.dock.browsing { height: 72px; y: 44px; padding: 6px 8px; gap: 10px; }
+.dock.browsing .tool { width: 74px; height: 58px; padding: 8px 0px 4px 0px; background: var(--paper-2);
+    border-color: var(--line); border-radius: 14px; box-shadow: 0px 3px 0px var(--line); }
+.dock.browsing .tool-label { width: 74px; font-size: 12px; font-weight: bold; }
+.dock.browsing .tool-icon { width: 24px; height: 24px; }
+.dock.browsing .tool:hover { background: var(--well); }
+.dock.browsing .tool.selected { background: var(--accent); border-color: var(--accent-dark); box-shadow: 0px 3px 0px var(--accent-dark); }
 .browse-build .tool-icon { tint: var(--accent); }
 .tool.plan .tool-icon { tint: var(--accent-dark); }
 
@@ -685,7 +702,7 @@
 /* Planning views: names and a legend accompany the colored ground outlines. */
 .map-status { anchor: top; width: min(calc(100vw - 16px), 300px); height: 26px; y: -72px; padding: 3px 8px;
     display: flex; align-items: center; justify-content: center; }
-.map-status.under-toast { y: -115px; }
+.map-status.under-toast { y: -122px; }
 .map-status-text { width: 100%; height: 18px; font-size: 11px; color: var(--ink); }
 
 .tool.map.selected { background: var(--accent); border-color: var(--accent-dark); }
@@ -830,11 +847,12 @@
 .action.build .action-label { color: #ffffff; }
 .action.build.short { background: #b9ad93; border-color: #9a8f77; box-shadow: none; }
 
-/* --- Planning office ------------------------------------------------------- */
+/* --- Council --------------------------------------------------------------- */
 
-.planning-card { anchor: bottom_right; x: -288px; y: 222px; width: min(calc(100vw - 20px), 552px);
-    height: 420px; padding: 11px; display: flex; direction: column; gap: 6px; background: var(--paper-solid);
-    border-radius: 22px; box-shadow: 0px 6px 0px var(--shadow); }
+/* A side sheet on a desk, a bottom sheet on a phone. */
+.planning-card { anchor: right; x: -250px; y: 0px; width: 468px; height: calc(100vh - 32px);
+    padding: 7px; display: flex; direction: column; gap: 0px; background: var(--paper-solid);
+    border-radius: 24px; box-shadow: 0px 6px 0px var(--shadow); }
 /* The office's header: a green band with the council's seal. */
 .insp-head.panel-head { height: 40px; padding: 0px 8px 0px 5px; gap: 9px; background: var(--accent-dark);
     border-radius: 13px; }
@@ -842,21 +860,122 @@
 .panel-head .insp-title { color: #fff8ea; font-size: 22px; }
 .panel-head .insp-close { tint: #fff8ea; }
 .panel-head .insp-close:hover { tint: var(--gold-light); }
-.planning-workspace { width: 100%; height: 214px; display: flex; direction: row; gap: 9px; }
-.planning-rail { width: 136px; height: 100%; display: flex; direction: column; gap: 4px; }
-.planning-records { width: 100%; height: 134px; display: flex; direction: column; gap: 4px; }
-.planning-record { width: 100%; height: 41px; display: flex; direction: column; justify-content: center;
-    align-items: center; background: var(--paper-2); border-radius: 10px; border-width: 2px; border-color: transparent; }
-.planning-record:hover { background: var(--well); }
-.planning-record.selected { background: #ffffff; border-color: var(--accent); }
-.planning-record-title { width: 100%; height: 17px; font-size: 11px; font-weight: bold; }
-.planning-record-detail { width: 100%; height: 15px; font-size: 10px; color: var(--muted); }
-.planning-pages { width: 100%; height: 28px; display: flex; direction: row; gap: 4px; }
-.planning-pages .planning-button { height: 27px; }
-.planning-page-label { width: 48px; height: 25px; font-size: 11px; color: var(--muted); }
-.planning-pane { width: calc(100% - 145px); height: 100%; background: #ffffff; border: 2px solid var(--line);
-    border-radius: 14px; padding: 7px; }
-.planning-content { width: 100%; height: auto; display: flex; direction: column; gap: 3px; }
+.insp-head.planning-head { height: 66px; flex-shrink: 0; padding: 0px 12px 0px 10px; gap: 12px; border-radius: 17px; }
+.planning-head .medal.seal { width: 46px; height: 46px; border-width: 3px; }
+.planning-head .seal-icon { width: 22px; height: 22px; }
+.planning-heading { width: auto; height: auto; display: flex; direction: column; align-items: start; gap: 1px; }
+.planning-head .insp-title { font-size: 25px; height: 28px; line-height: 28px; }
+.planning-subtitle { width: auto; height: 16px; font-size: 12px; line-height: 16px; font-weight: bold; color: var(--gold-light); }
+.head-button { width: 38px; height: 38px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    background: #ffffff24; border-radius: 11px; transition: background 120ms ease-out; }
+.head-button:hover { background: #ffffff3d; }
+.head-button:active { background: #00000033; }
+.head-button.selected { background: var(--gold); }
+.head-button-icon { width: 18px; height: 18px; tint: #fff8ea; }
+.head-button.selected .head-button-icon { tint: var(--accent-deep); }
+.planning-body { width: 100%; height: 0px; flex-grow: 1; padding: 12px 8px 4px; display: flex; direction: column; gap: 12px; }
+
+/* Small capitals: a section's name. */
+.small-caps { width: auto; height: 14px; font-size: 10px; line-height: 14px; font-weight: bold; letter-spacing: 1.4px;
+    text-transform: uppercase; color: var(--muted); }
+
+/* Since the last meeting: the minutes as chips. */
+.planning-minutes-box { width: 100%; height: auto; flex-shrink: 0; padding: 8px 10px 10px 12px; display: flex; direction: column;
+    gap: 6px; background: var(--paper-2); border-radius: 14px; }
+.planning-minutes-line { width: 100%; height: 24px; display: flex; direction: row; align-items: center; justify-content: space-between; }
+.planning-notes { width: 100%; height: 36px; display: flex; direction: row; gap: 6px; }
+.note-chip { width: calc((100% - 18px) / 4); height: 36px; padding: 0px 8px; display: flex; align-items: center;
+    background: #ffffff; border-radius: 10px; }
+.note-chip-text { width: calc((396px - 18px) / 4 - 16px); height: 30px; font-size: 11px; line-height: 14px; font-weight: bold;
+    text-wrap: word; text-align: start; }
+.note-chip.good { background: var(--accent-soft); }
+.note-chip.good .note-chip-text { color: var(--accent-dark); }
+.note-chip.warn { background: #fbe8c4; }
+.note-chip.warn .note-chip-text { color: #87560a; }
+
+/* Agenda, districts, decisions: a segmented control. */
+.planning-tabs { width: 100%; height: 44px; flex-shrink: 0; padding: 4px; display: flex; direction: row; gap: 4px;
+    background: var(--paper-2); border-radius: 14px; }
+.planning-tab { height: 36px; background: transparent; }
+.planning-tab .planning-label { font-size: 13px; color: var(--muted); }
+.planning-button.planning-tab.selected { background: #ffffff; border-color: transparent; box-shadow: 0px 2px 0px var(--press); }
+.planning-button.planning-tab.selected .planning-label { color: var(--ink); font-weight: bold; }
+
+.planning-workspace { width: 100%; height: 0px; flex-grow: 1; display: flex; direction: column; gap: 12px; }
+/* This page's items, as pills. */
+.planning-rail { width: 100%; height: 40px; flex-shrink: 0; display: flex; direction: row; align-items: center; gap: 6px; }
+.planning-record { width: auto; height: 40px; padding: 0px 13px 0px 5px; display: flex; direction: row; align-items: center;
+    gap: 7px; background: #ffffff; border: 2px solid var(--line); border-radius: 20px; }
+.planning-record:hover { background: var(--paper-2); }
+.planning-record.selected { background: var(--accent-soft); border-color: var(--accent); }
+.planning-record-title { width: auto; height: 18px; font-size: 13px; line-height: 18px; font-weight: bold; }
+.medal.record-badge { width: 26px; height: 26px; }
+.record-icon { width: 15px; height: 15px; tint: #ffffff; }
+.medal.power { background: var(--power); }
+.medal.water { background: var(--water); }
+.medal.road { background: #5c6069; }
+.medal.service { background: var(--service); }
+.medal.homes { background: var(--homes); }
+.medal.shops { background: var(--shops); }
+.medal.works { background: var(--works); }
+.planning-pages { width: auto; height: 32px; display: flex; direction: row; align-items: center; gap: 4px; }
+.planning-button.page-button { width: 30px; height: 30px; flex-grow: 0; }
+.page-icon { width: 14px; height: 14px; tint: var(--ink); }
+.page-button.unavailable .page-icon { tint: #b9ad93; }
+.planning-page-label { width: auto; height: 16px; font-size: 11px; line-height: 16px; color: var(--muted); }
+
+.planning-pane { width: 100%; height: 0px; flex-grow: 1; display: flex; direction: column; align-items: start; }
+.planning-content { width: 100%; height: auto; display: flex; direction: column; align-items: start; gap: 8px; }
+.planning-title-row { width: 100%; height: 32px; display: flex; direction: row; align-items: center; gap: 6px; }
+.planning-proposal { width: auto; height: 32px; font-size: 27px; line-height: 32px; text-align: start; }
+.item-chip { width: auto; height: 24px; padding: 0px 10px; flex-shrink: 0; display: flex; align-items: center;
+    background: var(--paper-2); border-radius: 12px; }
+.item-chip-text { width: auto; height: 16px; font-size: 11px; line-height: 16px; font-weight: bold; color: var(--ink); }
+.item-chip.warn { background: #fbe8c4; }
+.item-chip.warn .item-chip-text { color: #87560a; }
+.planning-evidence { width: 100%; height: 34px; font-size: 13px; line-height: 17px; text-wrap: word; text-align: start;
+    color: #3b4a41; }
+.planning-meter { width: 100%; height: 8px; background: var(--well); border-radius: 4px; }
+.planning-meter-fill { width: 100%; height: 100%; tint: var(--accent); }
+.planning-meter.short .planning-meter-fill { tint: var(--gold-dark); }
+
+/* The choices, each a card that decides it. */
+.planning-options { width: 100%; height: 226px; display: flex; direction: row; gap: 12px; }
+.option-card { width: calc((100% - 12px) / 2); height: 100%; padding: 12px; display: flex; direction: column;
+    align-items: start; gap: 5px; background: #ffffff; border: 2px solid var(--line); border-radius: 16px;
+    box-shadow: 0px 4px 0px var(--line); }
+.option-card.ready { border: 3px solid var(--accent-deep); box-shadow: 0px 4px 0px var(--accent-deep); }
+.planning-options.single .option-card { width: 100%; }
+.option-top { width: 100%; height: 40px; display: flex; direction: row; align-items: center; gap: 10px; }
+.medal.option-badge { width: 38px; height: 38px; }
+.option-icon { width: 20px; height: 20px; tint: #ffffff; }
+.option-words { width: auto; height: auto; display: flex; direction: column; align-items: start; gap: 0px; }
+.option-name { width: auto; height: 22px; font-size: 19px; line-height: 22px; text-align: start; }
+.option-cost { width: auto; height: 36px; font-size: 30px; line-height: 36px; font-weight: bold; color: var(--accent-deep); }
+.option-effect { width: auto; height: 18px; font-size: 13px; line-height: 18px; font-weight: bold; }
+.item-chip.option-impact.good { background: var(--accent-soft); }
+.item-chip.option-impact.good .item-chip-text { color: var(--accent-dark); }
+.item-chip.option-impact.harm { background: #f8dcd8; }
+.item-chip.option-impact.harm .item-chip-text { color: #a33b33; }
+.option-upkeep { width: auto; height: 16px; font-size: 12px; line-height: 16px; color: var(--muted); }
+.planning-button.option-button { width: 100%; height: 42px; flex-grow: 0; flex-shrink: 0; background: #ffffff;
+    border: 2px solid var(--accent); border-radius: 12px; }
+.option-button .planning-label { font-size: 14px; font-weight: bold; color: var(--accent-dark); }
+.planning-button.option-button.planning-primary { background: var(--accent); border-color: var(--accent-dark);
+    box-shadow: 0px 3px 0px var(--accent-dark); }
+.planning-button.option-button.planning-primary .planning-label { color: #ffffff; }
+.planning-button.option-button.unavailable { background: #ece6d6; border-color: transparent; box-shadow: none; }
+.planning-button.option-button.unavailable .planning-label { color: var(--muted); }
+
+/* Not now, what waiting costs, and the site on the map. */
+.planning-foot { width: 100%; height: 44px; display: flex; direction: row; align-items: center; gap: 10px; }
+.planning-button.planning-decline { width: 96px; height: 40px; flex-grow: 0; flex-shrink: 0; border: 2px solid var(--line); }
+.planning-decline .planning-label { font-size: 13px; font-weight: bold; }
+.planning-assessment { width: calc(100% - 162px); height: 34px; font-size: 12px; line-height: 16px; text-wrap: word;
+    text-align: start; color: var(--muted); }
+.planning-button.planning-focus { width: 40px; height: 40px; flex-grow: 0; flex-shrink: 0; border: 2px solid var(--line); }
+.planning-focus-icon { width: 18px; height: 18px; tint: var(--accent-dark); }
+
 .planning-row { width: 100%; height: 32px; display: flex; direction: row; gap: 5px; }
 .planning-button { width: 0px; height: 32px; flex-grow: 1; background: var(--paper-2); border-radius: 10px;
     display: flex; align-items: center; justify-content: center; border-width: 2px; border-color: transparent; }
@@ -864,57 +983,141 @@
 .planning-button:active { background: var(--press); }
 .planning-button.selected { background: var(--accent-soft); border-color: var(--accent); }
 .planning-button.selected .planning-label { color: var(--accent-dark); font-weight: bold; }
-.planning-tab.selected { background: #ffffff; border-color: var(--line); box-shadow: 0px 2px 0px var(--press); }
-.planning-tab.selected .planning-label { color: var(--ink); font-weight: bold; }
 .planning-button.planning-primary { background: var(--accent); border-color: var(--accent-dark);
     box-shadow: 0px 3px 0px var(--accent-dark); }
 .planning-button.planning-primary:hover { background: #378a5e; }
 .planning-button.planning-primary .planning-label { color: #ffffff; font-weight: bold; }
-.planning-button.planning-meet { background: var(--gold); border-color: var(--gold-dark); }
-.planning-button.planning-meet .planning-label { color: var(--accent-deep); font-weight: bold; }
+.planning-button.planning-meet { width: auto; height: 26px; flex-grow: 0; padding: 0px 12px; background: var(--gold);
+    border-color: var(--gold-dark); }
+.planning-button.planning-meet .planning-label { width: auto; color: var(--accent-deep); font-weight: bold; }
 .planning-button.unavailable { background: #ece6d6; border-color: transparent; box-shadow: none; }
 .planning-button.unavailable .planning-label { color: var(--muted); }
-.planning-label { width: 100%; height: 18px; font-size: 11px; }
-.planning-detail { width: 100%; height: 17px; font-size: 12px; }
-.planning-detail.planning-case { font-size: 11px; font-weight: bold; color: var(--muted); }
-.planning-detail.danger { color: var(--clear); font-weight: bold; }
-.planning-detail.planning-strong { font-weight: bold; font-size: 21px; height: 25px; }
-.planning-notice { width: 100%; height: 33px; text-wrap: word; font-size: 12px; color: var(--muted); }
-.planning-settings { height: 28px; }
-.planning-settings .planning-button { height: 28px; }
-.planning-minutes-row { width: 100%; height: 24px; display: flex; direction: row; gap: 6px; align-items: center; }
-.planning-minutes { width: 0px; flex-grow: 1; height: 15px; font-size: 11px; color: var(--muted); }
-.planning-button.planning-meet { width: 96px; height: 24px; flex-grow: 0; }
+.planning-label { width: 100%; height: 18px; font-size: 12px; line-height: 18px; }
+.planning-notice { width: 100%; height: 60px; text-wrap: word; font-size: 13px; line-height: 18px; color: var(--muted); }
+
+/* The standing rules, in place of the agenda. */
+.planning-rules { width: 100%; height: auto; display: flex; direction: column; align-items: start; gap: 8px; }
+.planning-rules .settings-detail { width: 250px; height: 28px; line-height: 14px; text-wrap: word; text-align: start; }
+.planning-rules .settings-row { height: 62px; }
+.settings-detail.planning-rules-note { width: 100%; height: 30px; }
 
 @media (max-width: 540px) {
-    .planning-card { anchor: bottom; x: 0px; y: 259px; height: 496px; }
-    .planning-minutes-row { height: 30px; }
-    .planning-minutes { height: 30px; text-wrap: word; }
-    .planning-workspace { direction: column; height: 282px; gap: 3px; }
-    .planning-rail { width: 100%; height: 73px; gap: 2px; }
-    .planning-records { height: 42px; direction: row; }
-    .planning-record { width: 0px; flex-grow: 1; }
-    .planning-pages { justify-content: center; }
-    .planning-pages .planning-button { width: 35px; flex-grow: 0; }
-    .planning-pane { width: 100%; height: 206px; flex-grow: 0; padding: 6px; }
+    .planning-card { anchor: bottom; x: 0px; y: 286px; width: calc(100vw - 12px); height: 560px; padding: 6px; }
+    .insp-head.planning-head { height: 52px; gap: 10px; padding: 0px 8px 0px 7px; border-radius: 15px; }
+    .planning-head .medal.seal { width: 36px; height: 36px; border-width: 2px; }
+    .planning-head .seal-icon { width: 18px; height: 18px; }
+    .planning-head .insp-title { font-size: 21px; height: 24px; line-height: 24px; }
+    .planning-subtitle { font-size: 11px; height: 14px; line-height: 14px; }
+    .head-button { width: 34px; height: 34px; }
+    .planning-body { padding: 8px 4px 2px; gap: 8px; }
+    .planning-minutes-box { padding: 5px 6px 5px 10px; }
+    .planning-notes { position: absolute; x: -4000px; y: -4000px; }
+    .planning-tabs { height: 40px; }
+    .planning-tab { height: 32px; }
+    .planning-tab .planning-label { font-size: 12px; }
+    .planning-workspace { gap: 8px; }
+    .planning-rail { height: 36px; gap: 4px; }
+    .planning-record { height: 36px; padding: 0px 9px 0px 4px; gap: 5px; }
+    .medal.record-badge { width: 24px; height: 24px; }
+    .planning-record-title { font-size: 12px; }
+    .planning-content { gap: 6px; }
+    .planning-case { position: absolute; x: -4000px; y: -4000px; }
+    .planning-proposal { font-size: 23px; height: 28px; line-height: 28px; }
+    .planning-title-row { height: 28px; }
+    .planning-evidence { font-size: 12px; line-height: 16px; height: 32px; }
+    .planning-options { height: 190px; gap: 8px; }
+    .option-card { width: calc((100% - 8px) / 2); padding: 9px; gap: 4px; }
+    .option-top { height: 32px; gap: 7px; }
+    .medal.option-badge { width: 30px; height: 30px; }
+    .option-icon { width: 16px; height: 16px; }
+    .option-name { font-size: 15px; height: 18px; line-height: 18px; }
+    .option-label { font-size: 9px; height: 12px; line-height: 12px; letter-spacing: 1px; }
+    .option-cost { font-size: 22px; height: 26px; line-height: 26px; }
+    .option-effect { font-size: 12px; height: 16px; line-height: 16px; }
+    .option-upkeep { position: absolute; x: -4000px; y: -4000px; }
+    .item-chip { height: 22px; padding: 0px 8px; }
+    .planning-button.option-button { height: 36px; }
+    .planning-foot { height: 40px; gap: 8px; }
+    .planning-button.planning-decline { width: 84px; }
+    .planning-assessment { width: calc(100% - 140px); font-size: 11px; line-height: 14px; height: 30px; }
+    .planning-rules .settings-detail { width: 190px; }
 }
 
 @media (orientation: landscape) and (max-height: 460px) {
-    .planning-card { y: 168px; height: 330px; gap: 3px; padding: 7px; }
+    .planning-card { x: -262px; y: -25px; width: 508px; height: calc(100vh - 66px); padding: 5px; }
     .insp-head.panel-head { height: 26px; border-radius: 9px; padding: 0px 6px 0px 3px; gap: 6px; }
     .panel-head .medal.seal { width: 20px; height: 20px; border-width: 1px; }
     .panel-head .insp-title { font-size: 18px; height: 22px; line-height: 22px; }
     .panel-head .insp-close { width: 18px; height: 18px; }
-    .planning-detail.planning-strong { font-size: 18px; height: 21px; }
-    .planning-row, .planning-button { height: 26px; }
-    .planning-minutes-row, .planning-button.planning-meet { height: 18px; }
-    .planning-minutes { height: 14px; font-size: 10px; }
-    .planning-settings, .planning-settings .planning-button { height: 20px; }
-    .planning-workspace { height: 186px; }
-    .planning-notice { height: 30px; }
-    .planning-detail { height: 15px; }
-    .planning-content { gap: 2px; }
+    .insp-head.planning-head { height: 32px; gap: 7px; padding: 0px 4px 0px 4px; border-radius: 11px; }
+    .planning-head .medal.seal { width: 24px; height: 24px; border-width: 1px; }
+    .planning-head .seal-icon { width: 13px; height: 13px; }
+    .planning-heading { direction: row; align-items: center; gap: 8px; }
+    .planning-head .insp-title { font-size: 18px; height: 22px; line-height: 22px; }
+    .planning-subtitle { font-size: 10px; }
+    .head-button { width: 26px; height: 26px; border-radius: 8px; }
+    .head-button-icon { width: 14px; height: 14px; }
+    .planning-body { padding: 5px 3px 0px; gap: 5px; }
+    .planning-minutes-box { padding: 1px 4px 1px 8px; border-radius: 9px; }
+    .planning-minutes-line { height: 20px; }
+    .planning-button.planning-meet { height: 18px; }
+    .planning-notes { position: absolute; x: -4000px; y: -4000px; }
+    .planning-tabs { height: 30px; padding: 3px; border-radius: 10px; }
+    .planning-tab { height: 24px; }
+    .planning-tab .planning-label { font-size: 11px; }
+    .planning-workspace { gap: 5px; }
+    .planning-rail { height: 28px; gap: 4px; }
+    .planning-record { height: 28px; padding: 0px 8px 0px 3px; gap: 4px; }
+    .medal.record-badge { width: 20px; height: 20px; }
+    .record-icon { width: 12px; height: 12px; }
+    .planning-record-title { font-size: 11px; }
+    .planning-button.page-button { width: 24px; height: 24px; }
+    .planning-content { gap: 4px; }
+    .planning-case { position: absolute; x: -4000px; y: -4000px; }
+    .planning-title-row { height: 22px; }
+    .planning-proposal { font-size: 19px; height: 22px; line-height: 22px; }
+    .item-chip { height: 18px; padding: 0px 7px; border-radius: 9px; }
+    .item-chip-text { font-size: 10px; height: 14px; line-height: 14px; }
+    .planning-evidence { width: auto; height: 15px; font-size: 11px; line-height: 15px; text-wrap: none; }
+    .planning-meter { height: 5px; }
+    /* Each option is a row: what, cost, gain, harm, and its button. */
+    .planning-options { height: auto; direction: column; gap: 5px; }
+    .option-card, .planning-options.single .option-card { width: 100%; height: 40px; padding: 0px 5px 0px 5px; direction: row;
+        align-items: center; gap: 7px; border-radius: 11px; box-shadow: none; }
+    .option-card.ready { box-shadow: none; border-width: 2px; }
+    .option-top { width: auto; height: 30px; gap: 6px; }
+    .medal.option-badge { width: 26px; height: 26px; }
+    .option-icon { width: 14px; height: 14px; }
+    .option-label, .option-upkeep { position: absolute; x: -4000px; y: -4000px; }
+    .option-name { font-size: 14px; height: 18px; line-height: 18px; }
+    .option-cost { font-size: 15px; height: 20px; line-height: 20px; }
+    .option-effect { font-size: 11px; height: 16px; line-height: 16px; }
+    .planning-button.option-button { width: 70px; height: 30px; border-radius: 9px; }
+    .option-card .spacer { width: 0px; height: 1px; }
+    .option-card .item-chip { flex-shrink: 1; }
+    .option-button .planning-label { font-size: 12px; }
+    .planning-foot { height: 30px; gap: 6px; }
+    .planning-button.planning-decline, .planning-button.planning-focus { height: 28px; }
+    .planning-button.planning-decline { width: 76px; }
+    .planning-button.planning-focus { width: 28px; }
+    .planning-assessment { width: calc(100% - 122px); height: 28px; font-size: 10px; line-height: 13px; }
+    .planning-notice { height: 40px; font-size: 12px; line-height: 15px; }
+    .planning-rules { gap: 4px; }
+    .planning-rules .settings-row { height: 44px; }
+    .planning-rules .settings-detail { width: auto; height: 13px; text-wrap: none; }
+    .settings-detail.planning-rules-note { position: absolute; x: -4000px; y: -4000px; }
 }
+
+/* --- The sitting pill and the dock's count -------------------------------------- */
+
+.meeting-pill { width: auto; height: 32px; flex-shrink: 0; padding: 0px 14px 0px 4px; display: flex; direction: row;
+    align-items: center; gap: 8px; background: var(--ink); border-radius: 16px; box-shadow: 0px 3px 0px var(--shadow); }
+.medal.meeting-pill-badge { width: 24px; height: 24px; background: var(--gold); }
+.meeting-pill-icon { width: 12px; height: 12px; tint: var(--accent-deep); }
+.meeting-pill-text { width: auto; height: 18px; font-size: 12px; line-height: 18px; font-weight: bold; color: #fff8ea; }
+.tool-badge { position: absolute; x: 30px; y: 26px; width: 22px; height: 22px; display: flex; align-items: center;
+    justify-content: center; background: var(--danger); border: 2px solid var(--paper); border-radius: 11px; }
+.tool-badge-count { width: auto; height: 14px; font-size: 11px; line-height: 14px; font-weight: bold; color: #ffffff; }
 
 /* --- Region picker ---------------------------------------------------------- */
 
@@ -1418,4 +1621,12 @@
     .help-card { height: 366px; gap: 4px; padding: 8px 12px 10px; }
     .help-row { height: 58px; }
     .medal.help-badge { width: 30px; height: 30px; }
+}
+
+/* A phone centres the strip, and the sheet itself says time is paused. */
+@media (max-width: 760px) {
+    .topstack { align-items: center; }
+}
+@media (max-width: 760px), (max-height: 460px) {
+    .meeting-pill { position: absolute; x: -4000px; y: -4000px; }
 }

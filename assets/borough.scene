@@ -432,8 +432,8 @@
       }
     },
     {
-      "id": "topbar",
-      "name": "topbar",
+      "id": "topstack",
+      "name": "topstack",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
@@ -456,12 +456,43 @@
         },
         "weave.style": {
           "classes": [
+            "topstack"
+          ]
+        }
+      },
+      "parent": "hud"
+    },
+    {
+      "id": "topbar",
+      "name": "topbar",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
             "topbar",
             "card"
           ]
         }
       },
-      "parent": "hud"
+      "parent": "topstack"
     },
     {
       "id": "stat-money",
@@ -1403,6 +1434,118 @@
       "parent": "settings-open"
     },
     {
+      "id": "meeting-pill",
+      "name": "meeting-pill",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 120,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "meeting-pill"
+          ]
+        }
+      },
+      "parent": "topstack",
+      "disabled": true
+    },
+    {
+      "id": "meeting-pill-badge",
+      "name": "meeting-pill-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "meeting-pill-badge"
+          ]
+        }
+      },
+      "parent": "meeting-pill"
+    },
+    {
+      "id": "meeting-pill-icon",
+      "name": "meeting-pill-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/pause.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 141,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "meeting-pill-icon"
+          ]
+        }
+      },
+      "parent": "meeting-pill-badge"
+    },
+    {
+      "id": "meeting-pill-text",
+      "name": "meeting-pill-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Time is paused while the council sits",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 131,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "meeting-pill-text"
+          ]
+        }
+      },
+      "parent": "meeting-pill"
+    },
+    {
       "id": "toast",
       "name": "toast",
       "components": {
@@ -1422,7 +1565,7 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 410,
+          "layer": 420,
           "anchor": "center"
         },
         "weave.style": {
@@ -1432,7 +1575,7 @@
           ]
         }
       },
-      "parent": "hud"
+      "parent": "topstack"
     },
     {
       "id": "toast-badge",
@@ -10415,7 +10558,7 @@
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Plan"
+          "label": "Council"
         },
         "weave.style": {
           "classes": [
@@ -10455,7 +10598,7 @@
       "name": "menu-plan-label",
       "components": {
         "sindri.ui.text": {
-          "text": "Plan",
+          "text": "Council",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -10474,6 +10617,63 @@
         }
       },
       "parent": "menu-plan"
+    },
+    {
+      "id": "menu-plan-badge",
+      "name": "menu-plan-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 140,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-badge"
+          ]
+        }
+      },
+      "parent": "menu-plan",
+      "disabled": true
+    },
+    {
+      "id": "menu-plan-badge-count",
+      "name": "menu-plan-badge-count",
+      "components": {
+        "sindri.ui.text": {
+          "text": "3",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 151,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "tool-badge-count"
+          ]
+        }
+      },
+      "parent": "menu-plan-badge"
     },
     {
       "id": "menu-map",
@@ -11444,7 +11644,8 @@
         "weave.style": {
           "classes": [
             "insp-head",
-            "panel-head"
+            "panel-head",
+            "planning-head"
           ]
         }
       },
@@ -11506,11 +11707,42 @@
       "parent": "planning-seal"
     },
     {
+      "id": "planning-heading",
+      "name": "planning-heading",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 460,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-heading"
+          ]
+        }
+      },
+      "parent": "planning-head"
+    },
+    {
       "id": "planning-title",
       "name": "planning-title",
       "components": {
         "sindri.ui.text": {
-          "text": "Planning office",
+          "text": "Council meeting",
           "font": "fonts/AlegreyaSans-Bold.ttf",
           "font_size": 0.04,
           "color": [
@@ -11519,7 +11751,7 @@
             1,
             1
           ],
-          "layer": 461,
+          "layer": 471,
           "anchor": "center"
         },
         "weave.style": {
@@ -11528,7 +11760,32 @@
           ]
         }
       },
-      "parent": "planning-head"
+      "parent": "planning-heading"
+    },
+    {
+      "id": "planning-subtitle",
+      "name": "planning-subtitle",
+      "components": {
+        "sindri.ui.text": {
+          "text": "The council meets at 09:00",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 471,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-subtitle"
+          ]
+        }
+      },
+      "parent": "planning-heading"
     },
     {
       "id": "planning-spacer",
@@ -11562,8 +11819,99 @@
       "parent": "planning-head"
     },
     {
+      "id": "planning-rules-open",
+      "name": "planning-rules-open",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 460,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Standing rules"
+        },
+        "weave.style": {
+          "classes": [
+            "head-button"
+          ]
+        }
+      },
+      "parent": "planning-head"
+    },
+    {
+      "id": "planning-rules-open-icon",
+      "name": "planning-rules-open-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/sliders.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 471,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "head-button-icon"
+          ]
+        }
+      },
+      "parent": "planning-rules-open"
+    },
+    {
       "id": "planning-close",
       "name": "planning-close",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 460,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close the council"
+        },
+        "weave.style": {
+          "classes": [
+            "head-button"
+          ]
+        }
+      },
+      "parent": "planning-head"
+    },
+    {
+      "id": "planning-close-icon",
+      "name": "planning-close-icon",
       "components": {
         "sindri.ui.image": {
           "texture": "textures/icons/close.png",
@@ -11573,23 +11921,20 @@
             1,
             1
           ],
-          "layer": 461,
+          "layer": 471,
           "anchor": "center"
-        },
-        "sindri.ui.button": {
-          "label": "Close planning office"
         },
         "weave.style": {
           "classes": [
-            "insp-close"
+            "head-button-icon"
           ]
         }
       },
-      "parent": "planning-head"
+      "parent": "planning-close"
     },
     {
-      "id": "planning-tabs",
-      "name": "planning-tabs",
+      "id": "planning-body",
+      "name": "planning-body",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
@@ -11612,11 +11957,448 @@
         },
         "weave.style": {
           "classes": [
-            "planning-row"
+            "planning-body"
           ]
         }
       },
       "parent": "planning-panel"
+    },
+    {
+      "id": "planning-minutes-row",
+      "name": "planning-minutes-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 460,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-minutes-box"
+          ]
+        }
+      },
+      "parent": "planning-body"
+    },
+    {
+      "id": "planning-minutes-line",
+      "name": "planning-minutes-line",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 470,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-minutes-line"
+          ]
+        }
+      },
+      "parent": "planning-minutes-row"
+    },
+    {
+      "id": "planning-minutes",
+      "name": "planning-minutes",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Since last meeting",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 481,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "small-caps"
+          ]
+        }
+      },
+      "parent": "planning-minutes-line"
+    },
+    {
+      "id": "planning-meet",
+      "name": "planning-meet",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 480,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Call a council meeting now"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-button",
+            "planning-meet"
+          ]
+        }
+      },
+      "parent": "planning-minutes-line"
+    },
+    {
+      "id": "planning-meet-label",
+      "name": "planning-meet-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Call meeting",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-label"
+          ]
+        }
+      },
+      "parent": "planning-meet"
+    },
+    {
+      "id": "planning-notes",
+      "name": "planning-notes",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 470,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-notes"
+          ]
+        }
+      },
+      "parent": "planning-minutes-row"
+    },
+    {
+      "id": "planning-note-0",
+      "name": "planning-note-0",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 480,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "note-chip"
+          ]
+        }
+      },
+      "parent": "planning-notes",
+      "disabled": true
+    },
+    {
+      "id": "planning-note-0-text",
+      "name": "planning-note-0-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "No change",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "note-chip-text"
+          ]
+        }
+      },
+      "parent": "planning-note-0"
+    },
+    {
+      "id": "planning-note-1",
+      "name": "planning-note-1",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 480,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "note-chip"
+          ]
+        }
+      },
+      "parent": "planning-notes",
+      "disabled": true
+    },
+    {
+      "id": "planning-note-1-text",
+      "name": "planning-note-1-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "No change",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "note-chip-text"
+          ]
+        }
+      },
+      "parent": "planning-note-1"
+    },
+    {
+      "id": "planning-note-2",
+      "name": "planning-note-2",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 480,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "note-chip"
+          ]
+        }
+      },
+      "parent": "planning-notes",
+      "disabled": true
+    },
+    {
+      "id": "planning-note-2-text",
+      "name": "planning-note-2-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "No change",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "note-chip-text"
+          ]
+        }
+      },
+      "parent": "planning-note-2"
+    },
+    {
+      "id": "planning-note-3",
+      "name": "planning-note-3",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 480,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "note-chip"
+          ]
+        }
+      },
+      "parent": "planning-notes",
+      "disabled": true
+    },
+    {
+      "id": "planning-note-3-text",
+      "name": "planning-note-3-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "No change",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "note-chip-text"
+          ]
+        }
+      },
+      "parent": "planning-note-3"
+    },
+    {
+      "id": "planning-tabs",
+      "name": "planning-tabs",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 460,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-tabs"
+          ]
+        }
+      },
+      "parent": "planning-body"
     },
     {
       "id": "planning-inbox",
@@ -11638,7 +12420,7 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 460,
+          "layer": 470,
           "anchor": "center"
         },
         "sindri.ui.button": {
@@ -11667,7 +12449,7 @@
             1,
             1
           ],
-          "layer": 471,
+          "layer": 481,
           "anchor": "center"
         },
         "weave.style": {
@@ -11698,7 +12480,7 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 460,
+          "layer": 470,
           "anchor": "center"
         },
         "sindri.ui.button": {
@@ -11727,7 +12509,7 @@
             1,
             1
           ],
-          "layer": 471,
+          "layer": 481,
           "anchor": "center"
         },
         "weave.style": {
@@ -11758,7 +12540,7 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 460,
+          "layer": 470,
           "anchor": "center"
         },
         "sindri.ui.button": {
@@ -11787,7 +12569,7 @@
             1,
             1
           ],
-          "layer": 471,
+          "layer": 481,
           "anchor": "center"
         },
         "weave.style": {
@@ -11797,122 +12579,6 @@
         }
       },
       "parent": "planning-decisions"
-    },
-    {
-      "id": "planning-minutes-row",
-      "name": "planning-minutes-row",
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke_width": 0.0,
-          "corner_radius": 0.0,
-          "layer": 450,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-minutes-row"
-          ]
-        }
-      },
-      "parent": "planning-panel"
-    },
-    {
-      "id": "planning-minutes",
-      "name": "planning-minutes",
-      "components": {
-        "sindri.ui.text": {
-          "text": "No council meeting yet",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 461,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-minutes"
-          ]
-        }
-      },
-      "parent": "planning-minutes-row"
-    },
-    {
-      "id": "planning-meet",
-      "name": "planning-meet",
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke_width": 0.0,
-          "corner_radius": 0.0,
-          "layer": 460,
-          "anchor": "center"
-        },
-        "sindri.ui.button": {
-          "label": "Call a council meeting now"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-button",
-            "planning-meet"
-          ]
-        }
-      },
-      "parent": "planning-minutes-row"
-    },
-    {
-      "id": "planning-meet-label",
-      "name": "planning-meet-label",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Call meeting",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 471,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-label"
-          ]
-        }
-      },
-      "parent": "planning-meet"
     },
     {
       "id": "planning-workspace",
@@ -11934,7 +12600,7 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 450,
+          "layer": 460,
           "anchor": "center"
         },
         "weave.style": {
@@ -11943,42 +12609,11 @@
           ]
         }
       },
-      "parent": "planning-panel"
+      "parent": "planning-body"
     },
     {
       "id": "planning-rail",
       "name": "planning-rail",
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke_width": 0.0,
-          "corner_radius": 0.0,
-          "layer": 460,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-rail"
-          ]
-        }
-      },
-      "parent": "planning-workspace"
-    },
-    {
-      "id": "planning-records",
-      "name": "planning-records",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
@@ -12001,11 +12636,11 @@
         },
         "weave.style": {
           "classes": [
-            "planning-records"
+            "planning-rail"
           ]
         }
       },
-      "parent": "planning-rail"
+      "parent": "planning-workspace"
     },
     {
       "id": "planning-record-0",
@@ -12031,7 +12666,7 @@
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Select application 1"
+          "label": "Select item 1"
         },
         "weave.style": {
           "classes": [
@@ -12039,7 +12674,231 @@
           ]
         }
       },
-      "parent": "planning-records",
+      "parent": "planning-rail",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-0-badge",
+      "name": "planning-record-0-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 490,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "record-badge"
+          ]
+        }
+      },
+      "parent": "planning-record-0"
+    },
+    {
+      "id": "planning-record-0-power",
+      "name": "planning-record-0-power",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/power.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-0-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-0-water",
+      "name": "planning-record-0-water",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/water.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-0-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-0-road",
+      "name": "planning-record-0-road",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/road.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-0-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-0-services",
+      "name": "planning-record-0-services",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/services.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-0-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-0-leisure",
+      "name": "planning-record-0-leisure",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/leisure.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-0-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-0-homes",
+      "name": "planning-record-0-homes",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/homes.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-0-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-0-shops",
+      "name": "planning-record-0-shops",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/shops.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-0-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-0-works",
+      "name": "planning-record-0-works",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/works.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-0-badge",
       "disabled": true
     },
     {
@@ -12047,7 +12906,7 @@
       "name": "planning-record-0-title",
       "components": {
         "sindri.ui.text": {
-          "text": "District",
+          "text": "Power",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -12062,31 +12921,6 @@
         "weave.style": {
           "classes": [
             "planning-record-title"
-          ]
-        }
-      },
-      "parent": "planning-record-0"
-    },
-    {
-      "id": "planning-record-0-detail",
-      "name": "planning-record-0-detail",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Pending",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 491,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-record-detail"
           ]
         }
       },
@@ -12116,7 +12950,7 @@
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Select application 2"
+          "label": "Select item 2"
         },
         "weave.style": {
           "classes": [
@@ -12124,7 +12958,231 @@
           ]
         }
       },
-      "parent": "planning-records",
+      "parent": "planning-rail",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-1-badge",
+      "name": "planning-record-1-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 490,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "record-badge"
+          ]
+        }
+      },
+      "parent": "planning-record-1"
+    },
+    {
+      "id": "planning-record-1-power",
+      "name": "planning-record-1-power",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/power.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-1-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-1-water",
+      "name": "planning-record-1-water",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/water.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-1-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-1-road",
+      "name": "planning-record-1-road",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/road.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-1-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-1-services",
+      "name": "planning-record-1-services",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/services.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-1-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-1-leisure",
+      "name": "planning-record-1-leisure",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/leisure.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-1-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-1-homes",
+      "name": "planning-record-1-homes",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/homes.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-1-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-1-shops",
+      "name": "planning-record-1-shops",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/shops.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-1-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-1-works",
+      "name": "planning-record-1-works",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/works.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-1-badge",
       "disabled": true
     },
     {
@@ -12132,7 +13190,7 @@
       "name": "planning-record-1-title",
       "components": {
         "sindri.ui.text": {
-          "text": "District",
+          "text": "Power",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -12147,31 +13205,6 @@
         "weave.style": {
           "classes": [
             "planning-record-title"
-          ]
-        }
-      },
-      "parent": "planning-record-1"
-    },
-    {
-      "id": "planning-record-1-detail",
-      "name": "planning-record-1-detail",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Pending",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 491,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-record-detail"
           ]
         }
       },
@@ -12201,7 +13234,7 @@
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Select application 3"
+          "label": "Select item 3"
         },
         "weave.style": {
           "classes": [
@@ -12209,7 +13242,231 @@
           ]
         }
       },
-      "parent": "planning-records",
+      "parent": "planning-rail",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-2-badge",
+      "name": "planning-record-2-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 490,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "record-badge"
+          ]
+        }
+      },
+      "parent": "planning-record-2"
+    },
+    {
+      "id": "planning-record-2-power",
+      "name": "planning-record-2-power",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/power.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-2-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-2-water",
+      "name": "planning-record-2-water",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/water.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-2-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-2-road",
+      "name": "planning-record-2-road",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/road.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-2-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-2-services",
+      "name": "planning-record-2-services",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/services.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-2-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-2-leisure",
+      "name": "planning-record-2-leisure",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/leisure.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-2-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-2-homes",
+      "name": "planning-record-2-homes",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/homes.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-2-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-2-shops",
+      "name": "planning-record-2-shops",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/shops.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-2-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-record-2-works",
+      "name": "planning-record-2-works",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/works.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "record-icon"
+          ]
+        }
+      },
+      "parent": "planning-record-2-badge",
       "disabled": true
     },
     {
@@ -12217,7 +13474,7 @@
       "name": "planning-record-2-title",
       "components": {
         "sindri.ui.text": {
-          "text": "District",
+          "text": "Power",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -12238,29 +13495,35 @@
       "parent": "planning-record-2"
     },
     {
-      "id": "planning-record-2-detail",
-      "name": "planning-record-2-detail",
+      "id": "planning-rail-spacer",
+      "name": "planning-rail-spacer",
       "components": {
-        "sindri.ui.text": {
-          "text": "Pending",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
           ],
-          "layer": 491,
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 480,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "planning-record-detail"
+            "spacer"
           ]
         }
       },
-      "parent": "planning-record-2"
+      "parent": "planning-rail"
     },
     {
       "id": "planning-pages",
@@ -12282,7 +13545,7 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 470,
+          "layer": 480,
           "anchor": "center"
         },
         "weave.style": {
@@ -12313,40 +13576,39 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 480,
+          "layer": 490,
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "\u2039"
+          "label": "Previous page"
         },
         "weave.style": {
           "classes": [
-            "planning-button"
+            "planning-button",
+            "page-button"
           ]
         }
       },
       "parent": "planning-pages"
     },
     {
-      "id": "planning-prev-label",
-      "name": "planning-prev-label",
+      "id": "planning-prev-icon",
+      "name": "planning-prev-icon",
       "components": {
-        "sindri.ui.text": {
-          "text": "\u2039",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
+        "sindri.ui.image": {
+          "texture": "textures/icons/prev.png",
+          "tint": [
             1,
             1,
             1,
             1
           ],
-          "layer": 491,
+          "layer": 501,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "planning-label"
+            "page-icon"
           ]
         }
       },
@@ -12357,7 +13619,7 @@
       "name": "planning-page-label",
       "components": {
         "sindri.ui.text": {
-          "text": "1 / 1",
+          "text": "1/1",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -12366,7 +13628,7 @@
             1,
             1
           ],
-          "layer": 481,
+          "layer": 491,
           "anchor": "center"
         },
         "weave.style": {
@@ -12397,40 +13659,39 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 480,
+          "layer": 490,
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "\u203a"
+          "label": "Next page"
         },
         "weave.style": {
           "classes": [
-            "planning-button"
+            "planning-button",
+            "page-button"
           ]
         }
       },
       "parent": "planning-pages"
     },
     {
-      "id": "planning-next-label",
-      "name": "planning-next-label",
+      "id": "planning-next-icon",
+      "name": "planning-next-icon",
       "components": {
-        "sindri.ui.text": {
-          "text": "\u203a",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
+        "sindri.ui.image": {
+          "texture": "textures/icons/next.png",
+          "tint": [
             1,
             1,
             1,
             1
           ],
-          "layer": 491,
+          "layer": 501,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "planning-label"
+            "page-icon"
           ]
         }
       },
@@ -12456,7 +13717,7 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 460,
+          "layer": 470,
           "anchor": "center"
         },
         "weave.style": {
@@ -12481,7 +13742,7 @@
             1,
             1
           ],
-          "layer": 471,
+          "layer": 481,
           "anchor": "center"
         },
         "weave.style": {
@@ -12512,7 +13773,7 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 470,
+          "layer": 480,
           "anchor": "center"
         },
         "weave.style": {
@@ -12529,7 +13790,7 @@
       "name": "planning-case",
       "components": {
         "sindri.ui.text": {
-          "text": "#001 \u00b7 Pending",
+          "text": "#001 \u00b7 Agenda",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -12538,12 +13799,12 @@
             1,
             1
           ],
-          "layer": 481,
+          "layer": 491,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "planning-detail",
+            "small-caps",
             "planning-case"
           ]
         }
@@ -12551,159 +13812,8 @@
       "parent": "planning-content"
     },
     {
-      "id": "planning-proposal",
-      "name": "planning-proposal",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Residential district",
-          "font": "fonts/AlegreyaSans-Bold.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 481,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-detail",
-            "planning-strong"
-          ]
-        }
-      },
-      "parent": "planning-content"
-    },
-    {
-      "id": "planning-environment",
-      "name": "planning-environment",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Smoke forecast",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 481,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-detail"
-          ]
-        }
-      },
-      "parent": "planning-content"
-    },
-    {
-      "id": "planning-private",
-      "name": "planning-private",
-      "components": {
-        "sindri.ui.text": {
-          "text": "At buildout",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 481,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-detail"
-          ]
-        }
-      },
-      "parent": "planning-content"
-    },
-    {
-      "id": "planning-finance",
-      "name": "planning-finance",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Daily tax and upkeep",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 481,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-detail"
-          ]
-        }
-      },
-      "parent": "planning-content"
-    },
-    {
-      "id": "planning-capacity",
-      "name": "planning-capacity",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Spare power",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 481,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-detail"
-          ]
-        }
-      },
-      "parent": "planning-content"
-    },
-    {
-      "id": "planning-assessment",
-      "name": "planning-assessment",
-      "components": {
-        "sindri.ui.text": {
-          "text": "Planning assessment",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
-            1,
-            1,
-            1,
-            1
-          ],
-          "layer": 481,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "planning-notice"
-          ]
-        }
-      },
-      "parent": "planning-content"
-    },
-    {
-      "id": "planning-actions",
-      "name": "planning-actions",
+      "id": "planning-title-row",
+      "name": "planning-title-row",
       "components": {
         "sindri.ui.shape": {
           "kind": "rect",
@@ -12721,16 +13831,977 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 480,
+          "layer": 490,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "planning-row"
+            "planning-title-row"
           ]
         }
       },
       "parent": "planning-content"
+    },
+    {
+      "id": "planning-proposal",
+      "name": "planning-proposal",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Power shortage",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-proposal"
+          ]
+        }
+      },
+      "parent": "planning-title-row"
+    },
+    {
+      "id": "planning-title-spacer",
+      "name": "planning-title-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 500,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "planning-title-row"
+    },
+    {
+      "id": "planning-open",
+      "name": "planning-open",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 500,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-chip"
+          ]
+        }
+      },
+      "parent": "planning-title-row",
+      "disabled": true
+    },
+    {
+      "id": "planning-open-text",
+      "name": "planning-open-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Open 3 days",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 511,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-chip-text"
+          ]
+        }
+      },
+      "parent": "planning-open"
+    },
+    {
+      "id": "planning-raised",
+      "name": "planning-raised",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 500,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-chip",
+            "warn"
+          ]
+        }
+      },
+      "parent": "planning-title-row",
+      "disabled": true
+    },
+    {
+      "id": "planning-raised-text",
+      "name": "planning-raised-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Put off once",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 511,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-chip-text"
+          ]
+        }
+      },
+      "parent": "planning-raised"
+    },
+    {
+      "id": "planning-private",
+      "name": "planning-private",
+      "components": {
+        "sindri.ui.text": {
+          "text": "6 buildings can't grow",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-evidence"
+          ]
+        }
+      },
+      "parent": "planning-content"
+    },
+    {
+      "id": "planning-meter",
+      "name": "planning-meter",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 490,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-meter"
+          ]
+        }
+      },
+      "parent": "planning-content",
+      "disabled": true
+    },
+    {
+      "id": "planning-meter-fill",
+      "name": "planning-meter-fill",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/white.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "fill": {
+            "amount": 0.5,
+            "from": "left"
+          },
+          "layer": 501,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-meter-fill"
+          ]
+        }
+      },
+      "parent": "planning-meter"
+    },
+    {
+      "id": "planning-options",
+      "name": "planning-options",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 490,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-options"
+          ]
+        }
+      },
+      "parent": "planning-content"
+    },
+    {
+      "id": "planning-option-a",
+      "name": "planning-option-a",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 500,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-card"
+          ]
+        }
+      },
+      "parent": "planning-options"
+    },
+    {
+      "id": "planning-a-top",
+      "name": "planning-a-top",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 510,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-top"
+          ]
+        }
+      },
+      "parent": "planning-option-a"
+    },
+    {
+      "id": "planning-a-badge",
+      "name": "planning-a-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 520,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "option-badge"
+          ]
+        }
+      },
+      "parent": "planning-a-top"
+    },
+    {
+      "id": "planning-a-power",
+      "name": "planning-a-power",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/power.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-wind",
+      "name": "planning-a-wind",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/wind.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-tower",
+      "name": "planning-a-tower",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/tower.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-road",
+      "name": "planning-a-road",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/road.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-school",
+      "name": "planning-a-school",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/school.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-park",
+      "name": "planning-a-park",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/park.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-clinic",
+      "name": "planning-a-clinic",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/clinic.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-fire",
+      "name": "planning-a-fire",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/fire.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-police",
+      "name": "planning-a-police",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/police.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-playground",
+      "name": "planning-a-playground",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/playground.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-plaza",
+      "name": "planning-a-plaza",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/plaza.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-homes",
+      "name": "planning-a-homes",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/homes.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-shops",
+      "name": "planning-a-shops",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/shops.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-works",
+      "name": "planning-a-works",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/works.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-a-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-a-words",
+      "name": "planning-a-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 520,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-words"
+          ]
+        }
+      },
+      "parent": "planning-a-top"
+    },
+    {
+      "id": "planning-a-label",
+      "name": "planning-a-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Option A",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "small-caps",
+            "option-label"
+          ]
+        }
+      },
+      "parent": "planning-a-words"
+    },
+    {
+      "id": "planning-a-name",
+      "name": "planning-a-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Coal plant",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-name"
+          ]
+        }
+      },
+      "parent": "planning-a-words"
+    },
+    {
+      "id": "planning-a-cost",
+      "name": "planning-a-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$100",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 511,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-cost"
+          ]
+        }
+      },
+      "parent": "planning-option-a"
+    },
+    {
+      "id": "planning-a-effect",
+      "name": "planning-a-effect",
+      "components": {
+        "sindri.ui.text": {
+          "text": "+144 power",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 511,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-effect"
+          ]
+        }
+      },
+      "parent": "planning-option-a"
+    },
+    {
+      "id": "planning-a-impact",
+      "name": "planning-a-impact",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 510,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-chip",
+            "option-impact"
+          ]
+        }
+      },
+      "parent": "planning-option-a"
+    },
+    {
+      "id": "planning-a-impact-text",
+      "name": "planning-a-impact-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Clean",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 521,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-chip-text"
+          ]
+        }
+      },
+      "parent": "planning-a-impact"
+    },
+    {
+      "id": "planning-a-upkeep",
+      "name": "planning-a-upkeep",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Upkeep $3.00 a day",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 511,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-upkeep"
+          ]
+        }
+      },
+      "parent": "planning-option-a"
+    },
+    {
+      "id": "planning-a-spacer",
+      "name": "planning-a-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 510,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "planning-option-a"
     },
     {
       "id": "planning-approve",
@@ -12752,27 +14823,28 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 490,
+          "layer": 510,
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Approve"
+          "label": "Build A"
         },
         "weave.style": {
           "classes": [
             "planning-button",
+            "option-button",
             "planning-primary"
           ]
         }
       },
-      "parent": "planning-actions"
+      "parent": "planning-option-a"
     },
     {
       "id": "planning-approve-label",
       "name": "planning-approve-label",
       "components": {
         "sindri.ui.text": {
-          "text": "Approve",
+          "text": "Build A",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -12781,7 +14853,7 @@
             1,
             1
           ],
-          "layer": 501,
+          "layer": 521,
           "anchor": "center"
         },
         "weave.style": {
@@ -12791,6 +14863,681 @@
         }
       },
       "parent": "planning-approve"
+    },
+    {
+      "id": "planning-option-b",
+      "name": "planning-option-b",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 500,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-card"
+          ]
+        }
+      },
+      "parent": "planning-options"
+    },
+    {
+      "id": "planning-b-top",
+      "name": "planning-b-top",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 510,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-top"
+          ]
+        }
+      },
+      "parent": "planning-option-b"
+    },
+    {
+      "id": "planning-b-badge",
+      "name": "planning-b-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 520,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "option-badge"
+          ]
+        }
+      },
+      "parent": "planning-b-top"
+    },
+    {
+      "id": "planning-b-power",
+      "name": "planning-b-power",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/power.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-wind",
+      "name": "planning-b-wind",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/wind.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-tower",
+      "name": "planning-b-tower",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/tower.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-road",
+      "name": "planning-b-road",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/road.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-school",
+      "name": "planning-b-school",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/school.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-park",
+      "name": "planning-b-park",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/park.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-clinic",
+      "name": "planning-b-clinic",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/clinic.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-fire",
+      "name": "planning-b-fire",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/fire.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-police",
+      "name": "planning-b-police",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/police.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-playground",
+      "name": "planning-b-playground",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/playground.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-plaza",
+      "name": "planning-b-plaza",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/plaza.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-homes",
+      "name": "planning-b-homes",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/homes.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-shops",
+      "name": "planning-b-shops",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/shops.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-works",
+      "name": "planning-b-works",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/works.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-icon"
+          ]
+        }
+      },
+      "parent": "planning-b-badge",
+      "disabled": true
+    },
+    {
+      "id": "planning-b-words",
+      "name": "planning-b-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 520,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-words"
+          ]
+        }
+      },
+      "parent": "planning-b-top"
+    },
+    {
+      "id": "planning-b-label",
+      "name": "planning-b-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Option B",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "small-caps",
+            "option-label"
+          ]
+        }
+      },
+      "parent": "planning-b-words"
+    },
+    {
+      "id": "planning-b-name",
+      "name": "planning-b-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Coal plant",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 531,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-name"
+          ]
+        }
+      },
+      "parent": "planning-b-words"
+    },
+    {
+      "id": "planning-b-cost",
+      "name": "planning-b-cost",
+      "components": {
+        "sindri.ui.text": {
+          "text": "$100",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 511,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-cost"
+          ]
+        }
+      },
+      "parent": "planning-option-b"
+    },
+    {
+      "id": "planning-b-effect",
+      "name": "planning-b-effect",
+      "components": {
+        "sindri.ui.text": {
+          "text": "+144 power",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 511,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-effect"
+          ]
+        }
+      },
+      "parent": "planning-option-b"
+    },
+    {
+      "id": "planning-b-impact",
+      "name": "planning-b-impact",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 510,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-chip",
+            "option-impact"
+          ]
+        }
+      },
+      "parent": "planning-option-b"
+    },
+    {
+      "id": "planning-b-impact-text",
+      "name": "planning-b-impact-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Clean",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 521,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "item-chip-text"
+          ]
+        }
+      },
+      "parent": "planning-b-impact"
+    },
+    {
+      "id": "planning-b-upkeep",
+      "name": "planning-b-upkeep",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Upkeep $3.00 a day",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 511,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "option-upkeep"
+          ]
+        }
+      },
+      "parent": "planning-option-b"
+    },
+    {
+      "id": "planning-b-spacer",
+      "name": "planning-b-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 510,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "planning-option-b"
     },
     {
       "id": "planning-counter",
@@ -12812,26 +15559,27 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 490,
+          "layer": 510,
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Reduce"
+          "label": "Build B"
         },
         "weave.style": {
           "classes": [
-            "planning-button"
+            "planning-button",
+            "option-button"
           ]
         }
       },
-      "parent": "planning-actions"
+      "parent": "planning-option-b"
     },
     {
       "id": "planning-counter-label",
       "name": "planning-counter-label",
       "components": {
         "sindri.ui.text": {
-          "text": "Reduce",
+          "text": "Build B",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -12840,7 +15588,7 @@
             1,
             1
           ],
-          "layer": 501,
+          "layer": 521,
           "anchor": "center"
         },
         "weave.style": {
@@ -12850,6 +15598,37 @@
         }
       },
       "parent": "planning-counter"
+    },
+    {
+      "id": "planning-foot",
+      "name": "planning-foot",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 490,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-foot"
+          ]
+        }
+      },
+      "parent": "planning-content"
     },
     {
       "id": "planning-decline",
@@ -12871,26 +15650,52 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 490,
+          "layer": 500,
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Decline"
+          "label": "Not now"
         },
         "weave.style": {
           "classes": [
-            "planning-button"
+            "planning-button",
+            "planning-decline"
           ]
         }
       },
-      "parent": "planning-actions"
+      "parent": "planning-foot"
     },
     {
       "id": "planning-decline-label",
       "name": "planning-decline-label",
       "components": {
         "sindri.ui.text": {
-          "text": "Decline",
+          "text": "Not now",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 511,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-label"
+          ]
+        }
+      },
+      "parent": "planning-decline"
+    },
+    {
+      "id": "planning-assessment",
+      "name": "planning-assessment",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Waiting holds back taxes.",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -12904,11 +15709,11 @@
         },
         "weave.style": {
           "classes": [
-            "planning-label"
+            "planning-assessment"
           ]
         }
       },
-      "parent": "planning-decline"
+      "parent": "planning-foot"
     },
     {
       "id": "planning-focus",
@@ -12930,7 +15735,7 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 490,
+          "layer": 500,
           "anchor": "center"
         },
         "sindri.ui.button": {
@@ -12938,32 +15743,31 @@
         },
         "weave.style": {
           "classes": [
-            "planning-button"
+            "planning-button",
+            "planning-focus"
           ]
         }
       },
-      "parent": "planning-actions"
+      "parent": "planning-foot"
     },
     {
-      "id": "planning-focus-label",
-      "name": "planning-focus-label",
+      "id": "planning-focus-icon",
+      "name": "planning-focus-icon",
       "components": {
-        "sindri.ui.text": {
-          "text": "Locate",
-          "font": "fonts/Inter.ttf",
-          "font_size": 0.04,
-          "color": [
+        "sindri.ui.image": {
+          "texture": "textures/icons/pin.png",
+          "tint": [
             1,
             1,
             1,
             1
           ],
-          "layer": 501,
+          "layer": 511,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "planning-label"
+            "planning-focus-icon"
           ]
         }
       },
@@ -12989,17 +15793,129 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 450,
+          "layer": 460,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "planning-row",
-            "planning-settings"
+            "planning-rules"
           ]
         }
       },
-      "parent": "planning-panel"
+      "parent": "planning-body",
+      "disabled": true
+    },
+    {
+      "id": "planning-priority-row",
+      "name": "planning-priority-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 470,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-row"
+          ]
+        }
+      },
+      "parent": "planning-rules"
+    },
+    {
+      "id": "planning-priority-words",
+      "name": "planning-priority-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 480,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "planning-priority-row"
+    },
+    {
+      "id": "planning-priority-name",
+      "name": "planning-priority-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Priority",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "planning-priority-words"
+    },
+    {
+      "id": "planning-priority-detail",
+      "name": "planning-priority-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "What the planners put first",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-detail"
+          ]
+        }
+      },
+      "parent": "planning-priority-words"
     },
     {
       "id": "planning-priority",
@@ -13021,26 +15937,26 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 460,
+          "layer": 480,
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Priority \u00b7 Balanced"
+          "label": "Priority"
         },
         "weave.style": {
           "classes": [
-            "planning-button"
+            "settings-value"
           ]
         }
       },
-      "parent": "planning-rules"
+      "parent": "planning-priority-row"
     },
     {
       "id": "planning-priority-text",
       "name": "planning-priority-text",
       "components": {
         "sindri.ui.text": {
-          "text": "Priority \u00b7 Balanced",
+          "text": "Balanced",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -13049,16 +15965,128 @@
             1,
             1
           ],
-          "layer": 471,
+          "layer": 491,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "planning-label"
+            "settings-value-label"
           ]
         }
       },
       "parent": "planning-priority"
+    },
+    {
+      "id": "planning-policy-row",
+      "name": "planning-policy-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 470,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-row"
+          ]
+        }
+      },
+      "parent": "planning-rules"
+    },
+    {
+      "id": "planning-policy-words",
+      "name": "planning-policy-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 480,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "planning-policy-row"
+    },
+    {
+      "id": "planning-policy-name",
+      "name": "planning-policy-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Districts",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "planning-policy-words"
+    },
+    {
+      "id": "planning-policy-detail",
+      "name": "planning-policy-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Approve developers' districts without asking",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-detail"
+          ]
+        }
+      },
+      "parent": "planning-policy-words"
     },
     {
       "id": "planning-policy",
@@ -13080,26 +16108,26 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 460,
+          "layer": 480,
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Districts \u00b7 Review"
+          "label": "Districts"
         },
         "weave.style": {
           "classes": [
-            "planning-button"
+            "settings-value"
           ]
         }
       },
-      "parent": "planning-rules"
+      "parent": "planning-policy-row"
     },
     {
       "id": "planning-policy-text",
       "name": "planning-policy-text",
       "components": {
         "sindri.ui.text": {
-          "text": "Districts \u00b7 Review",
+          "text": "Review",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -13108,16 +16136,128 @@
             1,
             1
           ],
-          "layer": 471,
+          "layer": 491,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "planning-label"
+            "settings-value-label"
           ]
         }
       },
       "parent": "planning-policy"
+    },
+    {
+      "id": "planning-works-row",
+      "name": "planning-works-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 470,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-row"
+          ]
+        }
+      },
+      "parent": "planning-rules"
+    },
+    {
+      "id": "planning-works-words",
+      "name": "planning-works-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 480,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "planning-works-row"
+    },
+    {
+      "id": "planning-works-name",
+      "name": "planning-works-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Projects",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "planning-works-words"
+    },
+    {
+      "id": "planning-works-detail",
+      "name": "planning-works-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Build cheap projects without a vote",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-detail"
+          ]
+        }
+      },
+      "parent": "planning-works-words"
     },
     {
       "id": "planning-works",
@@ -13139,26 +16279,51 @@
           ],
           "stroke_width": 0.0,
           "corner_radius": 0.0,
-          "layer": 460,
+          "layer": 480,
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Projects \u00b7 Review"
+          "label": "Projects"
         },
         "weave.style": {
           "classes": [
-            "planning-button"
+            "settings-value"
           ]
         }
       },
-      "parent": "planning-rules"
+      "parent": "planning-works-row"
     },
     {
       "id": "planning-works-text",
       "name": "planning-works-text",
       "components": {
         "sindri.ui.text": {
-          "text": "Projects \u00b7 Review",
+          "text": "Review",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 491,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value-label"
+          ]
+        }
+      },
+      "parent": "planning-works"
+    },
+    {
+      "id": "planning-rules-note",
+      "name": "planning-rules-note",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Rules apply at every meeting. Press the sliders again to return to the agenda.",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -13172,11 +16337,12 @@
         },
         "weave.style": {
           "classes": [
-            "planning-label"
+            "settings-detail",
+            "planning-rules-note"
           ]
         }
       },
-      "parent": "planning-works"
+      "parent": "planning-rules"
     }
   ]
 }

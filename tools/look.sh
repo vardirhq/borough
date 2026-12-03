@@ -22,7 +22,8 @@ for size in 1280x720 390x844 844x390; do
   run title "$size" --scene menu.scene --steps "wait:0.3 shot:title" &
   run hud "$size" --scene classic.scene --steps "wait:0.3 click:browse-build click:menu-utilities wait:0.3 \
 shot:tray click:menu-utilities click:tool-look click:civic wait:0.3 shot:report" &
-  run meeting "$size" --scene classic.scene --steps "wait:0.2 key:P click:menu-plan click:planning-mode \
+  run meeting "$size" --scene classic.scene --steps "wait:0.2 click:settings-open click:planning-mode \
+click:settings-close click:menu-plan \
 wait:0.5 click:planning-meet wait:0.1 shot:meeting" &
 done
 wait
