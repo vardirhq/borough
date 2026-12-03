@@ -134,6 +134,10 @@ three tiles apart, so the council has a real choice:
   roadside land they open.
 - Services compare roadside sites by the home tiles they would newly reach.
 
+No plant, tower or service is sited where a street would run next: the tile
+past a dead end, or across a junction in line with the road. Those stay free
+so streets can keep growing.
+
 A second option that would give the same result elsewhere is dropped, and two
 items at one meeting never offer the same land, or land a pending district
 holds. An agenda item shows the issue, its evidence (how many buildings and

@@ -425,7 +425,6 @@ script Hud {
             else if Game.meeting_day == today {
                 subtitle = Game.day.fixed(0) + " " + month_name(Game.month) + " · " + hour + " · " + ordinal(Game.meeting_count) + " sitting";
             } else { subtitle = "Next sitting at " + hour + " · " + plural_of(Game.meeting_count, "sitting") + " so far"; }
-            if Game.meeting_sitting > 0.0 { subtitle += " · time paused"; }
         }
         if rules {
             title = "Standing rules";
