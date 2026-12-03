@@ -11,7 +11,7 @@ wait:3
 shot:compact-hud
 # The chip steps up to fast-forward, then pauses.
 click:speed
-expect:speed=720
+expect:speed=3600
 click:speed
 expect:speed=0
 click:browse-build
