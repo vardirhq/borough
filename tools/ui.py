@@ -113,7 +113,8 @@ def hud():
     top = t.add("topbar", ["topbar", "card"], box(), root, 1)
     for key, icon, value in (("money", "coin", "$600"), ("pop", "people", "0")):
         chip = t.add(f"stat-{key}", ["stat", key], box(), top, 2)
-        t.add(f"stat-{key}-icon", ["stat-icon"], image(icon), chip, 3)
+        badge = t.add(f"stat-{key}-badge", ["medal", key], box(), chip, 3)
+        t.add(f"stat-{key}-icon", ["stat-icon"], image(icon), badge, 4)
         t.add(f"stat-{key}-value", ["stat-value"], text(value), chip, 3)
     clock = t.add("stat-clock", ["stat", "clock"], box(), top, 2)
     t.add("stat-clock-value", ["stat-value"], text("07:12"), clock, 3)
@@ -126,8 +127,9 @@ def hud():
 
     # --- Toast: what just happened, or why it could not ---------------------------
     toast = t.add("toast", ["toast", "card"], box(), root, 1, lift=300)
-    t.add("toast-icon", ["toast-icon"], image("alert"), toast, 2)
-    t.add("toast-good", ["toast-icon", "good"], image("check"), toast, 2)
+    badge = t.add("toast-badge", ["medal", "toast-badge"], box(), toast, 2)
+    t.add("toast-icon", ["toast-icon"], image("alert"), badge, 3)
+    t.add("toast-good", ["toast-icon", "good"], image("check"), badge, 3)
     t.add("toast-text", ["toast-text"], text("Drag to plan a road, then tap Build."), toast, 2)
     map_status = t.add("map-status", ["map-status", "card"], box(), root, 1, disabled=True, lift=125)
     t.add("map-status-text", ["map-status-text"], text("Map · Green covered · Red missing"), map_status, 2)
@@ -136,7 +138,7 @@ def hud():
     card = t.add("inspector", ["inspector", "place-inspector", "card"], box(), root, 1, disabled=True, lift=200)
     head = t.add("insp-head", ["insp-head"], box(), card, 2)
     t.add("insp-dot", ["insp-dot"], box(), head, 3)
-    t.add("insp-title", ["insp-title"], text("Homes · Cottage"), head, 3)
+    t.add("insp-title", ["insp-title"], text("Homes · Cottage", BRAND_FONT), head, 3)
     t.add("insp-spacer", ["spacer"], box(), head, 3)
     t.add("insp-close", ["insp-close"], with_button(image("close"), "Close"), head, 3)
     t.add("insp-detail", ["insp-detail"], text("4 residents"), card, 2)
@@ -164,7 +166,7 @@ def hud():
 
     card = t.add("resident-card", ["inspector", "resident-card", "card"], box(), root, 1, disabled=True, lift=200)
     head = t.add("resident-head", ["insp-head"], box(), card, 2)
-    t.add("resident-name", ["insp-title"], text("Ingrid Andersen"), head, 3)
+    t.add("resident-name", ["insp-title"], text("Ingrid Andersen", BRAND_FONT), head, 3)
     t.add("resident-spacer", ["spacer"], box(), head, 3)
     t.add("resident-close", ["insp-close"], with_button(image("close"), "Close resident"), head, 3)
     t.add("resident-job", ["insp-detail"], text("Shop worker"), card, 2)
@@ -176,7 +178,7 @@ def hud():
 
     card = t.add("registry-card", ["inspector", "registry-card", "card"], box(), root, 1, disabled=True, lift=200)
     head = t.add("registry-head", ["insp-head"], box(), card, 2)
-    t.add("registry-name", ["insp-title"], text("Resident"), head, 3)
+    t.add("registry-name", ["insp-title"], text("Resident", BRAND_FONT), head, 3)
     t.add("registry-spacer", ["spacer"], box(), head, 3)
     t.add("registry-close", ["insp-close"], with_button(image("close"), "Close household"), head, 3)
     t.add("registry-education", ["insp-detail"], text("Education"), card, 2)
@@ -200,7 +202,7 @@ def hud():
     # --- Borough report: level, happiness and why -------------------------------
     report = t.add("report", ["report", "card"], box(), root, 1, disabled=True, lift=200)
     head = t.add("report-head", ["report-head"], box(), report, 2)
-    t.add("report-title", ["report-title"], text("Borough report"), head, 3)
+    t.add("report-title", ["report-title"], text("Borough report", BRAND_FONT), head, 3)
     t.add("report-spacer", ["spacer"], box(), head, 3)
     walkers = t.add("pedestrians-toggle", ["report-toggle"],
                     with_button(box(), "Toggle pedestrians"), head, 3)
@@ -308,7 +310,7 @@ def hud():
     regions = t.add("regions", ["scrim"], box(), root, 5, disabled=True, lift=400)
     picker = t.add("regions-card", ["region-card", "card"], box(), regions, 6)
     header = t.add("regions-header", ["insp-head"], box(), picker, 7)
-    t.add("regions-title", ["insp-title"], text("Regions"), header, 8)
+    t.add("regions-title", ["insp-title"], text("Regions", BRAND_FONT), header, 8)
     t.add("regions-spacer", ["spacer"], box(), header, 8)
     t.add("regions-close", ["insp-close"], with_button(image("close"), "Close regions"), header, 8)
     for key, label, detail in (
@@ -324,8 +326,10 @@ def hud():
     home = t.add("regions-home", ["region-overview"], with_button(box(), "Return to title"), picker, 7)
     t.add("regions-home-label", ["region-name"], text("Title menu"), home, 8)
     planning = t.add("planning-panel", ["planning-card", "card"], box(), root, 1, disabled=True, lift=330)
-    head = t.add("planning-head", ["insp-head"], box(), planning, 2)
-    t.add("planning-title", ["insp-title"], text("Planning office"), head, 3)
+    head = t.add("planning-head", ["insp-head", "panel-head"], box(), planning, 2)
+    seal = t.add("planning-seal", ["medal", "seal"], box(), head, 3)
+    t.add("planning-seal-icon", ["seal-icon"], image("hall"), seal, 4)
+    t.add("planning-title", ["insp-title"], text("Planning office", BRAND_FONT), head, 3)
     t.add("planning-spacer", ["spacer"], box(), head, 3)
     t.add("planning-close", ["insp-close"], with_button(image("close"), "Close planning office"), head, 3)
 
@@ -374,7 +378,8 @@ def hud():
             classes.append("planning-strong")
         if key == "case":
             classes.append("planning-case")
-        t.add(f"planning-{key}", classes, text(placeholder), proposal, 5)
+        t.add(f"planning-{key}", classes, text(placeholder, BRAND_FONT if key == "proposal" else UI_FONT),
+              proposal, 5)
     actions = t.add("planning-actions", ["planning-row"], box(), proposal, 5)
     for key, label in (("approve", "Approve"), ("counter", "Reduce"),
                        ("decline", "Decline"), ("focus", "Locate")):
@@ -401,16 +406,32 @@ def launcher():
     root = t.add("launcher", ["hud"], {"sindri.script": {
         "source": "scripts/launcher.decay", "script": "Launcher"}})
     shade = t.add("launcher-shade", ["scrim", "launcher-shade"], box(), root, 5)
+    brand = t.add("launcher-brand", ["launcher-brand"], box(), shade, 6)
+    plaque = t.add("launcher-plaque", ["launcher-plaque"], box(), brand, 7)
+    seal = t.add("launcher-seal", ["medal", "seal", "launcher-seal"], box(), plaque, 8)
+    t.add("launcher-seal-icon", ["seal-icon"], image("hall"), seal, 9)
+    t.add("launcher-title", ["launcher-title"], text("Borough", BRAND_FONT), plaque, 8)
+    t.add("launcher-tagline", ["launcher-tagline"], text("Govern a calm little town"), brand, 7)
     card = t.add("launcher-card", ["region-card", "launcher-card", "card"], box(), shade, 6)
-    t.add("launcher-title", ["launcher-title"], text("Borough", BRAND_FONT), card, 7)
     primary = t.add("launcher-continue", ["launcher-continue"], with_button(box(), "Continue"), card, 7)
-    t.add("launcher-continue-label", ["launcher-continue-label"], text("Start in River Valley"), primary, 8)
-    for key, label, detail in (
-            ("valley", "River Valley", "48×48 · A meandering river and wooded ridges"),
-            ("coast", "Coastal Inlets", "48×48 · Bays, headlands and an offshore island"),
-            ("lakes", "Lake Country", "48×48 · Inland lakes and forest clearings"),
-            ("original", "Original Borough", "24×24 · The original town map")):
-        item = t.add(f"launcher-{key}", ["region-option"], with_button(box(), label), card, 7)
-        t.add(f"launcher-{key}-title", ["region-name"], text(label), item, 8)
-        t.add(f"launcher-{key}-detail", ["region-detail"], text(detail), item, 8)
+    play = t.add("launcher-continue-badge", ["medal", "launcher-play"], box(), primary, 8)
+    t.add("launcher-continue-icon", ["launcher-play-icon"], image("play"), play, 9)
+    words = t.add("launcher-continue-words", ["launcher-continue-words"], box(), primary, 8)
+    t.add("launcher-continue-label", ["launcher-continue-label"], text("Start in River Valley"), words, 9)
+    t.add("launcher-continue-detail", ["launcher-continue-detail"], text("A new town"), words, 9)
+    rule = t.add("launcher-rule", ["launcher-rule"], box(), card, 7)
+    t.add("launcher-rule-left", ["launcher-rule-line"], box(), rule, 8)
+    t.add("launcher-rule-text", ["launcher-rule-text"], text("Start a new town"), rule, 8)
+    t.add("launcher-rule-right", ["launcher-rule-line"], box(), rule, 8)
+    grid = t.add("launcher-regions", ["launcher-regions"], box(), card, 7)
+    for key, label, detail, icon in (
+            ("valley", "River Valley", "48×48 · River and ridges", "water"),
+            ("coast", "Coastal Inlets", "48×48 · Bays and an island", "wind"),
+            ("lakes", "Lake Country", "48×48 · Lakes and forest", "tree"),
+            ("original", "Original Borough", "24×24 · The first town", "homes")):
+        item = t.add(f"launcher-{key}", ["region-option", "launcher-region", key], with_button(box(), label), grid, 8)
+        badge = t.add(f"launcher-{key}-badge", ["medal", "region-badge", key], box(), item, 9)
+        t.add(f"launcher-{key}-icon", ["region-badge-icon"], image(icon), badge, 10)
+        t.add(f"launcher-{key}-title", ["region-name"], text(label), item, 9)
+        t.add(f"launcher-{key}-detail", ["region-detail"], text(detail), item, 9)
     return t.entities

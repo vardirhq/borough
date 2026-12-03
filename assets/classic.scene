@@ -497,6 +497,38 @@
       "parent": "topbar"
     },
     {
+      "id": "stat-money-badge",
+      "name": "stat-money-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "money"
+          ]
+        }
+      },
+      "parent": "stat-money"
+    },
+    {
       "id": "stat-money-icon",
       "name": "stat-money-icon",
       "components": {
@@ -508,7 +540,7 @@
             1,
             1
           ],
-          "layer": 131,
+          "layer": 141,
           "anchor": "center"
         },
         "weave.style": {
@@ -517,7 +549,7 @@
           ]
         }
       },
-      "parent": "stat-money"
+      "parent": "stat-money-badge"
     },
     {
       "id": "stat-money-value",
@@ -577,6 +609,38 @@
       "parent": "topbar"
     },
     {
+      "id": "stat-pop-badge",
+      "name": "stat-pop-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 130,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "pop"
+          ]
+        }
+      },
+      "parent": "stat-pop"
+    },
+    {
       "id": "stat-pop-icon",
       "name": "stat-pop-icon",
       "components": {
@@ -588,7 +652,7 @@
             1,
             1
           ],
-          "layer": 131,
+          "layer": 141,
           "anchor": "center"
         },
         "weave.style": {
@@ -597,7 +661,7 @@
           ]
         }
       },
-      "parent": "stat-pop"
+      "parent": "stat-pop-badge"
     },
     {
       "id": "stat-pop-value",
@@ -881,6 +945,38 @@
       "parent": "hud"
     },
     {
+      "id": "toast-badge",
+      "name": "toast-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 420,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "toast-badge"
+          ]
+        }
+      },
+      "parent": "toast"
+    },
+    {
       "id": "toast-icon",
       "name": "toast-icon",
       "components": {
@@ -892,7 +988,7 @@
             1,
             1
           ],
-          "layer": 421,
+          "layer": 431,
           "anchor": "center"
         },
         "weave.style": {
@@ -901,7 +997,7 @@
           ]
         }
       },
-      "parent": "toast"
+      "parent": "toast-badge"
     },
     {
       "id": "toast-good",
@@ -915,7 +1011,7 @@
             1,
             1
           ],
-          "layer": 421,
+          "layer": 431,
           "anchor": "center"
         },
         "weave.style": {
@@ -925,7 +1021,7 @@
           ]
         }
       },
-      "parent": "toast"
+      "parent": "toast-badge"
     },
     {
       "id": "toast-text",
@@ -1112,7 +1208,7 @@
       "components": {
         "sindri.ui.text": {
           "text": "Homes \u00b7 Cottage",
-          "font": "fonts/Inter.ttf",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
           "font_size": 0.04,
           "color": [
             1,
@@ -2096,7 +2192,7 @@
       "components": {
         "sindri.ui.text": {
           "text": "Ingrid Andersen",
-          "font": "fonts/Inter.ttf",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
           "font_size": 0.04,
           "color": [
             1,
@@ -2442,7 +2538,7 @@
       "components": {
         "sindri.ui.text": {
           "text": "Resident",
-          "font": "fonts/Inter.ttf",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
           "font_size": 0.04,
           "color": [
             1,
@@ -2974,7 +3070,7 @@
       "components": {
         "sindri.ui.text": {
           "text": "Borough report",
-          "font": "fonts/Inter.ttf",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
           "font_size": 0.04,
           "color": [
             1,
@@ -9165,7 +9261,7 @@
       "components": {
         "sindri.ui.text": {
           "text": "Regions",
-          "font": "fonts/Inter.ttf",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
           "font_size": 0.04,
           "color": [
             1,
@@ -9753,11 +9849,67 @@
         },
         "weave.style": {
           "classes": [
-            "insp-head"
+            "insp-head",
+            "panel-head"
           ]
         }
       },
       "parent": "planning-panel"
+    },
+    {
+      "id": "planning-seal",
+      "name": "planning-seal",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 460,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "seal"
+          ]
+        }
+      },
+      "parent": "planning-head"
+    },
+    {
+      "id": "planning-seal-icon",
+      "name": "planning-seal-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/hall.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 471,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "seal-icon"
+          ]
+        }
+      },
+      "parent": "planning-seal"
     },
     {
       "id": "planning-title",
@@ -9765,7 +9917,7 @@
       "components": {
         "sindri.ui.text": {
           "text": "Planning office",
-          "font": "fonts/Inter.ttf",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
           "font_size": 0.04,
           "color": [
             1,
@@ -10810,7 +10962,7 @@
       "components": {
         "sindri.ui.text": {
           "text": "Residential district",
-          "font": "fonts/Inter.ttf",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
           "font_size": 0.04,
           "color": [
             1,

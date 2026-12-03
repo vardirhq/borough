@@ -95,7 +95,12 @@ shows or hides whole elements (`World.set_active`).
   how much draws.
 - Give a class a rule when you add it; `tests/test_interface.py` checks.
 - Look at every change at three sizes: `--size 1280x720`, `390x844` (phone
-  upright) and `844x390` (phone on its side).
+  upright) and `844x390` (phone on its side). `tools/look.sh` photographs the
+  main screens at all three.
+- A redesign goes design page → `tools/ui.py` and `borough.weave` → look →
+  check, keeping every id; `docs/interface-design.md` is the process and the
+  current look's tokens. Fonts are set on the text component
+  (`BRAND_FONT`), not with Weave's `font-family`.
 - Shared `state` holds numbers, flags and enums only, so words go straight
   into their element and the board carries what the HUD styles by.
 

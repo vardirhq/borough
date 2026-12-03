@@ -17,18 +17,29 @@ script Launcher {
             preferred = REGION_ORIGINAL;
         }
         let label = World.find("launcher-continue-label");
+        let detail = World.find("launcher-continue-detail");
         let prefix = region_save_prefix(preferred);
-        var action = "Start in ";
-        if Save.has(prefix + "land") { action = "Continue "; }
-        if label != null { Ui.set_text(label, action + region_name(preferred)); }
-        let names = ["launcher-original-title", "launcher-valley-title", "launcher-coast-title", "launcher-lakes-title"];
-        for region in 0..names.length {
-            let entry = World.find(names[region]);
+        var action = "Start in " + region_name(preferred);
+        var status = "A new town";
+        if Save.has(prefix + "land") {
+            action = "Continue";
+            status = "Your saved town";
+        }
+        if label != null { Ui.set_text(label, action); }
+        if detail != null {
+            if Save.has(prefix + "land") { Ui.set_text(detail, region_name(preferred) + " · " + status); }
+            else { Ui.set_text(detail, status + " · the last region you chose"); }
+        }
+        let details = ["launcher-original-detail", "launcher-valley-detail", "launcher-coast-detail", "launcher-lakes-detail"];
+        for region in 0..details.length {
+            let entry = World.find(details[region]);
             if entry == null { continue; }
-            let prefix = region_save_prefix(region);
-            var status = " · New town";
-            if Save.has(prefix + "land") { status = " · Saved town"; }
-            Ui.set_text(entry, region_name(region) + status);
+            var size = "48×48";
+            if region == REGION_ORIGINAL { size = "24×24"; }
+            var saved = "New town";
+            if Save.has(region_save_prefix(region) + "land") { saved = "Saved town"; }
+            Ui.set_text(entry, size + " · " + saved);
+            if region == preferred { Ui.set_class(choices[region], "selected", true); }
         }
     }
 

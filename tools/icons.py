@@ -314,6 +314,15 @@ def undo(d):
     poly(d, [(1.5, 13.5), (9, 13.5), (5.2, 7.5)])
 
 
+def hall(d):
+    """The council's seal: a hall with a pediment, columns and steps."""
+    poly(d, [(3, 9.5), (12, 3.5), (21, 9.5)])
+    box(d, 4, 10.5, 20, 12, 0.3)
+    for x in (5.5, 9.5, 13.5, 17.5):
+        box(d, x - 0.1, 12.5, x + 1.6, 18, 0.3)
+    box(d, 3, 18.5, 21, 20.5, 0.4)
+
+
 def water(d):
     poly(d, [(12, 2), (18.5, 12.5), (5.5, 12.5)])
     circle(d, 12, 14.5, 6.5)
@@ -327,7 +336,7 @@ ICONS = {
     "zones": zones, "utilities": utilities, "services": services, "leisure": leisure,
     "wind": wind, "tower": tower, "clinic": clinic, "school": school, "police": police,
     "fire": fire, "playground": playground, "plaza": plaza, "tree": tree, "lock": lock,
-    "pause": pause, "star": star, "flag": flag, "water": water, "undo": undo,
+    "pause": pause, "star": star, "flag": flag, "water": water, "undo": undo, "hall": hall,
 }
 
 
