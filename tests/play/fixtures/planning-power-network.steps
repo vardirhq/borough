@@ -1,18 +1,21 @@
 # Existing generation on an unconnected street cannot serve this application.
-# Utility planners propose a wind turbine on the district's own network.
+# At the council meeting the utility planners offer a coal plant or a wind
+# turbine on the district's own network; the mayor picks the turbine.
 wait:0.7
 key:P
 expect:plants=1
 expect:planning_status=1
 expect:planning_spare=0
-expect:planning_blocked_by=2
 click:classic.scene/menu-plan
+click:classic.scene/planning-meet
 click:classic.scene/planning-record-0
 expect:planning_public=1
-expect:planning_kind=9
-expect:planning_cost=120
+expect:planning_kind=6
+expect:planning_options=2
 expect:planning_ready=1
-click:classic.scene/planning-approve
+expect:planning_can_trim=1
+shot:power-options
+click:classic.scene/planning-counter
 expect:plants=2
 click:classic.scene/planning-record-0
 expect:planning_public=0

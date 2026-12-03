@@ -357,9 +357,9 @@ script Hud {
         let pending = Game.planning_status == 1.0;
         show("planning-content", selected);
         show("planning-empty", !selected);
-        show("planning-environment", pending && (Game.planning_kind == 4.0 || (Game.planning_public > 0.0 && Game.planning_kind == 6.0)));
+        show("planning-environment", pending && Game.planning_kind == 4.0 && Game.planning_public == 0.0);
         mark("planning-environment", "danger", Game.planning_smoke_residents > 0.0 || Game.planning_smoke_home_lots > 0.0);
-        text("planning-inbox-label", "Inbox " + Game.planning_inbox_count.fixed(0));
+        text("planning-inbox-label", "Agenda " + Game.planning_inbox_count.fixed(0));
         text("planning-districts-label", "Districts " + Game.planning_district_count.fixed(0));
         text("planning-decisions-label", "Decisions " + Game.planning_decision_count.fixed(0));
         mark("planning-inbox", "selected", Game.planning_tab == 0.0);
@@ -378,7 +378,12 @@ script Hud {
         var empty = "Switch to Governing to receive development proposals.";
         if Game.planning_mode > 0.0 {
             mode = "Governing";
-            empty = "Developers and planners are looking for sites. New proposals appear here.";
+            var when = "tomorrow";
+            if Game.second_of_day < 32400.0 { when = "today"; }
+            empty = "Nothing to decide. The council meets " + when + " at 09:00";
+            if Game.prepared_count == 1.0 { empty += " · 1 project prepared"; }
+            if Game.prepared_count > 1.0 { empty += " · " + Game.prepared_count.fixed(0) + " projects prepared"; }
+            empty += ".";
         }
         if Game.planning_tab == 1.0 { empty = "Approved districts appear here as builders develop them."; }
         if Game.planning_tab == 2.0 { empty = "Approved and declined applications appear here."; }
@@ -390,6 +395,12 @@ script Hud {
         if Game.planning_works_auto > 0.0 { works = "Projects · ≤ $" + Game.planning_works_auto.fixed(0); }
         let priorities = ["Priority · Balanced", "Priority · Homes", "Priority · Jobs"];
         text("planning-mode-text", mode);
+        var pause = "Meetings · Keep time";
+        if Game.meeting_pause > 0.0 { pause = "Meetings · Pause"; }
+        text("planning-pause-text", pause);
+        mark("planning-pause", "selected", Game.meeting_pause > 0.0);
+        show("planning-meet", Game.planning_mode > 0.0 && Game.planning_loading == 0.0);
+        show("planning-minutes", Game.planning_mode > 0.0);
         text("planning-policy-text", policy);
         text("planning-works-text", works);
         text("planning-priority-text", priorities[Game.planning_priority]);
@@ -399,7 +410,20 @@ script Hud {
         mark("planning-mode", "selected", Game.planning_mode > 0.0);
         mark("planning-policy", "selected", Game.planning_auto > 0.0);
         show("planning-approve", pending);
-        show("planning-counter", pending && Game.planning_public == 0.0);
+        let project = Game.planning_public > 0.0;
+        show("planning-counter", pending && (!project || Game.planning_options > 1.0));
+        var approve = "Approve";
+        var counter = "Reduce";
+        var decline = "Decline";
+        if project {
+            approve = "Build";
+            if Game.planning_options > 1.0 { approve = "Build A"; }
+            counter = "Build B";
+            decline = "Not now";
+        }
+        text("planning-approve-label", approve);
+        text("planning-counter-label", counter);
+        text("planning-decline-label", decline);
         show("planning-decline", pending);
         mark("planning-approve", "unavailable", Game.planning_ready == 0.0);
         mark("planning-counter", "unavailable", Game.planning_can_trim == 0.0);

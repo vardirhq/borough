@@ -9895,7 +9895,7 @@
           "anchor": "center"
         },
         "sindri.ui.button": {
-          "label": "Inbox"
+          "label": "Agenda"
         },
         "weave.style": {
           "classes": [
@@ -9911,7 +9911,7 @@
       "name": "planning-inbox-label",
       "components": {
         "sindri.ui.text": {
-          "text": "Inbox",
+          "text": "Agenda",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -10050,6 +10050,122 @@
         }
       },
       "parent": "planning-decisions"
+    },
+    {
+      "id": "planning-minutes-row",
+      "name": "planning-minutes-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 450,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-minutes-row"
+          ]
+        }
+      },
+      "parent": "planning-panel"
+    },
+    {
+      "id": "planning-minutes",
+      "name": "planning-minutes",
+      "components": {
+        "sindri.ui.text": {
+          "text": "No council meeting yet",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 461,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-minutes"
+          ]
+        }
+      },
+      "parent": "planning-minutes-row"
+    },
+    {
+      "id": "planning-meet",
+      "name": "planning-meet",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 460,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Call a council meeting now"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-button",
+            "planning-meet"
+          ]
+        }
+      },
+      "parent": "planning-minutes-row"
+    },
+    {
+      "id": "planning-meet-label",
+      "name": "planning-meet-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Call meeting",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 471,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-label"
+          ]
+        }
+      },
+      "parent": "planning-meet"
     },
     {
       "id": "planning-workspace",
@@ -10609,7 +10725,7 @@
       "name": "planning-empty",
       "components": {
         "sindri.ui.text": {
-          "text": "No applications pending.",
+          "text": "Nothing to decide.",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -11255,6 +11371,65 @@
         }
       },
       "parent": "planning-priority"
+    },
+    {
+      "id": "planning-pause",
+      "name": "planning-pause",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 460,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Meetings \u00b7 Pause"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-button"
+          ]
+        }
+      },
+      "parent": "planning-settings"
+    },
+    {
+      "id": "planning-pause-text",
+      "name": "planning-pause-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Meetings \u00b7 Pause",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 471,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "planning-label"
+          ]
+        }
+      },
+      "parent": "planning-pause"
     },
     {
       "id": "planning-rules",

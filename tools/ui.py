@@ -330,9 +330,17 @@ def hud():
     t.add("planning-close", ["insp-close"], with_button(image("close"), "Close planning office"), head, 3)
 
     tabs = t.add("planning-tabs", ["planning-row"], box(), planning, 2)
-    for key, label in (("inbox", "Inbox"), ("districts", "Districts"), ("decisions", "Decisions")):
+    for key, label in (("inbox", "Agenda"), ("districts", "Districts"), ("decisions", "Decisions")):
         item = t.add(f"planning-{key}", ["planning-button", "planning-tab"], with_button(box(), label), tabs, 3)
         t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 4)
+
+    # Minutes: what changed since the last council meeting, and the mayor's
+    # right to call one early.
+    minutes = t.add("planning-minutes-row", ["planning-minutes-row"], box(), planning, 2)
+    t.add("planning-minutes", ["planning-minutes"], text("No council meeting yet"), minutes, 3)
+    meet = t.add("planning-meet", ["planning-button", "planning-meet"], with_button(box(), "Call a council meeting now"),
+                 minutes, 3)
+    t.add("planning-meet-label", ["planning-label"], text("Call meeting"), meet, 4)
 
     work = t.add("planning-workspace", ["planning-workspace"], box(), planning, 2)
     rail = t.add("planning-rail", ["planning-rail"], box(), work, 3)
@@ -350,7 +358,7 @@ def hud():
         t.add(f"planning-{key}-label", ["planning-label"], text(label), item, 6)
 
     pane = t.add("planning-pane", ["planning-pane"], box(), work, 3)
-    t.add("planning-empty", ["planning-notice"], text("No applications pending."), pane, 4)
+    t.add("planning-empty", ["planning-notice"], text("Nothing to decide."), pane, 4)
     proposal = t.add("planning-content", ["planning-content"], box(), pane, 4, disabled=True)
     for key, placeholder in (
         ("case", "#001 · Pending"),
@@ -376,7 +384,8 @@ def hud():
 
     # Standing rules: how the office runs, then what it approves by itself.
     rules = (
-        ("planning-settings", (("mode", "Sandbox zoning"), ("priority", "Priority · Balanced"))),
+        ("planning-settings", (("mode", "Sandbox zoning"), ("priority", "Priority · Balanced"),
+                               ("pause", "Meetings · Pause"))),
         ("planning-rules", (("policy", "Districts · Review"), ("works", "Projects · Review"))),
     )
     for row_id, buttons in rules:

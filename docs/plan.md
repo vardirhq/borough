@@ -28,11 +28,33 @@ Governing. Open **Plan** (or press J) to review proposals. Original Borough
 and existing saves can switch to Governing in the office; **Sandbox** keeps
 hands-on zoning and building.
 
-The **Inbox** holds up to four live district applications and three public
-projects. Each has a case number, and its land is reserved while the case is
-open so two proposals cannot claim the same site. Selecting a case locates it
-on the map. **Districts** tracks how much of each approved area has been
-developed. **Decisions** keeps every approved, built and declined case.
+The **Agenda** holds what needs the mayor's decision: up to four live district
+applications from developers, which arrive quietly as they are filed, and the
+projects from the last council meeting. Each case has a number, and its land
+is reserved while the case is open so two proposals cannot claim the same
+site. Selecting a case locates it on the map. **Districts** tracks how much of
+each approved area has been developed. **Decisions** keeps every approved,
+built and declined case.
+
+#### Council meetings
+
+Public works do not arrive one proposal at a time. The council sits **once a
+day at 09:00**; the mayor can also **Call meeting** early from the office. At
+a meeting:
+
+- Projects still undecided from the last meeting lapse. Their issues stay
+  open and come back with fresh options.
+- The **minutes** line compares the borough with the last meeting: residents,
+  each issue that appeared, changed or was resolved, and any open issue the
+  planners found no site for.
+- The most pressing issues come up, at most two from the planners plus every
+  project the mayor commissioned. Rank comes from what an issue holds back,
+  how many days it has been open, and how often it was put off.
+- Standing rules settle routine projects at the meeting itself; the minutes
+  name what they built.
+- One message says how many projects need a decision. By default the meeting
+  pauses the clock and opens the agenda, and closing the office resumes it;
+  **Meetings · Keep time** lets the clock run instead.
 
 #### Private districts
 
@@ -67,39 +89,51 @@ Approval designates the entire area and completes any private street without
 an upfront municipal charge. Buildings then appear gradually through the normal
 demand, utility, and construction simulation.
 
-#### Public works
+#### Issues and options
 
-Municipal planners watch the borough and file costed projects in the same
-inbox. One search runs at a time, a bounded slice each frame:
+Municipal planners keep a list of **issues**, measured with the rules the
+simulation uses, and an issue disappears once it is resolved:
 
-- **Utility planners** respond to a district blocked on power, or to
-  properties whose growth is held back by power or water: unconnected, short,
-  or without the capacity to grow. Growth past the first size needs mains
-  water, so water demand only appears once a tower exists; buildings waiting
-  to grow are what tell the planners one is needed. They search the land beside the connected streets,
-  as the power recommendation did before: a wind turbine once unlocked if it
-  covers the shortfall, otherwise a coal plant ranked by smoke exposure and
-  distance and kept clear of a waiting homes or shops district; water towers
-  prefer the lakeside, where they pump twice as much.
-- **Street planners** respond when developers want land but no street has
-  room. They propose a straight extension of three or four tiles from an
-  existing road where it opens the most free roadside land.
-- **Service planners** propose a school, park, clinic, fire or police station
-  once it is unlocked and at least six developed home tiles lack it, at the
-  roadside site that would reach the most of them.
+- **Power** and **Water**: properties whose growth is held back by the
+  utility (unconnected, short, or without the capacity to grow), and for power
+  districts that cannot be approved on their network. Growth past the first
+  size needs mains water, so water demand only appears once a tower exists;
+  buildings waiting to grow are what reveal the need.
+- **Land**: developers want a land use but no street has room.
+- **Schools, Green, Health, Police, Fire**: once unlocked, at least six
+  developed home tiles lack the service, or buildings cannot grow past their
+  size because their surroundings lack it.
 
-Each project shows who proposed it and why, its cost now, upkeep, and its
-effect from the same rules the simulation uses: power or water added, roadside
-tiles opened, or home tiles newly reached. A coal plant also shows its smoke
-forecast. Approving spends the money and builds through the ordinary build
-path; a project the treasury cannot cover waits. Declining a project rests
-that planner for a while and keeps them off that site.
+Between meetings the planners prepare **options** for each open issue, one
+bounded search slice a frame. Every search keeps its two best sites, at least
+three tiles apart, so the council has a real choice:
+
+- Power compares a coal plant with a wind turbine once turbines are open;
+  coal sites are ranked by smoke exposure and road distance and kept clear of
+  a waiting homes or shops district.
+- Water towers compare sites by distance; a lakeside tower pumps twice as
+  much.
+- Streets compare straight three- or four-tile extensions by the free
+  roadside land they open.
+- Services compare roadside sites by the home tiles they would newly reach.
+
+A second option that would give the same result elsewhere is dropped, and two
+items at one meeting never offer the same land, or land a pending district
+holds. An agenda item shows the issue, its evidence (how many buildings and
+districts are held back, power or water delivered), how many days it has been
+open and how often it was put off, each option's cost and effect from the
+simulation's own rules (power or water added, smoke on home lots, roadside
+tiles opened, home tiles reached), and what waiting costs: the daily taxes
+the held-back growth would bring. **Build A** or **Build B** spends the money
+and builds through the ordinary build path. **Not now** takes the item off the
+agenda; the issue stays open and returns at a later meeting with more weight.
 
 #### Commissioning
 
 In Governing the build menu commissions projects instead of placing them. The
 dock's Build opens the menus; tapping a road or a building asks the planners
-for one, and they choose the site and send the costed project to Plan. Clear
+for one. They prepare sites and the request comes up at the next council
+meeting ahead of the planners' own issues. Clear
 and trees stay direct. Zoning only comes through developers.
 
 #### Standing rules
@@ -111,7 +145,10 @@ The office's lower rows set how it runs without the mayor:
 - **Districts** · Review, Small auto (powered housing of up to six tiles on
   existing streets) or All auto (every district once it is ready, including
   those that were waiting on power).
-- **Projects** · Review, or approve projects up to $100 or $200 automatically.
+- **Projects** · Review, or build projects up to $100 or $200 automatically
+  at the council meeting.
+- **Meetings** · Pause stops the clock for each meeting with projects to
+  decide; Keep time lets it run.
 
 The application register, approved zones, and rules are saved with the town.
 

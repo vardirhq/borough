@@ -182,9 +182,11 @@ introducing staff salaries. The first additional assessments should cover
 walking access to shops, industrial access to freight routes, and whether an
 application uses capacity already earmarked for another project.
 
-Public projects now come from municipal planners (see the plan): utility,
-street and service planners propose costed sites, the mayor commissions or
-approves them, and standing rules can approve within a budget. Next: let a
+Public projects now come from municipal planners (see the plan): they track
+issues measured from the simulation, prepare two options for each, and bring
+the most pressing to a daily council meeting with minutes of what changed;
+the mayor commissions or chooses, and standing rules can build within a
+budget. Next: let a
 blocked district name a specific project on its own network rather than the
 first pending one, weigh service sites by street travel time instead of a
 square reach, and let declined developers lose interest in the borough.

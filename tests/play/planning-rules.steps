@@ -1,5 +1,5 @@
-# Standing rules: projects up to $100 and every ready district are approved
-# without asking, so the power plant is built and the waiting district follows.
+# Standing rules: at the council meeting, projects up to $100 are built
+# without asking, and every district that is then ready goes through.
 wait:0.2
 key:P
 click:menu-plan
@@ -12,6 +12,9 @@ click:planning-priority
 expect:planning_priority=1
 click:planning-mode
 wait:0.5
+expect:plants=0
+click:planning-meet
+wait:0.1
 expect:plants=1
 expect:money=500
 expect:planning_public_count=0

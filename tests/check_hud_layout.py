@@ -118,7 +118,8 @@ def check(sindri, size):
     )
     assert separated, f"{size}: Undo overlaps the Map menu"
 
-    planning_controls = ("planning-mode", "planning-policy", "planning-works", "planning-priority", "planning-close",
+    planning_controls = ("planning-mode", "planning-policy", "planning-works", "planning-priority", "planning-pause",
+                         "planning-close",
                          "planning-inbox", "planning-districts", "planning-decisions", "planning-empty")
     nav = ("browse-build", "menu-plan", "menu-map")
     dock = boxes(sindri, size, "wait:0.2 expect:tool=0", "dock", *nav)
@@ -134,8 +135,10 @@ def check(sindri, size):
     assert contains(viewport, office["planning-panel"]), f"{size}: planning office spills outside the viewport"
     for name in planning_controls:
         assert contains(office["planning-panel"], office[name]), f"{size}: {name} spills outside the planning office"
-    boxes(sindri, size, planning_steps + " click:planning-mode expect:planning_mode=1",
-          "planning-panel", "planning-mode")
+    governing = boxes(sindri, size, planning_steps + " click:planning-mode expect:planning_mode=1",
+                      "planning-panel", "planning-mode", "planning-minutes", "planning-meet")
+    for name in ("planning-minutes", "planning-meet"):
+        assert contains(governing["planning-panel"], governing[name]), f"{size}: {name} spills outside the planning office"
 
     report_header = ("report-title", "pedestrians-toggle", "seasons-toggle", "report-close")
     report = boxes(sindri, size, built + " key:R wait:0.1", "report", "report-summary", "report-foot", *report_header)

@@ -27,7 +27,8 @@ here in its own pull request.
 - `assets/scripts/*.decay`: `city.decay` is the model and controller (land,
   tools and the build menu, plans and Undo, coverage, growth, money,
   happiness, levels, goals, the inspector's words, and the planning office:
-  developers' districts, the public works planners and commissioning);
+  developers' districts, issues and planners, council meetings and
+  commissioning);
   `hud.decay` is the view, drawing the board into the interface; `camera.decay`
   the camera.
 - `assets/ui/borough.weave` is the interface's stylesheet; `tools/ui.py` is
