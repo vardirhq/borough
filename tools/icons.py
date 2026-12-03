@@ -314,9 +314,53 @@ def undo(d):
     poly(d, [(1.5, 13.5), (9, 13.5), (5.2, 7.5)])
 
 
+def hall(d):
+    """The council's seal: a hall with a pediment, columns and steps."""
+    poly(d, [(3, 9.5), (12, 3.5), (21, 9.5)])
+    box(d, 4, 10.5, 20, 12, 0.3)
+    for x in (5.5, 9.5, 13.5, 17.5):
+        box(d, x - 0.1, 12.5, x + 1.6, 18, 0.3)
+    box(d, 3, 18.5, 21, 20.5, 0.4)
+
+
+def chart(d):
+    for x0, top in ((4, 11), (10.5, 5), (17, 14)):
+        box(d, x0, top, x0 + 3.5, 19, 0.8)
+    box(d, 2.5, 19.5, 21.5, 21.5, 0.6)
+
+
+def gear(d):
+    for i in range(8):
+        a = i * math.pi / 4
+        cx, cy = 12 + 7.6 * math.cos(a), 12 + 7.6 * math.sin(a)
+        d.ellipse([p(cx - 2.3, cy - 2.3), p(cx + 2.3, cy + 2.3)], fill=W)
+    circle(d, 12, 12, 7.4)
+    cut(d, lambda d, c: circle(d, 12, 12, 3.2, fill=c))
+
+
 def water(d):
     poly(d, [(12, 2), (18.5, 12.5), (5.5, 12.5)])
     circle(d, 12, 14.5, 6.5)
+
+
+def sliders(d):
+    for y, knob in ((6, 15.5), (12, 8.5), (18, 14)):
+        line(d, [(3.5, y), (20.5, y)], 2)
+        circle(d, knob, y, 3.1)
+
+
+def pin(d):
+    circle(d, 12, 9.5, 7)
+    poly(d, [(6.2, 13.2), (17.8, 13.2), (12, 22)])
+    cut(d, lambda d, c: circle(d, 12, 9.5, 2.8, fill=c))
+
+
+def prev(d):
+    line(d, [(15, 4.5), (7.5, 12), (15, 19.5)], 3)
+
+
+def next_(d):
+    line(d, [(9, 4.5), (16.5, 12), (9, 19.5)], 3)
 
 
 ICONS = {
@@ -327,8 +371,102 @@ ICONS = {
     "zones": zones, "utilities": utilities, "services": services, "leisure": leisure,
     "wind": wind, "tower": tower, "clinic": clinic, "school": school, "police": police,
     "fire": fire, "playground": playground, "plaza": plaza, "tree": tree, "lock": lock,
-    "pause": pause, "star": star, "flag": flag, "water": water, "undo": undo,
+    "pause": pause, "star": star, "flag": flag, "water": water, "undo": undo, "hall": hall, "chart": chart, "gear": gear,
+    "sliders": sliders, "pin": pin, "prev": prev, "next": next_,
 }
+
+
+# --- Region pictures --------------------------------------------------------
+#
+# Small coloured maps for the title menu's region tiles: drawn, not shot, so
+# they read at a glance and stay the same on every machine. Drawn at 4x on a
+# 280x112 grid and reduced.
+
+PICTURE = (280, 112)
+GRASS, GRASS_DARK, RIVER, SEA, SAND, ROOF, WALL, ROAD = (
+    (140, 194, 116), (98, 158, 86), (61, 143, 208), (52, 128, 196), (232, 215, 166),
+    (200, 85, 77), (255, 248, 234), (110, 112, 118))
+
+
+class Scaled:
+    """An ImageDraw that takes coordinates on the picture's own grid."""
+
+    def __init__(self, draw):
+        self.d = draw
+
+    def _pts(self, points):
+        return [(x * SCALE, y * SCALE) for x, y in points]
+
+    def ellipse(self, box, fill):
+        self.d.ellipse([c * SCALE for c in box], fill=fill)
+
+    def rectangle(self, box, fill):
+        self.d.rectangle([c * SCALE for c in box], fill=fill)
+
+    def polygon(self, points, fill):
+        self.d.polygon(self._pts(points), fill=fill)
+
+    def line(self, points, fill, width):
+        self.d.line(self._pts(points), fill=fill, width=width * SCALE, joint="curve")
+        r = width * SCALE / 2
+        for x, y in (points[0], points[-1]):
+            self.d.ellipse([x * SCALE - r, y * SCALE - r, x * SCALE + r, y * SCALE + r], fill=fill)
+
+
+def house(d, x, y, size=1.0):
+    w, h = 12 * size, 9 * size
+    d.rectangle([x, y, x + w, y + h], fill=WALL)
+    d.polygon([(x - 1.5 * size, y), (x + w / 2, y - 6 * size), (x + w + 1.5 * size, y)], fill=ROOF)
+
+
+def valley(d):
+    w, h = PICTURE
+    for x0, y0, r in ((10, 4, 40), (236, 92, 46), (130, -14, 30)):
+        d.ellipse([x0 - r, y0 - r, x0 + r, y0 + r], fill=GRASS_DARK)
+    points = [(x, 60 + 18 * math.sin(x / 34.0) + 5 * math.sin(x / 11.0)) for x in range(-8, w + 9, 4)]
+    d.line(points, fill=SAND, width=22)
+    d.line(points, fill=RIVER, width=14)
+    for x, y in ((150, 20), (168, 24), (186, 20)):
+        house(d, x, y)
+
+
+def coast(d):
+    w, h = PICTURE
+    edge = [(150 + 22 * math.sin(y / 18.0), y) for y in range(-4, h + 5, 4)]
+    d.polygon([(w, -4), *edge, (w, h + 4)], fill=SEA)
+    d.line(edge, fill=SAND, width=12)
+    d.ellipse([212, 24, 258, 56], fill=SAND)
+    d.ellipse([217, 28, 253, 52], fill=GRASS)
+    d.ellipse([20, 68, 74, 102], fill=GRASS_DARK)
+    for x, y in ((60, 26), (80, 30)):
+        house(d, x, y)
+
+
+def lakes(d):
+    for x0, y0, x1, y1 in ((24, 18, 110, 60), (150, 54, 238, 98), (188, 10, 238, 38)):
+        d.ellipse([x0 - 5, y0 - 5, x1 + 5, y1 + 5], fill=SAND)
+        d.ellipse([x0, y0, x1, y1], fill=RIVER)
+    for x, y in ((132, 20), (146, 30), (126, 38), (60, 84), (76, 92), (92, 80), (254, 72)):
+        d.ellipse([x - 7, y - 7, x + 7, y + 7], fill=GRASS_DARK)
+
+
+def original(d):
+    w, h = PICTURE
+    d.rectangle([-2, 50, w + 2, 62], fill=ROAD)
+    d.rectangle([124, -2, 136, h + 2], fill=ROAD)
+    for x, y in ((40, 30), (70, 30), (160, 30), (192, 30), (40, 76), (160, 76), (222, 76)):
+        house(d, x, y, 1.4)
+    d.ellipse([84, 72, 110, 98], fill=GRASS_DARK)
+
+
+PICTURES = {"valley": valley, "coast": coast, "lakes": lakes, "original": original}
+
+
+def picture(fn):
+    w, h = PICTURE
+    image = Image.new("RGBA", (w * SCALE, h * SCALE), GRASS + (255,))
+    fn(Scaled(ImageDraw.Draw(image)))
+    return image.resize((w, h), Image.LANCZOS)
 
 
 def render(fn):
@@ -342,6 +480,9 @@ def build(out=OUT):
     for name, fn in ICONS.items():
         render(fn).save(out / "icons" / f"{name}.png", optimize=True)
     Image.new("RGBA", (8, 8), W).save(out / "white.png")
+    (out / "regions").mkdir(parents=True, exist_ok=True)
+    for name, fn in PICTURES.items():
+        picture(fn).save(out / "regions" / f"{name}.png", optimize=True)
     return sorted(ICONS)
 
 

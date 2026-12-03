@@ -1,9 +1,13 @@
-# Service planners notice homes without green space and propose a park at
-# the roadside site that reaches the most of them.
+# Service planners notice homes without green space or a school. At the
+# council meeting the most pressing issues come up, each with the roadside
+# sites that reach the most homes.
 wait:1
 key:P
-expect:planning_public_count>=1
+expect:planning_public_count=0
+expect:prepared_count>=1
 click:classic.scene/menu-plan
+click:classic.scene/planning-meet
+expect:planning_public_count>=1
 shot:inbox
 click:classic.scene/planning-record-0
 expect:planning_public=1

@@ -34,14 +34,17 @@ def contains(outer, inner):
 
 
 def check_status(sindri, size):
-    status_ids = ("stat-money", "stat-pop", "stat-clock", "speed", "civic")
+    status_ids = ("stat-money", "stat-pop", "stat-clock", "speed", "civic", "settings-open")
     large = ("wait:0.2 set:money=1543753 set:population=2264 set:year=81 "
              "set:second_of_day=86340")
     viewport_width = int(size.split("x")[0])
     for speed in (0, 120):
         status = boxes(sindri, size, f"{large} set:speed={speed} wait:0.1", "topbar", *status_ids)
-        assert status["topbar"]["height"] <= 50, f"{size}: the status strip takes a second row"
-        assert status["topbar"]["width"] <= min(380, viewport_width - 8), f"{size}: the status strip is too wide"
+        # A desk has room for the full strip (two-line stats, every speed); a
+        # phone keeps one line a stat and the speed in use.
+        widest = 720 if viewport_width > 760 else min(380, viewport_width - 8)
+        assert status["topbar"]["height"] <= 52, f"{size}: the status strip takes a second row"
+        assert status["topbar"]["width"] <= widest, f"{size}: the status strip is too wide"
         for name in status_ids:
             assert contains(status["topbar"], status[name]), f"{size}: {name} spills out of the status strip"
         for left, right in zip(status_ids, status_ids[1:]):
@@ -118,8 +121,9 @@ def check(sindri, size):
     )
     assert separated, f"{size}: Undo overlaps the Map menu"
 
-    planning_controls = ("planning-mode", "planning-policy", "planning-works", "planning-priority", "planning-close",
+    planning_controls = ("planning-close", "planning-rules-open",
                          "planning-inbox", "planning-districts", "planning-decisions", "planning-empty")
+    rules_controls = ("planning-priority", "planning-policy", "planning-works")
     nav = ("browse-build", "menu-plan", "menu-map")
     dock = boxes(sindri, size, "wait:0.2 expect:tool=0", "dock", *nav)
     for button in nav:
@@ -134,10 +138,24 @@ def check(sindri, size):
     assert contains(viewport, office["planning-panel"]), f"{size}: planning office spills outside the viewport"
     for name in planning_controls:
         assert contains(office["planning-panel"], office[name]), f"{size}: {name} spills outside the planning office"
-    boxes(sindri, size, planning_steps + " click:planning-mode expect:planning_mode=1",
-          "planning-panel", "planning-mode")
+    rules = boxes(sindri, size, planning_steps + " click:planning-rules-open expect:planning_rules=1",
+                  "planning-panel", *rules_controls)
+    for name in rules_controls:
+        assert contains(rules["planning-panel"], rules[name]), f"{size}: {name} spills outside the standing rules"
+    governed = ("wait:0.2 click:settings-open click:planning-mode expect:planning_mode=1 click:settings-close"
+                " click:menu-plan expect:planning_panel=1")
+    governing = boxes(sindri, size, governed, "planning-panel", "planning-minutes", "planning-meet")
+    for name in ("planning-minutes", "planning-meet"):
+        assert contains(governing["planning-panel"], governing[name]), f"{size}: {name} spills outside the planning office"
 
-    report_header = ("report-title", "pedestrians-toggle", "seasons-toggle", "report-close")
+    settings_controls = ("settings-close", "planning-mode", "settings-hour", "planning-pause",
+                         "pedestrians-toggle", "seasons-toggle", "settings-home")
+    settings = boxes(sindri, size, "wait:0.2 click:settings-open expect:settings_panel=1", "settings", *settings_controls)
+    assert contains(viewport, settings["settings"]), f"{size}: Settings spills outside the viewport"
+    for name in settings_controls:
+        assert contains(settings["settings"], settings[name]), f"{size}: {name} spills outside Settings"
+
+    report_header = ("report-title", "report-close")
     report = boxes(sindri, size, built + " key:R wait:0.1", "report", "report-summary", "report-foot", *report_header)
     for name in (*report_header, "report-summary", "report-foot"):
         assert contains(report["report"], report[name]), f"{size}: {name} spills outside the report"

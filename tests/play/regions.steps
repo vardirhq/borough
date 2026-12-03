@@ -41,7 +41,8 @@ expect:restored=1
 expect:roads=3
 expect:money=595
 # The runner's named clicks only resolve in its starting scene. These
-# positions are relative to the centered desktop region/title panels.
+# positions are the desktop region panel (centered) and the title menu's
+# Coastal Inlets tile (left column).
 key:Escape
 expect:region_panel=1
 move:640,354
@@ -81,7 +82,7 @@ move:640,491
 down
 up
 wait:0.5
-move:640,378
+move:375,374
 down
 up
 wait:2

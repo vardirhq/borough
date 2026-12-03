@@ -45,6 +45,7 @@ script Hud {
         show_report();
         show_regions();
         show_planning();
+        show_settings();
     }
 
     // --- Top bar ----------------------------------------------------------------
@@ -55,10 +56,22 @@ script Hud {
         if Game.money < 0.0 { sign = "-$"; }
         if compact && amount >= 1000000000.0 { return sign + (amount / 1000000000.0).fixed(1) + "B"; }
         if compact && amount >= 1000000.0 { return sign + (amount / 1000000.0).fixed(2) + "M"; }
-        return sign + amount.fixed(0);
+        return sign + grouped(amount);
+    }
+
+    // A whole number with thousands separated: 12,480.
+    fn grouped(amount: number) -> String {
+        var rest = floor(amount);
+        var words = "";
+        while rest >= 1000.0 {
+            words = "," + (rest % 1000.0).padded(3) + words;
+            rest = floor(rest / 1000.0);
+        }
+        return rest.fixed(0) + words;
     }
 
     fn show_stats() {
+        show("meeting-pill", Game.meeting_sitting > 0.0 && Game.speed == 0.0);
         text("stat-money-value", money_text(true));
         mark("stat-money", "danger", Game.money < 0.0);
         text("stat-pop-value", Game.population.fixed(0));
@@ -69,13 +82,58 @@ script Hud {
         }
         mark("stat-clock", "night", Game.daylight < 0.25);
         mark("stat-clock", "twilight", Game.daylight >= 0.25 && Game.golden > 0.30);
+        var flow = "+$" + Game.income.fixed(0) + " a day";
+        if Game.income < 0.0 { flow = "-$" + (-Game.income).fixed(0) + " a day"; }
+        text("stat-money-detail", flow);
+        mark("stat-money-detail", "bad", Game.income < 0.0);
+        text("stat-pop-detail", round(Game.happiness).fixed(0) + "% happy");
+        text("stat-clock-detail", Game.day.fixed(0) + " " + month_name(Game.month) + " · Y" + Game.year.fixed(0));
         let paused = Game.speed == 0.0;
-        mark("speed", "fast", Game.speed >= FAST_SPEED);
         mark("speed", "paused", paused);
         show("speed-icon", !paused);
         show("pause-icon", paused);
-        if paused { text("speed-cost", "Paused"); }
-        else { text("speed-cost", Game.speed.fixed(0) + "×"); }
+        // The speed in use, or the one a pause returns to.
+        var running = Game.speed;
+        if paused { running = Game.resume_speed; }
+        for rate in speed_steps() {
+            let id = "speed-" + rate.fixed(0);
+            mark(id, "selected", running == rate);
+            mark(id, "waiting", paused);
+        }
+    }
+
+    // --- Settings ---------------------------------------------------------------
+
+    fn show_settings() {
+        let open = Game.settings_panel > 0.0;
+        show("settings", open);
+        mark("settings-open", "open", open);
+        if !open { return; }
+        let governed = Game.planning_mode > 0.0;
+        if governed {
+            text("planning-mode-text", "Council");
+            text("settings-mode-detail", "Developers propose, the council decides");
+        } else {
+            text("planning-mode-text", "Sandbox");
+            text("settings-mode-detail", "You zone the land yourself");
+        }
+        mark("planning-mode", "selected", governed);
+        text("settings-hour-text", Game.meeting_hour.padded(2) + ":00");
+        if Game.meeting_pause > 0.0 {
+            text("planning-pause-text", "Pause");
+            text("settings-pause-detail", "The clock stops while you decide");
+        } else {
+            text("planning-pause-text", "Keep time");
+            text("settings-pause-detail", "The town carries on while you decide");
+        }
+        mark("planning-pause", "selected", Game.meeting_pause > 0.0);
+        for row in ["settings-hour-row", "planning-pause-row"] { mark(row, "off", !governed); }
+        if Game.pedestrians_enabled > 0.0 { text("pedestrians-label", "On"); }
+        else { text("pedestrians-label", "Off"); }
+        mark("pedestrians-toggle", "selected", Game.pedestrians_enabled > 0.0);
+        if Game.seasons_enabled > 0.0 { text("seasons-label", "On"); }
+        else { text("seasons-label", "Off"); }
+        mark("seasons-toggle", "selected", Game.seasons_enabled > 0.0);
     }
 
     // --- Dock, trays and actions ------------------------------------------------
@@ -87,12 +145,10 @@ script Hud {
         mark("dock", "browsing", browsing);
         show("browse-build", browsing);
         show("menu-plan", browsing);
-        if browsing {
-            var label = "Plan";
-            if Game.planning_inbox_count > 0.0 { label += " · " + Game.planning_inbox_count.fixed(0); }
-            text("menu-plan-label", label);
-            mark("menu-plan", "selected", Game.planning_inbox_count > 0.0);
-        }
+        let waiting = browsing && Game.planning_inbox_count > 0.0;
+        show("menu-plan-badge", waiting);
+        if waiting { text("menu-plan-badge-count", Game.planning_inbox_count.fixed(0)); }
+        mark("menu-plan", "selected", waiting);
         for id in ["tool-look", "tool-road", "menu-utilities", "menu-services", "menu-leisure", "tool-clear"] {
             show(id, !browsing);
         }
@@ -353,56 +409,156 @@ script Hud {
         let open = Game.planning_panel > 0.0;
         show("planning-panel", open);
         if !open { return; }
+        let governed = Game.planning_mode > 0.0;
+        let rules = Game.planning_rules > 0.0;
         let selected = Game.planning_selected > 0.0;
         let pending = Game.planning_status == 1.0;
-        show("planning-content", selected);
-        show("planning-empty", !selected);
-        show("planning-environment", pending && (Game.planning_kind == 4.0 || (Game.planning_public > 0.0 && Game.planning_kind == 6.0)));
-        mark("planning-environment", "danger", Game.planning_smoke_residents > 0.0 || Game.planning_smoke_home_lots > 0.0);
-        text("planning-inbox-label", "Inbox " + Game.planning_inbox_count.fixed(0));
-        text("planning-districts-label", "Districts " + Game.planning_district_count.fixed(0));
-        text("planning-decisions-label", "Decisions " + Game.planning_decision_count.fixed(0));
+        let project = Game.planning_public > 0.0;
+        // The header: which sitting, or when the council sits next.
+        var title = "Planning office";
+        var subtitle = "Sandbox · you zone the land yourself";
+        if governed {
+            title = "Council meeting";
+            let hour = Game.meeting_hour.padded(2) + ":00";
+            let today = registry_day_ordinal(Game.year, Game.month, Game.day) + 1.0;
+            if Game.meeting_count == 0.0 { subtitle = "The council first sits at " + hour; }
+            else if Game.meeting_day == today {
+                subtitle = Game.day.fixed(0) + " " + month_name(Game.month) + " · " + hour + " · " + ordinal(Game.meeting_count) + " sitting";
+            } else { subtitle = "Next sitting at " + hour + " · " + plural_of(Game.meeting_count, "sitting") + " so far"; }
+            if Game.meeting_sitting > 0.0 { subtitle += " · time paused"; }
+        }
+        if rules {
+            title = "Standing rules";
+            subtitle = "What the council settles without you";
+        }
+        text("planning-title", title);
+        text("planning-subtitle", subtitle);
+        mark("planning-rules-open", "selected", rules);
+        show("planning-rules", rules);
+        show("planning-minutes-row", !rules);
+        show("planning-tabs", !rules);
+        show("planning-workspace", !rules);
+        show("planning-meet", governed && Game.planning_loading == 0.0);
+        show("planning-notes", governed);
+
+        text("planning-inbox-label", "Agenda · " + Game.planning_inbox_count.fixed(0));
+        text("planning-districts-label", "Districts · " + Game.planning_district_count.fixed(0));
+        text("planning-decisions-label", "Decisions · " + Game.planning_decision_count.fixed(0));
         mark("planning-inbox", "selected", Game.planning_tab == 0.0);
         mark("planning-districts", "selected", Game.planning_tab == 1.0);
         mark("planning-decisions", "selected", Game.planning_tab == 2.0);
+        let pill_icons = [Game.planning_record_icon_0, Game.planning_record_icon_1, Game.planning_record_icon_2];
+        let record_icons = ["power", "water", "road", "services", "leisure", "homes", "shops", "works"];
         for i in 0..3 {
             let id = "planning-record-" + i.fixed(0);
             show(id, i < Game.planning_rows);
             mark(id, "selected", Game.planning_row == i);
+            for k in 0..record_icons.length {
+                show(id + "-" + record_icons[k], pill_icons[i] == k);
+            }
+            mark(id + "-badge", "power", pill_icons[i] == 0.0);
+            mark(id + "-badge", "water", pill_icons[i] == 1.0);
+            mark(id + "-badge", "road", pill_icons[i] == 2.0);
+            mark(id + "-badge", "service", pill_icons[i] == 3.0);
+            mark(id + "-badge", "homes", pill_icons[i] == 5.0);
+            mark(id + "-badge", "shops", pill_icons[i] == 6.0);
+            mark(id + "-badge", "works", pill_icons[i] == 7.0);
         }
         show("planning-pages", Game.planning_page_count > 1.0);
-        text("planning-page-label", (Game.planning_page + 1.0).fixed(0) + " / " + Game.planning_page_count.fixed(0));
+        text("planning-page-label", (Game.planning_page + 1.0).fixed(0) + "/" + Game.planning_page_count.fixed(0));
         mark("planning-prev", "unavailable", Game.planning_page == 0.0);
         mark("planning-next", "unavailable", Game.planning_page + 1.0 >= Game.planning_page_count);
-        var mode = "Sandbox zoning";
-        var empty = "Switch to Governing to receive development proposals.";
-        if Game.planning_mode > 0.0 {
-            mode = "Governing";
-            empty = "Developers and planners are looking for sites. New proposals appear here.";
+
+        show("planning-content", selected);
+        show("planning-empty", !selected);
+        var empty = "In Sandbox you zone the land yourself. Choose Council in Settings to govern through the council.";
+        if governed {
+            var when = "tomorrow";
+            if Game.second_of_day < Game.meeting_hour * 3600.0 { when = "today"; }
+            empty = "Nothing to decide. The council meets " + when + " at " + Game.meeting_hour.padded(2) + ":00";
+            if Game.prepared_count == 1.0 { empty += " · 1 project prepared"; }
+            if Game.prepared_count > 1.0 { empty += " · " + Game.prepared_count.fixed(0) + " projects prepared"; }
+            empty += ".";
         }
         if Game.planning_tab == 1.0 { empty = "Approved districts appear here as builders develop them."; }
         if Game.planning_tab == 2.0 { empty = "Approved and declined applications appear here."; }
         if Game.planning_loading > 0.0 { empty = "Loading applications…"; }
-        var policy = "Districts · Review";
-        if Game.planning_auto == 1.0 { policy = "Districts · Small auto"; }
-        if Game.planning_auto == 2.0 { policy = "Districts · All auto"; }
-        var works = "Projects · Review";
-        if Game.planning_works_auto > 0.0 { works = "Projects · ≤ $" + Game.planning_works_auto.fixed(0); }
-        let priorities = ["Priority · Balanced", "Priority · Homes", "Priority · Jobs"];
-        text("planning-mode-text", mode);
+        text("planning-empty", empty);
+
+        show("planning-open", Game.planning_chips % 2.0 == 1.0);
+        show("planning-raised", Game.planning_chips >= 2.0);
+        show("planning-meter", Game.planning_meter >= 0.0);
+        fill("planning-meter-fill", Game.planning_meter);
+        mark("planning-meter", "short", Game.planning_meter < 1.0);
+        show("planning-options", pending);
+        let second = pending && ((project && Game.planning_options > 1.0) || (!project && Game.planning_can_trim > 0.0));
+        show("planning-option-b", second);
+        mark("planning-options", "single", !second);
+        show_option("a", Game.planning_icon_a, Game.planning_mood_a);
+        show_option("b", Game.planning_icon_b, Game.planning_mood_b);
+        mark("planning-option-a", "ready", Game.planning_ready > 0.0);
+        var approve = "Approve";
+        var counter = "Reduce";
+        var decline = "Decline";
+        if project {
+            approve = "Build";
+            if Game.planning_options > 1.0 { approve = "Build A"; }
+            counter = "Build B";
+            decline = "Not now";
+        }
+        text("planning-approve-label", approve);
+        text("planning-counter-label", counter);
+        text("planning-decline-label", decline);
+        show("planning-decline", pending);
+        mark("planning-approve", "unavailable", Game.planning_ready == 0.0);
+        mark("planning-counter", "unavailable", Game.planning_can_trim == 0.0);
+
+        var policy = "Review";
+        if Game.planning_auto == 1.0 { policy = "Small ones"; }
+        if Game.planning_auto == 2.0 { policy = "All"; }
+        var works = "Review";
+        if Game.planning_works_auto > 0.0 { works = "Up to $" + Game.planning_works_auto.fixed(0); }
+        let priorities = ["Balanced", "Homes", "Jobs"];
         text("planning-policy-text", policy);
         text("planning-works-text", works);
         text("planning-priority-text", priorities[Game.planning_priority]);
         mark("planning-works", "selected", Game.planning_works_auto > 0.0);
         mark("planning-priority", "selected", Game.planning_priority > 0.0);
-        text("planning-empty", empty);
-        mark("planning-mode", "selected", Game.planning_mode > 0.0);
         mark("planning-policy", "selected", Game.planning_auto > 0.0);
-        show("planning-approve", pending);
-        show("planning-counter", pending && Game.planning_public == 0.0);
-        show("planning-decline", pending);
-        mark("planning-approve", "unavailable", Game.planning_ready == 0.0);
-        mark("planning-counter", "unavailable", Game.planning_can_trim == 0.0);
+    }
+
+    // An option card's icon, its medallion's colour and its impact chip.
+    fn show_option(key: String, icon: number, mood: number) {
+        let icons = ["power", "wind", "tower", "road", "school", "park", "clinic", "fire", "police",
+                     "playground", "plaza", "homes", "shops", "works"];
+        let id = "planning-" + key;
+        for k in 0..icons.length { show(id + "-" + icons[k], icon == k); }
+        mark(id + "-badge", "power", icon <= 1.0);
+        mark(id + "-badge", "water", icon == 2.0);
+        mark(id + "-badge", "road", icon == 3.0);
+        mark(id + "-badge", "service", icon == 4.0 || (icon >= 6.0 && icon <= 8.0));
+        mark(id + "-badge", "homes", icon == 11.0);
+        mark(id + "-badge", "shops", icon == 12.0);
+        mark(id + "-badge", "works", icon == 13.0);
+        show(id + "-impact", mood > 0.0);
+        mark(id + "-impact", "good", mood == 1.0);
+        mark(id + "-impact", "harm", mood == 2.0);
+    }
+
+    fn ordinal(n: number) -> String {
+        let tens = n % 100.0;
+        var suffix = "th";
+        if tens < 11.0 || tens > 13.0 {
+            if n % 10.0 == 1.0 { suffix = "st"; }
+            if n % 10.0 == 2.0 { suffix = "nd"; }
+            if n % 10.0 == 3.0 { suffix = "rd"; }
+        }
+        return n.fixed(0) + suffix;
+    }
+
+    fn plural_of(n: number, noun: String) -> String {
+        if n == 1.0 { return "1 " + noun; }
+        return n.fixed(0) + " " + noun + "s";
     }
 
     fn show_regions() {
@@ -445,10 +601,6 @@ script Hud {
         if Game.income < 0.0 { flow = "-$" + (-Game.income).fixed(0) + "/day"; }
         text("report-budget", "Balance " + money_text(false) + " · " + flow);
         text("report-worry", biggest_worry());
-        if Game.pedestrians_enabled > 0.0 { text("pedestrians-label", "Walkers on"); }
-        else { text("pedestrians-label", "Walkers off"); }
-        if Game.seasons_enabled > 0.0 { text("seasons-label", "Seasons on"); }
-        else { text("seasons-label", "Seasons off"); }
         text("report-foot", "Daily tax $" + Game.tax_income.fixed(1) + " · upkeep $" + Game.expenses.fixed(1));
         factor("work", Game.hp_work);
         factor("air", Game.hp_air);
@@ -500,11 +652,6 @@ script Hud {
     fn show(id: String, on: bool) {
         let e = World.find(id);
         if e != null { World.set_active(e, on); }
-    }
-
-    fn level_name(lv: number) -> String {
-        let names = ["Hamlet", "Village", "Small town", "Town", "City", "Big city"];
-        return names[clamp(lv, 0.0, 5.0)];
     }
 
     fn month_name(m: number) -> String {

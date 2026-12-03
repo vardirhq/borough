@@ -1,34 +1,41 @@
-# A district without power: utility planners propose a plant on the same
-# street network, the district waits on it, and approving the plant unblocks it.
+# A district without power. Nothing interrupts the mayor until the council
+# meets: then the power shortage is on the agenda with its evidence, and
+# building the plant lets the waiting district through.
 wait:0.2
 key:P
-click:menu-plan
+click:settings-open
 click:planning-mode
+click:settings-close
+click:menu-plan
 wait:0.5
+expect:planning_inbox_count=1
+expect:planning_public_count=0
+expect:prepared_count=1
+expect:issue_count=1
+click:planning-meet
+expect:meeting_count=1
+expect:speed=0
 expect:planning_inbox_count=2
 expect:planning_public_count=1
-expect:planning_status=1
-expect:planning_kind=2
-expect:planning_ready=0
-expect:planning_spare=0
-expect:planning_blocked_by=2
-shot:district-waiting
-click:planning-record-0
 expect:planning_selected=2
 expect:planning_public=1
 expect:planning_kind=6
+expect:planning_options=1
 expect:planning_cost=100
 expect:planning_ready=1
-expect:planning_can_trim=0
-shot:power-proposal
+shot:power-agenda
+click:planning-record-1
+expect:planning_selected=1
+expect:planning_public=0
+expect:planning_ready=0
+expect:planning_blocked_by=2
+click:planning-record-0
 click:planning-approve
 expect:plants=1
 expect:money=500
 expect:planning_public_count=0
 expect:planning_inbox_count=1
-click:planning-record-0
 expect:planning_selected=1
-expect:planning_public=0
 expect:planning_ready=1
 expect:planning_spare=144
 click:planning-approve
@@ -36,3 +43,4 @@ expect:planning_approved=2
 expect:planning_district_count=1
 click:planning-decisions
 expect:planning_decision_count=2
+

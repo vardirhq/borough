@@ -27,7 +27,8 @@ here in its own pull request.
 - `assets/scripts/*.decay`: `city.decay` is the model and controller (land,
   tools and the build menu, plans and Undo, coverage, growth, money,
   happiness, levels, goals, the inspector's words, and the planning office:
-  developers' districts, the public works planners and commissioning);
+  developers' districts, issues and planners, council meetings and
+  commissioning);
   `hud.decay` is the view, drawing the board into the interface; `camera.decay`
   the camera.
 - `assets/ui/borough.weave` is the interface's stylesheet; `tools/ui.py` is
@@ -94,7 +95,12 @@ shows or hides whole elements (`World.set_active`).
   how much draws.
 - Give a class a rule when you add it; `tests/test_interface.py` checks.
 - Look at every change at three sizes: `--size 1280x720`, `390x844` (phone
-  upright) and `844x390` (phone on its side).
+  upright) and `844x390` (phone on its side). `tools/look.sh` photographs the
+  main screens at all three.
+- A redesign goes design page → `tools/ui.py` and `borough.weave` → look →
+  check, keeping every id; `docs/interface-design.md` is the process and the
+  current look's tokens. Fonts are set on the text component
+  (`BRAND_FONT`), not with Weave's `font-family`.
 - Shared `state` holds numbers, flags and enums only, so words go straight
   into their element and the board carries what the HUD styles by.
 

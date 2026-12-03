@@ -222,6 +222,39 @@ together at 1280×720, 390×844 and 844×390.
 11. *Observed.* `@keyframes` inside `@media` passed `project check`, but
     whether they replace the outer ones on a phone was not confirmed, so
     Borough no longer relies on it.
+12. *Observed, at engine `7fe6f8a`.* **Text whose font comes from an
+    `@font-face` does not draw.** These rules pass `project check`:
+
+    ```
+    @font-face { font-family: "Body"; src: url(fonts/Inter.ttf); }
+    .hud { font-family: "Body"; }
+    ```
+
+    The font is the same file every text component already names. But every
+    label under `.hud` disappeared in `play run` and `render capture`, and
+    nothing was reported.
+
+    The `src` also resolves against the asset root, not the stylesheet's
+    folder: `url(../fonts/Inter.ttf)` from `ui/borough.weave` is refused.
+    The refusal is a misleading parse error at the file's last line
+    ("expected '{' after selector `@font-face src`"). The likely cause is
+    that the `@origin` marker isn't found for a rule at the top of the file,
+    so the stylesheet's own path is empty when `src` resolves.
+
+    Borough sets each text's font on its component in `tools/ui.py` instead
+    (`docs/interface-design.md`).
+
+13. *Confirmed, at engine `7fe6f8a`.* **The arrow keys move the interface's
+    focus, and Enter presses the focused button.** After a click, the
+    arrows move focus from button to button, and `Ui.is_pressed` is true for
+    the button that Enter presses. Borough also uses the arrows to move its
+    cursor and Enter to build. So a play run (or a player) that clicks a tray
+    item, moves the cursor up twice and builds pressed the Settings gear
+    instead: the `hospital` steps failed when the status strip moved to the
+    top left. No button can opt out of focus, and a script can't clear it.
+    Borough ignores a press on the gear in a frame where Enter went down.
+    Buttons that would do harm when pressed by mistake need the same guard
+    until the engine lets a game turn off focus navigation.
 
 ## Assets and rendering
 
