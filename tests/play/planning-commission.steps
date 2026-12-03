@@ -3,10 +3,10 @@
 # meeting ahead of the planners' own issues.
 wait:0.2
 key:P
-click:menu-plan
+click:settings-open
 click:planning-mode
 expect:planning_mode=1
-key:J
+click:settings-close
 click:browse-build
 expect:commission=1
 expect:tool=0

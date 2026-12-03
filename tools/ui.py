@@ -111,19 +111,31 @@ def hud():
 
     # --- Status strip: what matters while looking at the city --------------------
     top = t.add("topbar", ["topbar", "card"], box(), root, 1)
-    for key, icon, value in (("money", "coin", "$600"), ("pop", "people", "0")):
+    for key, icon, value, detail in (("money", "coin", "$600", "+$0 a day"), ("pop", "people", "0", "60% happy")):
         chip = t.add(f"stat-{key}", ["stat", key], box(), top, 2)
         badge = t.add(f"stat-{key}-badge", ["medal", key], box(), chip, 3)
         t.add(f"stat-{key}-icon", ["stat-icon"], image(icon), badge, 4)
-        t.add(f"stat-{key}-value", ["stat-value"], text(value), chip, 3)
+        words = t.add(f"stat-{key}-words", ["stat-words"], box(), chip, 3)
+        t.add(f"stat-{key}-value", ["stat-value"], text(value), words, 4)
+        t.add(f"stat-{key}-detail", ["stat-detail"], text(detail), words, 4)
     clock = t.add("stat-clock", ["stat", "clock"], box(), top, 2)
-    t.add("stat-clock-value", ["stat-value"], text("07:12"), clock, 3)
-    speed = t.add("speed", ["stat", "speed"], with_button(box(), "Speed"), top, 2)
-    t.add("speed-icon", ["stat-icon"], image("fast"), speed, 3)
-    t.add("pause-icon", ["stat-icon"], image("pause"), speed, 3, disabled=True)
-    t.add("speed-cost", ["stat-value"], text("30×"), speed, 3)
+    words = t.add("stat-clock-words", ["stat-words"], box(), clock, 3)
+    t.add("stat-clock-value", ["stat-value"], text("07:12"), words, 4)
+    t.add("stat-clock-detail", ["stat-detail"], text("1 Jan · Y1"), words, 4)
+    # Time: pause, then the running speeds. On a phone only the speed in use
+    # shows, and pressing it steps to the next.
+    speeds = t.add("speeds", ["stat", "speeds"], box(), top, 2)
+    speed = t.add("speed", ["speed"], with_button(box(), "Pause"), speeds, 3)
+    t.add("speed-icon", ["speed-icon"], image("pause"), speed, 4)
+    t.add("pause-icon", ["speed-icon"], image("play"), speed, 4, disabled=True)
+    for rate in (1, 30, 120, 3600):
+        step = t.add(f"speed-{rate}", ["speed-step"], with_button(box(), f"{rate}× speed"), speeds, 3)
+        t.add(f"speed-{rate}-label", ["speed-step-label"], text(f"{rate}×"), step, 4)
     civic = t.add("civic", ["stat", "civic"], with_button(box(), "Borough report"), top, 2)
+    t.add("civic-icon", ["civic-icon"], image("chart"), civic, 3)
     t.add("civic-label", ["stat-value"], text("Report"), civic, 3)
+    gear = t.add("settings-open", ["stat", "settings-open"], with_button(box(), "Settings"), top, 2)
+    t.add("settings-open-icon", ["civic-icon"], image("gear"), gear, 3)
 
     # --- Toast: what just happened, or why it could not ---------------------------
     toast = t.add("toast", ["toast", "card"], box(), root, 1, lift=300)
@@ -204,12 +216,6 @@ def hud():
     head = t.add("report-head", ["report-head"], box(), report, 2)
     t.add("report-title", ["report-title"], text("Borough report", BRAND_FONT), head, 3)
     t.add("report-spacer", ["spacer"], box(), head, 3)
-    walkers = t.add("pedestrians-toggle", ["report-toggle"],
-                    with_button(box(), "Toggle pedestrians"), head, 3)
-    t.add("pedestrians-label", ["report-toggle-label"], text("Walkers on"), walkers, 4)
-    seasons = t.add("seasons-toggle", ["report-toggle"],
-                    with_button(box(), "Toggle seasons"), head, 3)
-    t.add("seasons-label", ["report-toggle-label"], text("Seasons on"), seasons, 4)
     t.add("report-close", ["insp-close"], with_button(image("close"), "Close"), head, 3)
     t.add("report-level", ["report-level"], text("Hamlet · 0 of 20 residents to Village"), report, 2)
     t.add("report-summary", ["report-caption"], text("Jan 1 · Year 1 · 07:12 · 0 jobs"), report, 2)
@@ -227,6 +233,44 @@ def hud():
         t.add(f"report-{key}-value", ["report-value"], text("0"), row, 3)
     t.add("report-budget", ["report-caption"], text("Balance $600 · +$0/day"), report, 2)
     t.add("report-foot", ["report-caption"], text("Daily tax $0.0 · upkeep $0.0"), report, 2)
+
+    # --- Settings: how the borough is run and how it looks ----------------------
+    card = t.add("settings", ["settings-card", "card"], box(), root, 1, disabled=True, lift=340)
+    head = t.add("settings-head", ["insp-head", "panel-head"], box(), card, 2)
+    seal = t.add("settings-seal", ["medal", "seal"], box(), head, 3)
+    t.add("settings-seal-icon", ["seal-icon"], image("gear"), seal, 4)
+    t.add("settings-title", ["insp-title"], text("Settings", BRAND_FONT), head, 3)
+    t.add("settings-spacer", ["spacer"], box(), head, 3)
+    t.add("settings-close", ["insp-close"], with_button(image("close"), "Close settings"), head, 3)
+    sections = (
+        ("council", "The council", (
+            ("planning-mode", "planning-mode-text", "How the town grows",
+             "settings-mode-detail", "You zone the land yourself", "Sandbox"),
+            ("settings-hour", "settings-hour-text", "The council meets at",
+             "settings-hour-detail", "Projects wait for the meeting", "09:00"),
+            ("planning-pause", "planning-pause-text", "During a meeting",
+             "settings-pause-detail", "The clock stops while you decide", "Pause"),
+        )),
+        ("town", "The town", (
+            ("pedestrians-toggle", "pedestrians-label", "Walkers",
+             "settings-walkers-detail", "Residents walk the streets", "On"),
+            ("seasons-toggle", "seasons-label", "Seasons",
+             "settings-seasons-detail", "Snow in winter, colour in autumn", "On"),
+        )),
+    )
+    for key, heading, rows in sections:
+        t.add(f"settings-{key}-heading", ["settings-heading"], text(heading), card, 2)
+        for button_id, value_id, label, detail_id, detail, value in rows:
+            row = t.add(f"{button_id}-row", ["settings-row"], box(), card, 2)
+            words = t.add(f"{button_id}-words", ["settings-words"], box(), row, 3)
+            t.add(f"{button_id}-name", ["settings-name"], text(label), words, 4)
+            t.add(detail_id, ["settings-detail"], text(detail), words, 4)
+            button = t.add(button_id, ["settings-value"], with_button(box(), label), row, 3)
+            t.add(value_id, ["settings-value-label"], text(value), button, 4)
+    foot = t.add("settings-foot", ["settings-foot"], box(), card, 2)
+    t.add("settings-saved", ["settings-detail"], text("Saved with this region's town"), foot, 3)
+    home = t.add("settings-home", ["settings-home"], with_button(box(), "Return to title"), foot, 3)
+    t.add("settings-home-label", ["settings-value-label"], text("Title menu"), home, 4)
 
     # --- Trays: a category's buildings, over the dock -------------------------------
     for menu, items in TRAYS.items():
@@ -389,9 +433,8 @@ def hud():
 
     # Standing rules: how the office runs, then what it approves by itself.
     rules = (
-        ("planning-settings", (("mode", "Sandbox zoning"), ("priority", "Priority · Balanced"),
-                               ("pause", "Meetings · Pause"))),
-        ("planning-rules", (("policy", "Districts · Review"), ("works", "Projects · Review"))),
+        ("planning-rules", (("priority", "Priority · Balanced"), ("policy", "Districts · Review"),
+                            ("works", "Projects · Review"))),
     )
     for row_id, buttons in rules:
         policy = t.add(row_id, ["planning-row", "planning-settings"], box(), planning, 2)
@@ -424,14 +467,71 @@ def launcher():
     t.add("launcher-rule-text", ["launcher-rule-text"], text("Start a new town"), rule, 8)
     t.add("launcher-rule-right", ["launcher-rule-line"], box(), rule, 8)
     grid = t.add("launcher-regions", ["launcher-regions"], box(), card, 7)
-    for key, label, detail, icon in (
-            ("valley", "River Valley", "48×48 · River and ridges", "water"),
-            ("coast", "Coastal Inlets", "48×48 · Bays and an island", "wind"),
-            ("lakes", "Lake Country", "48×48 · Lakes and forest", "tree"),
-            ("original", "Original Borough", "24×24 · The first town", "homes")):
+    for key, label, detail in (
+            ("valley", "River Valley", "48×48 · River and ridges"),
+            ("coast", "Coastal Inlets", "48×48 · Bays and an island"),
+            ("lakes", "Lake Country", "48×48 · Lakes and forest"),
+            ("original", "Original Borough", "24×24 · The first town")):
         item = t.add(f"launcher-{key}", ["region-option", "launcher-region", key], with_button(box(), label), grid, 8)
-        badge = t.add(f"launcher-{key}-badge", ["medal", "region-badge", key], box(), item, 9)
-        t.add(f"launcher-{key}-icon", ["region-badge-icon"], image(icon), badge, 10)
+        t.add(f"launcher-{key}-picture", ["region-picture"], image(f"textures/regions/{key}.png"), item, 9)
         t.add(f"launcher-{key}-title", ["region-name"], text(label), item, 9)
         t.add(f"launcher-{key}-detail", ["region-detail"], text(detail), item, 9)
+    more = t.add("launcher-more", ["launcher-more"], box(), card, 7)
+    for key, label, icon in (("settings", "Settings", "gear"), ("help", "How to play", "flag")):
+        button = t.add(f"launcher-{key}-open", ["launcher-more-button"], with_button(box(), label), more, 8)
+        t.add(f"launcher-{key}-icon", ["launcher-more-icon"], image(icon), button, 9)
+        t.add(f"launcher-{key}-label", ["settings-value-label"], text(label), button, 9)
+    t.add("launcher-note", ["launcher-note"], text("Each region keeps its own town and save."), card, 7)
+
+    # Settings from the title menu are the defaults every town starts from;
+    # a town that changes one in play keeps its own.
+    sheet = t.add("launcher-settings", ["scrim", "launcher-sheet"], box(), root, 5, disabled=True, lift=100)
+    card = t.add("launcher-settings-card", ["settings-card", "card"], box(), sheet, 6)
+    head = t.add("launcher-settings-head", ["insp-head", "panel-head"], box(), card, 7)
+    seal = t.add("launcher-settings-seal", ["medal", "seal"], box(), head, 8)
+    t.add("launcher-settings-seal-icon", ["seal-icon"], image("gear"), seal, 9)
+    t.add("launcher-settings-title", ["insp-title"], text("Settings", BRAND_FONT), head, 8)
+    t.add("launcher-settings-spacer", ["spacer"], box(), head, 8)
+    t.add("launcher-settings-close", ["insp-close"], with_button(image("close"), "Close settings"), head, 8)
+    for key, heading, rows in (
+        ("council", "Every town starts with", (
+            ("mode", "How the town grows", "Region default: council in the large regions"),
+            ("hour", "The council meets at", "Projects wait for the meeting"),
+            ("pause", "During a meeting", "The clock stops while you decide"))),
+        ("town", "Looks", (
+            ("walkers", "Walkers", "Residents walk the streets"),
+            ("seasons", "Seasons", "Snow in winter, colour in autumn"))),
+    ):
+        t.add(f"launcher-settings-{key}", ["settings-heading"], text(heading), card, 7)
+        for row_key, label, detail in rows:
+            row = t.add(f"launcher-pref-{row_key}-row", ["settings-row"], box(), card, 7)
+            words = t.add(f"launcher-pref-{row_key}-words", ["settings-words"], box(), row, 8)
+            t.add(f"launcher-pref-{row_key}-name", ["settings-name"], text(label), words, 9)
+            t.add(f"launcher-pref-{row_key}-detail", ["settings-detail"], text(detail), words, 9)
+            button = t.add(f"launcher-pref-{row_key}", ["settings-value"], with_button(box(), label), row, 8)
+            t.add(f"launcher-pref-{row_key}-value", ["settings-value-label"], text(""), button, 9)
+    t.add("launcher-settings-note", ["settings-detail"], text("A town that changes a setting in play keeps its own."), card, 7)
+
+    sheet = t.add("launcher-help", ["scrim", "launcher-sheet"], box(), root, 5, disabled=True, lift=100)
+    card = t.add("launcher-help-card", ["help-card", "card"], box(), sheet, 6)
+    head = t.add("launcher-help-head", ["insp-head", "panel-head"], box(), card, 7)
+    seal = t.add("launcher-help-seal", ["medal", "seal"], box(), head, 8)
+    t.add("launcher-help-seal-icon", ["seal-icon"], image("hall"), seal, 9)
+    t.add("launcher-help-title", ["insp-title"], text("How to play", BRAND_FONT), head, 8)
+    t.add("launcher-help-spacer", ["spacer"], box(), head, 8)
+    t.add("launcher-help-close", ["insp-close"], with_button(image("close"), "Close how to play"), head, 8)
+    for i, (icon, title, words) in enumerate((
+        ("road", "Lay streets", "Build opens the tools. Drag to plan a road, then press Build to pay for it."),
+        ("zones", "Zone or govern", "In Sandbox you zone homes, shops and works. Under the council, developers "
+                                    "propose districts and you approve them."),
+        ("power", "Keep the town running", "Power, water and services let buildings grow. Map shows who is covered."),
+        ("hall", "Hold council meetings", "Each day the council puts its projects to you. Build A or B, or put one off."),
+        ("heart", "Watch the report", "Report shows happiness, the next level and what residents are missing."),
+    )):
+        row = t.add(f"launcher-help-{i}", ["help-row"], box(), card, 7)
+        badge = t.add(f"launcher-help-{i}-badge", ["medal", "help-badge"], box(), row, 8)
+        t.add(f"launcher-help-{i}-icon", ["help-icon"], image(icon), badge, 9)
+        words_box = t.add(f"launcher-help-{i}-words", ["settings-words"], box(), row, 8)
+        t.add(f"launcher-help-{i}-name", ["settings-name"], text(title), words_box, 9)
+        t.add(f"launcher-help-{i}-text", ["help-text"], text(words), words_box, 9)
     return t.entities

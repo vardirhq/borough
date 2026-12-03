@@ -9,8 +9,9 @@ set:year=81
 set:speed=120
 wait:3
 shot:compact-hud
-# The chip steps up to fast-forward, then pauses.
-click:speed
+# On a phone only the speed in use shows: pressing it steps to the next,
+# and the pause button beside it stops the clock.
+click:speed-120
 expect:speed=3600
 click:speed
 expect:speed=0

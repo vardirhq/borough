@@ -45,6 +45,7 @@ script Hud {
         show_report();
         show_regions();
         show_planning();
+        show_settings();
     }
 
     // --- Top bar ----------------------------------------------------------------
@@ -55,7 +56,18 @@ script Hud {
         if Game.money < 0.0 { sign = "-$"; }
         if compact && amount >= 1000000000.0 { return sign + (amount / 1000000000.0).fixed(1) + "B"; }
         if compact && amount >= 1000000.0 { return sign + (amount / 1000000.0).fixed(2) + "M"; }
-        return sign + amount.fixed(0);
+        return sign + grouped(amount);
+    }
+
+    // A whole number with thousands separated: 12,480.
+    fn grouped(amount: number) -> String {
+        var rest = floor(amount);
+        var words = "";
+        while rest >= 1000.0 {
+            words = "," + (rest % 1000.0).padded(3) + words;
+            rest = floor(rest / 1000.0);
+        }
+        return rest.fixed(0) + words;
     }
 
     fn show_stats() {
@@ -69,13 +81,58 @@ script Hud {
         }
         mark("stat-clock", "night", Game.daylight < 0.25);
         mark("stat-clock", "twilight", Game.daylight >= 0.25 && Game.golden > 0.30);
+        var flow = "+$" + Game.income.fixed(0) + " a day";
+        if Game.income < 0.0 { flow = "-$" + (-Game.income).fixed(0) + " a day"; }
+        text("stat-money-detail", flow);
+        mark("stat-money-detail", "bad", Game.income < 0.0);
+        text("stat-pop-detail", round(Game.happiness).fixed(0) + "% happy");
+        text("stat-clock-detail", Game.day.fixed(0) + " " + month_name(Game.month) + " · Y" + Game.year.fixed(0));
         let paused = Game.speed == 0.0;
-        mark("speed", "fast", Game.speed >= FAST_SPEED);
         mark("speed", "paused", paused);
         show("speed-icon", !paused);
         show("pause-icon", paused);
-        if paused { text("speed-cost", "Paused"); }
-        else { text("speed-cost", Game.speed.fixed(0) + "×"); }
+        // The speed in use, or the one a pause returns to.
+        var running = Game.speed;
+        if paused { running = Game.resume_speed; }
+        for rate in speed_steps() {
+            let id = "speed-" + rate.fixed(0);
+            mark(id, "selected", running == rate);
+            mark(id, "waiting", paused);
+        }
+    }
+
+    // --- Settings ---------------------------------------------------------------
+
+    fn show_settings() {
+        let open = Game.settings_panel > 0.0;
+        show("settings", open);
+        mark("settings-open", "open", open);
+        if !open { return; }
+        let governed = Game.planning_mode > 0.0;
+        if governed {
+            text("planning-mode-text", "Council");
+            text("settings-mode-detail", "Developers propose, the council decides");
+        } else {
+            text("planning-mode-text", "Sandbox");
+            text("settings-mode-detail", "You zone the land yourself");
+        }
+        mark("planning-mode", "selected", governed);
+        text("settings-hour-text", Game.meeting_hour.padded(2) + ":00");
+        if Game.meeting_pause > 0.0 {
+            text("planning-pause-text", "Pause");
+            text("settings-pause-detail", "The clock stops while you decide");
+        } else {
+            text("planning-pause-text", "Keep time");
+            text("settings-pause-detail", "The town carries on while you decide");
+        }
+        mark("planning-pause", "selected", Game.meeting_pause > 0.0);
+        for row in ["settings-hour-row", "planning-pause-row"] { mark(row, "off", !governed); }
+        if Game.pedestrians_enabled > 0.0 { text("pedestrians-label", "On"); }
+        else { text("pedestrians-label", "Off"); }
+        mark("pedestrians-toggle", "selected", Game.pedestrians_enabled > 0.0);
+        if Game.seasons_enabled > 0.0 { text("seasons-label", "On"); }
+        else { text("seasons-label", "Off"); }
+        mark("seasons-toggle", "selected", Game.seasons_enabled > 0.0);
     }
 
     // --- Dock, trays and actions ------------------------------------------------
@@ -374,13 +431,11 @@ script Hud {
         text("planning-page-label", (Game.planning_page + 1.0).fixed(0) + " / " + Game.planning_page_count.fixed(0));
         mark("planning-prev", "unavailable", Game.planning_page == 0.0);
         mark("planning-next", "unavailable", Game.planning_page + 1.0 >= Game.planning_page_count);
-        var mode = "Sandbox zoning";
-        var empty = "Switch to Governing to receive development proposals.";
+        var empty = "In Sandbox you zone the land yourself. Choose Council in Settings to govern through the council.";
         if Game.planning_mode > 0.0 {
-            mode = "Governing";
             var when = "tomorrow";
-            if Game.second_of_day < 32400.0 { when = "today"; }
-            empty = "Nothing to decide. The council meets " + when + " at 09:00";
+            if Game.second_of_day < Game.meeting_hour * 3600.0 { when = "today"; }
+            empty = "Nothing to decide. The council meets " + when + " at " + Game.meeting_hour.padded(2) + ":00";
             if Game.prepared_count == 1.0 { empty += " · 1 project prepared"; }
             if Game.prepared_count > 1.0 { empty += " · " + Game.prepared_count.fixed(0) + " projects prepared"; }
             empty += ".";
@@ -394,11 +449,6 @@ script Hud {
         var works = "Projects · Review";
         if Game.planning_works_auto > 0.0 { works = "Projects · ≤ $" + Game.planning_works_auto.fixed(0); }
         let priorities = ["Priority · Balanced", "Priority · Homes", "Priority · Jobs"];
-        text("planning-mode-text", mode);
-        var pause = "Meetings · Keep time";
-        if Game.meeting_pause > 0.0 { pause = "Meetings · Pause"; }
-        text("planning-pause-text", pause);
-        mark("planning-pause", "selected", Game.meeting_pause > 0.0);
         show("planning-meet", Game.planning_mode > 0.0 && Game.planning_loading == 0.0);
         show("planning-minutes", Game.planning_mode > 0.0);
         text("planning-policy-text", policy);
@@ -407,7 +457,6 @@ script Hud {
         mark("planning-works", "selected", Game.planning_works_auto > 0.0);
         mark("planning-priority", "selected", Game.planning_priority > 0.0);
         text("planning-empty", empty);
-        mark("planning-mode", "selected", Game.planning_mode > 0.0);
         mark("planning-policy", "selected", Game.planning_auto > 0.0);
         show("planning-approve", pending);
         let project = Game.planning_public > 0.0;
@@ -469,10 +518,6 @@ script Hud {
         if Game.income < 0.0 { flow = "-$" + (-Game.income).fixed(0) + "/day"; }
         text("report-budget", "Balance " + money_text(false) + " · " + flow);
         text("report-worry", biggest_worry());
-        if Game.pedestrians_enabled > 0.0 { text("pedestrians-label", "Walkers on"); }
-        else { text("pedestrians-label", "Walkers off"); }
-        if Game.seasons_enabled > 0.0 { text("seasons-label", "Seasons on"); }
-        else { text("seasons-label", "Seasons off"); }
         text("report-foot", "Daily tax $" + Game.tax_income.fixed(1) + " · upkeep $" + Game.expenses.fixed(1));
         factor("work", Game.hp_work);
         factor("air", Game.hp_air);
@@ -524,11 +569,6 @@ script Hud {
     fn show(id: String, on: bool) {
         let e = World.find(id);
         if e != null { World.set_active(e, on); }
-    }
-
-    fn level_name(lv: number) -> String {
-        let names = ["Hamlet", "Village", "Small town", "Town", "City", "Big city"];
-        return names[clamp(lv, 0.0, 5.0)];
     }
 
     fn month_name(m: number) -> String {

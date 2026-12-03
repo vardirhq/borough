@@ -10,7 +10,11 @@ click:planning-policy
 expect:planning_auto=2
 click:planning-priority
 expect:planning_priority=1
+click:planning-close
+click:settings-open
 click:planning-mode
+click:settings-close
+click:menu-plan
 wait:0.5
 expect:plants=0
 click:planning-meet

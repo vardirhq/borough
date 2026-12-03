@@ -82,8 +82,7 @@ expect:registry_selected=10404
 expect:walk_selected_phase=1
 click:registry-follow
 expect:walk_follow=10404
-key:R
-wait:0.1
+click:settings-open
 click:pedestrians-toggle
 expect:pedestrians_enabled=0
 expect:pedestrians=0
@@ -92,7 +91,7 @@ expect:walking_active=1
 click:pedestrians-toggle
 expect:pedestrians_enabled=1
 expect:pedestrians=1
-click:report-close
+click:settings-close
 set:second_of_day=38891
 wait:0.1
 expect:walk_selected_phase=2
@@ -132,10 +131,10 @@ key:Digit1
 set:speed=1
 wait:0.08
 key:P
-key:R
-wait:0.1
+click:settings-open
 click:pedestrians-toggle
 expect:pedestrians_enabled=0
+click:settings-close
 key:L
 wait:0.4
 expect:restored=1

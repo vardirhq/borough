@@ -31,7 +31,7 @@ expect:month=9
 expect:season=2
 shot:september-gold
 key:P
-key:R
+click:settings-open
 wait:0.15
 click:seasons-toggle
 expect:seasons_enabled=0
@@ -45,6 +45,7 @@ expect:season=2
 shot:report
 click:seasons-toggle
 expect:seasons_enabled=0
+click:settings-close
 key:L
 wait:0.3
 expect:restored=1

@@ -27,7 +27,11 @@ script Launcher {
         }
         if label != null { Ui.set_text(label, action); }
         if detail != null {
-            if Save.has(prefix + "land") { Ui.set_text(detail, region_name(preferred) + " · " + status); }
+            if Save.has(prefix + "land") {
+                let year = Save.number(prefix + "year", 1.0);
+                let level = clamp(floor(Save.number(prefix + "level", 0.0)), 0.0, 5.0);
+                Ui.set_text(detail, region_name(preferred) + " · Year " + year.fixed(0) + " · " + level_name(level));
+            }
             else { Ui.set_text(detail, status + " · the last region you chose"); }
         }
         let details = ["launcher-original-detail", "launcher-valley-detail", "launcher-coast-detail", "launcher-lakes-detail"];
@@ -45,6 +49,19 @@ script Launcher {
 
     fn update(dt: number) {
         time_at_menu += dt;
+        if sheet_open() {
+            update_sheets();
+            return;
+        }
+        if pressed("launcher-settings-open") {
+            show("launcher-settings", true);
+            show_preferences();
+            return;
+        }
+        if pressed("launcher-help-open") {
+            show("launcher-help", true);
+            return;
+        }
         if primary != null && (Ui.is_pressed(primary) || Input.Keyboard.just_pressed("Enter")) {
             open_region(preferred);
             return;
@@ -55,6 +72,109 @@ script Launcher {
                 return;
             }
         }
+    }
+
+    // --- Settings and How to play -------------------------------------------------
+    //
+    // The title menu's Settings are defaults under `borough.default.*`: each
+    // town reads its own choice first, then these, then the game's own.
+
+    fn sheet_open() -> bool {
+        return active("launcher-settings") || active("launcher-help");
+    }
+
+    fn update_sheets() {
+        if Input.Keyboard.just_pressed("Escape") || pressed("launcher-settings-close") || pressed("launcher-help-close") {
+            show("launcher-settings", false);
+            show("launcher-help", false);
+            return;
+        }
+        if !active("launcher-settings") { return; }
+        if pressed("launcher-pref-mode") {
+            // Region default, then the council, then Sandbox.
+            let mode = Save.number("borough.default.planning.mode", -1.0);
+            var next = -1.0;
+            if mode < 0.0 { next = 1.0; }
+            else if mode == 1.0 { next = 0.0; }
+            Save.set_number("borough.default.planning.mode", next);
+        } else if pressed("launcher-pref-hour") {
+            let hours = [7.0, 9.0, 12.0, 17.0];
+            var at = hours.index_of(Save.number("borough.default.planning.meeting_hour", 9.0));
+            if at < 0.0 { at = 1.0; }
+            Save.set_number("borough.default.planning.meeting_hour", hours[(at + 1.0) % hours.length]);
+        } else if pressed("launcher-pref-pause") {
+            flip("borough.default.planning.meeting_pause");
+        } else if pressed("launcher-pref-walkers") {
+            flip("borough.default.pedestrians");
+        } else if pressed("launcher-pref-seasons") {
+            flip("borough.default.seasons");
+        }
+        show_preferences();
+    }
+
+    fn flip(key: String) {
+        Save.set_number(key, 1.0 - on(key));
+    }
+
+    fn on(key: String) -> number {
+        if Save.number(key, 1.0) > 0.0 { return 1.0; }
+        return 0.0;
+    }
+
+    fn show_preferences() {
+        let mode = Save.number("borough.default.planning.mode", -1.0);
+        var words = "By region";
+        var detail = "Council in the large regions, Sandbox in the original";
+        if mode == 1.0 {
+            words = "Council";
+            detail = "Developers propose, the council decides";
+        } else if mode == 0.0 {
+            words = "Sandbox";
+            detail = "You zone the land yourself";
+        }
+        write("launcher-pref-mode-value", words);
+        write("launcher-pref-mode-detail", detail);
+        mark("launcher-pref-mode", "selected", mode == 1.0);
+        write("launcher-pref-hour-value", Save.number("borough.default.planning.meeting_hour", 9.0).padded(2) + ":00");
+        switch_row("launcher-pref-pause", on("borough.default.planning.meeting_pause"), "Pause", "Keep time");
+        if on("borough.default.planning.meeting_pause") > 0.0 {
+            write("launcher-pref-pause-detail", "The clock stops while you decide");
+        } else {
+            write("launcher-pref-pause-detail", "The town carries on while you decide");
+        }
+        switch_row("launcher-pref-walkers", on("borough.default.pedestrians"), "On", "Off");
+        switch_row("launcher-pref-seasons", on("borough.default.seasons"), "On", "Off");
+    }
+
+    fn switch_row(id: String, value: number, yes: String, no: String) {
+        if value > 0.0 { write(id + "-value", yes); }
+        else { write(id + "-value", no); }
+        mark(id, "selected", value > 0.0);
+    }
+
+    fn pressed(id: String) -> bool {
+        let e = World.find(id);
+        return e != null && Ui.is_pressed(e);
+    }
+
+    fn active(id: String) -> bool {
+        let e = World.find(id);
+        return e != null && World.is_active(e);
+    }
+
+    fn show(id: String, on: bool) {
+        let e = World.find(id);
+        if e != null { World.set_active(e, on); }
+    }
+
+    fn write(id: String, words: String) {
+        let e = World.find(id);
+        if e != null { Ui.set_text(e, words); }
+    }
+
+    fn mark(id: String, class_name: String, on: bool) {
+        let e = World.find(id);
+        if e != null { Ui.set_class(e, class_name, on); }
     }
 
     fn open_region(region: number) {

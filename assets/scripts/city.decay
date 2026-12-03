@@ -13,6 +13,8 @@ shared const DAY_SECONDS: number = 86400.0;
 const MORNING_SECONDS: number = 25920.0;
 const BUILD_SPEED: number = 30.0;
 shared const FAST_SPEED: number = 120.0;
+// The running speeds the top bar offers, slowest first.
+shared fn speed_steps() -> List<number> { return [1.0, 30.0, 120.0, 3600.0]; }
 // Fast-forward: a game hour each real second, so a day passes in 24
 // seconds while the borough runs on its standing rules.
 shared const FASTEST_SPEED: number = 3600.0;
@@ -232,9 +234,10 @@ const PLAN_DECLINED: number = 3.0;
 // Public works: municipal projects that planners site and the mayor funds.
 // A public case stores the cells to build in its spine. Its depth slot holds
 // who asked for it: the planners themselves or the mayor.
-// Council meetings: public works reach the mayor once a day, at 09:00,
-// as issues with prepared options rather than one proposal at a time.
-const MEETING_SECOND: number = 32400.0;
+// Council meetings: public works reach the mayor once a day, at the hour
+// the mayor sets (09:00 unless changed), as issues with prepared options
+// rather than one proposal at a time.
+fn meeting_hours() -> List<number> { return [7.0, 9.0, 12.0, 17.0]; }
 const MEETING_ITEMS: number = 2.0;
 const MAX_PUBLIC_CELLS: number = 6.0;
 const ORIGIN_PLANNERS: number = 0.0;
@@ -279,6 +282,12 @@ state Game {
     var meeting_day: number = 0.0;
     var meeting_count: number = 0.0;
     var meeting_pause: number = 1.0;
+    // The hour the council sits, and whether it sits now (time paused for it).
+    var meeting_hour: number = 9.0;
+    var meeting_sitting: number = 0.0;
+    // The Settings card is open; the speed a pause returns to.
+    var settings_panel: number = 0.0;
+    var resume_speed: number = 30.0;
     var agenda_count: number = 0.0;
     var issue_count: number = 0.0;
     var prepared_count: number = 0.0;
@@ -738,6 +747,7 @@ script City {
     var tool_numbers: List<number> = [];
     var menu_buttons: List<Entity> = [];
     var speed_button: Entity = null;
+    var speed_buttons: List<Entity> = [];
     var close_button: Entity = null;
     var resident_button: Entity = null;
     var resident_close: Entity = null;
@@ -752,8 +762,6 @@ script City {
     var civic_button: Entity = null;
     var browse_build_button: Entity = null;
     var report_close: Entity = null;
-    var pedestrians_button: Entity = null;
-    var seasons_button: Entity = null;
     var seasonal_ground: List<Entity> = [];
     var rendered_season: number = -1.0;
     var seasonal_models: List<number> = [];
@@ -1066,6 +1074,7 @@ script City {
             map_buttons.push(World.find(name));
         }
         speed_button = World.find("speed");
+        for rate in speed_steps() { speed_buttons.push(World.find("speed-" + rate.fixed(0))); }
         close_button = World.find("insp-close");
         resident_button = World.find("insp-resident");
         resident_close = World.find("resident-close");
@@ -1080,12 +1089,10 @@ script City {
         civic_button = World.find("civic");
         browse_build_button = World.find("browse-build");
         report_close = World.find("report-close");
-        pedestrians_button = World.find("pedestrians-toggle");
-        seasons_button = World.find("seasons-toggle");
-        Game.seasons_enabled = city_number("borough.seasons", 1.0);
+        Game.seasons_enabled = city_setting("borough.seasons", 1.0);
         seasonal_ground = [World.find("ground-spring"), World.find("Ground"),
             World.find("ground-autumn"), World.find("ground-winter")];
-        Game.pedestrians_enabled = city_number("borough.pedestrians", 1.0);
+        Game.pedestrians_enabled = city_setting("borough.pedestrians", 1.0);
         build_button = World.find("plan-build");
         lot_size_button = World.find("lot-size");
         cancel_button = World.find("plan-cancel");
@@ -1172,6 +1179,9 @@ script City {
                 tell("Preparing " + region_name(Game.world_region) + "…", MOOD_FINE);
                 return;
             }
+            // The original town starts in Sandbox unless the title menu's
+            // Settings chose otherwise for new towns.
+            read_settings(0.0);
             make_land();
             if save_locked { tell("Saved city needs repair. Changes will not be saved.", MOOD_DANGER); }
             else {
@@ -1189,6 +1199,7 @@ script City {
             return;
         }
         if handle_region_controls() { return; }
+        if handle_settings() { return; }
         read_planning_rows();
         if handle_planning() { return; }
         handle_buttons();
@@ -1260,7 +1271,14 @@ script City {
         for i in 0..menu_buttons.length {
             if menu_buttons[i] != null && Ui.is_pressed(menu_buttons[i]) { open_menu(i + 1.0); }
         }
-        if speed_button != null && Ui.is_pressed(speed_button) { cycle_speed(); }
+        if speed_button != null && Ui.is_pressed(speed_button) { toggle_pause(); }
+        for i in 0..speed_buttons.length {
+            if speed_buttons[i] == null || !Ui.is_pressed(speed_buttons[i]) { continue; }
+            let rate = speed_steps()[i];
+            // The step in use steps on: on a phone it is the only one shown.
+            if Game.speed == rate || (Game.speed == 0.0 && resume_speed == rate) { cycle_running_speed(); }
+            else { set_speed(rate); }
+        }
         if close_button != null && Ui.is_pressed(close_button) { Game.inspected = -1.0; map_dirty = true; }
         if resident_button != null && Ui.is_pressed(resident_button) { open_resident(); }
         if resident_close != null && Ui.is_pressed(resident_close) { close_resident(); }
@@ -1277,14 +1295,6 @@ script City {
         if dialog_button != null && Ui.is_pressed(dialog_button) { Game.dialog = 0.0; }
         if civic_button != null && Ui.is_pressed(civic_button) { Game.report = 1.0 - Game.report; }
         if report_close != null && Ui.is_pressed(report_close) { Game.report = 0.0; }
-        if Game.report > 0.0 && pedestrians_button != null && Ui.is_pressed(pedestrians_button) {
-            Game.pedestrians_enabled = 1.0 - Game.pedestrians_enabled;
-            store_number("borough.pedestrians", Game.pedestrians_enabled);
-        }
-        if Game.report > 0.0 && seasons_button != null && Ui.is_pressed(seasons_button) {
-            Game.seasons_enabled = 1.0 - Game.seasons_enabled;
-            store_number("borough.seasons", Game.seasons_enabled);
-        }
         if lot_size_button != null && Ui.is_pressed(lot_size_button) { cycle_lot_size(); }
         if build_button != null && Ui.is_pressed(build_button) { confirm_plan(); }
         if cancel_button != null && Ui.is_pressed(cancel_button) { cancel_paint(); }
@@ -1523,6 +1533,8 @@ script City {
     fn set_speed(speed: number) {
         if Game.speed > 0.0 { resume_speed = Game.speed; }
         Game.speed = speed;
+        if speed > 0.0 { resume_speed = speed; }
+        Game.resume_speed = resume_speed;
         clock_dirty = true;
         checkpoint();
     }
@@ -4287,13 +4299,20 @@ script City {
         if status == PLAN_APPROVED { register_district(entry); }
     }
 
+    // The choices Settings holds for this town.
+    fn read_settings(default_mode: number) {
+        Game.planning_mode = clamp(floor(city_setting("borough.planning.mode", default_mode)), 0.0, 1.0);
+        Game.meeting_pause = clamp(floor(city_setting("borough.planning.meeting_pause", 1.0)), 0.0, 1.0);
+        Game.meeting_hour = city_setting("borough.planning.meeting_hour", 9.0);
+        if !meeting_hours().contains(Game.meeting_hour) { Game.meeting_hour = 9.0; }
+    }
+
     fn read_planning(default_mode: number) {
-        Game.planning_mode = clamp(floor(city_number("borough.planning.mode", default_mode)), 0.0, 1.0);
+        read_settings(default_mode);
         Game.planning_auto = clamp(floor(city_number("borough.planning.district_auto", 0.0)), 0.0, 2.0);
         Game.planning_works_auto = clamp(floor(city_number("borough.planning.works_auto", 0.0) / 100.0) * 100.0, 0.0, 200.0);
         Game.planning_priority = clamp(floor(city_number("borough.planning.priority", 0.0)), 0.0, 2.0);
         Game.meeting_day = max(0.0, city_number("borough.planning.meeting_day", 0.0));
-        Game.meeting_pause = clamp(floor(city_number("borough.planning.meeting_pause", 1.0)), 0.0, 1.0);
         for use in issue_uses() {
             issue_since[use] = city_number("borough.planning.issue." + use.fixed(0), -1.0);
             issue_raised[use] = max(0.0, city_number("borough.planning.raised." + use.fixed(0), 0.0));
@@ -4346,6 +4365,7 @@ script City {
         store_number("borough.planning.priority", Game.planning_priority);
         store_number("borough.planning.meeting_day", Game.meeting_day);
         store_number("borough.planning.meeting_pause", Game.meeting_pause);
+        store_number("borough.planning.meeting_hour", Game.meeting_hour);
         for use in issue_uses() {
             store_number("borough.planning.issue." + use.fixed(0), issue_since.get(use, -1.0));
             store_number("borough.planning.raised." + use.fixed(0), issue_raised.get(use, 0.0));
@@ -5343,13 +5363,13 @@ script City {
 
     // --- Council meetings ---------------------------------------------------------
     //
-    // Once a day at 09:00 the council sits. Projects left undecided since
+    // Once a day, at the meeting hour, the council sits. Projects left undecided since
     // the last meeting lapse, the minutes compare the open issues with the
     // last meeting, and the most pressing issues come up with their options.
     // Standing rules settle routine projects at the meeting itself.
 
     fn meeting_due() -> bool {
-        if Game.planning_mode == 0.0 || Game.meeting_day >= today() || Game.second_of_day < MEETING_SECOND { return false; }
+        if Game.planning_mode == 0.0 || Game.meeting_day >= today() || Game.second_of_day < Game.meeting_hour * 3600.0 { return false; }
         // A new council waits until its planners have something to bring.
         return Game.meeting_day > 0.0 || prepared.length > 0.0;
     }
@@ -5532,6 +5552,7 @@ script City {
             Game.speed = 0.0;
             clock_dirty = true;
             meeting_paused = true;
+            Game.meeting_sitting = 1.0;
         }
         // The agenda was just refreshed and assessed: open it as it stands.
         if Game.planning_panel == 0.0 {
@@ -5615,6 +5636,7 @@ script City {
     fn resume_after_meeting() {
         if !meeting_paused { return; }
         meeting_paused = false;
+        Game.meeting_sitting = 0.0;
         if Game.speed == 0.0 { set_speed(resume_speed); }
     }
 
@@ -6036,6 +6058,51 @@ script City {
         if marker != null { World.set_active(marker, false); }
     }
 
+    // Settings: how the town is run and how it looks. The card holds the
+    // borough while it is open, as the planning office does.
+    fn handle_settings() -> bool {
+        if Game.settings_panel == 0.0 {
+            if Game.dialog > 0.0 || !planning_pressed("settings-open") { return false; }
+            Game.planning_panel = 0.0;
+            Game.report = 0.0;
+            Game.map_menu = 0.0;
+            Game.menu = MENU_NONE;
+            Game.inspected = -1.0;
+            cancel_paint();
+            Game.settings_panel = 1.0;
+            return true;
+        }
+        if Input.Keyboard.just_pressed("Escape") || planning_pressed("settings-close") || planning_pressed("settings-open") {
+            Game.settings_panel = 0.0;
+        } else if planning_pressed("planning-mode") {
+            Game.planning_mode = 1.0 - Game.planning_mode;
+            Game.commission = 0.0;
+            if Game.planning_mode > 0.0 {
+                planning_due = planning_now();
+                if Game.tool != TOOL_CLEAR && Game.tool != TOOL_TREE { choose(TOOL_LOOK); }
+            }
+            refresh_planning(-1.0);
+            save_planning();
+        } else if planning_pressed("planning-pause") {
+            Game.meeting_pause = 1.0 - Game.meeting_pause;
+            save_planning();
+        } else if planning_pressed("settings-hour") {
+            let at = meeting_hours().index_of(Game.meeting_hour);
+            Game.meeting_hour = meeting_hours()[(at + 1.0) % meeting_hours().length];
+            save_planning();
+        } else if planning_pressed("pedestrians-toggle") {
+            Game.pedestrians_enabled = 1.0 - Game.pedestrians_enabled;
+            store_number("borough.pedestrians", Game.pedestrians_enabled);
+        } else if planning_pressed("seasons-toggle") {
+            Game.seasons_enabled = 1.0 - Game.seasons_enabled;
+            store_number("borough.seasons", Game.seasons_enabled);
+        } else if planning_pressed("settings-home") {
+            checkpoint();
+            Scene.go("menu.scene");
+        }
+        return true;
+    }
+
     fn handle_planning() -> bool {
         if Game.planning_panel == 0.0 {
             if Game.dialog > 0.0 { return false; }
@@ -6050,19 +6117,6 @@ script City {
         } else if planning_pressed("planning-meet") {
             hold_meeting();
             announce_meeting();
-        } else if planning_pressed("planning-pause") {
-            Game.meeting_pause = 1.0 - Game.meeting_pause;
-            save_planning();
-        } else if planning_pressed("planning-mode") {
-            Game.planning_mode = 1.0 - Game.planning_mode;
-            Game.commission = 0.0;
-            if Game.planning_mode > 0.0 {
-                planning_due = planning_now();
-                if Game.tool != TOOL_CLEAR && Game.tool != TOOL_TREE { choose(TOOL_LOOK); }
-            }
-            assess_application();
-            save_planning();
-            step_applications();
         } else if planning_pressed("planning-inbox") {
             navigate_planning(0.0, 0.0);
         } else if planning_pressed("planning-districts") {
@@ -6169,11 +6223,6 @@ script City {
     fn level_pop(lv: number) -> number {
         let at = [0.0, 20.0, 80.0, 200.0, 450.0, 900.0];
         return at[clamp(lv, 0.0, 5.0)];
-    }
-
-    fn level_name(lv: number) -> String {
-        let names = ["Hamlet", "Village", "Small town", "Town", "City", "Big city"];
-        return names[clamp(lv, 0.0, 5.0)];
     }
 
     fn level_grant(lv: number) -> number {
@@ -8520,6 +8569,14 @@ script City {
     }
 
     fn city_number(key: String, fallback: number) -> number { return Save.number(city_key(key), fallback); }
+    // A setting this town chose, or else the default chosen in the title
+    // menu's Settings (`borough.default.*`), or else the game's own.
+    fn city_setting(key: String, fallback: number) -> number {
+        // A negative default means "no default": the game's own applies.
+        var chosen = Save.number("borough.default." + key.replace("borough.", ""), -1.0);
+        if chosen < 0.0 { chosen = fallback; }
+        return city_number(key, chosen);
+    }
     fn city_text(key: String, fallback: String) -> String { return Save.text(city_key(key), fallback); }
     fn city_has(key: String) -> bool { return Save.has(city_key(key)); }
     fn store_number(key: String, value: number) { Save.set_number(city_key(key), value); }
@@ -8687,6 +8744,7 @@ script City {
         if abs(carry) < 1.0 { cash_carry = carry; }
         let resume = city_number("borough.clock.resume", BUILD_SPEED);
         if resume == 1.0 || resume == BUILD_SPEED || resume == FAST_SPEED || resume == FASTEST_SPEED { resume_speed = resume; }
+        Game.resume_speed = resume_speed;
         let speed = city_number("borough.clock.speed", BUILD_SPEED);
         if speed == 0.0 || speed == 1.0 || speed == BUILD_SPEED || speed == FAST_SPEED || speed == FASTEST_SPEED { Game.speed = speed; }
     }

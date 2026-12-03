@@ -124,7 +124,14 @@
     font-weight: bold;
 }
 
-.stat.clock { width: 51px; flex-shrink: 0; }
+/* Two lines: the number, and what it is doing. */
+.stat-words { width: auto; height: auto; display: flex; direction: column; align-items: start; gap: 0px; }
+.stat-detail { width: auto; height: 13px; font-size: 10px; line-height: 13px; font-weight: bold; color: var(--muted); }
+.stat.money .stat-detail { color: var(--accent); }
+.stat.money .stat-detail.bad { color: #9c3128; }
+.stat-words .stat-value { height: 17px; line-height: 17px; }
+
+.stat.clock { width: auto; flex-shrink: 0; padding: 0px 9px; }
 .stat.clock .stat-value { color: var(--ink); }
 .stat.clock.night { background: #dfe5ee; }
 .stat.clock.night .stat-value { color: #34496b; }
@@ -134,11 +141,112 @@
 .stat.money.danger { background: #f6d9d5; }
 .stat.money.danger .stat-value { color: #9c3128; }
 
-.stat.speed, .stat.civic { height: 36px; min-width: 46px; }
-.civic:hover { background: var(--well); }
-.civic:active { background: var(--press); }
-.civic.open { background: var(--accent-soft); }
+/* Time: pause, then the speeds, as one segmented control. */
+.stat.speeds { padding: 0px 3px; gap: 2px; }
+.speed {
+    width: 34px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border-radius: 9px;
+    transition: background 120ms ease-out;
+}
+.speed:hover { background: var(--well); }
+.speed.paused { background: var(--accent-dark); }
+.speed-icon { width: 14px; height: 14px; tint: var(--accent-dark); }
+.speed.paused .speed-icon { tint: #ffffff; }
+.speed-step {
+    width: auto;
+    height: 30px;
+    padding: 0px 7px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border-radius: 9px;
+    transition: background 120ms ease-out;
+}
+.speed-step:hover { background: var(--well); }
+.speed-step.selected { background: #ffffff; box-shadow: 0px 2px 0px var(--press); }
+.speed-step.selected.waiting { background: transparent; box-shadow: none; }
+.speed-step-label { width: auto; height: 16px; font-size: 12px; line-height: 16px; font-weight: bold; color: var(--ink); }
+.speed-step.selected.waiting .speed-step-label { color: var(--muted); }
+
+.stat.civic, .stat.settings-open { height: 36px; padding: 0px 10px; gap: 6px; }
+.stat.settings-open { width: 36px; padding: 0px; }
+.civic-icon { width: 15px; height: 15px; tint: var(--accent-dark); }
+.civic:hover, .settings-open:hover { background: var(--well); }
+.civic:active, .settings-open:active { background: var(--press); }
+.civic.open, .settings-open.open { background: var(--accent-soft); }
 .civic.open .stat-value { color: var(--accent-dark); }
+
+/* --- Settings ------------------------------------------------------------- */
+
+.settings-card {
+    anchor: center;
+    width: min(calc(100vw - 24px), 460px);
+    height: 470px;
+    padding: 12px 14px 14px;
+    display: flex;
+    direction: column;
+    align-items: start;
+    gap: 6px;
+    background: var(--paper-solid);
+    border-radius: 22px;
+    box-shadow: 0px 6px 0px var(--shadow);
+}
+.settings-heading { width: auto; height: 22px; margin: 6px 0px 0px 2px; font-size: 11px; line-height: 22px;
+    font-weight: bold; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+.settings-row {
+    width: 100%;
+    height: 56px;
+    padding: 0px 8px 0px 12px;
+    display: flex;
+    direction: row;
+    align-items: center;
+    gap: 10px;
+    background: #ffffff;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+}
+.settings-row.off .settings-name { color: var(--muted); }
+.settings-words { width: 0px; flex-grow: 1; height: auto; display: flex; direction: column; align-items: start; gap: 2px; }
+.settings-name { width: auto; height: 18px; font-size: 14px; line-height: 18px; font-weight: bold; }
+.settings-detail { width: auto; height: 15px; font-size: 11px; line-height: 15px; color: var(--muted); }
+.settings-value {
+    width: 104px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper-2);
+    border: 2px solid var(--line);
+    border-radius: 11px;
+    transition: background 120ms ease-out;
+}
+.settings-value:hover { background: var(--well); }
+.settings-value:active { background: var(--press); }
+.settings-value.selected { background: var(--accent); border-color: var(--accent-dark); box-shadow: 0px 3px 0px var(--accent-dark); }
+.settings-value-label { width: auto; height: 18px; font-size: 13px; line-height: 18px; font-weight: bold; color: var(--ink); }
+.settings-value.selected .settings-value-label { color: #ffffff; }
+.settings-foot { width: 100%; height: 40px; margin: 4px 0px 0px 0px; display: flex; direction: row; align-items: center;
+    justify-content: space-between; }
+.settings-home {
+    width: 120px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--paper-2);
+    border: 2px solid var(--line);
+    border-radius: 11px;
+}
+.settings-home:hover { background: var(--well); }
 
 /* --- Toast ------------------------------------------------------------------- */
 
@@ -722,17 +830,6 @@
 .action.build .action-label { color: #ffffff; }
 .action.build.short { background: #b9ad93; border-color: #9a8f77; box-shadow: none; }
 
-/* The speed chip presses: normal, fast, paused. */
-.speed { transition: background 120ms ease-out; }
-.speed:hover { background: var(--well); }
-.speed:active { background: var(--press); }
-.speed .stat-icon { tint: var(--accent-dark); }
-.speed.fast { background: #fbe6b0; }
-.speed.fast .stat-icon { tint: #8a5200; }
-.speed.paused { background: var(--accent-dark); }
-.speed.paused .stat-icon { tint: #ffffff; }
-.speed.paused .stat-value { color: #ffffff; }
-
 /* --- Planning office ------------------------------------------------------- */
 
 .planning-card { anchor: bottom_right; x: -288px; y: 222px; width: min(calc(100vw - 20px), 552px);
@@ -885,7 +982,7 @@
 .launcher-tagline { width: auto; height: 18px; padding: 0px 0px 0px 6px; font-size: 13px; line-height: 18px;
     font-weight: bold; letter-spacing: 2.5px; text-transform: uppercase; color: #fff8ea; }
 
-.region-card.launcher-card { width: 404px; height: 330px; gap: 12px; padding: 16px; border-radius: 24px;
+.region-card.launcher-card { width: 420px; height: 478px; gap: 12px; padding: 16px; border-radius: 24px;
     box-shadow: 0px 7px 0px var(--shadow); }
 .launcher-continue {
     width: 100%;
@@ -915,10 +1012,11 @@
     letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
 
 .launcher-regions { width: 100%; height: auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+/* Half the card each: a percentage here would be of the whole grid. */
 .region-option.launcher-region {
-    width: auto;
-    height: 84px;
-    padding: 9px 10px;
+    width: 189px;
+    height: 122px;
+    padding: 6px 6px 7px;
     gap: 2px;
     justify-content: start;
     background: #ffffff;
@@ -928,14 +1026,49 @@
 }
 .region-option.launcher-region:hover { background: var(--paper-2); }
 .region-option.launcher-region.selected { border-color: var(--accent); box-shadow: 0px 3px 0px var(--accent-dark); }
-.launcher-region .region-name { font-size: 14px; }
-.launcher-region .region-detail { font-size: 11px; }
-.medal.region-badge { width: 26px; height: 26px; margin: 0px 0px 3px 0px; }
-.medal.region-badge.valley { background: var(--water); }
-.medal.region-badge.coast { background: #2f8f9d; }
-.medal.region-badge.lakes { background: var(--park); }
-.medal.region-badge.original { background: var(--works); }
-.region-badge-icon { width: 15px; height: 15px; tint: #ffffff; }
+.region-picture { width: 100%; height: 62px; margin: 0px 0px 4px 0px; border-radius: 9px; }
+.launcher-region .region-name { font-size: 14px; margin: 0px 0px 0px 4px; }
+.launcher-region .region-detail { font-size: 11px; margin: 0px 0px 0px 4px; }
+
+.launcher-more { width: 100%; height: 42px; display: flex; direction: row; gap: 10px; }
+.launcher-more-button {
+    width: 0px;
+    height: 42px;
+    flex-grow: 1;
+    display: flex;
+    direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--paper-2);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+}
+.launcher-more-button:hover { background: var(--well); }
+.launcher-more-button:active { background: var(--press); }
+.launcher-more-icon { width: 16px; height: 16px; tint: var(--accent-dark); }
+.launcher-note { width: auto; height: 14px; align-self: center; font-size: 11px; line-height: 14px; color: var(--muted); }
+
+/* Settings and How to play open over the title menu. */
+.scrim.launcher-sheet { background: #163d2a8c; }
+.help-card {
+    width: min(calc(100vw - 24px), 460px);
+    height: 420px;
+    padding: 12px 14px 16px;
+    display: flex;
+    direction: column;
+    align-items: start;
+    gap: 8px;
+    background: var(--paper-solid);
+    border-radius: 22px;
+    box-shadow: 0px 6px 0px var(--shadow);
+}
+.help-row { width: 100%; height: 62px; padding: 0px 10px; display: flex; direction: row; align-items: center; gap: 12px;
+    background: #ffffff; border: 2px solid var(--line); border-radius: 14px; }
+.medal.help-badge { width: 36px; height: 36px; }
+.help-icon { width: 18px; height: 18px; tint: #ffffff; }
+.help-text { width: 348px; height: 30px; font-size: 11px; line-height: 15px; color: var(--muted); text-wrap: word;
+    text-align: start; }
 
 /* --- Dialog: a level reached ---------------------------------------------------- */
 
@@ -1065,6 +1198,39 @@
     .actions.undoing { anchor: bottom_right; x: -56px; y: 34px; }
 }
 
+/* Phones: one line a chip, the speed in use only, Report as its icon. A
+   hidden part is moved out of the flow and off the screen. */
+@media (max-width: 760px) {
+    .stat-detail, .civic .stat-value { position: absolute; x: -4000px; y: -4000px; }
+    .speed-step { position: absolute; x: -4000px; y: -4000px; }
+    .speed-step.selected { position: static; x: 0px; y: 0px; }
+    .topbar { padding: 4px 3px; }
+    .stat.civic, .stat.settings-open { width: 32px; padding: 0px; }
+    .stat.clock { padding: 0px 6px; }
+    .stat .medal { width: 14px; height: 14px; background: transparent; border-width: 0px; }
+    .stat-icon { width: 14px; height: 14px; }
+    .stat.money .stat-icon { tint: var(--gold-dark); }
+    .stat.pop .stat-icon { tint: var(--accent); }
+    .speed { width: 30px; }
+    .speed-step { padding: 0px 5px; }
+    .settings-card { height: 486px; }
+    .settings-row { height: 60px; }
+    .settings-value { width: 88px; }
+    .settings-detail { width: 100%; height: 28px; line-height: 14px; text-wrap: word; text-align: start; }
+}
+
+@media (max-height: 460px) {
+    .settings-card { y: -24px; height: 318px; gap: 2px; padding: 6px 12px 8px; }
+    .settings-row { height: 36px; border-radius: 11px; }
+    .settings-name { font-size: 13px; height: 16px; line-height: 16px; }
+    .settings-detail { height: 13px; font-size: 10px; line-height: 13px; }
+    .settings-card .insp-head.panel-head { height: 28px; }
+    .settings-heading { height: 16px; line-height: 16px; margin: 2px 0px 0px 2px; }
+    .settings-value { height: 32px; }
+    .settings-foot { height: 34px; margin: 0px; }
+    .settings-home { height: 32px; }
+}
+
 @media (max-width: 375px) {
     .stat { padding: 0px 5px 0px 4px; gap: 3px; }
     .stat .medal { width: 20px; height: 20px; }
@@ -1074,11 +1240,14 @@
 
 @media (max-width: 350px) {
     .topbar { gap: 3px; padding: 3px 4px; }
-    /* No room for medallions: the bare glyph, in the medallion's colour. */
-    .stat .medal { width: 14px; height: 14px; background: transparent; border-width: 0px; }
-    .stat-icon { width: 14px; height: 14px; }
-    .stat.money .stat-icon { tint: var(--gold-dark); }
-    .stat.pop .stat-icon { tint: var(--accent); }
+    /* No room for the residents' glyph or for wide buttons. */
+    .topbar { gap: 2px; padding: 3px 2px; }
+    .stat.pop .medal { position: absolute; x: -4000px; y: -4000px; }
+    .stat.civic, .stat.settings-open { width: 28px; }
+    .stat.clock { width: 40px; padding: 0px 3px; }
+    .stat.speeds { padding: 0px 2px; }
+    .speed { width: 26px; }
+    .speed-step { padding: 0px 3px; }
     .stat { padding: 0px 4px; }
     .stat-value { font-size: 12px; }
     .report { padding: 10px; }
@@ -1227,7 +1396,11 @@
     .medal.launcher-seal { width: 50px; height: 50px; }
     .launcher-title { height: 52px; font-size: 46px; line-height: 52px; }
     .launcher-tagline { padding: 0px; font-size: 11px; }
-    .region-card.launcher-card { width: calc(100vw - 24px); }
+    .region-card.launcher-card { width: calc(100vw - 24px); height: 486px; }
+    .region-option.launcher-region { width: calc(50vw - 33px); }
+    .help-card { height: 470px; }
+    .help-row { height: 72px; }
+    .help-text { width: calc(100vw - 124px); height: 45px; }
 }
 
 @media (max-height: 460px) {
@@ -1237,7 +1410,12 @@
     .launcher-plaque { height: 64px; padding: 0px 18px 0px 8px; }
     .medal.launcher-seal { width: 44px; height: 44px; }
     .launcher-title { height: 46px; font-size: 40px; line-height: 46px; }
-    .region-card.launcher-card { width: 380px; height: 318px; padding: 12px; gap: 9px; }
-    .launcher-continue { height: 60px; }
-    .region-option.launcher-region { height: 82px; }
+    .region-card.launcher-card { width: 420px; height: 300px; padding: 12px; gap: 8px; }
+    .launcher-continue { height: 56px; }
+    .region-option.launcher-region { width: 194px; height: 60px; padding: 6px 8px; justify-content: center; }
+    .region-picture, .launcher-note { position: absolute; x: -4000px; y: -4000px; }
+    .launcher-more, .launcher-more-button { height: 36px; }
+    .help-card { height: 366px; gap: 4px; padding: 8px 12px 10px; }
+    .help-row { height: 58px; }
+    .medal.help-badge { width: 30px; height: 30px; }
 }

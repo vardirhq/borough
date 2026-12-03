@@ -82,7 +82,7 @@ move:640,491
 down
 up
 wait:0.5
-move:360,429
+move:375,374
 down
 up
 wait:2

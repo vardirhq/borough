@@ -1,13 +1,12 @@
-# The council meets daily at 09:00. Before then the office stays quiet;
+# The council meets daily at 09:00 (the default hour). Before then the office stays quiet;
 # the meeting pauses the clock and opens the agenda, and closing the office
 # resumes it. Putting a project off keeps its issue open, and the next day's
 # meeting raises it again with fresh options and the time it has been open.
 wait:0.2
-click:menu-plan
+click:settings-open
 click:planning-mode
-click:planning-close
-click:speed
-click:speed
+click:settings-close
+click:speed-3600
 expect:speed=3600
 expect:planning_panel=0
 wait:2.5
@@ -32,7 +31,10 @@ expect:planning_panel=1
 expect:speed=0
 expect:planning_public_count=1
 shot:second-meeting
+click:planning-close
+expect:speed=3600
+click:settings-open
 click:planning-pause
 expect:meeting_pause=0
-click:planning-close
+click:settings-close
 expect:speed=3600

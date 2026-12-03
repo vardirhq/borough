@@ -3,8 +3,10 @@
 # building the plant lets the waiting district through.
 wait:0.2
 key:P
-click:menu-plan
+click:settings-open
 click:planning-mode
+click:settings-close
+click:menu-plan
 wait:0.5
 expect:planning_inbox_count=1
 expect:planning_public_count=0

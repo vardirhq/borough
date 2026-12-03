@@ -2156,60 +2156,27 @@
       "parent": "launcher-regions"
     },
     {
-      "id": "launcher-valley-badge",
-      "name": "launcher-valley-badge",
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke_width": 0.0,
-          "corner_radius": 0.0,
-          "layer": 190,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "medal",
-            "region-badge",
-            "valley"
-          ]
-        }
-      },
-      "parent": "launcher-valley"
-    },
-    {
-      "id": "launcher-valley-icon",
-      "name": "launcher-valley-icon",
+      "id": "launcher-valley-picture",
+      "name": "launcher-valley-picture",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/water.png",
+          "texture": "textures/regions/valley.png",
           "tint": [
             1,
             1,
             1,
             1
           ],
-          "layer": 201,
+          "layer": 191,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "region-badge-icon"
+            "region-picture"
           ]
         }
       },
-      "parent": "launcher-valley-badge"
+      "parent": "launcher-valley"
     },
     {
       "id": "launcher-valley-title",
@@ -2298,60 +2265,27 @@
       "parent": "launcher-regions"
     },
     {
-      "id": "launcher-coast-badge",
-      "name": "launcher-coast-badge",
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke_width": 0.0,
-          "corner_radius": 0.0,
-          "layer": 190,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "medal",
-            "region-badge",
-            "coast"
-          ]
-        }
-      },
-      "parent": "launcher-coast"
-    },
-    {
-      "id": "launcher-coast-icon",
-      "name": "launcher-coast-icon",
+      "id": "launcher-coast-picture",
+      "name": "launcher-coast-picture",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/wind.png",
+          "texture": "textures/regions/coast.png",
           "tint": [
             1,
             1,
             1,
             1
           ],
-          "layer": 201,
+          "layer": 191,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "region-badge-icon"
+            "region-picture"
           ]
         }
       },
-      "parent": "launcher-coast-badge"
+      "parent": "launcher-coast"
     },
     {
       "id": "launcher-coast-title",
@@ -2440,60 +2374,27 @@
       "parent": "launcher-regions"
     },
     {
-      "id": "launcher-lakes-badge",
-      "name": "launcher-lakes-badge",
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke_width": 0.0,
-          "corner_radius": 0.0,
-          "layer": 190,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "medal",
-            "region-badge",
-            "lakes"
-          ]
-        }
-      },
-      "parent": "launcher-lakes"
-    },
-    {
-      "id": "launcher-lakes-icon",
-      "name": "launcher-lakes-icon",
+      "id": "launcher-lakes-picture",
+      "name": "launcher-lakes-picture",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/tree.png",
+          "texture": "textures/regions/lakes.png",
           "tint": [
             1,
             1,
             1,
             1
           ],
-          "layer": 201,
+          "layer": 191,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "region-badge-icon"
+            "region-picture"
           ]
         }
       },
-      "parent": "launcher-lakes-badge"
+      "parent": "launcher-lakes"
     },
     {
       "id": "launcher-lakes-title",
@@ -2582,60 +2483,27 @@
       "parent": "launcher-regions"
     },
     {
-      "id": "launcher-original-badge",
-      "name": "launcher-original-badge",
-      "components": {
-        "sindri.ui.shape": {
-          "kind": "rect",
-          "fill": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke": [
-            0,
-            0,
-            0,
-            0
-          ],
-          "stroke_width": 0.0,
-          "corner_radius": 0.0,
-          "layer": 190,
-          "anchor": "center"
-        },
-        "weave.style": {
-          "classes": [
-            "medal",
-            "region-badge",
-            "original"
-          ]
-        }
-      },
-      "parent": "launcher-original"
-    },
-    {
-      "id": "launcher-original-icon",
-      "name": "launcher-original-icon",
+      "id": "launcher-original-picture",
+      "name": "launcher-original-picture",
       "components": {
         "sindri.ui.image": {
-          "texture": "textures/icons/homes.png",
+          "texture": "textures/regions/original.png",
           "tint": [
             1,
             1,
             1,
             1
           ],
-          "layer": 201,
+          "layer": 191,
           "anchor": "center"
         },
         "weave.style": {
           "classes": [
-            "region-badge-icon"
+            "region-picture"
           ]
         }
       },
-      "parent": "launcher-original-badge"
+      "parent": "launcher-original"
     },
     {
       "id": "launcher-original-title",
@@ -2686,6 +2554,2459 @@
         }
       },
       "parent": "launcher-original"
+    },
+    {
+      "id": "launcher-more",
+      "name": "launcher-more",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 170,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "launcher-more"
+          ]
+        }
+      },
+      "parent": "launcher-card"
+    },
+    {
+      "id": "launcher-settings-open",
+      "name": "launcher-settings-open",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 180,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Settings"
+        },
+        "weave.style": {
+          "classes": [
+            "launcher-more-button"
+          ]
+        }
+      },
+      "parent": "launcher-more"
+    },
+    {
+      "id": "launcher-settings-icon",
+      "name": "launcher-settings-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/gear.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 191,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "launcher-more-icon"
+          ]
+        }
+      },
+      "parent": "launcher-settings-open"
+    },
+    {
+      "id": "launcher-settings-label",
+      "name": "launcher-settings-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Settings",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 191,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value-label"
+          ]
+        }
+      },
+      "parent": "launcher-settings-open"
+    },
+    {
+      "id": "launcher-help-open",
+      "name": "launcher-help-open",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 180,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "How to play"
+        },
+        "weave.style": {
+          "classes": [
+            "launcher-more-button"
+          ]
+        }
+      },
+      "parent": "launcher-more"
+    },
+    {
+      "id": "launcher-help-icon",
+      "name": "launcher-help-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/flag.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 191,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "launcher-more-icon"
+          ]
+        }
+      },
+      "parent": "launcher-help-open"
+    },
+    {
+      "id": "launcher-help-label",
+      "name": "launcher-help-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "How to play",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 191,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value-label"
+          ]
+        }
+      },
+      "parent": "launcher-help-open"
+    },
+    {
+      "id": "launcher-note",
+      "name": "launcher-note",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Each region keeps its own town and save.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 171,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "launcher-note"
+          ]
+        }
+      },
+      "parent": "launcher-card"
+    },
+    {
+      "id": "launcher-settings",
+      "name": "launcher-settings",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "scrim",
+            "launcher-sheet"
+          ]
+        }
+      },
+      "parent": "launcher",
+      "disabled": true
+    },
+    {
+      "id": "launcher-settings-card",
+      "name": "launcher-settings-card",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 260,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-card",
+            "card"
+          ]
+        }
+      },
+      "parent": "launcher-settings"
+    },
+    {
+      "id": "launcher-settings-head",
+      "name": "launcher-settings-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-head",
+            "panel-head"
+          ]
+        }
+      },
+      "parent": "launcher-settings-card"
+    },
+    {
+      "id": "launcher-settings-seal",
+      "name": "launcher-settings-seal",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "seal"
+          ]
+        }
+      },
+      "parent": "launcher-settings-head"
+    },
+    {
+      "id": "launcher-settings-seal-icon",
+      "name": "launcher-settings-seal-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/gear.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "seal-icon"
+          ]
+        }
+      },
+      "parent": "launcher-settings-seal"
+    },
+    {
+      "id": "launcher-settings-title",
+      "name": "launcher-settings-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Settings",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-title"
+          ]
+        }
+      },
+      "parent": "launcher-settings-head"
+    },
+    {
+      "id": "launcher-settings-spacer",
+      "name": "launcher-settings-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "launcher-settings-head"
+    },
+    {
+      "id": "launcher-settings-close",
+      "name": "launcher-settings-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close settings"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "launcher-settings-head"
+    },
+    {
+      "id": "launcher-settings-council",
+      "name": "launcher-settings-council",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Every town starts with",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 271,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-heading"
+          ]
+        }
+      },
+      "parent": "launcher-settings-card"
+    },
+    {
+      "id": "launcher-pref-mode-row",
+      "name": "launcher-pref-mode-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-row"
+          ]
+        }
+      },
+      "parent": "launcher-settings-card"
+    },
+    {
+      "id": "launcher-pref-mode-words",
+      "name": "launcher-pref-mode-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "launcher-pref-mode-row"
+    },
+    {
+      "id": "launcher-pref-mode-name",
+      "name": "launcher-pref-mode-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "How the town grows",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "launcher-pref-mode-words"
+    },
+    {
+      "id": "launcher-pref-mode-detail",
+      "name": "launcher-pref-mode-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Region default: council in the large regions",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-detail"
+          ]
+        }
+      },
+      "parent": "launcher-pref-mode-words"
+    },
+    {
+      "id": "launcher-pref-mode",
+      "name": "launcher-pref-mode",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "How the town grows"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value"
+          ]
+        }
+      },
+      "parent": "launcher-pref-mode-row"
+    },
+    {
+      "id": "launcher-pref-mode-value",
+      "name": "launcher-pref-mode-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value-label"
+          ]
+        }
+      },
+      "parent": "launcher-pref-mode"
+    },
+    {
+      "id": "launcher-pref-hour-row",
+      "name": "launcher-pref-hour-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-row"
+          ]
+        }
+      },
+      "parent": "launcher-settings-card"
+    },
+    {
+      "id": "launcher-pref-hour-words",
+      "name": "launcher-pref-hour-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "launcher-pref-hour-row"
+    },
+    {
+      "id": "launcher-pref-hour-name",
+      "name": "launcher-pref-hour-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "The council meets at",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "launcher-pref-hour-words"
+    },
+    {
+      "id": "launcher-pref-hour-detail",
+      "name": "launcher-pref-hour-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Projects wait for the meeting",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-detail"
+          ]
+        }
+      },
+      "parent": "launcher-pref-hour-words"
+    },
+    {
+      "id": "launcher-pref-hour",
+      "name": "launcher-pref-hour",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "The council meets at"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value"
+          ]
+        }
+      },
+      "parent": "launcher-pref-hour-row"
+    },
+    {
+      "id": "launcher-pref-hour-value",
+      "name": "launcher-pref-hour-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value-label"
+          ]
+        }
+      },
+      "parent": "launcher-pref-hour"
+    },
+    {
+      "id": "launcher-pref-pause-row",
+      "name": "launcher-pref-pause-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-row"
+          ]
+        }
+      },
+      "parent": "launcher-settings-card"
+    },
+    {
+      "id": "launcher-pref-pause-words",
+      "name": "launcher-pref-pause-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "launcher-pref-pause-row"
+    },
+    {
+      "id": "launcher-pref-pause-name",
+      "name": "launcher-pref-pause-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "During a meeting",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "launcher-pref-pause-words"
+    },
+    {
+      "id": "launcher-pref-pause-detail",
+      "name": "launcher-pref-pause-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "The clock stops while you decide",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-detail"
+          ]
+        }
+      },
+      "parent": "launcher-pref-pause-words"
+    },
+    {
+      "id": "launcher-pref-pause",
+      "name": "launcher-pref-pause",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "During a meeting"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value"
+          ]
+        }
+      },
+      "parent": "launcher-pref-pause-row"
+    },
+    {
+      "id": "launcher-pref-pause-value",
+      "name": "launcher-pref-pause-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value-label"
+          ]
+        }
+      },
+      "parent": "launcher-pref-pause"
+    },
+    {
+      "id": "launcher-settings-town",
+      "name": "launcher-settings-town",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Looks",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 271,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-heading"
+          ]
+        }
+      },
+      "parent": "launcher-settings-card"
+    },
+    {
+      "id": "launcher-pref-walkers-row",
+      "name": "launcher-pref-walkers-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-row"
+          ]
+        }
+      },
+      "parent": "launcher-settings-card"
+    },
+    {
+      "id": "launcher-pref-walkers-words",
+      "name": "launcher-pref-walkers-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "launcher-pref-walkers-row"
+    },
+    {
+      "id": "launcher-pref-walkers-name",
+      "name": "launcher-pref-walkers-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Walkers",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "launcher-pref-walkers-words"
+    },
+    {
+      "id": "launcher-pref-walkers-detail",
+      "name": "launcher-pref-walkers-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Residents walk the streets",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-detail"
+          ]
+        }
+      },
+      "parent": "launcher-pref-walkers-words"
+    },
+    {
+      "id": "launcher-pref-walkers",
+      "name": "launcher-pref-walkers",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Walkers"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value"
+          ]
+        }
+      },
+      "parent": "launcher-pref-walkers-row"
+    },
+    {
+      "id": "launcher-pref-walkers-value",
+      "name": "launcher-pref-walkers-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value-label"
+          ]
+        }
+      },
+      "parent": "launcher-pref-walkers"
+    },
+    {
+      "id": "launcher-pref-seasons-row",
+      "name": "launcher-pref-seasons-row",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-row"
+          ]
+        }
+      },
+      "parent": "launcher-settings-card"
+    },
+    {
+      "id": "launcher-pref-seasons-words",
+      "name": "launcher-pref-seasons-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "launcher-pref-seasons-row"
+    },
+    {
+      "id": "launcher-pref-seasons-name",
+      "name": "launcher-pref-seasons-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Seasons",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "launcher-pref-seasons-words"
+    },
+    {
+      "id": "launcher-pref-seasons-detail",
+      "name": "launcher-pref-seasons-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Snow in winter, colour in autumn",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-detail"
+          ]
+        }
+      },
+      "parent": "launcher-pref-seasons-words"
+    },
+    {
+      "id": "launcher-pref-seasons",
+      "name": "launcher-pref-seasons",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Seasons"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value"
+          ]
+        }
+      },
+      "parent": "launcher-pref-seasons-row"
+    },
+    {
+      "id": "launcher-pref-seasons-value",
+      "name": "launcher-pref-seasons-value",
+      "components": {
+        "sindri.ui.text": {
+          "text": "",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-value-label"
+          ]
+        }
+      },
+      "parent": "launcher-pref-seasons"
+    },
+    {
+      "id": "launcher-settings-note",
+      "name": "launcher-settings-note",
+      "components": {
+        "sindri.ui.text": {
+          "text": "A town that changes a setting in play keeps its own.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 271,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-detail"
+          ]
+        }
+      },
+      "parent": "launcher-settings-card"
+    },
+    {
+      "id": "launcher-help",
+      "name": "launcher-help",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "scrim",
+            "launcher-sheet"
+          ]
+        }
+      },
+      "parent": "launcher",
+      "disabled": true
+    },
+    {
+      "id": "launcher-help-card",
+      "name": "launcher-help-card",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 260,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-card",
+            "card"
+          ]
+        }
+      },
+      "parent": "launcher-help"
+    },
+    {
+      "id": "launcher-help-head",
+      "name": "launcher-help-head",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-head",
+            "panel-head"
+          ]
+        }
+      },
+      "parent": "launcher-help-card"
+    },
+    {
+      "id": "launcher-help-seal",
+      "name": "launcher-help-seal",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "seal"
+          ]
+        }
+      },
+      "parent": "launcher-help-head"
+    },
+    {
+      "id": "launcher-help-seal-icon",
+      "name": "launcher-help-seal-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/hall.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "seal-icon"
+          ]
+        }
+      },
+      "parent": "launcher-help-seal"
+    },
+    {
+      "id": "launcher-help-title",
+      "name": "launcher-help-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "How to play",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-title"
+          ]
+        }
+      },
+      "parent": "launcher-help-head"
+    },
+    {
+      "id": "launcher-help-spacer",
+      "name": "launcher-help-spacer",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "spacer"
+          ]
+        }
+      },
+      "parent": "launcher-help-head"
+    },
+    {
+      "id": "launcher-help-close",
+      "name": "launcher-help-close",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/close.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Close how to play"
+        },
+        "weave.style": {
+          "classes": [
+            "insp-close"
+          ]
+        }
+      },
+      "parent": "launcher-help-head"
+    },
+    {
+      "id": "launcher-help-0",
+      "name": "launcher-help-0",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-row"
+          ]
+        }
+      },
+      "parent": "launcher-help-card"
+    },
+    {
+      "id": "launcher-help-0-badge",
+      "name": "launcher-help-0-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "help-badge"
+          ]
+        }
+      },
+      "parent": "launcher-help-0"
+    },
+    {
+      "id": "launcher-help-0-icon",
+      "name": "launcher-help-0-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/road.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-icon"
+          ]
+        }
+      },
+      "parent": "launcher-help-0-badge"
+    },
+    {
+      "id": "launcher-help-0-words",
+      "name": "launcher-help-0-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "launcher-help-0"
+    },
+    {
+      "id": "launcher-help-0-name",
+      "name": "launcher-help-0-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Lay streets",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "launcher-help-0-words"
+    },
+    {
+      "id": "launcher-help-0-text",
+      "name": "launcher-help-0-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Build opens the tools. Drag to plan a road, then press Build to pay for it.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-text"
+          ]
+        }
+      },
+      "parent": "launcher-help-0-words"
+    },
+    {
+      "id": "launcher-help-1",
+      "name": "launcher-help-1",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-row"
+          ]
+        }
+      },
+      "parent": "launcher-help-card"
+    },
+    {
+      "id": "launcher-help-1-badge",
+      "name": "launcher-help-1-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "help-badge"
+          ]
+        }
+      },
+      "parent": "launcher-help-1"
+    },
+    {
+      "id": "launcher-help-1-icon",
+      "name": "launcher-help-1-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/zones.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-icon"
+          ]
+        }
+      },
+      "parent": "launcher-help-1-badge"
+    },
+    {
+      "id": "launcher-help-1-words",
+      "name": "launcher-help-1-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "launcher-help-1"
+    },
+    {
+      "id": "launcher-help-1-name",
+      "name": "launcher-help-1-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Zone or govern",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "launcher-help-1-words"
+    },
+    {
+      "id": "launcher-help-1-text",
+      "name": "launcher-help-1-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "In Sandbox you zone homes, shops and works. Under the council, developers propose districts and you approve them.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-text"
+          ]
+        }
+      },
+      "parent": "launcher-help-1-words"
+    },
+    {
+      "id": "launcher-help-2",
+      "name": "launcher-help-2",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-row"
+          ]
+        }
+      },
+      "parent": "launcher-help-card"
+    },
+    {
+      "id": "launcher-help-2-badge",
+      "name": "launcher-help-2-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "help-badge"
+          ]
+        }
+      },
+      "parent": "launcher-help-2"
+    },
+    {
+      "id": "launcher-help-2-icon",
+      "name": "launcher-help-2-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/power.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-icon"
+          ]
+        }
+      },
+      "parent": "launcher-help-2-badge"
+    },
+    {
+      "id": "launcher-help-2-words",
+      "name": "launcher-help-2-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "launcher-help-2"
+    },
+    {
+      "id": "launcher-help-2-name",
+      "name": "launcher-help-2-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Keep the town running",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "launcher-help-2-words"
+    },
+    {
+      "id": "launcher-help-2-text",
+      "name": "launcher-help-2-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Power, water and services let buildings grow. Map shows who is covered.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-text"
+          ]
+        }
+      },
+      "parent": "launcher-help-2-words"
+    },
+    {
+      "id": "launcher-help-3",
+      "name": "launcher-help-3",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-row"
+          ]
+        }
+      },
+      "parent": "launcher-help-card"
+    },
+    {
+      "id": "launcher-help-3-badge",
+      "name": "launcher-help-3-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "help-badge"
+          ]
+        }
+      },
+      "parent": "launcher-help-3"
+    },
+    {
+      "id": "launcher-help-3-icon",
+      "name": "launcher-help-3-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/hall.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-icon"
+          ]
+        }
+      },
+      "parent": "launcher-help-3-badge"
+    },
+    {
+      "id": "launcher-help-3-words",
+      "name": "launcher-help-3-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "launcher-help-3"
+    },
+    {
+      "id": "launcher-help-3-name",
+      "name": "launcher-help-3-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Hold council meetings",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "launcher-help-3-words"
+    },
+    {
+      "id": "launcher-help-3-text",
+      "name": "launcher-help-3-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Each day the council puts its projects to you. Build A or B, or put one off.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-text"
+          ]
+        }
+      },
+      "parent": "launcher-help-3-words"
+    },
+    {
+      "id": "launcher-help-4",
+      "name": "launcher-help-4",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-row"
+          ]
+        }
+      },
+      "parent": "launcher-help-card"
+    },
+    {
+      "id": "launcher-help-4-badge",
+      "name": "launcher-help-4-badge",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "medal",
+            "help-badge"
+          ]
+        }
+      },
+      "parent": "launcher-help-4"
+    },
+    {
+      "id": "launcher-help-4-icon",
+      "name": "launcher-help-4-icon",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/icons/heart.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-icon"
+          ]
+        }
+      },
+      "parent": "launcher-help-4-badge"
+    },
+    {
+      "id": "launcher-help-4-words",
+      "name": "launcher-help-4-words",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 280,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-words"
+          ]
+        }
+      },
+      "parent": "launcher-help-4"
+    },
+    {
+      "id": "launcher-help-4-name",
+      "name": "launcher-help-4-name",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Watch the report",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-name"
+          ]
+        }
+      },
+      "parent": "launcher-help-4-words"
+    },
+    {
+      "id": "launcher-help-4-text",
+      "name": "launcher-help-4-text",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Report shows happiness, the next level and what residents are missing.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 291,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "help-text"
+          ]
+        }
+      },
+      "parent": "launcher-help-4-words"
     }
   ]
 }
