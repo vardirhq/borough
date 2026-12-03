@@ -70,7 +70,7 @@ script Hud {
         mark("stat-clock", "night", Game.daylight < 0.25);
         mark("stat-clock", "twilight", Game.daylight >= 0.25 && Game.golden > 0.30);
         let paused = Game.speed == 0.0;
-        mark("speed", "fast", Game.speed == FAST_SPEED);
+        mark("speed", "fast", Game.speed >= FAST_SPEED);
         mark("speed", "paused", paused);
         show("speed-icon", !paused);
         show("pause-icon", paused);
@@ -441,15 +441,15 @@ script Hud {
         show("goal-count", Game.goal < 19.0);
         text("report-lede", "Happiness " + round(Game.happiness).fixed(0)
             + "% · Target " + Game.hp_target.fixed(0) + "%");
-        var flow = "+$" + Game.income.fixed(0) + "/mo";
-        if Game.income < 0.0 { flow = "-$" + (-Game.income).fixed(0) + "/mo"; }
+        var flow = "+$" + Game.income.fixed(0) + "/day";
+        if Game.income < 0.0 { flow = "-$" + (-Game.income).fixed(0) + "/day"; }
         text("report-budget", "Balance " + money_text(false) + " · " + flow);
         text("report-worry", biggest_worry());
         if Game.pedestrians_enabled > 0.0 { text("pedestrians-label", "Walkers on"); }
         else { text("pedestrians-label", "Walkers off"); }
         if Game.seasons_enabled > 0.0 { text("seasons-label", "Seasons on"); }
         else { text("seasons-label", "Seasons off"); }
-        text("report-foot", "Monthly tax $" + Game.tax_income.fixed(1) + " · upkeep $" + Game.expenses.fixed(1));
+        text("report-foot", "Daily tax $" + Game.tax_income.fixed(1) + " · upkeep $" + Game.expenses.fixed(1));
         factor("work", Game.hp_work);
         factor("air", Game.hp_air);
         factor("green", Game.hp_green);

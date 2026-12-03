@@ -9,6 +9,9 @@ set:year=81
 set:speed=120
 wait:3
 shot:compact-hud
+# The chip steps up to fast-forward, then pauses.
+click:speed
+expect:speed=720
 click:speed
 expect:speed=0
 click:browse-build

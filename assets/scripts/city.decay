@@ -13,6 +13,8 @@ shared const DAY_SECONDS: number = 86400.0;
 const MORNING_SECONDS: number = 25920.0;
 const BUILD_SPEED: number = 30.0;
 shared const FAST_SPEED: number = 120.0;
+// Fast-forward: a day in two minutes, for watching the borough grow.
+shared const FASTEST_SPEED: number = 720.0;
 const GROW_SECONDS: number = 15.0;
 const CHECKPOINT_SECONDS: number = 5.0;
 const ADVICE_SECONDS: number = 900.0;
@@ -872,6 +874,8 @@ script City {
     var planner_rest: Map<number, number> = [:];
     var planner_declined_sites: Map<number, bool> = [:];
     var public_building: bool = false;
+    var planner_served: Map<number, bool> = [:];
+    var planner_served_flag: number = 0.0;
     var planning_save_after_land: bool = false;
     var commute_dirty: bool = true;
     var commute: List<number> = [];
@@ -1483,6 +1487,7 @@ script City {
         if speed == 0.0 { speed = resume_speed; }
         if speed == 1.0 { set_speed(BUILD_SPEED); }
         else if speed == BUILD_SPEED { set_speed(FAST_SPEED); }
+        else if speed == FAST_SPEED { set_speed(FASTEST_SPEED); }
         else { set_speed(1.0); }
     }
 
@@ -1494,7 +1499,7 @@ script City {
     // The speed chip steps through the running speeds and pause.
     fn cycle_speed() {
         if Game.speed == 0.0 { set_speed(1.0); }
-        else if Game.speed == FAST_SPEED { set_speed(0.0); }
+        else if Game.speed == FASTEST_SPEED { set_speed(0.0); }
         else { cycle_running_speed(); }
     }
 
@@ -2489,7 +2494,7 @@ script City {
         }
         if k == ROAD {
             write("insp-title", "Road");
-            write("insp-detail", plural(bits(road_mask(c)), "connection") + " · $" + upkeep_of(ROAD).fixed(2) + "/mo");
+            write("insp-detail", plural(bits(road_mask(c)), "connection") + " · $" + upkeep_of(ROAD).fixed(2) + "/day");
             Game.insp_traffic_now = traffic_current.get(c, 0.0);
             Game.insp_traffic_peak = traffic_peak.get(c, 0.0);
             let now = traffic_label(Game.insp_traffic_now);
@@ -2501,8 +2506,8 @@ script City {
         if !is_zone(k) {
             write("insp-title", place_name(k));
             var upkeep = "No upkeep.";
-            if upkeep_of(k) > 0.0 { upkeep = "Upkeep $" + upkeep_of(k).fixed(0) + " a month."; }
-            if k == PARK || k == PLAYGROUND || k == PLAZA { upkeep = "Upkeep $" + upkeep_of(k).fixed(2) + " a month."; }
+            if upkeep_of(k) > 0.0 { upkeep = "Upkeep $" + upkeep_of(k).fixed(0) + " a day."; }
+            if k == PARK || k == PLAYGROUND || k == PLAZA { upkeep = "Upkeep $" + upkeep_of(k).fixed(2) + " a day."; }
             write("insp-detail", upkeep);
             if k == SCHOOL {
                 let occupied = SCHOOL_SEATS - school_current_seats.get(c, SCHOOL_SEATS);
@@ -2743,7 +2748,8 @@ script City {
             let month_days = days_in_month();
             let until_midnight = DAY_SECONDS - Game.second_of_day;
             let elapsed = min(remaining, until_midnight);
-            cash_carry += (Game.tax_income - Game.expenses) * elapsed / (month_days * DAY_SECONDS);
+            // Taxes and upkeep are daily rates, settled as the day passes.
+            cash_carry += (Game.tax_income - Game.expenses) * elapsed / DAY_SECONDS;
             let dollars = floor(abs(cash_carry));
             if dollars > 0.0 {
                 var payment = dollars;
@@ -4504,7 +4510,7 @@ script City {
             }
             write("planning-environment", environment);
         }
-        write("planning-finance", "At buildout · $" + tax.fixed(2) + " tax · $" + upkeep.fixed(2) + " upkeep /mo");
+        write("planning-finance", "At buildout · $" + tax.fixed(2) + " tax · $" + upkeep.fixed(2) + " upkeep /day");
         write("planning-private", private_work);
         if !pending {
             if Game.planning_status == PLAN_APPROVED {
@@ -4594,12 +4600,41 @@ script City {
         return "green space";
     }
 
+    // The land the planners count as served: what the simulation already
+    // covers, and the planning reach around every existing building of the
+    // service. Street-routed services take frames to trace their coverage,
+    // so counting a new building's reach at once keeps the planners from
+    // proposing it again before its routes are known.
+    fn mark_planner_served(flag: number) {
+        planner_served = [:];
+        planner_served_flag = flag;
+        for c in 0..(size * size) {
+            let k = kind[c];
+            if flag_of(k) != flag || k == WATER || owner(c) != c { continue; }
+            let reach = service_reach(k);
+            let x = c % size;
+            let z = floor(c / size);
+            for dz in -reach..(reach + 1.0) {
+                for dx in -reach..(reach + 1.0) {
+                    let nx = x + dx;
+                    let nz = z + dz;
+                    if nx >= 0.0 && nz >= 0.0 && nx < size && nz < size { planner_served[cell_of(nx, nz)] = true; }
+                }
+            }
+        }
+    }
+
+    fn planner_serves(c: number, flag: number) -> bool {
+        return has(c, flag) || (planner_served_flag == flag && planner_served.contains(c));
+    }
+
     // Developed home tiles that lack a service.
     fn homes_missing(flag: number) -> number {
+        mark_planner_served(flag);
         var missing = 0.0;
         for c in zone_anchors {
             if kind[c] != HOMES || level[c] == 0.0 { continue; }
-            for tile in property_cells(c) { if !has(tile, flag) { missing += 1.0; } }
+            for tile in property_cells(c) { if !planner_serves(tile, flag) { missing += 1.0; } }
         }
         return missing;
     }
@@ -4640,7 +4675,7 @@ script City {
         if entry.use == ROAD { title = "Street extension · " + plural(cells.length, "tile"); }
         write("planning-proposal", "Public works · " + title);
         write("planning-private", public_reason(entry.use, entry.depth));
-        write("planning-finance", "$" + cost.fixed(0) + " now · $" + (upkeep_of(entry.use) * cells.length).fixed(2) + " upkeep /mo");
+        write("planning-finance", "$" + cost.fixed(0) + " now · $" + (upkeep_of(entry.use) * cells.length).fixed(2) + " upkeep /day");
         write("planning-capacity", public_effect(tool, cells[0]));
         if entry.use == POWER && entry.status == PLAN_PENDING {
             let forecast = smoke_impact(smoke_footprint(cells, size, WIND_EAST, SMOKE_REACH));
@@ -4848,7 +4883,7 @@ script City {
                 let nz = z + dz;
                 if nx < 0.0 || nz < 0.0 || nx >= size || nz >= size { continue; }
                 let n = cell_of(nx, nz);
-                if kind[n] == HOMES && level[owner(n)] > 0.0 && !has(n, flag) { gained += 1.0; }
+                if kind[n] == HOMES && level[owner(n)] > 0.0 && !planner_serves(n, flag) { gained += 1.0; }
             }
         }
         return gained;
@@ -4857,6 +4892,7 @@ script City {
     fn start_service_search(tool: number) {
         planner_job = PLANNER_SERVICE;
         planner_tool = tool;
+        mark_planner_served(flag_of(kind_of(tool)));
         planner_cursor = 0.0;
         planner_best = [];
         planner_best_score = 0.0;
@@ -5095,7 +5131,8 @@ script City {
     fn decline_public() {
         let entry = planning_records[planning_selected];
         for c in entry.spine { planner_declined_sites[c] = true; }
-        planner_rest[entry.use] = planning_now() + 900.0;
+        // Half a game day, so a decline still means something at fast-forward.
+        planner_rest[entry.use] = planning_now() + DAY_SECONDS / 2.0;
         decide_application(PLAN_DECLINED);
         refresh_planning(-1.0);
         save_planning();
@@ -8034,9 +8071,9 @@ script City {
         let carry = city_number("borough.clock.cash_carry", 0.0);
         if abs(carry) < 1.0 { cash_carry = carry; }
         let resume = city_number("borough.clock.resume", BUILD_SPEED);
-        if resume == 1.0 || resume == BUILD_SPEED || resume == FAST_SPEED { resume_speed = resume; }
+        if resume == 1.0 || resume == BUILD_SPEED || resume == FAST_SPEED || resume == FASTEST_SPEED { resume_speed = resume; }
         let speed = city_number("borough.clock.speed", BUILD_SPEED);
-        if speed == 0.0 || speed == 1.0 || speed == BUILD_SPEED || speed == FAST_SPEED { Game.speed = speed; }
+        if speed == 0.0 || speed == 1.0 || speed == BUILD_SPEED || speed == FAST_SPEED || speed == FASTEST_SPEED { Game.speed = speed; }
     }
 
     fn save_resident() {
