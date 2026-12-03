@@ -223,8 +223,8 @@ def hud():
         t.add(f"report-{key}-label", ["report-label"], text(label), row, 3)
         t.add(f"report-{key}-spacer", ["spacer"], box(), row, 3)
         t.add(f"report-{key}-value", ["report-value"], text("0"), row, 3)
-    t.add("report-budget", ["report-caption"], text("Balance $600 · +$0/mo"), report, 2)
-    t.add("report-foot", ["report-caption"], text("Monthly tax $0.0 · upkeep $0.0"), report, 2)
+    t.add("report-budget", ["report-caption"], text("Balance $600 · +$0/day"), report, 2)
+    t.add("report-foot", ["report-caption"], text("Daily tax $0.0 · upkeep $0.0"), report, 2)
 
     # --- Trays: a category's buildings, over the dock -------------------------------
     for menu, items in TRAYS.items():
@@ -357,7 +357,7 @@ def hud():
         ("proposal", "Residential district"),
         ("environment", "Smoke forecast"),
         ("private", "At buildout"),
-        ("finance", "Monthly tax and upkeep"),
+        ("finance", "Daily tax and upkeep"),
         ("capacity", "Spare power"),
         ("assessment", "Planning assessment"),
     ):

@@ -4048,7 +4048,7 @@
       "name": "report-budget",
       "components": {
         "sindri.ui.text": {
-          "text": "Balance $600 \u00b7 +$0/mo",
+          "text": "Balance $600 \u00b7 +$0/day",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -4073,7 +4073,7 @@
       "name": "report-foot",
       "components": {
         "sindri.ui.text": {
-          "text": "Monthly tax $0.0 \u00b7 upkeep $0.0",
+          "text": "Daily tax $0.0 \u00b7 upkeep $0.0",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -10768,7 +10768,7 @@
       "name": "planning-finance",
       "components": {
         "sindri.ui.text": {
-          "text": "Monthly tax and upkeep",
+          "text": "Daily tax and upkeep",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
