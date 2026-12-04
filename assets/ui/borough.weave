@@ -1274,6 +1274,36 @@
 .help-text { width: 348px; height: 30px; font-size: 11px; line-height: 15px; color: var(--muted); text-wrap: word;
     text-align: start; }
 
+/* A region's own sheet: continue its town, or start a new one. */
+.town-card {
+    width: min(calc(100vw - 24px), 380px);
+    height: auto;
+    padding: 14px;
+    display: flex;
+    direction: column;
+    align-items: start;
+    gap: 10px;
+    background: var(--paper-solid);
+    border-radius: 22px;
+    box-shadow: 0px 6px 0px var(--shadow);
+}
+.town-picture { width: 100%; height: 128px; border-radius: 12px; }
+.town-title { width: auto; height: 32px; font-size: 28px; line-height: 32px; color: var(--ink); }
+.town-detail { margin: -8px 0px 4px 0px; }
+.town-button { width: 100%; height: 46px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    background: var(--paper-2); border: 2px solid var(--line); border-radius: 13px; transition: background 120ms ease-out; }
+.town-button:hover { background: var(--well); }
+.town-button:active { background: var(--press); }
+.town-button-label { width: auto; height: 20px; font-size: 14px; line-height: 20px; font-weight: bold; color: var(--ink); }
+.town-button.primary { background: var(--accent); border-color: var(--accent-dark); box-shadow: 0px 3px 0px var(--accent-dark); }
+.town-button.primary:hover { background: #378a5e; }
+.town-button.primary .town-button-label { color: #ffffff; }
+.town-button.danger { background: var(--danger); border-color: #8e352e; box-shadow: 0px 3px 0px #8e352e; }
+.town-button.danger .town-button-label { color: #ffffff; }
+.town-button.quiet { background: transparent; border-color: transparent; }
+.town-warning { width: 100%; height: 32px; font-size: 12px; line-height: 16px; font-weight: bold; color: #a33b33;
+    text-wrap: word; text-align: start; }
+
 /* --- Dialog: a level reached ---------------------------------------------------- */
 
 .scrim {
@@ -1624,6 +1654,9 @@
     .region-picture, .launcher-note { position: absolute; x: -4000px; y: -4000px; }
     .launcher-more, .launcher-more-button { height: 36px; }
     .help-card { height: 366px; gap: 4px; padding: 8px 12px 10px; }
+    .town-picture { position: absolute; x: -4000px; y: -4000px; }
+    .town-card { gap: 7px; padding: 12px; }
+    .town-button { height: 40px; }
     .help-row { height: 58px; }
     .medal.help-badge { width: 30px; height: 30px; }
 }
