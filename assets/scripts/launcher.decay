@@ -1,9 +1,14 @@
 // Choose a region without loading or changing any town on the title screen.
+// How long a finger rests on a region before its own sheet opens.
+const HOLD_SECONDS: number = 0.5;
+
 script Launcher {
     var preferred: number = REGION_VALLEY;
     var primary: Entity = null;
     var choices: List<Entity> = [];
     var time_at_menu: number = 0.0;
+    // How long each region's tile has been held, in seconds.
+    var held: List<number> = [0.0, 0.0, 0.0, 0.0];
 
     fn start() {
         primary = World.find("launcher-continue");
@@ -34,6 +39,8 @@ script Launcher {
             }
             else { Ui.set_text(detail, status + " · the last region you chose"); }
         }
+        Game.town_sheet = -1.0;
+        Game.town_armed = 0.0;
         let details = ["launcher-original-detail", "launcher-valley-detail", "launcher-coast-detail", "launcher-lakes-detail"];
         for region in 0..details.length {
             let entry = World.find(details[region]);
@@ -49,6 +56,15 @@ script Launcher {
 
     fn update(dt: number) {
         time_at_menu += dt;
+        if active("launcher-town") {
+            update_town();
+            return;
+        }
+        // A play run (or anything else) can open a region's sheet by number.
+        if Game.town_sheet >= REGION_ORIGINAL && Game.town_sheet <= REGION_LAKES {
+            open_town(Game.town_sheet);
+            return;
+        }
         if sheet_open() {
             update_sheets();
             return;
@@ -67,11 +83,77 @@ script Launcher {
             return;
         }
         for region in 0..choices.length {
-            if choices[region] != null && Ui.is_pressed(choices[region]) {
+            let tile = choices[region];
+            if tile == null { continue; }
+            // Hold a tile, or right-click it, for the region's own sheet.
+            if Ui.is_held(tile) { held[region] = held[region] + dt; }
+            else { held[region] = 0.0; }
+            if held[region] >= HOLD_SECONDS || (Ui.is_hovered(tile) && Input.Pointer.just_pressed("Right")) {
+                held[region] = 0.0;
+                open_town(region);
+                return;
+            }
+            if Ui.is_pressed(tile) {
                 open_region(region);
                 return;
             }
         }
+    }
+
+    // --- A region's own sheet: continue its town, or start a new one ---------------
+
+    fn open_town(region: number) {
+        Game.town_sheet = region;
+        Game.town_armed = 0.0;
+        show("launcher-town", true);
+        let keys = ["original", "valley", "coast", "lakes"];
+        for i in 0..keys.length { show("launcher-town-picture-" + keys[i], i == region); }
+        write("launcher-town-title", region_name(region));
+        let prefix = region_save_prefix(region);
+        let saved = Save.has(prefix + "land") && Save.text(prefix + "land", "") != "";
+        var size = "48×48";
+        if region == REGION_ORIGINAL { size = "24×24"; }
+        if saved {
+            let year = Save.number(prefix + "year", 1.0);
+            let level = clamp(floor(Save.number(prefix + "level", 0.0)), 0.0, 5.0);
+            write("launcher-town-detail", "Year " + year.fixed(0) + " · " + level_name(level) + " · " + size);
+            write("launcher-town-play-label", "Continue this town");
+        } else {
+            write("launcher-town-detail", "No town here yet · " + size);
+            write("launcher-town-play-label", "Start a town here");
+        }
+        show("launcher-town-new", saved);
+        show_armed(false);
+    }
+
+    fn show_armed(armed: bool) {
+        mark("launcher-town-new", "danger", armed);
+        show("launcher-town-warning", armed);
+        if armed { write("launcher-town-new-label", "Yes, start over"); }
+        else { write("launcher-town-new-label", "Start a new town here"); }
+    }
+
+    fn update_town() {
+        let region = Game.town_sheet;
+        if Input.Keyboard.just_pressed("Escape") || pressed("launcher-town-close") || region < 0.0 {
+            Game.town_sheet = -1.0;
+            Game.town_armed = 0.0;
+            show("launcher-town", false);
+            return;
+        }
+        if pressed("launcher-town-play") {
+            open_region(region);
+            return;
+        }
+        if !pressed("launcher-town-new") { return; }
+        // The first press asks; the second replaces the town.
+        if Game.town_armed == 0.0 {
+            Game.town_armed = 1.0;
+            show_armed(true);
+            return;
+        }
+        start_new_town(region);
+        open_region(region);
     }
 
     // --- Settings and How to play -------------------------------------------------

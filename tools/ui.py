@@ -533,7 +533,24 @@ def launcher():
         button = t.add(f"launcher-{key}-open", ["launcher-more-button"], with_button(box(), label), more, 8)
         t.add(f"launcher-{key}-icon", ["launcher-more-icon"], image(icon), button, 9)
         t.add(f"launcher-{key}-label", ["settings-value-label"], text(label), button, 9)
-    t.add("launcher-note", ["launcher-note"], text("Each region keeps its own town and save."), card, 7)
+    t.add("launcher-note", ["launcher-note"], text("Each region keeps its own town. Hold one to start over."), card, 7)
+
+    # A region's own sheet: hold its tile (or right-click it) to continue
+    # its town or start a new one there.
+    sheet = t.add("launcher-town", ["scrim", "launcher-sheet"], box(), root, 5, disabled=True, lift=100)
+    card = t.add("launcher-town-card", ["town-card", "card"], box(), sheet, 6)
+    for key in ("valley", "coast", "lakes", "original"):
+        t.add(f"launcher-town-picture-{key}", ["town-picture"], image(f"textures/regions/{key}.png"), card, 7, disabled=True)
+    t.add("launcher-town-title", ["town-title"], text("River Valley", BRAND_FONT), card, 7)
+    t.add("launcher-town-detail", ["settings-detail", "town-detail"], text("Year 12 · Small town"), card, 7)
+    play = t.add("launcher-town-play", ["town-button", "primary"], with_button(box(), "Continue this town"), card, 7)
+    t.add("launcher-town-play-label", ["town-button-label"], text("Continue this town"), play, 8)
+    fresh = t.add("launcher-town-new", ["town-button"], with_button(box(), "Start a new town here"), card, 7)
+    t.add("launcher-town-new-label", ["town-button-label"], text("Start a new town here"), fresh, 8)
+    t.add("launcher-town-warning", ["town-warning"],
+          text("The saved town here is gone for good. Other regions keep theirs."), card, 7, disabled=True)
+    close = t.add("launcher-town-close", ["town-button", "quiet"], with_button(box(), "Cancel"), card, 7)
+    t.add("launcher-town-close-label", ["town-button-label"], text("Cancel"), close, 8)
 
     # Settings from the title menu are the defaults every town starts from;
     # a town that changes one in play keeps its own.

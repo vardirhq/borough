@@ -434,6 +434,11 @@ Each region has its own save. In a city, choose **Map → Regions** or press
 Escape from the idle city view to switch regions, zoom to the overview, or
 return to the title menu. V also opens the overview directly.
 
+On the title, hold a region's tile (or right-click it) for its town sheet:
+continue the saved town, or start a new one there. Starting over takes a
+second press to confirm, replaces only that region's town, and draws the
+new town a fresh map.
+
 The three larger regions measure 48 × 48 tiles. River Valley has a winding
 river with an inland source, Coastal Inlets has bays and an offshore island,
 and Lake Country has several inland lakes. Each map uses a saved seed for

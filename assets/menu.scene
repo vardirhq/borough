@@ -2755,7 +2755,7 @@
       "name": "launcher-note",
       "components": {
         "sindri.ui.text": {
-          "text": "Each region keeps its own town and save.",
+          "text": "Each region keeps its own town. Hold one to start over.",
           "font": "fonts/Inter.ttf",
           "font_size": 0.04,
           "color": [
@@ -2774,6 +2774,423 @@
         }
       },
       "parent": "launcher-card"
+    },
+    {
+      "id": "launcher-town",
+      "name": "launcher-town",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 250,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "scrim",
+            "launcher-sheet"
+          ]
+        }
+      },
+      "parent": "launcher",
+      "disabled": true
+    },
+    {
+      "id": "launcher-town-card",
+      "name": "launcher-town-card",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 260,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "town-card",
+            "card"
+          ]
+        }
+      },
+      "parent": "launcher-town"
+    },
+    {
+      "id": "launcher-town-picture-valley",
+      "name": "launcher-town-picture-valley",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/regions/valley.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 271,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "town-picture"
+          ]
+        }
+      },
+      "parent": "launcher-town-card",
+      "disabled": true
+    },
+    {
+      "id": "launcher-town-picture-coast",
+      "name": "launcher-town-picture-coast",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/regions/coast.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 271,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "town-picture"
+          ]
+        }
+      },
+      "parent": "launcher-town-card",
+      "disabled": true
+    },
+    {
+      "id": "launcher-town-picture-lakes",
+      "name": "launcher-town-picture-lakes",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/regions/lakes.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 271,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "town-picture"
+          ]
+        }
+      },
+      "parent": "launcher-town-card",
+      "disabled": true
+    },
+    {
+      "id": "launcher-town-picture-original",
+      "name": "launcher-town-picture-original",
+      "components": {
+        "sindri.ui.image": {
+          "texture": "textures/regions/original.png",
+          "tint": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 271,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "town-picture"
+          ]
+        }
+      },
+      "parent": "launcher-town-card",
+      "disabled": true
+    },
+    {
+      "id": "launcher-town-title",
+      "name": "launcher-town-title",
+      "components": {
+        "sindri.ui.text": {
+          "text": "River Valley",
+          "font": "fonts/AlegreyaSans-Bold.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 271,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "town-title"
+          ]
+        }
+      },
+      "parent": "launcher-town-card"
+    },
+    {
+      "id": "launcher-town-detail",
+      "name": "launcher-town-detail",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Year 12 \u00b7 Small town",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 271,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "settings-detail",
+            "town-detail"
+          ]
+        }
+      },
+      "parent": "launcher-town-card"
+    },
+    {
+      "id": "launcher-town-play",
+      "name": "launcher-town-play",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Continue this town"
+        },
+        "weave.style": {
+          "classes": [
+            "town-button",
+            "primary"
+          ]
+        }
+      },
+      "parent": "launcher-town-card"
+    },
+    {
+      "id": "launcher-town-play-label",
+      "name": "launcher-town-play-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Continue this town",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "town-button-label"
+          ]
+        }
+      },
+      "parent": "launcher-town-play"
+    },
+    {
+      "id": "launcher-town-new",
+      "name": "launcher-town-new",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Start a new town here"
+        },
+        "weave.style": {
+          "classes": [
+            "town-button"
+          ]
+        }
+      },
+      "parent": "launcher-town-card"
+    },
+    {
+      "id": "launcher-town-new-label",
+      "name": "launcher-town-new-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Start a new town here",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "town-button-label"
+          ]
+        }
+      },
+      "parent": "launcher-town-new"
+    },
+    {
+      "id": "launcher-town-warning",
+      "name": "launcher-town-warning",
+      "components": {
+        "sindri.ui.text": {
+          "text": "The saved town here is gone for good. Other regions keep theirs.",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 271,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "town-warning"
+          ]
+        }
+      },
+      "parent": "launcher-town-card",
+      "disabled": true
+    },
+    {
+      "id": "launcher-town-close",
+      "name": "launcher-town-close",
+      "components": {
+        "sindri.ui.shape": {
+          "kind": "rect",
+          "fill": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "stroke_width": 0.0,
+          "corner_radius": 0.0,
+          "layer": 270,
+          "anchor": "center"
+        },
+        "sindri.ui.button": {
+          "label": "Cancel"
+        },
+        "weave.style": {
+          "classes": [
+            "town-button",
+            "quiet"
+          ]
+        }
+      },
+      "parent": "launcher-town-card"
+    },
+    {
+      "id": "launcher-town-close-label",
+      "name": "launcher-town-close-label",
+      "components": {
+        "sindri.ui.text": {
+          "text": "Cancel",
+          "font": "fonts/Inter.ttf",
+          "font_size": 0.04,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "layer": 281,
+          "anchor": "center"
+        },
+        "weave.style": {
+          "classes": [
+            "town-button-label"
+          ]
+        }
+      },
+      "parent": "launcher-town-close"
     },
     {
       "id": "launcher-settings",
