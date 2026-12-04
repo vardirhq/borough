@@ -287,6 +287,10 @@ state Game {
     var meeting_sitting: number = 0.0;
     // The Settings card is open; the speed a pause returns to.
     var settings_panel: number = 0.0;
+    // The title menu: the region whose own sheet is open (-1 none), and
+    // whether "Start a new town" waits for its confirmation.
+    var town_sheet: number = -1.0;
+    var town_armed: number = 0.0;
     var resume_speed: number = 30.0;
     var agenda_count: number = 0.0;
     var issue_count: number = 0.0;
@@ -8748,7 +8752,6 @@ script City {
     // the store is in memory, and the host decides when it reaches a disk.
 
     fn city_key(key: String) -> String {
-        if this.classic { return key; }
         return save_prefix + key.slice(8.0, key.length);
     }
 

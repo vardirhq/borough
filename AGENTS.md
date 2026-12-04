@@ -108,7 +108,12 @@ shows or hides whole elements (`World.set_active`).
 
 The original borough uses `borough.*` keys. The larger regions use independent
 `borough.valley.*`, `borough.coast.*`, and `borough.lakes.*` keys. The launcher
-remembers the last region under `borough.selected_world`. Within each region,
+remembers the last region under `borough.selected_world`. Starting over in a
+region (hold its tile on the title) blanks that town's `land` and `land.v2`
+and bumps a counter at `<base>town` (e.g. `borough.coast.town`); a counter of
+N moves the region's keys to `<base>t<N>.` (`region_save_prefix` in
+`terrain.decay`), so the new town also gets a new seed. Save has no per-key
+delete, so the old town's other keys stay orphaned. Within each region,
 `land.v2` encodes the complete map for its fixed dimensions. Larger regions
 use three base-36 job-address digits and a larger school-address field. `borough.land.v2` contains a
 version character, the two-character kind/size record for each cell, and one

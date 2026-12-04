@@ -24,11 +24,31 @@ shared fn level_name(lv: number) -> String {
     return names[clamp(lv, 0.0, 5.0)];
 }
 
-shared fn region_save_prefix(region: number) -> String {
+// A region's own keys. Starting a new town there moves the region to a fresh
+// set (`borough.valley.t1.…`), since a save can't delete keys one by one: the
+// new town reads as never played, and other regions keep theirs.
+shared fn region_base_prefix(region: number) -> String {
     if region == REGION_VALLEY { return "borough.valley."; }
     if region == REGION_COAST { return "borough.coast."; }
     if region == REGION_LAKES { return "borough.lakes."; }
     return "borough.";
+}
+
+shared fn region_save_prefix(region: number) -> String {
+    let base = region_base_prefix(region);
+    let town = floor(Save.number(base + "town", 0.0));
+    if town <= 0.0 { return base; }
+    return base + "t" + town.fixed(0) + ".";
+}
+
+// Leaves the region's town behind and starts the next one. The old town's
+// map, the bulk of a save, is blanked so it doesn't keep its space.
+shared fn start_new_town(region: number) {
+    let old = region_save_prefix(region);
+    Save.set_text(old + "land.v2", "");
+    Save.set_text(old + "land", "");
+    let base = region_base_prefix(region);
+    Save.set_number(base + "town", floor(Save.number(base + "town", 0.0)) + 1.0);
 }
 
 // Sindri's random stream is repeatable. Mix in when the player chooses
