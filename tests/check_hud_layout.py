@@ -144,8 +144,14 @@ def check(sindri, size):
         assert contains(rules["planning-panel"], rules[name]), f"{size}: {name} spills outside the standing rules"
     governed = ("wait:0.2 click:settings-open click:planning-mode expect:planning_mode=1 click:settings-close"
                 " click:menu-plan expect:planning_panel=1")
-    governing = boxes(sindri, size, governed, "planning-panel", "planning-minutes", "planning-meet")
-    for name in ("planning-minutes", "planning-meet"):
+    # A long-running town at a sitting: the longest header, with every button in reach.
+    sitting = governed + " set:meeting_count=123 set:meeting_day=1 click:planning-meet wait:0.1"
+    head = ("planning-minutes", "planning-meet", "planning-rules-open", "planning-close")
+    governing = boxes(sindri, size, sitting, "planning-panel", "planning-head", *head)
+    assert contains(viewport, governing["planning-panel"]), f"{size}: the council spills outside the viewport"
+    for name in ("planning-rules-open", "planning-close"):
+        assert contains(governing["planning-head"], governing[name]), f"{size}: {name} spills out of the council's header"
+    for name in head:
         assert contains(governing["planning-panel"], governing[name]), f"{size}: {name} spills outside the planning office"
 
     settings_controls = ("settings-close", "planning-mode", "settings-hour", "planning-pause",
@@ -179,6 +185,6 @@ def check(sindri, size):
 if __name__ == "__main__":
     check_status(sys.argv[1], "320x720")
     check_inspector(sys.argv[1], "320x720")
-    for viewport in ("1280x720", "390x844", "844x390"):
+    for viewport in ("1280x720", "390x844", "844x390", "360x740"):
         check(sys.argv[1], viewport)
         print(f"HUD fits at {viewport}")

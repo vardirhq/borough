@@ -4472,6 +4472,19 @@ script City {
         return -1.0;
     }
 
+    // A cell a street would run into next: past a dead end, or across a
+    // junction, in line with the road. Planners keep these free, so a public
+    // work never caps a street the town will want to extend.
+    fn continues_street(cell: number) -> bool {
+        for direction in 0..4 {
+            let road = district_neighbor(cell, direction);
+            if road < 0.0 || kind[road] != ROAD { continue; }
+            let beyond = district_neighbor(road, direction);
+            if beyond >= 0.0 && kind[beyond] == ROAD { return true; }
+        }
+        return false;
+    }
+
     fn district_strip(anchor: number, along: number, across: number, depth: number, width_limit: number, extend: bool, use: number) -> DistrictDraft {
         var spine: List<number> = [];
         var streets: List<number> = [];
@@ -5029,7 +5042,7 @@ script City {
         if power_site_checked.get(cell, NO_UTILITY_ROUTE) <= distance { return; }
         power_site_checked[cell] = distance;
         if kind[cell] != EMPTY && kind[cell] != TREES && kind[cell] != TREE { return; }
-        if planning_reserved.contains(cell) || power_site_avoid.contains(cell) { return; }
+        if planning_reserved.contains(cell) || power_site_avoid.contains(cell) || continues_street(cell) { return; }
         var exposure = 0.0;
         if power_site_tool == TOOL_POWER {
             let smoke = smoke_footprint([cell], size, WIND_EAST, SMOKE_REACH);
@@ -5220,14 +5233,14 @@ script City {
     }
 
     fn service_site_open(c: number, tool: number) -> bool {
-        if c < 0.0 || planning_reserved.contains(c) { return false; }
+        if c < 0.0 || planning_reserved.contains(c) || continues_street(c) { return false; }
         if kind[c] != EMPTY && kind[c] != TREES && kind[c] != TREE { return false; }
         if tool != TOOL_HOSPITAL { return true; }
         let cells = public_footprint(tool, [c]);
         if cells.length < 4.0 { return false; }
         for cell in cells {
             if kind[cell] != EMPTY && kind[cell] != TREES { return false; }
-            if planning_reserved.contains(cell) { return false; }
+            if planning_reserved.contains(cell) || continues_street(cell) { return false; }
         }
         return true;
     }
