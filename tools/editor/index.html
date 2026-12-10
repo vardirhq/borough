@@ -103,10 +103,15 @@ const LOTS={"1x1":[1,1],"2x1":[2,1],"2x2":[2,2]};
 const MARGIN=3; // voxels kept free at the lot's edge, like buildings.py's 0.86 footprint
 
 /* ---------- The volume: a port of tools/voxel.py, so the preview is the game's model ---------- */
-// A cell is {m, h, s}: material, shape (null for a cube, else {b, t}: bottom and top heights
-// 0..1 at the corners x0z0, x1z0, x1z1, x0z1) and the material of its sides and bottom.
+// A cell is {m, h, s}: material, shape and the material of its sides and bottom. The shape is
+// null for a cube; {b, t, mid} for a roof cell (bottom and top heights at the corners x0z0,
+// x1z0, x1z1, x0z1, relative to the cell's floor and unclamped, and the top's height at the
+// centre); or {w: k} for a wedge, a cube with corner k cut off: the cells along a bevel.
 const K=(x,y,z)=>x+","+y+","+z;
 const clamp=v=>v<0?0:v>1?1:v,EPS=1e-6,isZero=b=>b[0]===0&&b[1]===0&&b[2]===0&&b[3]===0;
+const isSlab=c=>!!c&&!!c.h&&!!c.h.t,isWedge=c=>!!c&&!!c.h&&c.h.w!==undefined;
+const wedgeFull=(k,side)=>side===(k+1)%4||side===(k+2)%4; // sides 0 -z, 1 +x, 2 +z, 3 -x
+const STEP=[[0,-1],[1,0],[0,1],[-1,0]],SIDE={"2,-1":0,"0,1":1,"2,1":2,"0,-1":3};
 class Vol{
  constructor(){this.c=new Map()}
  clone(){const v=new Vol();v.c=new Map(this.c);return v}
@@ -114,10 +119,42 @@ class Vol{
  full(x,y,z){const c=this.c.get(K(x,y,z));return !!c&&c.h===null}
  apply(op){
   const b=op.box;
-  if(op.op==="add"){for(let x=b[0];x<b[3];x++)for(let y=b[1];y<b[4];y++)for(let z=b[2];z<b[5];z++)this.c.set(K(x,y,z),{m:op.material,h:null,s:op.material})}
+  if(op.op==="add"){
+   // bevel cuts the box's upright corners at 45 degrees, that many voxels along each face
+   const bv=op.bevel||0;
+   for(let x=b[0];x<b[3];x++)for(let y=b[1];y<b[4];y++)for(let z=b[2];z<b[5];z++){
+    let h=null;
+    if(bv){const ins=[x-b[0]+z-b[2],b[3]-1-x+z-b[2],b[3]-1-x+b[5]-1-z,x-b[0]+b[5]-1-z];let k=0;for(let i=1;i<4;i++)if(ins[i]<ins[k])k=i;
+     if(ins[k]<bv-1)continue;if(ins[k]===bv-1)h={w:k}}
+    const o=this.c.get(K(x,y,z));if(h&&o&&o.h===null)continue;
+    this.c.set(K(x,y,z),{m:op.material,h,s:op.material})}}
   else if(op.op==="cut"){for(let x=b[0];x<b[3];x++)for(let y=b[1];y<b[4];y++)for(let z=b[2];z<b[5];z++)this.c.delete(K(x,y,z))}
   else if(op.op==="paint"){for(let x=b[0];x<b[3];x++)for(let y=b[1];y<b[4];y++)for(let z=b[2];z<b[5];z++){const k=K(x,y,z),c=this.c.get(k);if(c)this.c.set(k,{m:op.material,h:c.h,s:op.material})}}
   else if(op.op==="roof")this.roof(op);
+  else if(op.op==="dormer")this.dormer(op);
+ }
+ // A dormer looking out of a roof slope: walls reaching down and back until buried in the
+ // roof, a roof meeting the main one in valleys, and a window. Port of Volume.dormer.
+ dormer(op){
+  const [axis,sign]={N:[2,-1],S:[2,1],W:[0,-1],E:[0,1]}[op.face],[u0,u1]=op.span,front=op.front,top=op.top;
+  const style=op.style||"gable",pitch=op.pitch??1,o=op.overhang??1,width=u1-u0;
+  const box=(ua,ub,ya,yb,da,db)=>{const [pa,pb]=sign<0?[front+da,front+db]:[front-db,front-da];return axis===2?[ua,ya,pa,ub,yb,pb]:[pa,ya,ua,pb,yb,ub]};
+  const col=(u,d)=>{const b=box(u,u+1,0,1,d,d+1);return [b[0],b[2]]};
+  const edge={N:[0,1],S:[2,3],W:[0,3],E:[1,2]}[op.face];
+  const surface=(u,d=0,low=false)=>{const [x,z]=col(u,d);
+   for(let y=top+47;y>Math.max(top-64,-1);y--){const c=this.get(x,y,z);if(c){if(isSlab(c)){const t=c.h.t;return y+(low?Math.min(...t.map(clamp)):Math.max(...edge.map(i=>clamp(t[i]))))}return y+1}}
+   return 0};
+  const us=[];for(let u=u0;u<u1;u++)us.push(u);
+  const hs=us.map(u=>surface(u)),bottom=Math.max(0,Math.floor(Math.min(...hs))),sill=Math.ceil(Math.max(...hs)+0.5);
+  const rise=d=>style==="gable"?(width/2+o)*pitch:(d+1+o)*pitch;
+  let back=null,ridge=0,best=-1;
+  for(let d=1;d<64;d++){const low=Math.min(...us.map(u=>surface(u,d,true)));if(low>=top+rise(d+1)){back=d+1;break}if(low>best){ridge=d;best=low}}
+  if(back===null)back=ridge+1;
+  this.apply({op:"add",material:op.wall,box:box(u0,u1,bottom,top,0,back)});
+  const kind=style==="gable"?(axis===2?"gable-z":"gable-x"):{N:"shed",S:"shed-s",W:"shed-w",E:"shed-e"}[op.face];
+  const b=box(u0,u1,0,1,0,back);
+  this.roof({op:"roof",material:op.roof,footprint:[b[0],b[2],b[3],b[5]],base:top,style:kind,pitch,fill:op.wall,overhang:o});
+  if(width>=3&&top-1-sill>=1){this.apply({op:"cut",box:box(u0+1,u1-1,sill,top-1,0,1)});this.apply({op:"add",material:op.glass||"glass",box:box(u0+1,u1-1,sill,top-1,1,2)})}
  }
  roof(op){
   const [wx0,wz0,wx1,wz1]=op.footprint,o=op.overhang||0,base=op.base,style=op.style||"gable-x",pitch=op.pitch??1,eave=op.eave??1;
@@ -125,7 +162,7 @@ class Vol{
   const H=(px,pz)=>{
    if(style==="flat")return base+1;
    const dx=Math.min(px-x0,x1-px),dz=Math.min(pz-z0,z1-pz);
-   const d={"gable-x":dz,"gable-z":dx,"hip":Math.min(dx,dz),"shed":pz-z0}[style]??0;
+   const d={"gable-x":dz,"gable-z":dx,"hip":Math.min(dx,dz),"shed":pz-z0,"shed-s":z1-pz,"shed-w":px-x0,"shed-e":x1-px}[style]??0;
    let h=d*pitch;if(op.ridge!=null)h=Math.min(h,op.ridge);return base+h};
   for(let x=x0;x<x1;x++)for(let z=z0;z<z1;z++){
    const cs=[H(x,z),H(x+1,z),H(x+1,z+1),H(x,z+1)],inside=wx0<=x&&x<wx1&&wz0<=z&&z<wz1,mid=H(x+.5,z+.5);
@@ -146,7 +183,7 @@ class Vol{
 Vol.prototype.join=function(k,n){
  const o=this.c.get(k);
  if(!o||(n.h===null&&o.h!==null)){this.c.set(k,n);return}
- if(o.h===null)return;
+ if(!isSlab(o))return;
  const b=o.h.b.map((v,i)=>Math.min(v,n.h.b[i])),t=o.h.t.map((v,i)=>Math.max(v,n.h.t[i]));
  const hi=n.h.mid>=o.h.mid?n:o;
  const gap=n.h.b.some((v,i)=>v>o.h.t[i]+EPS)||o.h.b.some((v,i)=>v>n.h.t[i]+EPS);
@@ -162,25 +199,33 @@ function col(m){if(!linear[m]){const c=new THREE.Color(PALETTE[m]||"#ff00ff");c.
 function meshVol(v){
  const P=[],C=[];
  const quad=(pts,m)=>{const c=col(m);for(let i=1;i<pts.length-1;i++)for(const p of [pts[0],pts[i],pts[i+1]]){P.push(p[0],p[1],p[2]);C.push(c.r,c.g,c.b)}};
+ // a convex polygon turned to face away from the point `inside`
+ const poly=(pts,m,inside)=>{const u=pts[1].map((a,i)=>a-pts[0][i]),w=pts[2].map((a,i)=>a-pts[0][i]);
+  const n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],cen=[0,1,2].map(i=>pts.reduce((s,p)=>s+p[i],0)/pts.length);
+  quad(n[0]*(cen[0]-inside[0])+n[1]*(cen[1]-inside[1])+n[2]*(cen[2]-inside[2])<0?pts.slice().reverse():pts,m)};
  const F=[[0,-1],[0,1],[1,-1],[1,1],[2,-1],[2,1]];
  for(const [k,cell] of v.c){
   const [x,y,z]=k.split(",").map(Number);
   if(cell.h===null){
    for(const [a,s] of F){
     const n=[x,y,z];n[a]+=s;const nb=v.get(n[0],n[1],n[2]);
-    if(nb){if(nb.h===null)continue;if(a===1&&s===1&&isZero(nb.h.b))continue}
+    if(nb){if(nb.h===null)continue;
+     if(isWedge(nb)){if(a===1||wedgeFull(nb.h.w,SIDE[a+","+(-s)]))continue} // a wedge draws what it leaves bare
+     else{bare(x,y,z,a,s,nb,cell.m,poly);continue}}
     const u=(a+1)%3,w=(a+2)%3,L=(a===0?x:a===1?y:z)+(s>0?1:0),p=[x,y,z];
     const pt=(du,dw)=>{const q=[0,0,0];q[a]=L;q[u]=p[u]+du;q[w]=p[w]+dw;return q};
     let pts=[pt(0,0),pt(1,0),pt(1,1),pt(0,1)];if(s<0)pts.reverse();
     quad(pts,cell.m);
    }
-  }else shaped(v,x,y,z,cell,quad);
+  }else if(isWedge(cell))wedge(v,x,y,z,cell,poly);
+  else shaped(v,x,y,z,cell,quad,poly);
  }
  const g=new THREE.BufferGeometry();
  g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));
  g.setAttribute("color",new THREE.Float32BufferAttribute(C,3));
  g.computeVertexNormals();return g;
 }
+const area2=p=>Math.abs(p.reduce((s,q,i)=>{const r=p[(i+1)%p.length];return s+q[0]*r[1]-r[0]*q[1]},0))/2;
 function clip(poly,f){ // keep the part of a convex polygon where f(p) >= 0
  const out=[];for(let k=0;k<poly.length;k++){const p=poly[k],q=poly[(k+1)%poly.length],fp=f(p),fq=f(q);
   if(fp>=0)out.push(p);if((fp>=0)!==(fq>=0)){const t=fp/(fp-fq);out.push(p.map((a,i)=>a+(q[i]-a)*t))}}
@@ -195,28 +240,78 @@ function fold(h,mid){
  if(mid!=null){const a=Math.abs((h[0]+h[2])/2-mid),b=Math.abs((h[1]+h[3])/2-mid);if(Math.abs(a-b)>1e-9)return a<b?A:B}
  return Math.abs(h[0]-h[2])<=Math.abs(h[1]-h[3])?A:B;
 }
-function shaped(v,x,y,z,cell,quad){
+// The parts of a cube's face that a roof cell beside it (along axis a, side s) leaves bare.
+function bare(x,y,z,a,s,nb,m,poly){
+ const {b,t}=nb.h,c=[[x,z],[x+1,z],[x+1,z+1],[x,z+1]],inside=[x+.5,y+.5,z+.5];
+ if(a===1){const lv=s===1?0:1;
+  for(const tr of fold(t,nb.h.mid))for(const k of [1,2]){
+   let p=tr.map(i=>[c[i][0],b[i]-lv,lv-t[i],c[i][1]]);p=clip(p,q=>q[k]);
+   if(p.length>=3&&Math.max(...p.map(q=>q[k]))>EPS)poly(p.map(q=>[q[0],y+(s===1?1:0),q[3]]),m,inside)}
+  return}
+ const i=SIDE[a+","+s],j=(i+1)%4,[k,l]={0:[3,2],1:[0,3],2:[1,0],3:[2,1]}[i];
+ for(const keep of [q=>q[1]-(t[k]+(t[l]-t[k])*q[0]),q=>b[k]+(b[l]-b[k])*q[0]-q[1]]){
+  const p=clip([[0,0],[1,0],[1,1],[0,1]],keep);
+  if(p.length>=3&&Math.max(...p.map(keep))>EPS)poly(p.map(([u,h])=>[c[i][0]+(c[j][0]-c[i][0])*u,y+h,c[i][1]+(c[j][1]-c[i][1])*u]),m,inside)}
+}
+// A cell along a bevel: half a cube, cut down its diagonal.
+function wedge(v,x,y,z,cell,poly){
+ const k=cell.h.w,c=[[x,z],[x+1,z],[x+1,z+1],[x,z+1]],keep=[c[(k+1)%4],c[(k+2)%4],c[(k+3)%4]],cut=[c[(k+3)%4],c[k],c[(k+1)%4]];
+ const mid=pts=>[pts.reduce((s,p)=>s+p[0],0)/pts.length,pts.reduce((s,p)=>s+p[1],0)/pts.length],[kx,kz]=mid(keep),[qx,qz]=mid(cut);
+ const a=c[(k+3)%4],b=c[(k+1)%4];
+ poly([[a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+1,b[1]],[a[0],y+1,a[1]]],cell.m,[kx,y+.5,kz]);
+ for(const dy of [1,-1]){
+  const n=v.get(x,y+dy,z),h=y+(dy>0?1:0);
+  if(n&&(n.h===null||(dy===1&&isSlab(n)&&isZero(n.h.b)))){poly(cut.map(p=>[p[0],h,p[1]]),n.h===null?n.m:n.s,[qx,h+dy*.5,qz]);continue}
+  if(isWedge(n)&&n.h.w===k)continue;
+  poly(keep.map(p=>[p[0],h,p[1]]),cell.m,[kx,h-dy*.5,kz]);
+ }
+ for(const side of [(k+1)%4,(k+2)%4]){
+  const [dx,dz]=STEP[side],n=v.get(x+dx,y,z+dz);
+  if(n&&(n.h===null||(isWedge(n)&&wedgeFull(n.h.w,(side+2)%4))))continue;
+  const p=c[side],q=c[(side+1)%4];
+  poly([[p[0],y,p[1]],[q[0],y,q[1]],[q[0],y+1,q[1]],[p[0],y+1,p[1]]],cell.m,[x+.5,y+.5,z+.5]);
+ }
+}
+function shaped(v,x,y,z,cell,quad,poly){
  // a roof cell: the slab between its bottom and top planes, clipped to the cell
  const {b,t}=cell.h,c=[[x,z],[x+1,z],[x+1,z+1],[x,z+1]];
  const tris=fold(t,cell.h.mid);
  const plane=(hs,m,down)=>{for(const tr of tris){
   let poly=tr.map(i=>[c[i][0],hs[i],c[i][1]]);poly=clip(poly,p=>p[1]);poly=clip(poly,p=>1-p[1]);
   if(poly.length<3)continue;let q=poly.map(p=>[p[0],y+p[1],p[2]]);if(down)q.reverse();quad(q,m)}};
- const above=v.get(x,y+1,z);
+ const above=v.get(x,y+1,z),below=v.get(x,y-1,z);
  if(!(above&&above.h===null&&Math.min(...t)>=1-EPS))plane(t,cell.m,false);
  const flat=Math.max(...b.map(Math.abs))<=EPS;
- if(!flat)plane(b,cell.m,true);else if(!v.get(x,y-1,z))plane(b,cell.s,true);
+ if(!flat)plane(b,cell.m,true);else if(!below)plane(b,cell.s,true);
+ // where this cell's solid meets an empty part of the cell above or below (a roof cut off
+ // at its base, two roofs combined in a column), a level face closes it
+ const level=(vals,lv,down,m)=>{const planar=vals.every(h=>Math.abs(h[0]+h[2]-h[1]-h[3])<=EPS);
+  for(const tr of planar?[[0,1,2,3]]:tris){let p=tr.map(i=>[c[i][0],c[i][1],...vals.map(h=>h[i])]);
+   for(let k=0;k<vals.length;k++)p=clip(p,q=>q[2+k]);if(p.length<3)continue;
+   const cen=vals.map((_,k)=>p.reduce((s,q)=>s+q[2+k],0)/p.length);if(Math.min(...cen,1)<=EPS)continue;
+   const cx=p.reduce((s,q)=>s+q[0],0)/p.length,cz=p.reduce((s,q)=>s+q[1],0)/p.length;
+   poly(p.map(q=>[q[0],lv,q[1]]),m,[cx,lv+(down?.5:-.5),cz])}};
+ if(!below||isSlab(below)){const under=below?[below.h.t.map(h=>1-h)]:[];
+  if(flat){if(below)level([t,...under],y,true,cell.s)}
+  else if(Math.min(...b)<-EPS)level([b.map(h=>-h),t,...under],y,true,cell.m)}
+ if(Math.max(...t)>1+EPS&&(!above||isSlab(above))){const rim=[t.map(h=>h-1),b.map(h=>1-h)];
+  if(!above)level(rim,y+1,false,cell.m);else{level([...rim,above.h.b],y+1,false,cell.m);level([...rim,above.h.t.map(h=>-h)],y+1,false,cell.m)}}
  const sides=[[0,1,0,-1],[1,2,1,0],[2,3,0,1],[3,0,-1,0]],match={0:[3,2],1:[0,3],2:[1,0],3:[2,1]};
  for(const [i,j,dx,dz] of sides){
-  const nb=v.get(x+dx,y,z+dz);
-  if(nb){if(nb.h===null)continue;const [k,l]=match[i];
-   if(Math.min(nb.h.t[k],1)>=Math.min(t[i],1)-EPS&&Math.min(nb.h.t[l],1)>=Math.min(t[j],1)-EPS&&Math.max(nb.h.b[k],0)<=Math.max(b[i],0)+EPS&&Math.max(nb.h.b[l],0)<=Math.max(b[j],0)+EPS)continue}
-  let poly=[[0,0],[1,0],[1,1],[0,1]];
-  poly=clip(poly,p=>t[i]+(t[j]-t[i])*p[0]-p[1]);poly=clip(poly,p=>p[1]-(b[i]+(b[j]-b[i])*p[0]));
-  if(poly.length<3)continue;
-  const [ax,az]=c[i],[bx,bz]=c[j];
-  // the square runs i to j; seen from outside the cell it must turn the other way
-  quad(poly.map(([u,h])=>[ax+(bx-ax)*u,y+h,az+(bz-az)*u]).reverse(),cell.s);
+  const nb=v.get(x+dx,y,z+dz);let cuts=[null];
+  if(nb){if(nb.h===null)continue;
+   if(isWedge(nb)){if(wedgeFull(nb.h.w,(i+2)%4))continue}
+   else{const [k,l]=match[i];  // only what the roof cell beside leaves bare: above its top, below its underside
+    cuts=[p=>p[1]-(nb.h.t[k]+(nb.h.t[l]-nb.h.t[k])*p[0]),p=>nb.h.b[k]+(nb.h.b[l]-nb.h.b[k])*p[0]-p[1]]}}
+  for(const cut of cuts){
+   let poly=[[0,0],[1,0],[1,1],[0,1]];
+   poly=clip(poly,p=>t[i]+(t[j]-t[i])*p[0]-p[1]);poly=clip(poly,p=>p[1]-(b[i]+(b[j]-b[i])*p[0]));
+   if(cut)poly=clip(poly,cut);
+   if(poly.length<3||area2(poly)<=1e-9)continue;
+   const [ax,az]=c[i],[bx,bz]=c[j];
+   // the square runs i to j; seen from outside the cell it must turn the other way
+   quad(poly.map(([u,h])=>[ax+(bx-ax)*u,y+h,az+(bz-az)*u]).reverse(),cell.s);
+  }
  }
 }
 
@@ -250,10 +345,11 @@ const cursor=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMate
 /* ---------- State ---------- */
 let ops=[],redo=[],vol=new Vol(),lot="1x1",tool="shape",material="wall-cream";
 let drag=null,pending=null; // drag: rectangle being drawn; pending: an op waiting for its depth
-const opt={winW:2,winH:3,frame:false,sill:true,doorW:3,doorH:5,roofStyle:"auto",pitch:0.9,overhang:1};
-const TOOLS=[["shape","Shape","B"],["paint","Paint","P"],["roof","Roof","R"],["window","Window","W"],["door","Door","D"],["pick","Pick","I"]];
+const opt={winW:2,winH:3,frame:false,sill:true,doorW:3,doorH:5,roofStyle:"auto",pitch:0.9,overhang:1,bevel:0,dormerW:4,dormerH:2,dormerStyle:"gable"};
+const TOOLS=[["shape","Shape","B"],["paint","Paint","P"],["roof","Roof","R"],["dormer","Dormer","O"],["window","Window","W"],["door","Door","D"],["pick","Pick","I"]];
 const HINTS={
  shape:"Drag a rectangle on the ground or any face, then pull it out or push it in. Right-drag turns the view.",
+ dormer:"Point at a sloped roof to try a dormer there; click to set it. Size and roof style are on the right.",
  paint:"Drag over any face to paint it with the chosen material.",
  roof:"Drag over the top of a block to lay a roof on it. Style, pitch and overhang are on the right.",
  window:"Click a wall to set a window into it.",
@@ -327,6 +423,26 @@ function roofOp(d){
  const op={op:"roof",material:material,footprint:[b[0],b[2],b[3],b[5]],base:b[1],style,pitch:+opt.pitch};
  if(under&&under.m!==material)op.fill=under.m;if(+opt.overhang)op.overhang=+opt.overhang;return op;
 }
+// A dormer where the pointer meets a roof slope: it looks down the slope, takes the roof's
+// colours and pitch, and stands tall enough for its window over the roof line.
+function dormerOp(hit){
+ if(!hit||hit.ground)return null;const cell=vol.get(...hit.c);if(!isSlab(cell))return null;
+ const t=cell.h.t,gx=(t[1]+t[2]-t[0]-t[3])/2,gz=(t[2]+t[3]-t[0]-t[1])/2;
+ if(Math.max(Math.abs(gx),Math.abs(gz))<0.05)return null;
+ const face=Math.abs(gz)>=Math.abs(gx)?(gz>0?"N":"S"):(gx>0?"W":"E"),c=hit.c;
+ const along=face==="N"||face==="S"?0:2,w=+opt.dormerW,u0=c[along]-Math.floor(w/2);
+ const front={N:c[2],S:c[2]+1,W:c[0],E:c[0]+1}[face],edge={N:[0,1],S:[2,3],W:[0,3],E:[1,2]}[face];
+ const sill=Math.ceil(c[1]+Math.max(...edge.map(i=>clamp(t[i])))+0.5),slope=Math.max(Math.abs(gx),Math.abs(gz));
+ const op={op:"dormer",wall:cell.s,roof:cell.m,face,span:[u0,u0+w],front,top:sill+ +opt.dormerH+1};
+ if(opt.dormerStyle==="shed"){op.style="shed";op.pitch=Math.round(slope*0.3*100)/100}
+ else if(Math.abs(slope-1)>1e-3)op.pitch=Math.round(slope*1000)/1000;
+ return op;
+}
+let dormerAt=null;
+function previewDormer(hit){
+ const op=dormerOp(hit),key=op?JSON.stringify(op):"";if(key===dormerAt)return;dormerAt=key;
+ if(!op){refresh();return}const pv=vol.clone();pv.apply(op);refresh(pv);
+}
 function stamp(hit,door){
  const a=axisOf(hit.n);if(a===1)return null;
  const u=a===0?2:0,s=hit.n[a],c=hit.c,layer=(k)=>{const L=c[a]-s*k;return [L,L+1]};
@@ -357,6 +473,7 @@ cv.addEventListener("pointerdown",e=>{
  if(pending){if(e.pointerType==="mouse"){place();return}pending.y=e.clientY;pending.d0=pending.depth;cv.setPointerCapture(e.pointerId);pending.touch=true;return}
  const rr=rayAt(e),hit=pick(rr);if(!hit)return;
  if(tool==="pick"){if(!hit.ground){setMaterial(vol.get(...hit.c).m)}return}
+ if(tool==="dormer"){const op=dormerOp(hit);dormerAt=null;if(op)commit(op);else hint("A dormer goes on a sloped roof: point at a slope.");return}
  if(tool==="window"||tool==="door"){if(hit.ground)return;const st=stamp(hit,tool==="door");if(st){for(const op of st){ops.push(op);vol.apply(op)}redo=[];save();refresh();listOps()}return}
  if(tool==="paint"&&hit.ground)return;
  if(tool==="roof"&&(hit.n[1]!==1))return hint("A roof goes on the top of a block (or the ground, for a lean-to).");
@@ -376,7 +493,8 @@ cv.addEventListener("pointermove",e=>{
   const dx=e.clientX-pending.mx,dy=e.clientY-pending.my,along=(dx*sx+dy*sy)/(Math.hypot(sx,sy)||1);
   setDepth(pending.d0+Math.round(along/len));return;
  }
- const hit=pick(rr);showCursor(hit&&(tool!=="window"&&tool!=="door"||!hit.ground)?hit:null);
+ const hit=pick(rr);showCursor(hit&&(tool!=="window"&&tool!=="door"&&tool!=="dormer"||!hit.ground)?hit:null);
+ if(tool==="dormer")previewDormer(hit);
 });
 cv.addEventListener("pointerup",e=>{
  if(pending&&pending.touch){pending.touch=false;pending.mx=undefined;return}
@@ -394,7 +512,8 @@ function update(){
  if(tool==="paint"){showBox(faceBox(drag,-1),0xfff3a0);return}
  showBox(faceBox(drag,1),0xffffff);
 }
-function pendingOp(){const dp=pending.depth;if(!dp)return null;const box=faceBox(pending.d,dp);return dp>0?{op:"add",material,box}:{op:"cut",box}}
+function pendingOp(){const dp=pending.depth;if(!dp)return null;const box=faceBox(pending.d,dp);
+ if(dp<0)return {op:"cut",box};const op={op:"add",material,box};if(+opt.bevel)op.bevel=+opt.bevel;return op}
 function setDepth(v){
  if(!pending)return;if(pending.d.ground&&v<1)v=1;pending.depth=v;
  $("dval").textContent=(v>0?"+":"")+v;
@@ -406,7 +525,7 @@ $("dplus").onclick=()=>setDepth(pending.depth+1);$("dminus").onclick=()=>setDept
 
 /* ---------- Panels ---------- */
 function hint(t){$("hint").textContent=t}
-function setTool(t){if(pending)end();tool=t;for(const b of $("rail").children)b.setAttribute("aria-pressed",b.dataset.t===t);hint(HINTS[t]);drawOpts();
+function setTool(t){if(pending)end();if(tool==="dormer"&&dormerAt){dormerAt=null;refresh()}tool=t;for(const b of $("rail").children)b.setAttribute("aria-pressed",b.dataset.t===t);hint(HINTS[t]);drawOpts();
  if(t==="roof"&&!material.startsWith("roof"))setMaterial("roof-slate")}
 $("rail").innerHTML=TOOLS.map(([t,l,k])=>`<button data-t="${t}" aria-pressed="false">${l}<kbd>${k}</kbd></button>`).join("");
 $("rail").onclick=e=>{const b=e.target.closest("button");if(b)setTool(b.dataset.t)};
@@ -419,18 +538,21 @@ function drawOpts(){
  const chk=(k,l)=>`<label>${l}<input type="checkbox" data-k="${k}" ${opt[k]?"checked":""}></label>`;
  if(tool==="window")o.innerHTML="<h2>Window</h2>"+num("winW","Width",1,12)+num("winH","Height",1,12)+chk("frame","Painted frame")+chk("sill","Sill");
  else if(tool==="door")o.innerHTML="<h2>Door</h2>"+num("doorW","Width",1,10)+num("doorH","Height",2,12);
+ else if(tool==="shape")o.innerHTML="<h2>Shape</h2>"+num("bevel","Bevel corners",0,6);
+ else if(tool==="dormer")o.innerHTML=`<h2>Dormer</h2>`+num("dormerW","Width",3,12)+num("dormerH","Window height",1,8)+`<label>Roof<select data-k="dormerStyle">${["gable","shed"].map(s=>`<option ${opt.dormerStyle===s?"selected":""}>${s}</option>`).join("")}</select></label>`;
  else if(tool==="roof")o.innerHTML=`<h2>Roof</h2><label>Style<select data-k="roofStyle">${["auto","gable-x","gable-z","hip","shed","flat"].map(s=>`<option ${opt.roofStyle===s?"selected":""}>${s}</option>`).join("")}</select></label><label>Pitch <input type="range" data-k="pitch" min="0.2" max="1.6" step="0.05" value="${opt.pitch}"></label>`+num("overhang","Overhang",0,3);
  else o.innerHTML="";
 }
 $("opts").oninput=e=>{const k=e.target.dataset.k;if(!k)return;opt[k]=e.target.type==="checkbox"?e.target.checked:e.target.type==="number"?Math.max(+e.target.min,Math.min(+e.target.max,+e.target.value||0)):e.target.value};
 function describe(op){
  if(op.op==="roof"){const f=op.footprint;return `Roof, ${op.style}, ${f[2]-f[0]} × ${f[3]-f[1]}`}
+ if(op.op==="dormer")return `Dormer, ${op.style||"gable"}, facing ${op.face}, ${op.span[1]-op.span[0]} wide`;
  const b=op.box,s=`${b[3]-b[0]} × ${b[4]-b[1]} × ${b[5]-b[2]}`;
- return {add:"Add",cut:"Cut",paint:"Paint"}[op.op]+" "+s;
+ return {add:"Add",cut:"Cut",paint:"Paint"}[op.op]+" "+s+(op.bevel?", bevelled":"");
 }
 function listOps(){
  $("opcount").textContent=`Operations (${ops.length})`;
- $("ops").innerHTML=ops.map((op,i)=>({op,i})).reverse().slice(0,80).map(({op,i})=>`<li><i style="background:${op.material?PALETTE[op.material]:"transparent"}"></i><span>${describe(op)}</span><button data-i="${i}" aria-label="Remove">Remove</button></li>`).join("");
+ $("ops").innerHTML=ops.map((op,i)=>({op,i})).reverse().slice(0,80).map(({op,i})=>`<li><i style="background:${op.material||op.wall?PALETTE[op.material||op.wall]:"transparent"}"></i><span>${describe(op)}</span><button data-i="${i}" aria-label="Remove">Remove</button></li>`).join("");
  $("undo").disabled=!ops.length;$("redo").disabled=!redo.length;
 }
 $("ops").onclick=e=>{const b=e.target.closest("button");if(!b)return;ops.splice(+b.dataset.i,1);redo=[];replay()};

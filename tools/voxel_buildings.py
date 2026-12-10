@@ -35,8 +35,8 @@ class Building:
         self.extras = []   # smooth props (trees) drawn straight into the mesh
 
     # Raw volumes -----------------------------------------------------------
-    def box(self, material, x0, x1, y0, y1, z0, z1):
-        self.v.add(material, (x0, y0, z0, x1, y1, z1))
+    def box(self, material, x0, x1, y0, y1, z0, z1, bevel=0):
+        self.v.add(material, (x0, y0, z0, x1, y1, z1), bevel)
 
     def cut(self, x0, x1, y0, y1, z0, z1):
         self.v.cut((x0, y0, z0, x1, y1, z1))
@@ -87,22 +87,28 @@ class Building:
         if canopy:
             self.v.add(canopy, self.on(face, blk, u0 - 1, u0 + w + 1, h + 1, h + 2, -3, 0))
 
-    def plinth(self, blk, material="wall-stone", height=1):
+    def plinth(self, blk, material="wall-stone", height=1, bevel=0):
+        """A step out round the foot of `blk`; `bevel` matches a bevelled wall."""
         x0, x1, z0, z1 = blk
-        self.box(material, x0 - 1, x1 + 1, 0, height, z0 - 1, z1 + 1)
+        self.box(material, x0 - 1, x1 + 1, 0, height, z0 - 1, z1 + 1, bevel + 1 if bevel else 0)
 
-    def band(self, blk, y, material="timber-trim", proud=1, height=1):
+    def band(self, blk, y, material="timber-trim", proud=1, height=1, bevel=0):
         x0, x1, z0, z1 = blk
-        self.box(material, x0 - proud, x1 + proud, y, y + height, z0 - proud, z1 + proud)
+        self.box(material, x0 - proud, x1 + proud, y, y + height, z0 - proud, z1 + proud,
+                 bevel + proud if bevel else 0)
 
-    def gable(self, wall, roof, blk, eaves, *, axis="x", pitch=1.0, overhang=1, hip=False):
+    def gable(self, wall, roof, blk, eaves, *, axis="x", pitch=1.0, overhang=1, hip=False, bevel=0):
         """Walls up to `eaves`, then a roof with overhanging eaves and recessed gables."""
         x0, x1, z0, z1 = blk
-        self.box(wall, x0, x1, 0, eaves, z0, z1)
+        self.box(wall, x0, x1, 0, eaves, z0, z1, bevel)
         style = "hip" if hip else f"gable-{axis}"
         self.v.roof(roof, (x0, z0, x1, z1), eaves, style=style, pitch=pitch, fill=wall,
                     overhang=overhang)
         return self
+
+    def dormer(self, wall, roof, face, span, front, top, **kw):
+        """A dormer in a roof slope; see Volume.dormer."""
+        self.v.dormer(wall, roof, face, span, front, top, **kw)
 
     def chimney(self, x, z, y0, y1, material="wall-brick", w=2):
         self.box(material, x, x + w, y0, y1, z, z + w)
@@ -143,6 +149,8 @@ def cottage(b, variant):
         # Tall, narrow, steep slate roof, red boards, a chimney.
         blk = (-8, 5, -4, 9)
         b.gable("timber-red", "roof-slate", blk, 9, axis="x", pitch=1.25)
+        # A dormer over the door lights the attic.
+        b.dormer("timber-red", "roof-slate", "N", (-3, 1), -4, 14, pitch=1.25)
         b.door("N", blk, -3, step="kerb", canopy="roof-slate")
         win("N", blk, -7, 2, 4, 3, frame=None)
         win("N", blk, 2, 2, 4, 3, frame=None)
@@ -212,8 +220,8 @@ def townhouses(b, variant):
         z0 = -6 + 2 * i
         blk = (x0, x0 + 11, z0, 11)
         # Front gables face the street: the pair reads as two houses.
-        b.gable(wall, roof, blk, eaves, axis="z", pitch=1.0 if variant != 3 else 0.75)
-        b.plinth(blk, "ridge-stone")
+        b.gable(wall, roof, blk, eaves, axis="z", pitch=1.0 if variant != 3 else 0.75, bevel=1)
+        b.plinth(blk, "ridge-stone", bevel=1)
         b.door("N", blk, x0 + 2, canopy=roof if variant % 2 else None)
         # A bay window on the ground floor, glazed on three sides.
         b.box(wall, x0 + 5, x0 + 10, 1, 6, z0 - 2, z0)
@@ -239,13 +247,14 @@ def flats(b, variant):
     d = (9, 8, 9, 11)[variant - 1]
     blk = (-w, w, -d, d)
     top = 2 + floors * storey
-    b.box("wall-stone", -w, w, 0, 2, -d, d)          # ground plinth
-    b.box(wall, -w, w, 2, top, -d, d)
+    bev = 2                                          # corners chamfered all the way up
+    b.box("wall-stone", -w, w, 0, 2, -d, d, bev)     # ground plinth
+    b.box(wall, -w, w, 2, top, -d, d, bev)
     # Floor bands and a cornice.
-    b.band(blk, 2 + storey, "concrete" if wall != "wall-stone" else "wall-cream")
-    b.band(blk, top, "concrete-dark", proud=1, height=1)
+    b.band(blk, 2 + storey, "concrete" if wall != "wall-stone" else "wall-cream", bevel=bev)
+    b.band(blk, top, "concrete-dark", proud=1, height=1, bevel=bev)
     # Parapet around a flat roof.
-    b.box("concrete", -w, w, top + 1, top + 3, -d, d)
+    b.box("concrete", -w, w, top + 1, top + 3, -d, d, bev)
     b.cut(-w + 1, w - 1, top + 2, top + 3, -d + 1, d - 1)
     b.box("roof-flat", -w + 1, w - 1, top + 1, top + 2, -d + 1, d - 1)
     # Plant and a stair house on the roof.
