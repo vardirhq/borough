@@ -50,9 +50,16 @@ facing them.
 - **Authoring is the real gain.** A home is 30 to 70 short operations, readable
   and diffable; the editor can open, change and save any of them, and a
   hand-made design builds with the generated ones.
-- **Cost.** 1,100 to 3,900 triangles a home against 380 to 1,300 today, mostly
-  from roof cells drawn one at a time. Merging coplanar roof pieces would cut
-  most of that.
+- **Cost.** 400 to 1,400 triangles a home, in line with the 380 to 1,300
+  of today's models. Roofs are drawn as whole planes: a column of roof cells
+  becomes one polygon and coplanar columns merge into quads, and wall faces
+  beside sloped cells merge into runs along the eaves. Across the 12 homes this
+  took 29,300 triangles to 11,200 with the same surface area for every
+  material.
+- **Roofs meet in valleys.** Where two roofs share a cell they combine
+  (higher surface wins at each corner, folded along the crease), so an L-shaped
+  cottage gets a proper valley instead of the wing cutting a notch into the
+  main roof.
 - **Too much trim reads as white noise** at this resolution: painted frames,
   light plinths and cream sills made walls look white from the game camera.
   Sills in the wall's colour and no frames work better.
@@ -63,8 +70,9 @@ facing them.
   per building), mesh-time AO for imported or voxel props (GLBs have no vertex
   colours today), and runtime edits. See the engine's *Reusable voxel asset
   authoring* row.
-- Kernel: merge coplanar roof pieces; dormers and valleys where two roofs meet
-  (the second roof currently overwrites the first); bevels.
+- Kernel: dormers and bevels. A cell holds one roof surface, so where one
+  roof's eave rim sits above another's slope with air between, the gap is
+  filled (in the roof's colour); invisible at game zoom, a tiny step up close.
 - Game: nothing uses these models yet. Adopting them means swapping the
   prefab assets, deciding the zoom levels where detail pays, and measuring a
   phone with the stress scene.

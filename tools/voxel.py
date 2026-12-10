@@ -28,9 +28,11 @@ change both together.
 import math
 
 # A cell is (material, shape, side). shape is FULL for a cube, otherwise
-# (bottom, top): the heights of the roof slab's two planes at the corners
-# x0z0, x1z0, x1z1, x0z1, relative to the cell's floor and not clamped, so
-# the mesher can cut the true planes to the cell.
+# (bottom, top, middle): the heights of the roof slab's two planes at the
+# corners x0z0, x1z0, x1z1, x0z1, relative to the cell's floor and not
+# clamped, so the mesher can cut the true planes to the cell, and the top's
+# true height at the cell's centre, which picks the diagonal a valley or
+# ridge folds along.
 # `side` is the material of its side and bottom faces (a roof's wall).
 FULL = None
 ZERO = (0.0, 0.0, 0.0, 0.0)
@@ -115,8 +117,11 @@ class Volume:
             for z in range(z0, z1):
                 corners = (height(x, z), height(x + 1, z), height(x + 1, z + 1), height(x, z + 1))
                 inside = wx0 <= x < wx1 and wz0 <= z < wz1
-                low = min(corners) - (0 if inside else eave)
-                for y in range(max(base, math.floor(low)), math.ceil(max(corners))):
+                # Under the walls the roof is solid from its base; past them
+                # it is only the slab.
+                start = base if inside else max(base, math.floor(min(corners) - eave))
+                middle = height(x + 0.5, z + 0.5)
+                for y in range(start, math.ceil(max(corners))):
                     # Heights relative to the cell's floor, not clamped: the
                     # mesher cuts the true plane to the cell.
                     top = tuple(c - y for c in corners)
@@ -125,9 +130,40 @@ class Volume:
                         continue
                     if min(top) >= 1 - EPS and max(bottom) <= EPS:
                         m = fill if inside else material
-                        self.cells[(x, y, z)] = (m, FULL, m)
+                        self._join((x, y, z), (m, FULL, m))
                         continue
-                    self.cells[(x, y, z)] = (material, (bottom, top), fill if inside else material)
+                    self._join((x, y, z), (material, (bottom, top, middle - y),
+                                           fill if inside else material))
+
+    def _join(self, key, new):
+        """Lay a roof cell into the volume as a union with what is there.
+
+        Solid cells stay; where two roofs share a cell the higher surface
+        wins at each corner, so roofs that meet form a valley rather than
+        one cutting a notch in the other.
+        """
+        old = self.cells.get(key)
+        if old is None or (new[1] is FULL and old[1] is not FULL):
+            self.cells[key] = new
+            return
+        if old[1] is FULL:
+            return
+        (ob, ot, om), (nb, nt, nm) = old[1], new[1]
+        bottom = tuple(min(a, b) for a, b in zip(ob, nb))
+        top = tuple(max(a, b) for a, b in zip(ot, nt))
+        higher = new if nm >= om else old
+        # Prefer the wall's colour for the sides of a cell over walls. Where
+        # one roof's rim passes over the other's slope, the union fills the
+        # gap between them, so its sides are roof, not wall.
+        gap = any(b1 > t2 + EPS for b1, t2 in zip(nb, ot)) or any(b1 > t2 + EPS for b1, t2 in zip(ob, nt))
+        if gap:
+            side = higher[0]
+        else:
+            side = new[2] if nb == ZERO else old[2] if ob == ZERO else higher[2]
+        if min(top) >= 1 - EPS and max(bottom) <= EPS:
+            self.cells[key] = (side, FULL, side)
+        else:
+            self.cells[key] = (higher[0], (bottom, top, max(om, nm)), side)
 
     # --- Recipes -------------------------------------------------------------
     # A recipe is the list of operations that made a volume, as JSON: what the
@@ -223,21 +259,91 @@ class Volume:
                 inside[v] = (b0 + b1) / 2
                 mesh.polygon(material, corners, world(inside))
 
+        # Roof planes: a column of roof cells cut from one plane draws that
+        # plane once, and runs of columns on the same plane merge into one
+        # quad, so a slope is a few quads rather than a slice per cell.
+        tops, bottoms = self._columns()
+        done = set()
+        for planes, down in ((tops, False), (bottoms, True)):
+            for keys in planes.values():
+                done.update((k, down) for k in keys)
+            self._merge_planes(mesh, world, planes, down)
+        runs = {}
         for key, cell in self.cells.items():
             if cell[1] is not FULL:
-                self._shaped(mesh, world, *key, *cell)
+                self._shaped(mesh, world, *key, *cell, runs,
+                             draw_top=(key, False) not in done,
+                             draw_bottom=(key, True) not in done)
+        self._merge_sides(mesh, world, runs)
 
-    def _shaped(self, mesh, world, x, y, z, material, shape, side_material):
+    def _columns(self):
+        """Columns whose roof plane can be drawn whole.
+
+        Returns two dicts, for top and bottom planes: (x, z, material,
+        heights) -> the cell keys that plane passes through, where heights
+        are the plane's absolute heights at the column's four corners. A
+        column qualifies when every cell the plane passes through is a roof
+        cell of the same plane and material; anything else (a cut, a second
+        roof) is drawn cell by cell.
+        """
+        stacks = {}
+        for (x, y, z), cell in self.cells.items():
+            if cell[1] is not FULL:
+                stacks.setdefault((x, z), []).append((y, cell))
+        result = ({}, {})
+        for (x, z), stack in stacks.items():
+            for which, out in ((1, result[0]), (0, result[1])):
+                y0, cell = stack[0]
+                heights = tuple(round(y0 + h, 6) for h in cell[1][which])
+                if which == 0 and max(abs(b) for b in cell[1][0]) <= EPS:
+                    continue  # the flat floor of a roof over walls
+                material = cell[0]
+                ok = all(c[0] == material and
+                         tuple(round(y + h, 6) for h in c[1][which]) == heights
+                         for y, c in stack)
+                if not ok:
+                    continue
+                need = range(math.floor(min(heights) + EPS), math.ceil(max(heights) - EPS))
+                keys = []
+                for y in need:
+                    c = self.cells.get((x, y, z))
+                    if c is None or c[1] is FULL or c[0] != material or \
+                            tuple(round(y + h, 6) for h in c[1][which]) != heights:
+                        ok = False
+                        break
+                    keys.append((x, y, z))
+                if ok and keys:
+                    middle = round(y0 + cell[1][2], 6) if which == 1 else None
+                    out[(x, z, material, heights, middle)] = keys
+        return result
+
+    def _merge_planes(self, mesh, world, planes, down):
+        flat, folded = {}, []
+        for (x, z, material, h, middle) in planes:
+            if abs(h[0] + h[2] - h[1] - h[3]) <= 1e-6:
+                # Planar: h = a + b x + c z. Group by plane and material.
+                b, c = h[1] - h[0], h[3] - h[0]
+                a = h[0] - b * x - c * z
+                key = (material, round(a, 5), round(b, 5), round(c, 5))
+                flat.setdefault(key, {})[(x, z)] = material
+            else:
+                folded.append((x, z, material, h, middle))
+        for (material, a, b, c), mask in flat.items():
+            for _, (x0, z0, x1, z1) in _greedy(mask):
+                pts = [(px, a + b * px + c * pz, pz) for px, pz in ((x0, z0), (x1, z0), (x1, z1), (x0, z1))]
+                _face(mesh, world, material, pts, down)
+        for x, z, material, h, middle in folded:
+            c = [(x, z), (x + 1, z), (x + 1, z + 1), (x, z + 1)]
+            for tri in _fold(h, middle):
+                _face(mesh, world, material, [(c[i][0], h[i], c[i][1]) for i in tri], down)
+
+    def _shaped(self, mesh, world, x, y, z, material, shape, side_material, runs, *,
+                draw_top=True, draw_bottom=True):
         """A cell cut from a roof: the slab between its bottom and top planes,
         clipped to the cell, so a slope of any pitch stays one true plane."""
-        bottom, top = shape
+        bottom, top, middle = shape
         c = [(x, z), (x + 1, z), (x + 1, z + 1), (x, z + 1)]
-        # Fold along the diagonal whose ends sit at the same height, so a
-        # ridge or valley folds rather than twists.
-        if abs(top[0] - top[2]) <= abs(top[1] - top[3]):
-            tris = ((0, 1, 2), (0, 2, 3))
-        else:
-            tris = ((0, 1, 3), (1, 2, 3))
+        tris = _fold(top, middle)
 
         def plane(heights, material, down):
             for tri in tris:
@@ -251,15 +357,15 @@ class Volume:
                 mesh.polygon(material, pts, (cx, cy + (1e-3 if down else -1e-3), cz))
 
         above = self.cells.get((x, y + 1, z))
-        if not (above and above[1] is FULL and min(top) >= 1 - EPS):
+        if draw_top and not (above and above[1] is FULL and min(top) >= 1 - EPS):
             plane(top, material, False)
         flat = max(abs(b) for b in bottom) <= EPS
         if not flat:
-            plane(bottom, material, True)
+            if draw_bottom:
+                plane(bottom, material, True)
         elif (x, y - 1, z) not in self.cells:
             plane(bottom, side_material, True)
 
-        centre = world((x + 0.5, y + 0.5, z + 0.5))
         sides = ((0, 1, (0, -1)), (1, 2, (1, 0)), (2, 3, (0, 1)), (3, 0, (-1, 0)))
         match = {0: (3, 2), 1: (0, 3), 2: (1, 0), 3: (2, 1)}
         for i, j, (dx, dz) in sides:
@@ -268,21 +374,78 @@ class Volume:
             if neighbour is not None:
                 if neighbour[1] is FULL:
                     continue
-                nb, nt = neighbour[1]
+                nb, nt = neighbour[1][:2]
                 k, l = match[i]
                 if (min(nt[k], 1) >= min(ti, 1) - EPS and min(nt[l], 1) >= min(tj, 1) - EPS
                         and max(nb[k], 0) <= max(bi, 0) + EPS and max(nb[l], 0) <= max(bj, 0) + EPS):
                     continue
-            # The side square, u along the edge and h up, under the top line
-            # and over the bottom line.
-            poly = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
-            poly = _clip(poly, lambda p: ti + (tj - ti) * p[0] - p[1])
-            poly = _clip(poly, lambda p: p[1] - (bi + (bj - bi) * p[0]))
-            if len(poly) < 3:
-                continue
+            # Collect the face by its plane, height band and the lines that
+            # cut it, so runs of identical faces along an eave merge. u runs
+            # along the world axis the edge follows, upward.
             (ax, az), (bx, bz) = c[i], c[j]
-            pts = [world((ax + (bx - ax) * u, y + h, az + (bz - az) * u)) for u, h in poly]
-            mesh.polygon(side_material, pts, centre)
+            along = 0 if dz else 2                # the edge runs along x, or z
+            u0 = min(ax, bx) if along == 0 else min(az, bz)
+            lo, hi = (i, j) if (ax, az) < (bx, bz) else (j, i)
+            lines = []
+            for h in (top, bottom):
+                slope = h[hi] - h[lo]
+                lines += [round(slope, 6), round(h[lo] - slope * u0, 6)]
+            layer = z + max(dz, 0) if dz else x + max(dx, 0)
+            plane = (along, layer, dx + dz, y, side_material, *lines)
+            runs.setdefault(plane, set()).add(u0)
+
+    def _merge_sides(self, mesh, world, runs):
+        for (along, layer, out, y, material, st, it, sb, ib), starts in runs.items():
+            for ua, ub in _spans(starts):
+                # The face, u along the edge and h up, under the top line and
+                # over the bottom line.
+                poly = [(ua, 0.0), (ub, 0.0), (ub, 1.0), (ua, 1.0)]
+                poly = _clip(poly, lambda p: it + st * p[0] - p[1])
+                poly = _clip(poly, lambda p: p[1] - (ib + sb * p[0]))
+                if len(poly) < 3:
+                    continue
+                if along == 0:
+                    pts = [world((u, y + h, layer)) for u, h in poly]
+                    inner = world(((ua + ub) / 2, y + 0.5, layer - out * 0.5))
+                else:
+                    pts = [world((layer, y + h, u)) for u, h in poly]
+                    inner = world((layer - out * 0.5, y + 0.5, (ua + ub) / 2))
+                mesh.polygon(material, pts, inner)
+
+
+def _spans(starts):
+    """Consecutive runs of unit strips: {3, 4, 5, 9} -> (3, 6), (9, 10)."""
+    run = None
+    for u in sorted(starts):
+        if run and u == run[1]:
+            run[1] = u + 1
+        else:
+            if run:
+                yield tuple(run)
+            run = [u, u + 1]
+    if run:
+        yield tuple(run)
+
+
+def _fold(h, middle=None):
+    """Split a cell's four corner heights into two triangles. With the true
+    height at the centre, take the diagonal that passes closest to it, so a
+    valley or hip folds along its crease; otherwise the diagonal whose ends
+    sit at the same height."""
+    if middle is not None:
+        a, b = abs((h[0] + h[2]) / 2 - middle), abs((h[1] + h[3]) / 2 - middle)
+        if abs(a - b) > 1e-9:
+            return ((0, 1, 2), (0, 2, 3)) if a < b else ((0, 1, 3), (1, 2, 3))
+    if abs(h[0] - h[2]) <= abs(h[1] - h[3]):
+        return ((0, 1, 2), (0, 2, 3))
+    return ((0, 1, 3), (1, 2, 3))
+
+
+def _face(mesh, world, material, pts, down):
+    """A face given in voxel units, turned up (or down, for an underside)."""
+    pts = [world(p) for p in pts]
+    cx, cy, cz = (sum(p[k] for p in pts) / len(pts) for k in range(3))
+    mesh.polygon(material, pts, (cx, cy + (1e-3 if down else -1e-3), cz))
 
 
 def _clip(poly, inside):

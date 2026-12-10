@@ -128,18 +128,32 @@ class Vol{
    const d={"gable-x":dz,"gable-z":dx,"hip":Math.min(dx,dz),"shed":pz-z0}[style]??0;
    let h=d*pitch;if(op.ridge!=null)h=Math.min(h,op.ridge);return base+h};
   for(let x=x0;x<x1;x++)for(let z=z0;z<z1;z++){
-   const cs=[H(x,z),H(x+1,z),H(x+1,z+1),H(x,z+1)],inside=wx0<=x&&x<wx1&&wz0<=z&&z<wz1;
-   const low=Math.min(...cs)-(inside?0:eave);
-   for(let y=Math.max(base,Math.floor(low));y<Math.ceil(Math.max(...cs));y++){
+   const cs=[H(x,z),H(x+1,z),H(x+1,z+1),H(x,z+1)],inside=wx0<=x&&x<wx1&&wz0<=z&&z<wz1,mid=H(x+.5,z+.5);
+   // under the walls the roof is solid from its base; past them it is only the slab
+   const start=inside?base:Math.max(base,Math.floor(Math.min(...cs)-eave));
+   for(let y=start;y<Math.ceil(Math.max(...cs));y++){
     // heights relative to the cell's floor, not clamped: the mesher cuts the true plane to the cell
     const t=cs.map(c=>c-y),b=inside?[0,0,0,0]:cs.map(c=>c-eave-y);
     if(Math.max(...t)<=EPS||Math.min(...b)>=1-EPS)continue;
-    if(Math.min(...t)>=1-EPS&&Math.max(...b)<=EPS){const mm=inside?fill:m;this.c.set(K(x,y,z),{m:mm,h:null,s:mm});continue}
-    this.c.set(K(x,y,z),{m,h:{b,t},s:inside?fill:m});
+    if(Math.min(...t)>=1-EPS&&Math.max(...b)<=EPS){const mm=inside?fill:m;this.join(K(x,y,z),{m:mm,h:null,s:mm});continue}
+    this.join(K(x,y,z),{m,h:{b,t,mid:mid-y},s:inside?fill:m});
    }
   }
  }
 }
+// A roof cell joins what is there: solids stay, and where two roofs share a cell the
+// higher surface wins at each corner, so roofs that meet form a valley.
+Vol.prototype.join=function(k,n){
+ const o=this.c.get(k);
+ if(!o||(n.h===null&&o.h!==null)){this.c.set(k,n);return}
+ if(o.h===null)return;
+ const b=o.h.b.map((v,i)=>Math.min(v,n.h.b[i])),t=o.h.t.map((v,i)=>Math.max(v,n.h.t[i]));
+ const hi=n.h.mid>=o.h.mid?n:o;
+ const gap=n.h.b.some((v,i)=>v>o.h.t[i]+EPS)||o.h.b.some((v,i)=>v>n.h.t[i]+EPS);
+ const s=gap?hi.m:isZero(n.h.b)?n.s:isZero(o.h.b)?o.s:hi.s;
+ if(Math.min(...t)>=1-EPS&&Math.max(...b)<=EPS)this.c.set(k,{m:s,h:null,s});
+ else this.c.set(k,{m:hi.m,h:{b,t,mid:Math.max(o.h.mid,n.h.mid)},s});
+};
 function build(ops){const v=new Vol();for(const op of ops)v.apply(op);return v}
 
 /* Mesh: visible faces only, flat shaded, coloured per material. */
@@ -174,10 +188,17 @@ function clip(poly,f){ // keep the part of a convex polygon where f(p) >= 0
  if(clean.length>1&&Math.max(...clean[0].map((a,i)=>Math.abs(a-clean[clean.length-1][i])))<=1e-9)clean.pop();
  return clean;
 }
+// Two triangles from four corner heights: the diagonal passing closest to the true centre
+// height, so a valley or hip folds along its crease; else the one with level ends.
+function fold(h,mid){
+ const A=[[0,2,1],[0,3,2]],B=[[0,3,1],[1,3,2]];
+ if(mid!=null){const a=Math.abs((h[0]+h[2])/2-mid),b=Math.abs((h[1]+h[3])/2-mid);if(Math.abs(a-b)>1e-9)return a<b?A:B}
+ return Math.abs(h[0]-h[2])<=Math.abs(h[1]-h[3])?A:B;
+}
 function shaped(v,x,y,z,cell,quad){
  // a roof cell: the slab between its bottom and top planes, clipped to the cell
  const {b,t}=cell.h,c=[[x,z],[x+1,z],[x+1,z+1],[x,z+1]];
- const tris=Math.abs(t[0]-t[2])<=Math.abs(t[1]-t[3])?[[0,2,1],[0,3,2]]:[[0,3,1],[1,3,2]];
+ const tris=fold(t,cell.h.mid);
  const plane=(hs,m,down)=>{for(const tr of tris){
   let poly=tr.map(i=>[c[i][0],hs[i],c[i][1]]);poly=clip(poly,p=>p[1]);poly=clip(poly,p=>1-p[1]);
   if(poly.length<3)continue;let q=poly.map(p=>[p[0],y+p[1],p[2]]);if(down)q.reverse();quad(q,m)}};
