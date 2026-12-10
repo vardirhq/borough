@@ -3,7 +3,7 @@ format_version = 1
 [project]
 name = "Borough"
 main_scene = "assets/menu.scene"
-scenes = ["assets/borough.scene", "assets/classic.scene", "assets/review.scene", "assets/stress.scene"]
+scenes = ["assets/borough.scene", "assets/classic.scene", "assets/review.scene", "assets/stress.scene", "assets/voxel-review.scene"]
 
 [assets]
 include = ["ui/borough.weave", "scripts/registry.decay", "scripts/terrain.decay"]

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Borough building editor</title>
+<meta name="claude:search" content="A 3D voxel building editor for the Borough city builder. Draw a rectangle on the ground or any face and pull it out to add a volume or push it in to carve one, lay sloped roofs over a footprint, paint materials and stamp windows and doors. Works like an architectural modelling sandbox in the style of a miniature city builder; designs copy out as a recipe of volume operations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm maker's tool, Borough's own toy-town warmth, no chrome for its own sake.
+   IDEA: an architect's model table — the building sits on its lot under a soft sky.
+   PICTURE: the live 3D model fills the screen; tools float on paper cards like Borough's HUD.
+   COLOUR and TYPE: Borough sky #9ecbea, grass, paper #faf8ee cards, ink #1f2933, terracotta accent; Alegreya Sans.
+   LAYOUT: tool rail left, palette and options right, depth control floats at the bottom; stacks to a bottom sheet on phones. */
+:root{color-scheme:light dark;--sky:light-dark(#9ecbea,#24384a);--paper:light-dark(#faf8eef0,#1d2630f2);--ink:light-dark(#1f2933,#eef1f3);--soft:light-dark(#5b6876,#a8b4c0);--edge:light-dark(#c9c2b0,#3a4756);--accent:#c65a3f;--sel:light-dark(#fff,#2b3947)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--sky);color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif}
+#view{position:fixed;inset:0;touch-action:none}
+#view canvas{display:block}
+.card{background:var(--paper);border:1px solid var(--edge);border-radius:14px;box-shadow:0 6px 24px #0002;backdrop-filter:blur(6px)}
+header{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 8px;pointer-events:none}
+header>*{pointer-events:auto}
+h1{font-size:20px;font-weight:800;margin:0 8px 0 4px;white-space:nowrap}
+button,select{font:inherit;font-size:15px;color:var(--ink);background:var(--sel);border:1px solid var(--edge);border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer}
+button:hover{border-color:var(--soft)}button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.grow{flex:1}
+#rail{position:fixed;left:10px;top:76px;display:flex;flex-direction:column;gap:6px;padding:8px}
+#rail button{width:96px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+#rail kbd{font:12px "Alegreya Sans";opacity:.6}
+#side{position:fixed;right:10px;top:76px;bottom:10px;width:268px;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+#side h2{font-size:14px;font-weight:700;margin:0 0 6px;color:var(--soft)}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.sw button{min-height:34px;padding:0;border-radius:8px;border:2px solid #0002}
+.sw button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:1px;background:var(--c)}
+#matname{font-size:14px;color:var(--soft);margin-top:6px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;margin:4px 0}
+input[type=range]{width:120px;accent-color:var(--accent)}
+input[type=number]{width:58px;font:inherit;font-size:16px;border:1px solid var(--edge);border-radius:8px;padding:4px 6px;background:var(--sel);color:var(--ink)}
+#ops{list-style:none;margin:0;padding:0;font-size:14px;max-height:260px;overflow:auto}
+#ops li{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid var(--edge)}
+#ops li span{flex:1}#ops li i{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid #0003}
+#ops button{min-height:28px;padding:0 8px;font-size:13px}
+#hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 14px;font-size:15px;max-width:min(560px,90vw);text-align:center}
+#depth{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);display:none;gap:6px;align-items:center;padding:8px}
+#depth output{min-width:64px;text-align:center;font-weight:700;font-size:18px}
+#fit{font-size:14px;padding:6px 10px;border-radius:8px}
+#fit.bad{background:#e0473c22;color:var(--accent)}
+dialog{border:1px solid var(--edge);border-radius:14px;background:var(--paper);color:var(--ink);width:min(640px,92vw)}
+dialog textarea{width:100%;height:280px;font:13px ui-monospace,monospace;border:1px solid var(--edge);border-radius:8px;background:var(--sel);color:var(--ink)}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:20px;font-weight:700}
+@media(max-width:760px){
+ h1{font-size:16px;margin:0 2px}header{gap:6px;padding:5px 6px}header .wide,#fit{display:none}
+ header button,header select{min-height:36px;font-size:14px;padding:0 8px}#example{max-width:118px}
+ #rail{top:auto;bottom:10px;left:10px;right:10px;flex-direction:row;overflow-x:auto;padding:6px}
+ #rail button{width:auto;flex:none}#rail kbd{display:none}
+ #side{top:auto;bottom:66px;left:10px;right:10px;width:auto;max-height:34vh}
+ #side.closed>*:not(.always){display:none}
+ #hint{bottom:auto;top:112px;font-size:14px;padding:6px 10px}
+ #depth{bottom:calc(34vh + 76px)}
+}
+@media(min-width:761px){#sidetoggle{display:none}}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="load">Loading the model table…</div>
+<header class="card">
+ <h1>Borough building editor</h1>
+ <select id="lot" aria-label="Lot size"><option value="1x1">Lot 1 × 1</option><option value="2x1">Lot 2 × 1</option><option value="2x2">Lot 2 × 2</option></select>
+ <select id="example" aria-label="Start from"><option value="">Start from…</option></select>
+ <span class="grow"></span>
+ <span id="fit">Fits the lot</span>
+ <button id="undo" title="Undo (Ctrl+Z)">Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+ <button id="copy">Copy recipe</button><button id="open" class="wide">Open recipe</button>
+</header>
+<nav id="rail" class="card" aria-label="Tools"></nav>
+<aside id="side" class="card">
+ <button id="sidetoggle" class="always" aria-expanded="true">Materials and options</button>
+ <section><h2>Material</h2><div class="sw" id="swatches"></div><div id="matname"></div></section>
+ <section id="opts"></section>
+ <section><h2 id="opcount">Operations</h2><ul id="ops"></ul></section>
+ <section><button id="clear">Clear the lot</button></section>
+</aside>
+<div id="depth" class="card"><button id="dminus" aria-label="Less">−</button><output id="dval">+1</output><button id="dplus" aria-label="More">+</button><button id="dok">Place</button><button id="dno">Cancel</button></div>
+<div id="hint" class="card"></div>
+<dialog id="dlg"><h2 id="dlgtitle" style="margin:0 0 8px">Recipe</h2><p id="dlgtext" style="margin:0 0 8px;color:var(--soft)"></p><textarea id="dlgarea" spellcheck="false"></textarea><input type="file" id="file" accept=".json,application/json"><div class="row"><button id="dlgcopy">Copy</button><button id="dlgload">Load this recipe</button><button id="dlgclose">Close</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const FALLBACK_PALETTE={"wall-cream":"#f2e6cc","wall-sand":"#e4cfa8","wall-rose":"#efc9b8","wall-brick":"#b5654a","wall-white":"#eef1f3","wall-stone":"#d5d0c4","timber-red":"#ac483d","timber-ochre":"#deb166","timber-sage":"#729791","timber-trim":"#f8eddc","concrete":"#b8b2a6","concrete-dark":"#8f877b","metal":"#9aa3ab","roof-terracotta":"#c65a3f","roof-slate":"#5d6f86","roof-plum":"#8a5a5e","roof-flat":"#7b7b78","glass":"#3e5f7c","glass-light":"#8fbcd9","door":"#6b4a36","awning-red":"#e0705a","awning-blue":"#3f86c4","awning-green":"#4f9a6b","tree-dark":"#3f7a3e","path":"#e6d6b0","kerb":"#c9c4b8","bench":"#8a5a3a","sign":"#f4d35e"};
+const SHOWN=["wall-cream","wall-sand","wall-rose","wall-brick","wall-white","wall-stone","timber-red","timber-ochre","timber-sage","timber-trim","concrete","concrete-dark","roof-terracotta","roof-slate","roof-plum","roof-flat","metal","glass","glass-light","door","awning-red","awning-blue","awning-green","sign","tree-dark","path","kerb","bench"];
+let PALETTE=FALLBACK_PALETTE, EXAMPLES=[];
+const LOTS={"1x1":[1,1],"2x1":[2,1],"2x2":[2,2]};
+const MARGIN=3; // voxels kept free at the lot's edge, like buildings.py's 0.86 footprint
+
+/* ---------- The volume: a port of tools/voxel.py, so the preview is the game's model ---------- */
+// A cell is {m, h, s}: material, shape and the material of its sides and bottom. The shape is
+// null for a cube; {b, t, mid} for a roof cell (bottom and top heights at the corners x0z0,
+// x1z0, x1z1, x0z1, relative to the cell's floor and unclamped, and the top's height at the
+// centre); or {w: k} for a wedge, a cube with corner k cut off: the cells along a bevel.
+const K=(x,y,z)=>x+","+y+","+z;
+const clamp=v=>v<0?0:v>1?1:v,EPS=1e-6,isZero=b=>b[0]===0&&b[1]===0&&b[2]===0&&b[3]===0;
+const isSlab=c=>!!c&&!!c.h&&!!c.h.t,isWedge=c=>!!c&&!!c.h&&c.h.w!==undefined;
+const wedgeFull=(k,side)=>side===(k+1)%4||side===(k+2)%4; // sides 0 -z, 1 +x, 2 +z, 3 -x
+const STEP=[[0,-1],[1,0],[0,1],[-1,0]],SIDE={"2,-1":0,"0,1":1,"2,1":2,"0,-1":3};
+class Vol{
+ constructor(){this.c=new Map()}
+ clone(){const v=new Vol();v.c=new Map(this.c);return v}
+ get(x,y,z){return this.c.get(K(x,y,z))}
+ full(x,y,z){const c=this.c.get(K(x,y,z));return !!c&&c.h===null}
+ apply(op){
+  const b=op.box;
+  if(op.op==="add"){
+   // bevel cuts the box's upright corners at 45 degrees, that many voxels along each face
+   const bv=op.bevel||0;
+   for(let x=b[0];x<b[3];x++)for(let y=b[1];y<b[4];y++)for(let z=b[2];z<b[5];z++){
+    let h=null;
+    if(bv){const ins=[x-b[0]+z-b[2],b[3]-1-x+z-b[2],b[3]-1-x+b[5]-1-z,x-b[0]+b[5]-1-z];let k=0;for(let i=1;i<4;i++)if(ins[i]<ins[k])k=i;
+     if(ins[k]<bv-1)continue;if(ins[k]===bv-1)h={w:k}}
+    const o=this.c.get(K(x,y,z));if(h&&o&&o.h===null)continue;
+    this.c.set(K(x,y,z),{m:op.material,h,s:op.material})}}
+  else if(op.op==="cut"){for(let x=b[0];x<b[3];x++)for(let y=b[1];y<b[4];y++)for(let z=b[2];z<b[5];z++)this.c.delete(K(x,y,z))}
+  else if(op.op==="paint"){for(let x=b[0];x<b[3];x++)for(let y=b[1];y<b[4];y++)for(let z=b[2];z<b[5];z++){const k=K(x,y,z),c=this.c.get(k);if(c)this.c.set(k,{m:op.material,h:c.h,s:op.material})}}
+  else if(op.op==="roof")this.roof(op);
+  else if(op.op==="dormer")this.dormer(op);
+ }
+ // A dormer looking out of a roof slope: walls reaching down and back until buried in the
+ // roof, a roof meeting the main one in valleys, and a window. Port of Volume.dormer.
+ dormer(op){
+  const [axis,sign]={N:[2,-1],S:[2,1],W:[0,-1],E:[0,1]}[op.face],[u0,u1]=op.span,front=op.front,top=op.top;
+  const style=op.style||"gable",pitch=op.pitch??1,o=op.overhang??1,width=u1-u0;
+  const box=(ua,ub,ya,yb,da,db)=>{const [pa,pb]=sign<0?[front+da,front+db]:[front-db,front-da];return axis===2?[ua,ya,pa,ub,yb,pb]:[pa,ya,ua,pb,yb,ub]};
+  const col=(u,d)=>{const b=box(u,u+1,0,1,d,d+1);return [b[0],b[2]]};
+  const edge={N:[0,1],S:[2,3],W:[0,3],E:[1,2]}[op.face];
+  const surface=(u,d=0,low=false)=>{const [x,z]=col(u,d);
+   for(let y=top+47;y>Math.max(top-64,-1);y--){const c=this.get(x,y,z);if(c){if(isSlab(c)){const t=c.h.t;return y+(low?Math.min(...t.map(clamp)):Math.max(...edge.map(i=>clamp(t[i]))))}return y+1}}
+   return 0};
+  const us=[];for(let u=u0;u<u1;u++)us.push(u);
+  const hs=us.map(u=>surface(u)),bottom=Math.max(0,Math.floor(Math.min(...hs))),sill=Math.ceil(Math.max(...hs)+0.5);
+  const rise=d=>style==="gable"?(width/2+o)*pitch:(d+1+o)*pitch;
+  let back=null,ridge=0,best=-1;
+  for(let d=1;d<64;d++){const low=Math.min(...us.map(u=>surface(u,d,true)));if(low>=top+rise(d+1)){back=d+1;break}if(low>best){ridge=d;best=low}}
+  if(back===null)back=ridge+1;
+  this.apply({op:"add",material:op.wall,box:box(u0,u1,bottom,top,0,back)});
+  const kind=style==="gable"?(axis===2?"gable-z":"gable-x"):{N:"shed",S:"shed-s",W:"shed-w",E:"shed-e"}[op.face];
+  const b=box(u0,u1,0,1,0,back);
+  this.roof({op:"roof",material:op.roof,footprint:[b[0],b[2],b[3],b[5]],base:top,style:kind,pitch,fill:op.wall,overhang:o});
+  if(width>=3&&top-1-sill>=1){this.apply({op:"cut",box:box(u0+1,u1-1,sill,top-1,0,1)});this.apply({op:"add",material:op.glass||"glass",box:box(u0+1,u1-1,sill,top-1,1,2)})}
+ }
+ roof(op){
+  const [wx0,wz0,wx1,wz1]=op.footprint,o=op.overhang||0,base=op.base,style=op.style||"gable-x",pitch=op.pitch??1,eave=op.eave??1;
+  const x0=wx0-o,z0=wz0-o,x1=wx1+o,z1=wz1+o,fill=op.fill||op.material,m=op.material;
+  const H=(px,pz)=>{
+   if(style==="flat")return base+1;
+   const dx=Math.min(px-x0,x1-px),dz=Math.min(pz-z0,z1-pz);
+   const d={"gable-x":dz,"gable-z":dx,"hip":Math.min(dx,dz),"shed":pz-z0,"shed-s":z1-pz,"shed-w":px-x0,"shed-e":x1-px}[style]??0;
+   let h=d*pitch;if(op.ridge!=null)h=Math.min(h,op.ridge);return base+h};
+  for(let x=x0;x<x1;x++)for(let z=z0;z<z1;z++){
+   const cs=[H(x,z),H(x+1,z),H(x+1,z+1),H(x,z+1)],inside=wx0<=x&&x<wx1&&wz0<=z&&z<wz1,mid=H(x+.5,z+.5);
+   // under the walls the roof is solid from its base; past them it is only the slab
+   const start=inside?base:Math.max(base,Math.floor(Math.min(...cs)-eave));
+   for(let y=start;y<Math.ceil(Math.max(...cs));y++){
+    // heights relative to the cell's floor, not clamped: the mesher cuts the true plane to the cell
+    const t=cs.map(c=>c-y),b=inside?[0,0,0,0]:cs.map(c=>c-eave-y);
+    if(Math.max(...t)<=EPS||Math.min(...b)>=1-EPS)continue;
+    if(Math.min(...t)>=1-EPS&&Math.max(...b)<=EPS){const mm=inside?fill:m;this.join(K(x,y,z),{m:mm,h:null,s:mm});continue}
+    this.join(K(x,y,z),{m,h:{b,t,mid:mid-y},s:inside?fill:m});
+   }
+  }
+ }
+}
+// A roof cell joins what is there: solids stay, and where two roofs share a cell the
+// higher surface wins at each corner, so roofs that meet form a valley.
+Vol.prototype.join=function(k,n){
+ const o=this.c.get(k);
+ if(!o||(n.h===null&&o.h!==null)){this.c.set(k,n);return}
+ if(!isSlab(o))return;
+ const b=o.h.b.map((v,i)=>Math.min(v,n.h.b[i])),t=o.h.t.map((v,i)=>Math.max(v,n.h.t[i]));
+ const hi=n.h.mid>=o.h.mid?n:o;
+ const gap=n.h.b.some((v,i)=>v>o.h.t[i]+EPS)||o.h.b.some((v,i)=>v>n.h.t[i]+EPS);
+ const s=gap?hi.m:isZero(n.h.b)?n.s:isZero(o.h.b)?o.s:hi.s;
+ if(Math.min(...t)>=1-EPS&&Math.max(...b)<=EPS)this.c.set(k,{m:s,h:null,s});
+ else this.c.set(k,{m:hi.m,h:{b,t,mid:Math.max(o.h.mid,n.h.mid)},s});
+};
+function build(ops){const v=new Vol();for(const op of ops)v.apply(op);return v}
+
+/* Mesh: visible faces only, flat shaded, coloured per material. */
+const linear={};
+function col(m){if(!linear[m]){const c=new THREE.Color(PALETTE[m]||"#ff00ff");c.convertSRGBToLinear();linear[m]=c}return linear[m]}
+function meshVol(v){
+ const P=[],C=[];
+ const quad=(pts,m)=>{const c=col(m);for(let i=1;i<pts.length-1;i++)for(const p of [pts[0],pts[i],pts[i+1]]){P.push(p[0],p[1],p[2]);C.push(c.r,c.g,c.b)}};
+ // a convex polygon turned to face away from the point `inside`
+ const poly=(pts,m,inside)=>{const u=pts[1].map((a,i)=>a-pts[0][i]),w=pts[2].map((a,i)=>a-pts[0][i]);
+  const n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],cen=[0,1,2].map(i=>pts.reduce((s,p)=>s+p[i],0)/pts.length);
+  quad(n[0]*(cen[0]-inside[0])+n[1]*(cen[1]-inside[1])+n[2]*(cen[2]-inside[2])<0?pts.slice().reverse():pts,m)};
+ const F=[[0,-1],[0,1],[1,-1],[1,1],[2,-1],[2,1]];
+ for(const [k,cell] of v.c){
+  const [x,y,z]=k.split(",").map(Number);
+  if(cell.h===null){
+   for(const [a,s] of F){
+    const n=[x,y,z];n[a]+=s;const nb=v.get(n[0],n[1],n[2]);
+    if(nb){if(nb.h===null)continue;
+     if(isWedge(nb)){if(a===1||wedgeFull(nb.h.w,SIDE[a+","+(-s)]))continue} // a wedge draws what it leaves bare
+     else{bare(x,y,z,a,s,nb,cell.m,poly);continue}}
+    const u=(a+1)%3,w=(a+2)%3,L=(a===0?x:a===1?y:z)+(s>0?1:0),p=[x,y,z];
+    const pt=(du,dw)=>{const q=[0,0,0];q[a]=L;q[u]=p[u]+du;q[w]=p[w]+dw;return q};
+    let pts=[pt(0,0),pt(1,0),pt(1,1),pt(0,1)];if(s<0)pts.reverse();
+    quad(pts,cell.m);
+   }
+  }else if(isWedge(cell))wedge(v,x,y,z,cell,poly);
+  else shaped(v,x,y,z,cell,quad,poly);
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));
+ g.setAttribute("color",new THREE.Float32BufferAttribute(C,3));
+ g.computeVertexNormals();return g;
+}
+const area2=p=>Math.abs(p.reduce((s,q,i)=>{const r=p[(i+1)%p.length];return s+q[0]*r[1]-r[0]*q[1]},0))/2;
+function clip(poly,f){ // keep the part of a convex polygon where f(p) >= 0
+ const out=[];for(let k=0;k<poly.length;k++){const p=poly[k],q=poly[(k+1)%poly.length],fp=f(p),fq=f(q);
+  if(fp>=0)out.push(p);if((fp>=0)!==(fq>=0)){const t=fp/(fp-fq);out.push(p.map((a,i)=>a+(q[i]-a)*t))}}
+ const clean=[];for(const p of out)if(!clean.length||Math.max(...p.map((a,i)=>Math.abs(a-clean[clean.length-1][i])))>1e-9)clean.push(p);
+ if(clean.length>1&&Math.max(...clean[0].map((a,i)=>Math.abs(a-clean[clean.length-1][i])))<=1e-9)clean.pop();
+ return clean;
+}
+// Two triangles from four corner heights: the diagonal passing closest to the true centre
+// height, so a valley or hip folds along its crease; else the one with level ends.
+function fold(h,mid){
+ const A=[[0,2,1],[0,3,2]],B=[[0,3,1],[1,3,2]];
+ if(mid!=null){const a=Math.abs((h[0]+h[2])/2-mid),b=Math.abs((h[1]+h[3])/2-mid);if(Math.abs(a-b)>1e-9)return a<b?A:B}
+ return Math.abs(h[0]-h[2])<=Math.abs(h[1]-h[3])?A:B;
+}
+// The parts of a cube's face that a roof cell beside it (along axis a, side s) leaves bare.
+function bare(x,y,z,a,s,nb,m,poly){
+ const {b,t}=nb.h,c=[[x,z],[x+1,z],[x+1,z+1],[x,z+1]],inside=[x+.5,y+.5,z+.5];
+ if(a===1){const lv=s===1?0:1;
+  for(const tr of fold(t,nb.h.mid))for(const k of [1,2]){
+   let p=tr.map(i=>[c[i][0],b[i]-lv,lv-t[i],c[i][1]]);p=clip(p,q=>q[k]);
+   if(p.length>=3&&Math.max(...p.map(q=>q[k]))>EPS)poly(p.map(q=>[q[0],y+(s===1?1:0),q[3]]),m,inside)}
+  return}
+ const i=SIDE[a+","+s],j=(i+1)%4,[k,l]={0:[3,2],1:[0,3],2:[1,0],3:[2,1]}[i];
+ for(const keep of [q=>q[1]-(t[k]+(t[l]-t[k])*q[0]),q=>b[k]+(b[l]-b[k])*q[0]-q[1]]){
+  const p=clip([[0,0],[1,0],[1,1],[0,1]],keep);
+  if(p.length>=3&&Math.max(...p.map(keep))>EPS)poly(p.map(([u,h])=>[c[i][0]+(c[j][0]-c[i][0])*u,y+h,c[i][1]+(c[j][1]-c[i][1])*u]),m,inside)}
+}
+// A cell along a bevel: half a cube, cut down its diagonal.
+function wedge(v,x,y,z,cell,poly){
+ const k=cell.h.w,c=[[x,z],[x+1,z],[x+1,z+1],[x,z+1]],keep=[c[(k+1)%4],c[(k+2)%4],c[(k+3)%4]],cut=[c[(k+3)%4],c[k],c[(k+1)%4]];
+ const mid=pts=>[pts.reduce((s,p)=>s+p[0],0)/pts.length,pts.reduce((s,p)=>s+p[1],0)/pts.length],[kx,kz]=mid(keep),[qx,qz]=mid(cut);
+ const a=c[(k+3)%4],b=c[(k+1)%4];
+ poly([[a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+1,b[1]],[a[0],y+1,a[1]]],cell.m,[kx,y+.5,kz]);
+ for(const dy of [1,-1]){
+  const n=v.get(x,y+dy,z),h=y+(dy>0?1:0);
+  if(n&&(n.h===null||(dy===1&&isSlab(n)&&isZero(n.h.b)))){poly(cut.map(p=>[p[0],h,p[1]]),n.h===null?n.m:n.s,[qx,h+dy*.5,qz]);continue}
+  if(isWedge(n)&&n.h.w===k)continue;
+  poly(keep.map(p=>[p[0],h,p[1]]),cell.m,[kx,h-dy*.5,kz]);
+ }
+ for(const side of [(k+1)%4,(k+2)%4]){
+  const [dx,dz]=STEP[side],n=v.get(x+dx,y,z+dz);
+  if(n&&(n.h===null||(isWedge(n)&&wedgeFull(n.h.w,(side+2)%4))))continue;
+  const p=c[side],q=c[(side+1)%4];
+  poly([[p[0],y,p[1]],[q[0],y,q[1]],[q[0],y+1,q[1]],[p[0],y+1,p[1]]],cell.m,[x+.5,y+.5,z+.5]);
+ }
+}
+function shaped(v,x,y,z,cell,quad,poly){
+ // a roof cell: the slab between its bottom and top planes, clipped to the cell
+ const {b,t}=cell.h,c=[[x,z],[x+1,z],[x+1,z+1],[x,z+1]];
+ const tris=fold(t,cell.h.mid);
+ const plane=(hs,m,down)=>{for(const tr of tris){
+  let poly=tr.map(i=>[c[i][0],hs[i],c[i][1]]);poly=clip(poly,p=>p[1]);poly=clip(poly,p=>1-p[1]);
+  if(poly.length<3)continue;let q=poly.map(p=>[p[0],y+p[1],p[2]]);if(down)q.reverse();quad(q,m)}};
+ const above=v.get(x,y+1,z),below=v.get(x,y-1,z);
+ if(!(above&&above.h===null&&Math.min(...t)>=1-EPS))plane(t,cell.m,false);
+ const flat=Math.max(...b.map(Math.abs))<=EPS;
+ if(!flat)plane(b,cell.m,true);else if(!below)plane(b,cell.s,true);
+ // where this cell's solid meets an empty part of the cell above or below (a roof cut off
+ // at its base, two roofs combined in a column), a level face closes it
+ const level=(vals,lv,down,m)=>{const planar=vals.every(h=>Math.abs(h[0]+h[2]-h[1]-h[3])<=EPS);
+  for(const tr of planar?[[0,1,2,3]]:tris){let p=tr.map(i=>[c[i][0],c[i][1],...vals.map(h=>h[i])]);
+   for(let k=0;k<vals.length;k++)p=clip(p,q=>q[2+k]);if(p.length<3)continue;
+   const cen=vals.map((_,k)=>p.reduce((s,q)=>s+q[2+k],0)/p.length);if(Math.min(...cen,1)<=EPS)continue;
+   const cx=p.reduce((s,q)=>s+q[0],0)/p.length,cz=p.reduce((s,q)=>s+q[1],0)/p.length;
+   poly(p.map(q=>[q[0],lv,q[1]]),m,[cx,lv+(down?.5:-.5),cz])}};
+ if(!below||isSlab(below)){const under=below?[below.h.t.map(h=>1-h)]:[];
+  if(flat){if(below)level([t,...under],y,true,cell.s)}
+  else if(Math.min(...b)<-EPS)level([b.map(h=>-h),t,...under],y,true,cell.m)}
+ if(Math.max(...t)>1+EPS&&(!above||isSlab(above))){const rim=[t.map(h=>h-1),b.map(h=>1-h)];
+  if(!above)level(rim,y+1,false,cell.m);else{level([...rim,above.h.b],y+1,false,cell.m);level([...rim,above.h.t.map(h=>-h)],y+1,false,cell.m)}}
+ const sides=[[0,1,0,-1],[1,2,1,0],[2,3,0,1],[3,0,-1,0]],match={0:[3,2],1:[0,3],2:[1,0],3:[2,1]};
+ for(const [i,j,dx,dz] of sides){
+  const nb=v.get(x+dx,y,z+dz);let cuts=[null];
+  if(nb){if(nb.h===null)continue;
+   if(isWedge(nb)){if(wedgeFull(nb.h.w,(i+2)%4))continue}
+   else{const [k,l]=match[i];  // only what the roof cell beside leaves bare: above its top, below its underside
+    cuts=[p=>p[1]-(nb.h.t[k]+(nb.h.t[l]-nb.h.t[k])*p[0]),p=>nb.h.b[k]+(nb.h.b[l]-nb.h.b[k])*p[0]-p[1]]}}
+  for(const cut of cuts){
+   let poly=[[0,0],[1,0],[1,1],[0,1]];
+   poly=clip(poly,p=>t[i]+(t[j]-t[i])*p[0]-p[1]);poly=clip(poly,p=>p[1]-(b[i]+(b[j]-b[i])*p[0]));
+   if(cut)poly=clip(poly,cut);
+   if(poly.length<3||area2(poly)<=1e-9)continue;
+   const [ax,az]=c[i],[bx,bz]=c[j];
+   // the square runs i to j; seen from outside the cell it must turn the other way
+   quad(poly.map(([u,h])=>[ax+(bx-ax)*u,y+h,az+(bz-az)*u]).reverse(),cell.s);
+  }
+ }
+}
+
+/* ---------- Scene ---------- */
+const view=$("view");
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.95;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+view.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const skyCol=()=>getComputedStyle(document.body).backgroundColor;
+const camera=new THREE.PerspectiveCamera(32,1,1,2000);
+camera.position.set(70,62,-80);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.target.set(0,10,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.49;controls.minDistance=20;controls.maxDistance=420;
+controls.mouseButtons={LEFT:-1,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.ROTATE};
+controls.touches={ONE:-1,TWO:THREE.TOUCH.DOLLY_ROTATE};
+scene.add(new THREE.HemisphereLight(0xdfeeff,0x6f8a5a,0.5));
+const sun=new THREE.DirectionalLight(0xfff1dc,1.55);sun.position.set(-60,110,-70);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,near:1,far:400});sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.4;
+scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:new THREE.Color("#86b86b").convertSRGBToLinear(),roughness:.95}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const lotGroup=new THREE.Group();scene.add(lotGroup);
+const matModel=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0,flatShading:true});
+const model=new THREE.Mesh(new THREE.BufferGeometry(),matModel);model.castShadow=model.receiveShadow=true;scene.add(model);
+const ghost=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({color:0xffffff}));ghost.visible=false;scene.add(ghost);
+const cursor=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.45,side:THREE.DoubleSide,depthTest:false}));cursor.visible=false;cursor.renderOrder=5;scene.add(cursor);
+
+/* ---------- State ---------- */
+let ops=[],redo=[],vol=new Vol(),lot="1x1",tool="shape",material="wall-cream";
+let drag=null,pending=null; // drag: rectangle being drawn; pending: an op waiting for its depth
+const opt={winW:2,winH:3,frame:false,sill:true,doorW:3,doorH:5,roofStyle:"auto",pitch:0.9,overhang:1,bevel:0,dormerW:4,dormerH:2,dormerStyle:"gable"};
+const TOOLS=[["shape","Shape","B"],["paint","Paint","P"],["roof","Roof","R"],["dormer","Dormer","O"],["window","Window","W"],["door","Door","D"],["pick","Pick","I"]];
+const HINTS={
+ shape:"Drag a rectangle on the ground or any face, then pull it out or push it in. Right-drag turns the view.",
+ dormer:"Point at a sloped roof to try a dormer there; click to set it. Size and roof style are on the right.",
+ paint:"Drag over any face to paint it with the chosen material.",
+ roof:"Drag over the top of a block to lay a roof on it. Style, pitch and overhang are on the right.",
+ window:"Click a wall to set a window into it.",
+ door:"Click a wall near the ground to set a door into it.",
+ pick:"Click any face to take its material."};
+
+function lim(){const [w,d]=LOTS[lot];return {x:w*16-MARGIN,z:d*16-MARGIN,w:w*16,d:d*16}}
+function drawLot(){
+ lotGroup.clear();const L=lim();
+ const pad=new THREE.Mesh(new THREE.PlaneGeometry(L.w*2,L.d*2),new THREE.MeshStandardMaterial({color:new THREE.Color("#b9e0a5").convertSRGBToLinear(),roughness:.95}));
+ pad.rotation.x=-Math.PI/2;pad.position.y=0.02;pad.receiveShadow=true;lotGroup.add(pad);
+ const pts=[];const r=(a,b)=>{pts.push(-a,0.06,-b,a,0.06,-b,a,0.06,-b,a,0.06,b,a,0.06,b,-a,0.06,b,-a,0.06,b,-a,0.06,-b)};r(L.x,L.z);
+ const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));
+ lotGroup.add(new THREE.LineSegments(lg,new THREE.LineDashedMaterial({color:0x4f7a43,dashSize:1,gapSize:1})).computeLineDistances());
+ // the road side
+ const road=new THREE.Mesh(new THREE.PlaneGeometry(L.w*2,18),new THREE.MeshStandardMaterial({color:new THREE.Color("#4b4f58").convertSRGBToLinear(),roughness:.9}));
+ road.rotation.x=-Math.PI/2;road.position.set(0,0.03,-L.d-9);road.receiveShadow=true;lotGroup.add(road);
+}
+function refresh(preview){
+ const v=preview||vol;
+ model.geometry.dispose();model.geometry=meshVol(v);
+ // fit check against the lot's free area
+ let ok=true,min=[1e9,1e9],max=[-1e9,-1e9];
+ for(const k of v.c.keys()){const [x,,z]=k.split(",").map(Number);if(x<min[0])min[0]=x;if(z<min[1])min[1]=z;if(x+1>max[0])max[0]=x+1;if(z+1>max[1])max[1]=z+1}
+ const L=lim();if(v.c.size)ok=min[0]>=-L.x&&max[0]<=L.x&&min[1]>=-L.z&&max[1]<=L.z;
+ $("fit").textContent=ok?"Fits the lot":"Outside the lot";$("fit").className=ok?"":"bad";
+}
+function commit(op){ops.push(op);redo=[];vol.apply(op);save();refresh();listOps()}
+function replay(){vol=build(ops);save();refresh();listOps()}
+function save(){try{localStorage.setItem("borough-voxel-draft",JSON.stringify({lot,ops}))}catch(e){}}
+
+/* ---------- Picking: walk the voxel grid along the ray ---------- */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+function rayAt(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);return ray.ray}
+function pick(rr){
+ const o=rr.origin,d=rr.direction;let p=[Math.floor(o.x),Math.floor(o.y),Math.floor(o.z)];
+ const O=[o.x,o.y,o.z],D=[d.x,d.y,d.z],step=[],tMax=[],tD=[];let n=[0,0,0];
+ for(let i=0;i<3;i++){step[i]=D[i]>0?1:-1;tD[i]=D[i]?Math.abs(1/D[i]):Infinity;tMax[i]=D[i]?((D[i]>0?p[i]+1-O[i]:O[i]-p[i])*tD[i]):Infinity}
+ for(let s=0;s<1500;s++){
+  if(p[1]<0)return {c:[p[0],-1,p[2]],n:[0,1,0],ground:true};
+  if(vol.c.has(K(p[0],p[1],p[2])))return {c:p.slice(),n:n.slice()};
+  const a=tMax[0]<tMax[1]?(tMax[0]<tMax[2]?0:2):(tMax[1]<tMax[2]?1:2);
+  p[a]+=step[a];tMax[a]+=tD[a];n=[0,0,0];n[a]=-step[a];
+ }
+ return null;
+}
+const axisOf=n=>n[0]?0:n[1]?1:2;
+function onPlane(rr,a,P){const O=[rr.origin.x,rr.origin.y,rr.origin.z],D=[rr.direction.x,rr.direction.y,rr.direction.z];if(Math.abs(D[a])<1e-6)return null;const t=(P-O[a])/D[a];if(t<0)return null;return O.map((o,i)=>o+D[i]*t)}
+function planeCell(rr,hit){const a=axisOf(hit.n),P=hit.c[a]+(hit.n[a]>0?1:0),q=onPlane(rr,a,P);if(!q)return null;const c=q.map(Math.floor);c[a]=hit.c[a];return c}
+
+/* Boxes on a face: the rectangle's cells in the face's two axes, layers along its normal. */
+function faceBox(d,depth){ // depth>0 out of the face, <0 into it
+ const a=d.a,s=d.n[a],P=d.c0[a]+(s>0?1:0),lo=[0,0,0],hi=[0,0,0];
+ for(let i=0;i<3;i++)if(i!==a){lo[i]=Math.min(d.c0[i],d.c1[i]);hi[i]=Math.max(d.c0[i],d.c1[i])+1}
+ if(depth>0){if(s>0){lo[a]=P;hi[a]=P+depth}else{lo[a]=P-depth;hi[a]=P}}
+ else{const k=-depth;if(s>0){lo[a]=P-k;hi[a]=P}else{lo[a]=P;hi[a]=P+k}}
+ return [lo[0],lo[1],lo[2],hi[0],hi[1],hi[2]];
+}
+function showBox(b,color){ghost.visible=true;ghost.material.color.set(color);ghost.scale.set(b[3]-b[0]+.04,b[4]-b[1]+.04,b[5]-b[2]+.04);ghost.position.set((b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2)}
+function showCursor(hit){
+ if(!hit){cursor.visible=false;return}const a=axisOf(hit.n);cursor.visible=true;
+ cursor.position.set(hit.c[0]+.5+hit.n[0]*.51,hit.c[1]+.5+hit.n[1]*.51,hit.c[2]+.5+hit.n[2]*.51);
+ cursor.rotation.set(a===1?-Math.PI/2:0,a===0?Math.PI/2:0,0);
+}
+
+/* ---------- Operations each tool makes ---------- */
+function roofOp(d){
+ const b=faceBox(d,1),w=b[3]-b[0],dd=b[5]-b[2];let style=opt.roofStyle;
+ if(style==="auto")style=w>=dd?"gable-x":"gable-z";
+ const under=vol.get(d.c0[0],d.c0[1],d.c0[2]);
+ const op={op:"roof",material:material,footprint:[b[0],b[2],b[3],b[5]],base:b[1],style,pitch:+opt.pitch};
+ if(under&&under.m!==material)op.fill=under.m;if(+opt.overhang)op.overhang=+opt.overhang;return op;
+}
+// A dormer where the pointer meets a roof slope: it looks down the slope, takes the roof's
+// colours and pitch, and stands tall enough for its window over the roof line.
+function dormerOp(hit){
+ if(!hit||hit.ground)return null;const cell=vol.get(...hit.c);if(!isSlab(cell))return null;
+ const t=cell.h.t,gx=(t[1]+t[2]-t[0]-t[3])/2,gz=(t[2]+t[3]-t[0]-t[1])/2;
+ if(Math.max(Math.abs(gx),Math.abs(gz))<0.05)return null;
+ const face=Math.abs(gz)>=Math.abs(gx)?(gz>0?"N":"S"):(gx>0?"W":"E"),c=hit.c;
+ const along=face==="N"||face==="S"?0:2,w=+opt.dormerW,u0=c[along]-Math.floor(w/2);
+ const front={N:c[2],S:c[2]+1,W:c[0],E:c[0]+1}[face],edge={N:[0,1],S:[2,3],W:[0,3],E:[1,2]}[face];
+ const sill=Math.ceil(c[1]+Math.max(...edge.map(i=>clamp(t[i])))+0.5),slope=Math.max(Math.abs(gx),Math.abs(gz));
+ const op={op:"dormer",wall:cell.s,roof:cell.m,face,span:[u0,u0+w],front,top:sill+ +opt.dormerH+1};
+ if(opt.dormerStyle==="shed"){op.style="shed";op.pitch=Math.round(slope*0.3*100)/100}
+ else if(Math.abs(slope-1)>1e-3)op.pitch=Math.round(slope*1000)/1000;
+ return op;
+}
+let dormerAt=null;
+function previewDormer(hit){
+ const op=dormerOp(hit),key=op?JSON.stringify(op):"";if(key===dormerAt)return;dormerAt=key;
+ if(!op){refresh();return}const pv=vol.clone();pv.apply(op);refresh(pv);
+}
+function stamp(hit,door){
+ const a=axisOf(hit.n);if(a===1)return null;
+ const u=a===0?2:0,s=hit.n[a],c=hit.c,layer=(k)=>{const L=c[a]-s*k;return [L,L+1]};
+ const w=door?opt.doorW:opt.winW,h=door?opt.doorH:opt.winH,u0=c[u]-Math.floor(w/2);
+ let y0=c[1]-Math.floor(h/2);
+ if(door){y0=c[1];while(y0>0&&vol.c.has(K(...(a===0?[c[0],y0-1,c[2]]:[c[0],y0-1,c[2]]))))y0--}
+ const box=(ua,ub,ya,yb,[la,lb])=>{const lo=[0,ya,0],hi=[0,yb,0];lo[u]=ua;hi[u]=ub;lo[a]=la;hi[a]=lb;return [lo[0],lo[1],lo[2],hi[0],hi[1],hi[2]]};
+ const out=[];
+ if(door){
+  out.push({op:"paint",material:"timber-trim",box:box(u0-1,u0+w+1,y0,y0+h+1,layer(0))});
+  out.push({op:"cut",box:box(u0,u0+w,y0,y0+h,[Math.min(...layer(0),...layer(1)),Math.max(...layer(0),...layer(1))])});
+  out.push({op:"add",material:"door",box:box(u0,u0+w,y0,y0+h,layer(2))});
+  out.push({op:"add",material:"kerb",box:box(u0-1,u0+w+1,y0,y0+1,layer(-1))});
+ }else{
+  if(opt.frame)out.push({op:"paint",material:"timber-trim",box:box(u0-1,u0+w+1,y0-1,y0+h+1,layer(0))});
+  out.push({op:"cut",box:box(u0,u0+w,y0,y0+h,layer(0))});
+  out.push({op:"add",material:"glass",box:box(u0,u0+w,y0,y0+h,layer(1))});
+  if(opt.sill)out.push({op:"add",material:"timber-trim",box:box(u0-1,u0+w+1,y0-1,y0,layer(-1))});
+ }
+ return out;
+}
+
+/* ---------- Pointer ---------- */
+const cv=renderer.domElement;
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+cv.addEventListener("pointerdown",e=>{
+ if(e.button!==0)return;
+ if(pending){if(e.pointerType==="mouse"){place();return}pending.y=e.clientY;pending.d0=pending.depth;cv.setPointerCapture(e.pointerId);pending.touch=true;return}
+ const rr=rayAt(e),hit=pick(rr);if(!hit)return;
+ if(tool==="pick"){if(!hit.ground){setMaterial(vol.get(...hit.c).m)}return}
+ if(tool==="dormer"){const op=dormerOp(hit);dormerAt=null;if(op)commit(op);else hint("A dormer goes on a sloped roof: point at a slope.");return}
+ if(tool==="window"||tool==="door"){if(hit.ground)return;const st=stamp(hit,tool==="door");if(st){for(const op of st){ops.push(op);vol.apply(op)}redo=[];save();refresh();listOps()}return}
+ if(tool==="paint"&&hit.ground)return;
+ if(tool==="roof"&&(hit.n[1]!==1))return hint("A roof goes on the top of a block (or the ground, for a lean-to).");
+ drag={a:axisOf(hit.n),n:hit.n,c0:hit.c.slice(),c1:hit.c.slice(),ground:hit.ground};
+ cv.setPointerCapture(e.pointerId);update();
+});
+cv.addEventListener("pointermove",e=>{
+ const rr=rayAt(e);
+ if(drag){const c=planeCell(rr,{c:drag.c0,n:drag.n});if(c){drag.c1=c;update()}return}
+ if(pending){
+  if(e.pointerType!=="mouse"&&!pending.touch)return;
+  // depth follows the pointer along the face's normal as drawn on screen
+  const b=pending.base,mid=new THREE.Vector3((b[0]+b[3])/2,(b[1]+b[4])/2,(b[2]+b[5])/2);
+  const p0=mid.clone().project(camera),p1=mid.clone().add(new THREE.Vector3(...pending.d.n).multiplyScalar(4)).project(camera);
+  const r=cv.getBoundingClientRect(),sx=(p1.x-p0.x)*r.width/2,sy=-(p1.y-p0.y)*r.height/2,len=Math.hypot(sx,sy)/4||1;
+  if(pending.mx===undefined){pending.mx=e.clientX;pending.my=e.clientY;pending.d0=pending.depth}
+  const dx=e.clientX-pending.mx,dy=e.clientY-pending.my,along=(dx*sx+dy*sy)/(Math.hypot(sx,sy)||1);
+  setDepth(pending.d0+Math.round(along/len));return;
+ }
+ const hit=pick(rr);showCursor(hit&&(tool!=="window"&&tool!=="door"&&tool!=="dormer"||!hit.ground)?hit:null);
+ if(tool==="dormer")previewDormer(hit);
+});
+cv.addEventListener("pointerup",e=>{
+ if(pending&&pending.touch){pending.touch=false;pending.mx=undefined;return}
+ if(!drag)return;const d=drag;drag=null;
+ if(tool==="paint"){commit({op:"paint",material,box:faceBox(d,-1)});ghost.visible=false;return}
+ if(tool==="roof"){commit(roofOp(d));ghost.visible=false;return}
+ pending={d,base:faceBox(d,1),depth:1};pending.mx=undefined;
+ $("depth").style.display="flex";controls.enableZoom=false;setDepth(d.ground?8:1);
+ hint("Move to pull out or push in, scroll or press ↑ ↓ for one step, click or Enter to place.");
+});
+cv.addEventListener("wheel",e=>{if(pending){e.preventDefault();setDepth(pending.depth+(e.deltaY<0?1:-1))}},{passive:false});
+function update(){
+ if(!drag)return;
+ if(tool==="roof"){const op=roofOp(drag),pv=vol.clone();pv.apply(op);refresh(pv);showBox(faceBox(drag,1),0xffffff);return}
+ if(tool==="paint"){showBox(faceBox(drag,-1),0xfff3a0);return}
+ showBox(faceBox(drag,1),0xffffff);
+}
+function pendingOp(){const dp=pending.depth;if(!dp)return null;const box=faceBox(pending.d,dp);
+ if(dp<0)return {op:"cut",box};const op={op:"add",material,box};if(+opt.bevel)op.bevel=+opt.bevel;return op}
+function setDepth(v){
+ if(!pending)return;if(pending.d.ground&&v<1)v=1;pending.depth=v;
+ $("dval").textContent=(v>0?"+":"")+v;
+ const op=pendingOp();if(op){const pv=vol.clone();pv.apply(op);refresh(pv);showBox(op.box,v>0?0xffffff:0xff8a70)}else{refresh();ghost.visible=false}
+}
+function place(){if(!pending)return;const op=pendingOp();end();if(op)commit(op)}
+function end(){pending=null;$("depth").style.display="none";ghost.visible=false;controls.enableZoom=true;refresh();hint(HINTS[tool])}
+$("dplus").onclick=()=>setDepth(pending.depth+1);$("dminus").onclick=()=>setDepth(pending.depth-1);$("dok").onclick=place;$("dno").onclick=end;
+
+/* ---------- Panels ---------- */
+function hint(t){$("hint").textContent=t}
+function setTool(t){if(pending)end();if(tool==="dormer"&&dormerAt){dormerAt=null;refresh()}tool=t;for(const b of $("rail").children)b.setAttribute("aria-pressed",b.dataset.t===t);hint(HINTS[t]);drawOpts();
+ if(t==="roof"&&!material.startsWith("roof"))setMaterial("roof-slate")}
+$("rail").innerHTML=TOOLS.map(([t,l,k])=>`<button data-t="${t}" aria-pressed="false">${l}<kbd>${k}</kbd></button>`).join("");
+$("rail").onclick=e=>{const b=e.target.closest("button");if(b)setTool(b.dataset.t)};
+function setMaterial(m){material=m;for(const b of $("swatches").children)b.setAttribute("aria-pressed",b.dataset.m===m);$("matname").textContent=m.replace("-"," ")}
+function drawSwatches(){$("swatches").innerHTML=SHOWN.filter(m=>PALETTE[m]).map(m=>`<button data-m="${m}" title="${m}" aria-label="${m}" style="background:${PALETTE[m]};--c:${PALETTE[m]}"></button>`).join("");setMaterial(material)}
+$("swatches").onclick=e=>{const b=e.target.closest("button");if(b)setMaterial(b.dataset.m)};
+function drawOpts(){
+ const o=$("opts");
+ const num=(k,l,min,max,step=1)=>`<label>${l}<input type="number" data-k="${k}" value="${opt[k]}" min="${min}" max="${max}" step="${step}"></label>`;
+ const chk=(k,l)=>`<label>${l}<input type="checkbox" data-k="${k}" ${opt[k]?"checked":""}></label>`;
+ if(tool==="window")o.innerHTML="<h2>Window</h2>"+num("winW","Width",1,12)+num("winH","Height",1,12)+chk("frame","Painted frame")+chk("sill","Sill");
+ else if(tool==="door")o.innerHTML="<h2>Door</h2>"+num("doorW","Width",1,10)+num("doorH","Height",2,12);
+ else if(tool==="shape")o.innerHTML="<h2>Shape</h2>"+num("bevel","Bevel corners",0,6);
+ else if(tool==="dormer")o.innerHTML=`<h2>Dormer</h2>`+num("dormerW","Width",3,12)+num("dormerH","Window height",1,8)+`<label>Roof<select data-k="dormerStyle">${["gable","shed"].map(s=>`<option ${opt.dormerStyle===s?"selected":""}>${s}</option>`).join("")}</select></label>`;
+ else if(tool==="roof")o.innerHTML=`<h2>Roof</h2><label>Style<select data-k="roofStyle">${["auto","gable-x","gable-z","hip","shed","flat"].map(s=>`<option ${opt.roofStyle===s?"selected":""}>${s}</option>`).join("")}</select></label><label>Pitch <input type="range" data-k="pitch" min="0.2" max="1.6" step="0.05" value="${opt.pitch}"></label>`+num("overhang","Overhang",0,3);
+ else o.innerHTML="";
+}
+$("opts").oninput=e=>{const k=e.target.dataset.k;if(!k)return;opt[k]=e.target.type==="checkbox"?e.target.checked:e.target.type==="number"?Math.max(+e.target.min,Math.min(+e.target.max,+e.target.value||0)):e.target.value};
+function describe(op){
+ if(op.op==="roof"){const f=op.footprint;return `Roof, ${op.style}, ${f[2]-f[0]} × ${f[3]-f[1]}`}
+ if(op.op==="dormer")return `Dormer, ${op.style||"gable"}, facing ${op.face}, ${op.span[1]-op.span[0]} wide`;
+ const b=op.box,s=`${b[3]-b[0]} × ${b[4]-b[1]} × ${b[5]-b[2]}`;
+ return {add:"Add",cut:"Cut",paint:"Paint"}[op.op]+" "+s+(op.bevel?", bevelled":"");
+}
+function listOps(){
+ $("opcount").textContent=`Operations (${ops.length})`;
+ $("ops").innerHTML=ops.map((op,i)=>({op,i})).reverse().slice(0,80).map(({op,i})=>`<li><i style="background:${op.material||op.wall?PALETTE[op.material||op.wall]:"transparent"}"></i><span>${describe(op)}</span><button data-i="${i}" aria-label="Remove">Remove</button></li>`).join("");
+ $("undo").disabled=!ops.length;$("redo").disabled=!redo.length;
+}
+$("ops").onclick=e=>{const b=e.target.closest("button");if(!b)return;ops.splice(+b.dataset.i,1);redo=[];replay()};
+$("undo").onclick=()=>{if(ops.length){redo.push(ops.pop());replay()}};
+$("redo").onclick=()=>{if(redo.length){ops.push(redo.pop());replay()}};
+$("clear").onclick=()=>{if(ops.length){redo=ops.reverse();ops=[];replay()}};
+$("lot").onchange=e=>{lot=e.target.value;drawLot();refresh();save()};
+$("example").onchange=e=>{const ex=EXAMPLES.find(x=>x.name===e.target.value);if(ex){redo=[];ops=ex.recipe.ops.map(o=>JSON.parse(JSON.stringify(o)));replay()}e.target.value=""};
+$("sidetoggle").onclick=()=>{const s=$("side"),c=s.classList.toggle("closed");$("sidetoggle").setAttribute("aria-expanded",!c)};
+const recipe=()=>JSON.stringify({format:"borough-voxel/1",resolution:32,lot,ops},null,0).replace(/\},\{/g,"},\n{");
+function dialog(title,text,area,canLoad){$("dlgtitle").textContent=title;$("dlgtext").textContent=text;$("dlgarea").value=area;$("dlgload").style.display=canLoad?"":"none";$("file").style.display=canLoad?"":"none";$("dlg").showModal()}
+$("copy").onclick=async()=>{const r=recipe();try{await navigator.clipboard.writeText(r);hint("Recipe copied. Save it in Borough as designs/<name>.voxel.json; tools/voxel_buildings.py turns it into a model.")}catch(e){dialog("Recipe","Copy this and save it in Borough as designs/<name>.voxel.json.",r,false);$("dlgarea").select()}};
+$("open").onclick=()=>dialog("Open a recipe","Paste a borough-voxel/1 recipe, or choose a .voxel.json file.","",true);
+$("dlgcopy").onclick=async()=>{$("dlgarea").select();try{await navigator.clipboard.writeText($("dlgarea").value)}catch(e){}};
+$("dlgclose").onclick=()=>$("dlg").close();
+function loadRecipe(text){try{const r=JSON.parse(text);if(r.format!=="borough-voxel/1"||!Array.isArray(r.ops))throw 0;ops=r.ops;redo=[];if(r.lot&&LOTS[r.lot]){lot=r.lot;$("lot").value=lot;drawLot()}replay();$("dlg").close()}catch(e){$("dlgtext").textContent="That is not a borough-voxel/1 recipe."}}
+$("dlgload").onclick=()=>loadRecipe($("dlgarea").value);
+$("file").onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{$("dlgarea").value=t})};
+addEventListener("keydown",e=>{
+ if(e.target.closest("input,textarea,select")||$("dlg").open)return;
+ const k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();(e.shiftKey?$("redo"):$("undo")).onclick();return}
+ if((e.ctrlKey||e.metaKey)&&k==="y"){e.preventDefault();$("redo").onclick();return}
+ if(pending){if(["enter","escape","arrowup","arrowdown"].includes(k))e.preventDefault();if(k==="enter")place();else if(k==="escape")end();else if(k==="arrowup"){e.preventDefault();setDepth(pending.depth+1)}else if(k==="arrowdown"){e.preventDefault();setDepth(pending.depth-1)}return}
+ if(k==="escape"&&drag){drag=null;ghost.visible=false;refresh();return}
+ const t=TOOLS.find(x=>x[2].toLowerCase()===k);if(t)setTool(t[0]);
+});
+
+/* ---------- Start ---------- */
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+addEventListener("resize",resize);resize();
+(function loop(){controls.update();scene.background=new THREE.Color(skyCol());renderer.render(scene,camera);requestAnimationFrame(loop)})();
+function start(){
+ drawSwatches();setTool("shape");
+ if(matchMedia("(max-width:760px)").matches){$("side").classList.add("closed");$("sidetoggle").setAttribute("aria-expanded","false")}
+ $("example").innerHTML='<option value="">Start from…</option>'+EXAMPLES.map(x=>`<option value="${x.name}">${x.name}</option>`).join("");
+ let draft=null;try{draft=JSON.parse(localStorage.getItem("borough-voxel-draft"))}catch(e){}
+ if(draft&&draft.ops&&draft.ops.length){ops=draft.ops;lot=LOTS[draft.lot]?draft.lot:"1x1"}
+ else if(EXAMPLES.length)ops=EXAMPLES[0].recipe.ops.slice();
+ $("lot").value=lot;drawLot();replay();$("load").remove();
+}
+fetch("borough-voxel.json").then(r=>r.json()).then(d=>{PALETTE=Object.assign({},FALLBACK_PALETTE,d.palette);EXAMPLES=d.examples||[]}).catch(()=>{}).finally(start);
+}
+</script>
+</body>
+</html>
